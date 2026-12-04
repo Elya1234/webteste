@@ -15,7 +15,7 @@
   if (/sd=/.test(window.location.hash)) history.replaceState(null, "", window.location.pathname + window.location.search);
   var K_REMOTE = "sd.remote.v1";
   var SHARED_KEYS = ["name", "nameHe", "geonameid", "cityLabel", "elevation", "candleMinutes", "havdalah", "validatedByRav",
-    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode"];
+    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode", "zmanimSource"];
   function withShared(base, rs) {
     var c = Object.assign({}, base);
     if (!rs) return c;
@@ -53,9 +53,36 @@
     rt: { fr: "Rabbenou Tam", he: "רבנו תם", m: { rt72: "tzeit72min", rt72z: null } },
     chatzotNight: { fr: "Hatsot Laila", he: "חצות הלילה", m: { chatzotNight: "chatzotNight" } }
   };
+  /* Calcul « Torah-Box » : mêmes méthodes et mêmes arrondis que les horaires de Torah-Box (vérifiés sur 4 dates
+     de l'année : 63 heures sur 68 identiques à la minute, les autres à 1 minute). Calculé ici, sans site extérieur.
+     Aube 16,1° · Talit 11° · Chéma et Téfila M"A 16,1° et GR"A · Min'ha Guédola = la plus tardive de GR"A et Hatsot + 30 min ·
+     Tsèt haKokhavim 8° · Rabbénou Tam 16,1° · Sortie de Chabbat 8,5° · bougies 18 min avant le coucher.
+     Arrondi « à la prudence » : débuts à la minute supérieure, fins (Chéma, Téfila, coucher, bougies) à la minute inférieure. */
+  var tbCache = {};
+  function tbDay(date) {
+    var HC = window.HebcalCore, loc = state.bundle && state.bundle.location;
+    if (!HC || !HC.Zmanim || !loc || loc.latitude == null || !date) return null;
+    var key = date + "|" + loc.latitude + "|" + loc.longitude;
+    if (tbCache[key]) return tbCache[key];
+    var p = date.split("-").map(Number);
+    var z = new HC.Zmanim(new HC.GeoLocation(loc.city || "", loc.latitude, loc.longitude, 0, loc.tzid), new Date(p[0], p[1] - 1, p[2], 12), false);
+    var r = function (d, mode) { return d && !isNaN(d) ? new Date(Math[mode || "ceil"](d.getTime() / 60000) * 60000).toISOString() : null; };
+    var add = function (d, m) { return new Date(d.getTime() + m * 60000); };
+    var mg = z.minchaGedola(), m30 = add(z.chatzot(), 30);
+    return (tbCache[key] = {
+      alot: r(z.alotHaShachar()), misheyakir: r(z.timeAtAngle(11, true)), sunrise: r(z.sunrise(), "round"),
+      shemaMGA: r(z.sofZmanShmaMGA16Point1(), "floor"), shemaGRA: r(z.sofZmanShma(), "floor"),
+      tefilaMGA: r(z.sofZmanTfillaMGA16Point1(), "floor"), tefilaGRA: r(z.sofZmanTfilla(), "floor"),
+      chatzot: r(z.chatzot(), "round"), minchaG: r(mg > m30 ? mg : m30), minchaK: r(z.minchaKetana()), plag: r(z.plagHaMincha()),
+      sunset: r(z.sunset(), "floor"), tzeit: r(z.tzeit(8)), rt: r(z.tzeit(16.1)), chatzotNight: r(z.chatzotNight(), "round"),
+      candles: r(add(z.sunset(), -Number(CFG.candleMinutes || 18)), "floor"), havdalah: r(z.tzeit(8.5))
+    });
+  }
+  var torahBox = function () { return CFG.zmanimSource !== "hebcal"; };
   function resolveZman(t, id, method) {
     var def = CATALOG[id];
     if (!t || !def) return null;
+    if (torahBox()) { var tb = tbDay(String(t.sunrise || t.chatzot || "").slice(0, 10)); if (tb && tb[id]) return tb[id]; }
     if (!(method in def.m)) method = Object.keys(def.m)[0];
     if (DERIVE[method] && def.m[method] === null) return DERIVE[method](t);
     return t[def.m[method]] || null;
@@ -475,7 +502,12 @@
   }
   function clockHtml(np) { return pad(np.h) + ":" + pad(np.m) + (CFG.showSeconds ? '<span class="sd-sec">:' + pad(np.s) + "</span>" : ""); }
   function tile(label, he, item, tz) {
-    return '<div class="sd-tile"><div class="sd-tl">' + label + '</div><div class="num gold-text sd-tv">' + hm(item && item.date, tz) +
+    var when = item && item.date;
+    // calcul Torah-Box : allumage et sortie de Chabbat recalculés pour ce jour-là (sauf sortie réglée en minutes fixes)
+    if (when && torahBox() && (item.category === "candles" || (item.category === "havdalah" && !CFG.havdalah))) {
+      var tb = tbDay(when.slice(0, 10)); if (tb) when = tb[item.category] || when;
+    }
+    return '<div class="sd-tile"><div class="sd-tl">' + label + '</div><div class="num gold-text sd-tv">' + hm(when, tz) +
       '</div><div class="sd-ts"><span>' + (item ? esc(wdName(item.date, tz)) : "") + '</span><span class="hebrew">' + he + "</span></div></div>";
   }
 

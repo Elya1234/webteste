@@ -75,7 +75,7 @@
       elevation: !!s.elevation, candleMinutes: Number(s.candleMinutes), havdalah: s.havdalah || "",
       validatedByRav: !!s.validatedByRav, showSeconds: !!s.showSeconds, showCountdown: !!s.showCountdown,
       dedication: s.dedication || "", dedicationNames: s.dedicationNames || "", useSchedule: s.useSchedule !== false,
-      sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto",
+      sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto", zmanimSource: s.zmanimSource === "hebcal" ? "hebcal" : "torahbox",
       prayers: s.prayers.map(function (p) { return { id: p.id, group: p.group, label: p.label, labelHe: p.labelHe, times: p.times }; }),
       announcements: s.announcements.filter(function (a) { return a.trim(); }).slice(0, 3),
       zmanim: s.zmanim.filter(function (z) { return z.visible; }).map(function (z) { return { id: z.id, method: z.method }; }) };
@@ -342,7 +342,11 @@
       '<label class="sd-chk"><input type="checkbox" data-k="showSeconds"' + (s.showSeconds ? " checked" : "") + "> Afficher les secondes</label>" +
       '<label class="sd-chk"><input type="checkbox" data-k="showCountdown"' + (s.showCountdown ? " checked" : "") + "> Compte à rebours avant le prochain office</label></section>";
 
-    h += '<section class="sd-card"><h2>Zmanim : méthodes & affichage</h2><p class="sd-muted">Les heures viennent toujours de Hebcal. Choisissez la méthode validée par votre Rav.</p>';
+    h += '<section class="sd-card"><h2>Zmanim : méthodes & affichage</h2>' +
+      '<label class="sd-lab">Calcul des heures<select class="sd-in" data-k="zmanimSource">' +
+      '<option value="torahbox"' + (s.zmanimSource === "hebcal" ? "" : " selected") + '>Comme Torah-Box (recommandé)</option>' +
+      '<option value="hebcal"' + (s.zmanimSource === "hebcal" ? " selected" : "") + '>Hebcal, avec les méthodes choisies ci-dessous</option></select></label>' +
+      '<p class="sd-muted">« Comme Torah-Box » : mêmes méthodes et arrondis que Torah-Box, calculés par l\'écran. Les méthodes ci-dessous ne servent qu\'en mode Hebcal ; les cases cochées choisissent les lignes affichées.</p>';
     s.zmanim.forEach(function (z, i) {
       var d = ZMANIM.find(function (x) { return x[0] === z.id; }); if (!d) return;
       h += '<div class="sd-z"><div class="sd-row2"><label class="sd-chk sd-grow"><input type="checkbox" data-z="' + i + '" data-f="visible"' + (z.visible ? " checked" : "") + "> " + d[1] + "</label>" +
