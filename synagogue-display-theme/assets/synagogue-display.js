@@ -333,6 +333,14 @@
     // heure d'allumage de la feuille des horaires (« ce soir on allume à partir de 17h39 ») si elle est donnée
     if (hanTonight && sd0) { var mh = [sd0.title, sd0.event].join(" ").match(/allume[^0-9]*?(\d{1,2})\s*h\s*(\d{2})/i); if (mh) hanTonight.time = pad(+mh[1]) + ":" + mh[2]; }
     var hanMode = CFG.hanoukaMode !== "off" && (hanTonight || hanDay8);
+    // texte de l'heure d'allumage : vendredi = avant Chabbat (à partir du Plag), samedi = après la sortie de Chabbat
+    var hanWhen = "";
+    if (hanTonight && hanTonight.time) {
+      var dow = weekdayIn(tz, now), plagT = hm(resolveZman(times, "plag", zMethod("plag")), tz);
+      if (dow === 5) hanWhen = "Allumage entre <b>" + esc(plagT) + "</b> et <b>" + esc(hanTonight.time) + "</b> (avant Chabbat)";
+      else if (dow === 6) hanWhen = "Allumage après la sortie de Chabbat (<b>" + esc(hanTonight.time) + "</b>)";
+      else hanWhen = "Allumage à partir de <b>" + esc(hanTonight.time) + "</b>";
+    }
     stage.classList.toggle("is-hanouka", !!hanMode);
 
     // En-tête
@@ -401,7 +409,7 @@
       h += '<section class="glass sd-col sd-ann sd-han"><h2 class="serif gold-text">Hanouka <span class="hebrew">חנוכה</span></h2><div class="hair"></div>' +
         '<div class="sd-han-m">' + menorah(hn) + "</div>" +
         '<div class="sd-han-t">' + (hanTonight ? "Ce soir : <b>" + esc((hanTonight.n === 1 ? "1re" : hanTonight.n + "e") + " bougie") + "</b>" : "<b>8e jour de Hanouka</b> · חג אורים שמח") + "</div>" +
-        (hanTonight ? '<div class="sd-han-s">' + (hanTonight.time ? "Allumage à partir de <b>" + esc(hanTonight.time) + "</b>" : '<span class="hebrew">חג אורים שמח</span>') + "</div>" : "") +
+        (hanTonight ? '<div class="sd-han-s">' + (hanWhen || '<span class="hebrew">חג אורים שמח</span>') + "</div>" : "") +
         (CFG.announcements.length ? "<ul>" + CFG.announcements.slice(0, 3).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
     } else
     h += '<section class="glass sd-col sd-ann"><h2 class="serif gold-text">Annonces <span class="hebrew">הודעות</span></h2><div class="hair"></div>' +

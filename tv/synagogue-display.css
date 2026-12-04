@@ -289,9 +289,9 @@ select.sd-in option { color: #111; }
 /* ───────── Hanouka : case de la hanoukia et fond de fête (bleu et or, petites lumières) ───────── */
 .sd-han { display: flex; flex-direction: column; }
 .sd-han-m { margin: 2px auto 0; width: 100%; }
-.sd-han-m svg { display: block; height: 96px; width: auto; margin: 0 auto; }
+.sd-han-m svg { display: block; height: 90px; width: auto; margin: 0 auto; }
 .sd-han-t { text-align: center; font-size: 24px; line-height: 1.25; margin-top: 6px; }
-.sd-han-s { text-align: center; font-size: 20px; line-height: 1.3; }
+.sd-han-s { text-align: center; font-size: 18px; line-height: 1.25; }
 .sd-han-s .hebrew { font-size: 24px; color: var(--gold); }
 .sd-stage.is-hanouka .sd-shabbat { height: 286px; }
 .sd-stage.is-hanouka .sd-ann { top: 506px; height: 260px; }
