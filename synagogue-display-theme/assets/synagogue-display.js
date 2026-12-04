@@ -15,7 +15,7 @@
   if (/sd=/.test(window.location.hash)) history.replaceState(null, "", window.location.pathname + window.location.search);
   var K_REMOTE = "sd.remote.v1";
   var SHARED_KEYS = ["name", "nameHe", "geonameid", "cityLabel", "elevation", "candleMinutes", "havdalah", "validatedByRav",
-    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery"];
+    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode"];
   function withShared(base, rs) {
     var c = Object.assign({}, base);
     if (!rs) return c;
@@ -320,6 +320,20 @@
     var hanAnn = "";
     if (han && han.date === today) hanAnn = "Ce soir : allumage de la " + hanLabel(han);
     else if (han && han.n === 1 && han.date <= addDays(today, 21)) hanAnn = "Hanouka : 1er allumage " + longDate(han.date);
+    // Mode Hanouka : du 1er soir au 8e jour (d'après Hebcal) ; ?hanouka=3 dans l'adresse pour un aperçu
+    var qh = (window.location.search.match(/[?&]hanouka=(\d)/) || [])[1];
+    var hanTonight = null, hanDay8 = false;
+    if (qh) hanTonight = { n: +qh, time: "" };
+    else if (b) b.calendar.forEach(function (i) {
+      if (i.date.slice(0, 10) !== today) return;
+      var t = clean(i.title), m = t.match(/^Hanouk?ah?\s*:\s*(\d)\s*Bougie/i);
+      if (m) hanTonight = { n: +m[1], time: i.date.length > 10 ? hm(i.date, tz) : "" };
+      else if (/^Hanouk?ah?\s*:\s*8/i.test(t)) hanDay8 = true;
+    });
+    // heure d'allumage de la feuille des horaires (« ce soir on allume à partir de 17h39 ») si elle est donnée
+    if (hanTonight && sd0) { var mh = [sd0.title, sd0.event].join(" ").match(/allume[^0-9]*?(\d{1,2})\s*h\s*(\d{2})/i); if (mh) hanTonight.time = pad(+mh[1]) + ":" + mh[2]; }
+    var hanMode = CFG.hanoukaMode !== "off" && (hanTonight || hanDay8);
+    stage.classList.toggle("is-hanouka", !!hanMode);
 
     // En-tête
     h += '<header class="sd-header"><div class="sd-brand">' +
@@ -381,7 +395,15 @@
       return '<div class="sd-evl"><span class="gold">' + esc(e.t) + "</span><span>" + esc(e.d === today ? "ce soir" : shortDate(e.d)) + "</span></div>";
     }).join("") + "</div></section>";
 
-    // Annonces
+    // Annonces (pendant Hanouka : la hanoukia allumée du soir, puis les annonces)
+    if (hanMode) {
+      var hn = hanTonight ? hanTonight.n : 8;
+      h += '<section class="glass sd-col sd-ann sd-han"><h2 class="serif gold-text">Hanouka <span class="hebrew">חנוכה</span></h2><div class="hair"></div>' +
+        '<div class="sd-han-m">' + menorah(hn) + "</div>" +
+        '<div class="sd-han-t">' + (hanTonight ? "Ce soir : <b>" + esc((hanTonight.n === 1 ? "1re" : hanTonight.n + "e") + " bougie") + "</b>" : "<b>8e jour de Hanouka</b> · חג אורים שמח") + "</div>" +
+        (hanTonight ? '<div class="sd-han-s">' + (hanTonight.time ? "Allumage à partir de <b>" + esc(hanTonight.time) + "</b>" : '<span class="hebrew">חג אורים שמח</span>') + "</div>" : "") +
+        (CFG.announcements.length ? "<ul>" + CFG.announcements.slice(0, 3).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
+    } else
     h += '<section class="glass sd-col sd-ann"><h2 class="serif gold-text">Annonces <span class="hebrew">הודעות</span></h2><div class="hair"></div>' +
       (evText || hanAnn || CFG.announcements.length ? "<ul>" + (hanAnn ? '<li class="sd-ann-ev">' + esc(hanAnn) + "</li>" : "") + (evText ? '<li class="sd-ann-ev">' + esc(evText) + "</li>" : "") +
         CFG.announcements.slice(0, 5).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>"
@@ -420,6 +442,28 @@
     // beaucoup d'annonces : le texte rétrécit jusqu'à tenir dans le cadre
     var ann = stage.querySelector(".sd-ann"), annList = ann && ann.querySelector("ul");
     if (annList) for (var as = 25; as > 12 && ann.scrollHeight > ann.clientHeight + 1; as -= 1) annList.style.fontSize = (as - 1) + "px";
+  }
+  /* Hanoukia : 8 bougies + chamach au centre ; les bougies du soir s'allument de droite à gauche */
+  function menorah(n) {
+    var order = [8, 7, 6, 5, 3, 2, 1, 0], lit = {}, s = "";
+    order.slice(0, Math.max(0, Math.min(8, n))).forEach(function (i) { lit[i] = 1; });
+    lit[4] = n > 0;
+    for (var i = 0; i < 9; i++) {
+      var x = 24 + i * 39, top = i === 4 ? 26 : 44, on = !!lit[i];
+      s += '<rect x="' + (x - 6) + '" y="' + top + '" width="12" height="' + (78 - top) + '" rx="2" fill="' + (on ? "url(#hc)" : "#d9d4c7") + '"/>' +
+        '<rect x="' + (x - 10) + '" y="78" width="20" height="6" rx="2" fill="url(#hg)"/>';
+      if (on) s += '<g class="sd-fl" style="transform-origin:' + x + 'px ' + (top - 2) + 'px;animation-delay:-' + (i * 0.37).toFixed(2) + 's">' +
+        '<circle cx="' + x + '" cy="' + (top - 12) + '" r="13" fill="url(#hglow)"/>' +
+        '<path d="M' + x + ' ' + (top - 26) + ' C' + (x + 7) + ' ' + (top - 15) + ' ' + (x + 6) + ' ' + (top - 4) + ' ' + x + ' ' + (top - 2) +
+        ' C' + (x - 6) + ' ' + (top - 4) + ' ' + (x - 7) + ' ' + (top - 15) + ' ' + x + ' ' + (top - 26) + 'Z" fill="url(#hf)"/></g>';
+    }
+    return '<svg viewBox="0 0 360 118" role="img" aria-label="Hanoukia, ' + n + ' bougie(s) allumée(s)">' +
+      '<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d98a"/><stop offset="1" stop-color="#a77b22"/></linearGradient>' +
+      '<linearGradient id="hc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8e2d2"/></linearGradient>' +
+      '<radialGradient id="hf" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffb52e"/><stop offset="1" stop-color="#f06a10"/></radialGradient>' +
+      '<radialGradient id="hglow"><stop offset="0" stop-color="rgba(255,190,70,.55)"/><stop offset="1" stop-color="rgba(255,190,70,0)"/></radialGradient></defs>' +
+      '<rect x="14" y="84" width="332" height="7" rx="3" fill="url(#hg)"/><rect x="174" y="91" width="12" height="16" fill="url(#hg)"/>' +
+      '<path d="M140 116 Q180 100 220 116Z" fill="url(#hg)"/>' + s + "</svg>";
   }
   function clockHtml(np) { return pad(np.h) + ":" + pad(np.m) + (CFG.showSeconds ? '<span class="sd-sec">:' + pad(np.s) + "</span>" : ""); }
   function tile(label, he, item, tz) {

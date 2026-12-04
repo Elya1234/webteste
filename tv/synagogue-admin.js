@@ -75,7 +75,7 @@
       elevation: !!s.elevation, candleMinutes: Number(s.candleMinutes), havdalah: s.havdalah || "",
       validatedByRav: !!s.validatedByRav, showSeconds: !!s.showSeconds, showCountdown: !!s.showCountdown,
       dedication: s.dedication || "", dedicationNames: s.dedicationNames || "", useSchedule: s.useSchedule !== false,
-      sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2,
+      sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto",
       prayers: s.prayers.map(function (p) { return { id: p.id, group: p.group, label: p.label, labelHe: p.labelHe, times: p.times }; }),
       announcements: s.announcements.filter(function (a) { return a.trim(); }).slice(0, 3),
       zmanim: s.zmanim.filter(function (z) { return z.visible; }).map(function (z) { return { id: z.id, method: z.method }; }) };
@@ -334,7 +334,8 @@
         return '<option value="' + o[0] + '"' + ((s.background || "ohel") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label class="sd-lab">Rafraîchir l\'écran toutes les (heures)<input class="sd-in" type="number" min="1" max="24" data-k="reloadEvery" value="' + esc(Number(s.reloadEvery) > 0 ? s.reloadEvery : 2) + '"></label>' +
       '<label class="sd-lab">Et aussi chaque jour à<input class="sd-in" data-k="reloadTimes" value="' + esc(s.reloadTimes || "04:00 / 07:00") + '" placeholder="04:00 / 07:00"></label>' +
-      '<span class="sd-help">La télé recharge aussi toute seule dès qu\'une nouvelle version du site est en ligne.</span></section>';
+      '<span class="sd-help">La télé recharge aussi toute seule dès qu\'une nouvelle version du site est en ligne.</span>' +
+      '<label class="sd-chk"><input type="checkbox" data-k="hanoukaOn"' + (s.hanoukaMode === "off" ? "" : " checked") + '> Mode Hanouka automatique (hanoukia allumée et fond de fête pendant les 8 jours)</label></section>';
 
     h += '<section class="sd-card"><h2>Annonces</h2><textarea class="sd-in" rows="4" data-k="announcements" placeholder="Une annonce par ligne (3 maximum)">' +
       esc(s.announcements.join("\n")) + "</textarea>" +
@@ -364,6 +365,7 @@
     else if (k === "announcements") s.announcements = t.value.split("\n").slice(0, 3);
     else if (k === "city") { if (t.value !== "other") s.geonameid = Number(t.value); else s.geonameid = ""; render(); }
     else if (k === "candleMinutes") s.candleMinutes = Math.max(0, Math.min(90, Number(t.value) || 0));
+    else if (k === "hanoukaOn") s.hanoukaMode = t.checked ? "auto" : "off";
     else if (k) s[k] = t.type === "checkbox" ? t.checked : t.value;
     dirty();
   });
