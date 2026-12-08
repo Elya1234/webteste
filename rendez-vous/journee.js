@@ -48,7 +48,7 @@
     const nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     box.innerHTML = `<div class="br-top">
         <div><div class="br-kicker">Ma journée</div><div class="br-date">${esc(date.charAt(0).toUpperCase() + date.slice(1))}</div></div>
-        <button class="br-play${reading >= 0 ? ' on' : ''}" data-bplay>${reading >= 0 ? '⏹ Arrêter' : '▶ Écouter ma journée'}</button>
+        <button class="br-play${reading >= 0 ? ' on' : ''}" data-bplay>${reading >= 0 ? R.ic('stop') + 'Arrêter' : R.ic('play') + 'Écouter ma journée'}</button>
       </div>
       <div class="br-kpis">
         <div><b>${d.nRdv}</b><span>rendez-vous</span></div>
@@ -59,7 +59,7 @@
           <span class="br-t">${r.t || '—'}</span><span class="br-tag">${r.kind === 'rdv' ? 'RDV' : 'Tâche'}</span>
           <span class="br-x"><b>${esc(r.title)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></li>`).join('')}</ol>`
         : `<p class="br-empty">Rien de prévu aujourd’hui.${d.next ? ` Conseil : avancez sur <b>${esc(d.next.title)}</b>.` : ''}</p>`}
-      ${d.late.length ? `<p class="br-late">⚠ En retard : ${d.late.map(m => esc(m.title)).join(', ')}</p>` : ''}`;
+      ${d.late.length ? `<p class="br-late">En retard : ${d.late.map(m => esc(m.title)).join(', ')}</p>` : ''}`;
   }
 
   box.addEventListener('click', e => {

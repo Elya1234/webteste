@@ -162,11 +162,11 @@ Réponds uniquement avec ce JSON :
     const aiBtn = sample ? `<button class="link coach-ai" data-cai ${thinking ? 'disabled' : ''}>${thinking ? '⏳ Claude réfléchit…' : '✨ Avis de Claude'}</button>` : '';
     if (!all.length) {
       box.className = 'coach calm';
-      box.innerHTML = `<div class="coach-head"><strong>🧭 Rien ne manque</strong><span class="muted">tout est en ordre 👍</span>${aiBtn}</div>`;
+      box.innerHTML = `<div class="coach-head"><strong>Rien ne manque</strong><span class="muted">tout est en ordre</span>${aiBtn}</div>`;
       return;
     }
     box.className = 'coach';
-    box.innerHTML = `<div class="coach-head"><strong>🧭 Conseiller</strong><button class="speak" data-cspeak aria-label="Écouter">🔊</button>${aiBtn}</div>` +
+    box.innerHTML = `<div class="coach-head"><strong>Conseiller</strong><button class="speak" data-cspeak aria-label="Écouter">🔊</button>${aiBtn}</div>` +
       list.map(a => `<div class="coach-item ${KIND[a.kind].cls}${a.act ? ' go' : ''}" ${a.act ? (a.act.memo ? `data-cmemo="${a.act.memo}"` : `data-crdv="${a.act.rdv}"`) : ''}>
         <span class="coach-ic">${a.ic}</span>
         <div class="coach-txt"><span class="coach-k">${a.ai ? '✨ Claude' : KIND[a.kind].label}</span> ${a.html}</div>

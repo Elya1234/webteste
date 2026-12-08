@@ -592,3 +592,66 @@ body { letter-spacing: -.005em; }
 .v-mic { background: #111827; }
 .fab { background: var(--primary); box-shadow: 0 8px 22px rgba(67,56,202,.35); }
 body.voice-open .player, body.page-open .player { bottom: auto; top: calc(10px + env(safe-area-inset-top)); }
+
+/* ================= Version 19 : navigation en bas, icônes, sobriété ================= */
+.i { width: 1.1em; height: 1.1em; vertical-align: -0.18em; flex: none; }
+body { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+.mode-switch, #fab, #mic-fab { display: none !important; }
+.top { padding: 4px 2px 2px; }
+#btn-notif { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 12px; background: var(--card); border: 1px solid var(--border); color: var(--text); }
+#btn-notif.on { width: 40px; height: 40px; padding: 0; justify-content: center; color: var(--ok); }
+#btn-notif .i { width: 18px; height: 18px; }
+.sec-title { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 4px 0; }
+.pl-hint { color: var(--muted); font-size: .88rem; text-align: center; margin: 4px 0 0; }
+
+/* Dock */
+.dock { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 50; width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 6px 6px calc(8px + env(safe-area-inset-bottom)); }
+.dock button { position: relative; border: none; background: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: .7rem; font-weight: 650; padding: 6px 0 2px; }
+.dock button .i { width: 24px; height: 24px; }
+.dock button.active { color: var(--primary); }
+.dock .dock-mic { align-self: center; justify-self: center; width: 60px; height: 60px; margin-top: -22px; border-radius: 50%; background: #111827; color: #fff; box-shadow: 0 8px 20px rgba(17,24,39,.3); justify-content: center; }
+.dock .dock-mic .i { width: 26px; height: 26px; }
+@media (prefers-color-scheme: dark) { .dock .dock-mic { background: var(--primary); color: #0f1117; } }
+.d-count { position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--bad); color: #fff; font-size: .66rem; line-height: 18px; }
+.d-ic { display: inline-flex; }
+.add-menu { position: fixed; z-index: 55; right: max(12px, calc(50% - 348px)); bottom: calc(84px + env(safe-area-inset-bottom)); background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 16px 40px rgba(17,24,39,.18); padding: 6px; display: flex; flex-direction: column; min-width: 240px; }
+.add-menu button { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; align-items: center; text-align: left; border: none; background: none; color: var(--text); padding: 10px; border-radius: 12px; font-weight: 700; }
+.add-menu button:hover { background: var(--bg); }
+.add-menu .d-ic { grid-row: span 2; width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
+.add-menu small { grid-column: 2; font-weight: 400; color: var(--muted); font-size: .78rem; }
+.player { bottom: calc(92px + env(safe-area-inset-bottom)); }
+.toast { bottom: calc(96px + env(safe-area-inset-bottom)) !important; }
+body.voice-open .dock { visibility: hidden; }
+
+/* Accueil : détails */
+.br-play { display: inline-flex; align-items: center; gap: 8px; }
+.br-play .i { width: 16px; height: 16px; }
+.pt-head .speak, .coach .speak { display: grid; place-items: center; }
+.pt-head .speak .i { width: 20px; height: 20px; }
+.tk-guide { display: grid; gap: 2px; padding: 12px 14px; }
+.tk-guide-k { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: var(--primary); }
+.tk-guide b { color: var(--text); font-size: 1.05rem; }
+.tk-guide-why { font-size: .85rem; color: var(--muted); }
+.tk-org { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.n-body small { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.n-body small span { display: inline-flex; align-items: center; gap: 4px; }
+.n-body small em { font-style: normal; color: var(--warn); font-weight: 600; }
+.coach { border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 18px; padding: 12px 14px; }
+.coach-head strong { font-weight: 800; }
+
+/* Agenda et Tâches : sans gros dégradés */
+.summary { background: var(--card); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); border-left: 4px solid var(--primary); border-radius: 14px; }
+.summary p { color: var(--muted); opacity: 1; }
+.summary b, .summary strong { color: var(--text); }
+.memo-summary { background: var(--card); border-left-color: var(--warn); }
+.memo-summary.calm { background: var(--card); border-left-color: var(--ok); }
+.dash { border: 1px solid var(--border); box-shadow: var(--shadow); border-radius: 18px; }
+.dash-item { border-left-width: 3px; }
+.btn.ai { background: var(--primary); }
+.tp-timer { background: #1e1b4b; }
+.tp-timer.over { background: #7f1d1d; }
+.dock .dock-mic.on { background: #dc2626; animation: micpulse 1.1s infinite; }
+.v-mic .i { width: 26px; height: 26px; }
+.v-mic { background: #111827; display: grid; place-items: center; }
+/* Chaque onglet a un seul rôle : l'Agenda montre les rendez-vous, le Conseiller reste sur l'Accueil */
+body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coach { display: none !important; }

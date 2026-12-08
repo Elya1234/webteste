@@ -41,6 +41,7 @@
   <div id="mode-plan" hidden>
     <section id="brief" class="brief" aria-live="polite"></section>
     <section id="plan-tasks" class="plan-tasks" hidden></section>
+    <h2 class="sec-title">Semaine</h2>
     <nav id="plan-week" class="plan-week" aria-label="Jours"></nav>
     <main id="plan-day" class="plan-day"></main>
   </div>
@@ -92,7 +93,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 18 — Ma journée à écouter, nouveau style</small>
+    <br><small class="muted">Version 19 — Navigation en bas, style pro</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -191,6 +192,19 @@
     </form>
   </dialog>
 
+  <!-- Barre de navigation -->
+  <nav id="dock" class="dock" aria-label="Navigation">
+    <button data-dock="plan" class="active"><span class="d-ic" data-icon="home"></span><span>Accueil</span></button>
+    <button data-dock="rdv"><span class="d-ic" data-icon="calendar"></span><span>Agenda</span></button>
+    <button id="dock-mic" class="dock-mic" aria-label="Parler à l'assistant"><span class="d-ic" data-icon="mic"></span></button>
+    <button data-dock="memo"><span class="d-ic" data-icon="task"></span><span>Tâches</span><b id="dock-count" class="d-count" hidden></b></button>
+    <button id="dock-add"><span class="d-ic" data-icon="plus"></span><span>Ajouter</span></button>
+  </nav>
+  <div id="add-menu" class="add-menu" hidden>
+    <button data-add="task"><span class="d-ic" data-icon="task"></span>Nouvelle tâche<small>Modèles tout prêts</small></button>
+    <button data-add="rdv"><span class="d-ic" data-icon="calendar"></span>Nouveau rendez-vous<small>Date, heure, lieu</small></button>
+  </div>
+
   <!-- 🎙️ Assistant vocal -->
   <button id="mic-fab" class="mic-fab" aria-label="Parler à l'assistant">🎙️</button>
   <section id="voice" class="voice" hidden>
@@ -206,7 +220,7 @@
         <button type="button" class="chip" data-vq="Comment avancer plus vite aujourd'hui ?">🚀 Aller vite</button>
       </div>
       <form id="v-form" class="v-form">
-        <button type="button" id="v-mic" class="v-mic" aria-label="Parler">🎙️</button>
+        <button type="button" id="v-mic" class="v-mic" aria-label="Parler"><span class="d-ic" data-icon="mic"></span></button>
         <textarea id="v-in" rows="1" placeholder="Parlez ou écrivez…"></textarea>
         <button class="btn primary v-send" aria-label="Envoyer">➤</button>
       </form>
@@ -329,6 +343,7 @@
   <script src="taches.js"></script>
   <script src="voix.js"></script>
   <script src="journee.js"></script>
+  <script src="ui.js"></script>
   <script src="seed.js"></script>
   <script src="cloud.js"></script>
 </body>

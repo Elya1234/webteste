@@ -93,8 +93,8 @@
     if (t) send(t);
   }
   function micState() {
-    micBtn.classList.toggle('on', listening); fab.classList.toggle('on', listening);
-    micBtn.textContent = listening ? '⏹️' : '🎙️';
+    micBtn.classList.toggle('on', listening); fab.classList.toggle('on', listening); const dm = document.getElementById('dock-mic'); if (dm) dm.classList.toggle('on', listening);
+    micBtn.innerHTML = R.ic ? R.ic(listening ? 'stop' : 'mic') : (listening ? '⏹️' : '🎙️');
     $('#v-status').textContent = listening ? '🔴 Je vous écoute… touchez ⏹️ quand vous avez fini' : busy ? '⏳ Je réfléchis…' : '';
   }
   function showPartial(t) { const p = $('#v-partial'); p.textContent = t; p.hidden = !t; }

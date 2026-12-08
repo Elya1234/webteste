@@ -103,3 +103,12 @@ La dictée utilise la capacité « dictation » de claude.ai (Chrome, appli bure
 En haut de l'accueil : la date, 3 chiffres (rendez-vous, tâches prévues, temps de travail) et la liste horaire du jour (RDV et tâches mélangés).
 « ▶ Écouter ma journée » lit tout, la ligne en cours s'allume. Une barre « Lecture » permet de choisir la vitesse (1×, 1,2×, 1,5× — 1,2× par défaut) et d'arrêter.
 Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en bouton segmenté.
+
+## 🧭 Navigation en bas, style pro (version 19)
+
+- **Barre de navigation en bas** : Accueil, Agenda, Micro (au centre), Tâches, Ajouter.
+- « Ajouter » ouvre un petit menu : *Nouvelle tâche* ou *Nouveau rendez-vous*.
+- Icônes dessinées (SVG) à la place des emojis dans les menus et boutons.
+- L'accueil ne répète plus la journée : « Ma journée » en haut, puis la semaine.
+- Chaque onglet a un seul rôle : Agenda = rendez-vous, Tâches = tâches.
+- Cartes plus sobres (fond blanc, sans dégradés), minuteur sombre.

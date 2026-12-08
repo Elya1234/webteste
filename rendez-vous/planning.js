@@ -146,6 +146,8 @@
     const slots = !hasTimed || isPast || hasPlanned ? [] : isToday ? fillSlots(freeSlots(sel, appts)) : freeSlots(sel, appts).map(s => ({ ...s, picks: [] }));
     const nSteps = slots.reduce((n, s) => n + s.picks.length, 0);
 
+    // Aujourd'hui est déjà dans « Ma journée » en haut : pas de doublon
+    if (isToday && document.getElementById('brief')) { $('#plan-day').innerHTML = `<p class="pl-hint">Touchez un jour pour voir son programme.</p>`; return; }
     let h = `<div class="pl-head"><div><strong>${dayName(sel)}</strong><span class="muted">${[
       appts.length ? `📅 ${appts.length} rendez-vous` : '',
       nSteps ? `✅ ${nSteps} étape${nSteps > 1 ? 's' : ''}` : '',

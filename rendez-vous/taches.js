@@ -155,12 +155,12 @@
   function node(m, i, first) {
     const d = daysLeft(m), pd = planDate(m), done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
     const late = (d !== null && d < 0) || (pd && pd < new Date() && !m.startedAt);
-    const when = pd ? `🗓️ ${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : '🗓️ à planifier';
+    const when = pd ? `${R.ic('cal')}${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : `${R.ic('cal')}<em>à planifier</em>`;
     return `<li class="node${first ? ' first' : ''}${m.startedAt ? ' started' : ''}${late ? ' late' : ''}" data-topen="${m.id}">
       <span class="dot">${m.startedAt ? '🔄' : i + 1}</span>
       <span class="n-ic">${icTask(m)}</span>
       <div class="n-body"><b>${esc(m.title)}</b>
-        <small>${when} · ⏱️ ${fmtMin(left(m))}${tot ? ` · ${done}/${tot}` : ''}</small>
+        <small><span>${when}</span><span>${R.ic('clock')}${fmtMin(left(m))}</span>${tot ? `<span>${done}/${tot} étapes</span>` : ''}</small>
         ${tot ? `<i class="n-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></i>` : ''}</div>
       <span class="chev">›</span>
     </li>`;
@@ -169,14 +169,14 @@
     const list = open().sort(order);
     box.hidden = false;
     if (!list.length) {
-      box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong></div><p class="tk-guide">🎉 Plus rien à faire. Bravo !</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
+      box.innerHTML = `<div class="pt-head"><strong>Mes tâches</strong></div><p class="tk-guide">Plus rien à faire. Bravo !</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
       renderPage(); return;
     }
     const sum = list.reduce((n, m) => n + left(m), 0);
     const first = list[0], unplanned = list.filter(m => !m.planDay).length;
-    box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong><span class="pt-count">${list.length} · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">🔊</button></div>
-      <div class="tk-guide">👉 Commencez par <b>${esc(first.title)}</b> : ${why(first).t}.
-        ${unplanned ? `<button class="btn tk-org" data-torg>🗓️ Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>
+    box.innerHTML = `<div class="pt-head"><strong>Mes tâches</strong><span class="pt-count">${list.length} en cours · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">${R.ic('speaker')}</button></div>
+      <div class="tk-guide"><span class="tk-guide-k">À faire en premier</span> <b>${esc(first.title)}</b><span class="tk-guide-why">${why(first).t.charAt(0).toUpperCase() + why(first).t.slice(1)}</span>
+        ${unplanned ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>
       <ol class="path">${list.map((m, i) => node(m, i, i === 0)).join('')}</ol>
       <button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
     renderPage();
