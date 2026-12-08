@@ -264,14 +264,16 @@
       if (diff <= 0 && endOf(it) > now) badge = '<span class="badge now">En cours</span>';
       else if (diff > 0 && diff < 2 * 3600e3) badge = `<span class="badge soon">${relative(diff)}</span>`;
     }
-    const meta = [it.person && '👤 ' + esc(it.person), it.place && '📍 ' + esc(it.place)].filter(Boolean).join(' · ');
-    const rem = it.remind >= 0 && !it.done ? ` <span class="muted" title="Rappel">🔔</span>` : '';
-    return `<article class="card ${it.done ? 'done' : ''}" style="--c:${c.c}" data-id="${it.id}">
-      <div class="time"><span class="ic-rdv">${window.iconFor(it.title + ' ' + (it.place || ''), '📅')}</span>${fmtTime(s)}<small>${c.label}</small></div>
-      <div><div class="title">${esc(it.title)}${rem}</div>${meta ? `<div class="meta">${meta}</div>` : ''}
-        ${it.notes ? `<div class="notes">${esc(it.notes)}</div>` : ''}${badge}</div>
-      <button class="check" data-done="${it.id}" aria-label="Marquer comme fait">${it.done ? '✓' : ''}</button>
-    </article>`;
+    const meta = [it.person && `<span>${ic('person')}${esc(it.person)}</span>`, it.place && `<span>${ic('pin')}${esc(it.place)}</span>`, it.remind >= 0 && !it.done && `<span>${ic('bell')}rappel</span>`].filter(Boolean).join('');
+    const end = new Date(s.getTime() + (it.duration || 60) * 6e4);
+    return `<li class="arow ${it.done ? 'done' : ''}" style="--c:${c.c}" data-id="${it.id}">
+      <div class="a-time"><b>${fmtTime(s)}</b><small>${fmtTime(end)}</small></div>
+      <span class="a-bar"></span>
+      <div class="a-body"><div class="a-title"><span class="ic-rdv">${window.iconFor(it.title + ' ' + (it.place || ''), '📅')}</span>${esc(it.title)}</div>
+        <small class="a-meta"><span class="a-cat">${c.label}</span>${meta}</small>
+        ${it.notes ? `<div class="a-notes">${esc(it.notes)}</div>` : ''}${badge}</div>
+      <button class="tr-tick${it.done ? ' on' : ''}" data-done="${it.id}" aria-label="${it.done ? 'Pas encore fait' : 'Marquer comme fait'}">${ic('check')}</button>
+    </li>`;
   }
 
   function matches(it, q) {
@@ -292,19 +294,18 @@
       $('#list').innerHTML = `<div class="empty"><div class="big">🗓️</div><p>${q ? 'Aucun résultat.' : empty}</p></div>`;
       return;
     }
-    let html = '', last = '';
+    const groups = [];
     for (const it of list) {
       const k = it.start.slice(0, 10);
-      if (k !== last) {
-        const d = parseStart(k + 'T00:00');
-        const diffDays = Math.round((d - today) / 864e5);
-        const tag = diffDays === 0 ? 'aujourd\u2019hui' : diffDays === 1 ? 'demain' : diffDays === -1 ? 'hier' : '';
-        html += `<div class="day-head">${fmtDay(d)}${tag ? `<small>${tag}</small>` : ''}</div>`;
-        last = k;
-      }
-      html += card(it);
+      if (!groups.length || groups[groups.length - 1].k !== k) groups.push({ k, l: [] });
+      groups[groups.length - 1].l.push(it);
     }
-    $('#list').innerHTML = html;
+    $('#list').innerHTML = groups.map(g => {
+      const d = parseStart(g.k + 'T00:00'), diffDays = Math.round((d - today) / 864e5);
+      const tag = diffDays === 0 ? 'Aujourd\u2019hui' : diffDays === 1 ? 'Demain' : diffDays === -1 ? 'Hier' : '';
+      const day = fmtDay(d).replace(/^\w/, x => x.toUpperCase());
+      return `<h3 class="tgroup${diffDays === 0 ? ' today' : ''}">${tag ? tag + ' · ' + day.replace(/^\S+ /, '') : day}<span>${g.l.length} rendez-vous</span></h3><ul class="tlist alist">${g.l.map(card).join('')}</ul>`;
+    }).join('');
   }
 
   $('#list').addEventListener('click', e => {
@@ -522,6 +523,9 @@
     copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/>',
     done: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>',
     trash: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+    person: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    pin: '<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
     spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
   };
   const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;

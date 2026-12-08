@@ -712,3 +712,27 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .msg.thinking i:nth-child(2) { animation-delay: .2s; } .msg.thinking i:nth-child(3) { animation-delay: .4s; }
 @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 #mode-memo .memo-summary { padding: 12px 14px; }
+
+/* ===== v22 : agenda clair ===== */
+.search { padding-left: 40px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m16 16 4.5 4.5'/%3E%3C/svg%3E") no-repeat 13px 50% / 18px; }
+.tgroup.today { color: var(--primary); }
+.alist .arow { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; cursor: pointer; }
+.alist .arow + .arow { border-top: 1px solid var(--border); }
+.alist .arow:active { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.a-time { flex: none; width: 50px; display: flex; flex-direction: column; align-items: flex-start; }
+.a-time b { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.a-time small { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.a-bar { flex: none; align-self: stretch; width: 4px; border-radius: 4px; background: var(--c, var(--primary)); }
+.a-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.a-title { font-weight: 700; font-size: .98rem; line-height: 1.25; display: flex; gap: 6px; align-items: baseline; }
+.a-title .ic-rdv { font-size: 1rem; }
+.a-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: .78rem; }
+.a-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.a-meta .i { width: 13px; height: 13px; }
+.a-cat { color: var(--c); font-weight: 700; }
+.a-notes { font-size: .82rem; color: var(--muted); }
+.a-body .badge { align-self: flex-start; margin-top: 2px; }
+.tr-tick.on { background: var(--ok, #16a34a); border-color: transparent; color: #fff; }
+.arow.done { opacity: .6; }
+.arow.done .a-title { text-decoration: line-through; }
+#mode-rdv .summary { border-left-width: 4px; }

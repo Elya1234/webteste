@@ -128,3 +128,10 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Difficulté écrite en mots (facile, moyen, difficile) au lieu de pastilles de couleur.
 - Gros bouton vert « C'est fait » ; petite animation pendant que Claude réfléchit.
 - Onglet Tâches : plus de long texte d'aide en haut.
+
+## 🗓️ Agenda clair (version 22)
+
+- Rendez-vous rangés par jour dans une liste nette (comme les tâches) : heure de début et de fin, barre de couleur de la catégorie, titre.
+- Personne, lieu et rappel affichés avec de petites icônes.
+- Rond ✓ à droite pour marquer comme fait ; toucher la ligne ouvre le rendez-vous.
+- Recherche avec une vraie loupe ; mode sombre vérifié.
