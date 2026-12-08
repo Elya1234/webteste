@@ -13,3 +13,7 @@ RewriteEngine On
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
 </IfModule>
+# Les réglages de l'assistant (clé API, code, compteurs) ne sont jamais servis
+<FilesMatch "^\.ia-">
+  Require all denied
+</FilesMatch>

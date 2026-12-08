@@ -1,5 +1,5 @@
 // Mes Rendez-vous — fonctionne même sans internet, et ouvre l'appli quand on touche un rappel.
-const CACHE = 'rdv-v5';
+const CACHE = 'rdv-v6';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'memos.js', 'cloud.js', 'icons.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
 });
 // Réseau d'abord (pour avoir les mises à jour), sinon la copie gardée en mémoire.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || e.request.url.includes('ia.php')) return;
   e.respondWith(
     fetch(e.request).then(r => {
       const copy = r.clone();

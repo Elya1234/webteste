@@ -247,11 +247,58 @@
     a.textContent = formAdvice ? '💡 ' + formAdvice : '';
   }
   let sample = null;
+  let server = false; // version Hostinger : ia.php
+  const IA_CODE = 'rdv.ia.code';
   if (window.claude && typeof window.claude.use === 'function') {
     window.claude.use('sample').then(fn => { sample = fn; $('#ai-box').hidden = !fn; }).catch(() => {});
+  } else if (location.protocol.startsWith('http')) {
+    fetch('ia.php?action=status', { cache: 'no-store' }).then(r => r.json()).then(j => {
+      if (!j || !j.ok || !j.ready) return;
+      server = true;
+      $('#ai-box').hidden = false;
+      $('#ia-foot').hidden = false;
+    }).catch(() => {});
   }
+
+  // ---------- Réglage de l'assistant (code + clé, une seule fois) ----------
+  const iaDlg = $('#ia-dlg'), iaForm = $('#ia-form');
+  let iaAfter = null;
+  async function iaPost(action, body) {
+    const r = await fetch('ia.php?action=' + action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let j = null; try { j = await r.json(); } catch (_) {}
+    if (!j || !j.ok) throw { code: (j && j.error) || 'network' };
+    return j;
+  }
+  function openIaSettings(after) {
+    iaAfter = after || null;
+    iaForm.reset();
+    iaForm.elements.code.value = localStorage.getItem(IA_CODE) || '';
+    iaDlg.showModal();
+  }
+  $('#btn-ia').addEventListener('click', () => openIaSettings());
+  $('#ia-cancel').addEventListener('click', () => iaDlg.close());
+  iaForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const code = iaForm.elements.code.value.trim(), key = iaForm.elements.key.value.trim();
+    const btn = iaForm.querySelector('[type=submit]');
+    btn.disabled = true;
+    try {
+      const j = await iaPost('setup', { code, key });
+      localStorage.setItem(IA_CODE, code);
+      iaForm.elements.key.value = '';
+      if (!j.configured) { toast('Code bon 👍 — ajoutez maintenant la clé API'); iaForm.elements.key.focus(); return; }
+      iaDlg.close();
+      toast('✨ Assistant prêt');
+      const f = iaAfter; iaAfter = null; if (f) f();
+    } catch (err) {
+      const c = err.code;
+      toast(c === 'bad_code' ? '🔑 Code d\u2019accès incorrect' : c === 'bad_key' ? 'Cette clé API n\u2019est pas acceptée' : c === 'too_many_tries' ? 'Trop d\u2019essais, réessayez dans une heure' : 'Le serveur n\u2019a pas répondu, réessayez');
+    } finally { btn.disabled = false; }
+  });
+
   $('#memo-ai').addEventListener('click', async () => {
-    if (!sample) return;
+    if (!sample && !server) return;
+    if (server && !localStorage.getItem(IA_CODE)) return openIaSettings(() => $('#memo-ai').click());
     const f = form.elements;
     const title = f.title.value.trim();
     if (!title) { f.title.focus(); return toast('Écrivez d\u2019abord la tâche'); }
@@ -276,7 +323,19 @@ Réponds uniquement avec ce JSON :
 "icone" = UN seul emoji qui représente la chose concrète (l'objet, le lieu ou l'action : 📞 appeler, 💶 payer, 🚗 voiture, 🏦 banque, 📄 papiers…) pour comprendre sans lire.
 "min" = minutes estimées (nombre), "niveau" = 1 facile, 2 moyen, 3 difficile.`;
     try {
-      const res = await sample.json(prompt);
+      let res;
+      if (sample) res = await sample.json(prompt);
+      else {
+        const txt = r => r.querySelector('input[type=text]').value.trim();
+        try {
+          res = (await iaPost('split', { code: localStorage.getItem(IA_CODE), title, notes: f.notes.value.trim(), deadline: f.deadline.value, today: dayKey(new Date()), existing, done: done.map(txt).filter(Boolean) })).result;
+        } catch (err) {
+          if (err.code === 'bad_code' || err.code === 'no_key') { localStorage.removeItem(IA_CODE); openIaSettings(() => $('#memo-ai').click()); throw { code: 'cancelled' }; }
+          if (err.code === 'no_credit') { toast('Plus de crédit sur le compte Anthropic (console.anthropic.com)'); throw { code: 'cancelled' }; }
+          if (err.code === 'too_many_tries') { toast('Trop d\u2019essais, réessayez dans une heure'); throw { code: 'cancelled' }; }
+          throw err;
+        }
+      }
       const list = Array.isArray(res?.etapes) ? res.etapes : [];
       const steps = list.map(x => ({ t: String(x?.t || '').trim().slice(0, 140), min: Math.max(0, Math.min(600, Math.round(+x?.min || 0))), lvl: [1, 2, 3].includes(+x?.niveau) ? +x.niveau : 0, ic: window.cleanIcon(x?.icone) })).filter(x => x.t);
       if (!steps.length) throw { code: 'empty' };

@@ -204,9 +204,9 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .btn.small { padding: 8px 12px; font-size: .9rem; align-self: flex-start; }
 #memo-form label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
 #memo-form label.inline input { width: auto; }
-#memo-form { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-#memo-form h2 { margin: 0 0 4px; }
-#memo-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); flex: 1; }
+#memo-form, #ia-form { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+#memo-form h2, #ia-form h2 { margin: 0 0 4px; }
+#memo-form label, #ia-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); flex: 1; }
 .alarm-list { text-align: left; list-style: none; padding: 0; margin: 8px 0; }
 .alarm-list li { padding: 6px 0; border-top: 1px solid var(--border); display: flex; gap: 10px; cursor: pointer; }
 .alarm-list li.ok span:not(.box) { text-decoration: line-through; color: var(--muted); }
@@ -287,3 +287,4 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 @media (prefers-reduced-motion: reduce) {
   .dash-item, .dash-item.arriving, .steps-view li.next, .pop, .alarm-icon { animation: none !important; transition: none !important; }
 }
+#ia-form p { margin: 0; }

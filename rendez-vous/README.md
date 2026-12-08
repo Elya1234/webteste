@@ -41,3 +41,15 @@ le rappel est alors aussi géré par l'agenda du téléphone.
 1. Ouvrir la page dans le navigateur (Chrome sur Android, Safari sur iPhone).
 2. Android : menu ⋮ › « Ajouter à l'écran d'accueil ». iPhone : bouton Partager › « Sur l'écran d'accueil ».
 3. Toucher « Activer les rappels » et accepter les notifications.
+
+## Assistant IA sur Hostinger
+
+Sur Hostinger, le découpage en étapes passe par `ia.php`, qui appelle Claude (API Anthropic).
+
+- **Réglage (une fois par appareil)** : touchez ✨ « Découper en petites étapes » ou « ⚙️ Assistant IA » en bas de la page.
+  Entrez le code d'accès et, la première fois seulement, votre clé API (créée sur console.anthropic.com ; c'est payant, à l'usage).
+- La clé est enregistrée **sur le serveur** dans `.ia-config.php`, jamais dans le téléphone ni dans ce dépôt.
+  Ce fichier (avec le code d'accès) n'est pas dans le ZIP : il est créé sur le serveur.
+- `.htaccess` interdit la lecture des fichiers `.ia-*`. Limites : 40 découpages par jour, 15 par heure et par appareil,
+  8 mauvais codes par heure.
+- Pour changer de code : modifiez `"code"` dans `.ia-config.php` avec le gestionnaire de fichiers Hostinger.
