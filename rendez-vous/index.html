@@ -91,7 +91,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 15 — Arrêter, Modifier/Effacer, Claude</small>
+    <br><small class="muted">Version 16 — Chemin des tâches, page détaillée, minuteur</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -186,6 +186,26 @@
       <div class="row end">
         <button type="button" id="ia-cancel" class="btn">Annuler</button>
         <button type="submit" class="btn primary grow">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- La page d'une tâche -->
+  <section id="task-page" class="task-page" hidden></section>
+
+  <!-- Ajouter une tâche : modèles tout prêts -->
+  <dialog id="tpl-dlg">
+    <form id="tpl-form" method="dialog">
+      <h2>＋ Ajouter une tâche</h2>
+      <p class="muted">Touchez un modèle : les étapes sont déjà prêtes.</p>
+      <div id="tpl-grid" class="tpl-grid"></div>
+      <label>Ou écrivez votre tâche
+        <input name="t" placeholder="Ex : Appeler le comptable" autocomplete="off">
+      </label>
+      <p id="tpl-prev" class="muted small-txt"></p>
+      <div class="row end">
+        <button type="submit" value="cancel" class="btn" formnovalidate>Annuler</button>
+        <button type="submit" class="btn primary grow">Ajouter</button>
       </div>
     </form>
   </dialog>

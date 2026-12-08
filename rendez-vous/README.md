@@ -82,3 +82,11 @@ Sur l'accueil, toutes les tâches sont affichées en entier, sans rien à ouvrir
 - **Commencée le…** : la date s'enregistre au bouton « ▶️ Commencer » ou à la première étape cochée.
 - **Quand ?** : choisissez un jour et une heure, ou touchez « 🗓️ Organiser ma semaine » pour tout ranger (10h et 15h, en évitant les rendez-vous). Un rappel « ⏰ C'est le moment » sonne à l'heure prévue, et la tâche apparaît dans le planning du jour.
 - **Appli** : un bouton ouvre la bonne appli (AliExpress, Doctolib, MDPH en ligne, CAF, Ameli…). « ✎ autre appli » permet de choisir, ou de coller un autre lien ; le choix est retenu pour les tâches du même genre.
+
+## 🧭 Chemin des tâches et page détaillée (version 16)
+
+- L'accueil montre toutes les tâches en **chemin** numéroté (1 → 2 → 3…), dans l'ordre conseillé. Touchez une tâche pour ouvrir sa **page** : quand, temps, minuteur étape par étape, étapes, appli, conseils pour aller plus vite, et « 💬 Demander à Claude » (version claude.ai) qui connaît toutes vos tâches.
+- **Minuteur** : le temps réel est comparé au temps prévu ; après quelques étapes, les estimations s'ajustent à votre rythme.
+- **＋ Ajouter une tâche** : des modèles tout prêts (rendez-vous médecin, commande, devis, dossier, facture…) ou un titre libre avec des étapes proposées.
+- **✅ C'est fait** termine la tâche ; **✕** sur une ligne du planning l'enlève de l'agenda sans l'effacer.
+- « Organiser ma semaine » ne place rien le samedi ni le dimanche.

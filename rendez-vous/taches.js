@@ -92,7 +92,7 @@
 
   // ---------- Temps ----------
   const DEF_MIN = { 0: 20, 1: 10, 2: 30, 3: 60 };
-  const stepMin = s => s.min || DEF_MIN[s.lvl || 0];
+  const stepMin = s => adj(s.min || DEF_MIN[s.lvl || 0]);
   const fmtMin = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''}`;
   const left = m => m.steps.filter(s => !s.ok).reduce((n, s) => n + stepMin(s), 0) || (m.steps.length ? 0 : 30);
   const total = m => m.steps.reduce((n, s) => n + stepMin(s), 0) || 30;
@@ -134,51 +134,204 @@
     return left(a) - left(b) || (b.created || 0) - (a.created || 0);
   }
 
-  // ---------- Affichage ----------
-  function card(m, first) {
-    const app = forTask(appOf(m), m), d = daysLeft(m), pd = planDate(m), now = new Date();
-    const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
-    const flag = d === null ? '' : d < 0 ? `<span class="pt-flag late">⚠️ En retard</span>` : d === 0 ? `<span class="pt-flag late">⚠️ Aujourd’hui</span>` : d === 1 ? `<span class="pt-flag soon">Limite demain</span>` : d <= 7 ? `<span class="pt-flag">J-${d}</span>` : '';
-    const status = m.startedAt ? `<span class="tk-st on">🔄 Commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st">⏸️ Pas commencée</span>`;
-    const when = pd ? `<button class="tk-when${pd < now ? ' late' : ''}" data-twhen="${m.id}">🗓️ ${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')} <u>changer</u></button>`
-      : `<button class="tk-when none" data-twhen="${m.id}">🗓️ Quand ? <u>choisir</u></button>`;
-    const steps = m.steps.map((s, i) => {
-      const sa = !s.ok && forTask(stepApp(s, m), m, s);
-      return `<li class="${s.ok ? 'ok' : ''}"><button class="tk-box" data-ttick="${m.id}" data-i="${i}" aria-label="${s.ok ? 'Pas encore fait' : 'Fait'}">${s.ok ? '✓' : ''}</button>
-        <span class="ic-s">${icStep(s)}</span><span class="tk-st-t">${esc(s.t)}<small>${s.lvl ? LVL[s.lvl] + ' ' : ''}${fmtMin(stepMin(s))}</small></span>${sa ? appBtn(sa, true) : ''}</li>`;
-    }).join('');
-    return `<article class="tk-card${first ? ' first' : ''}${d !== null && d <= 0 ? ' urgent' : ''}" data-tid="${m.id}">
-      ${first ? `<div class="tk-reco">👉 Par ici pour commencer</div>` : ''}
-      <div class="tk-top"><div class="pt-ic">${icTask(m)}</div>
-        <div class="tk-h"><div class="pt-title">${esc(m.title)} ${flag}</div>${status}</div>
-        ${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}" aria-label="Arrêter">✕ Arrêter</button>` : ''}</div>
-      ${m.notes ? `<p class="tk-notes">${esc(m.notes)}</p>` : ''}
-      <div class="tk-meta">${when}<span class="tk-time">⏱️ ${m.startedAt && done ? `reste ≈ ${fmtMin(left(m))} <small>sur ${fmtMin(total(m))}</small>` : `≈ ${fmtMin(total(m))}`}</span></div>
-      ${tot ? `<div class="pt-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>` : ''}
-      ${tot ? `<ol class="tk-steps">${steps}</ol>` : `<p class="muted tk-nosteps">Pas encore d’étapes — <button class="linkish" data-tedit="${m.id}">les ajouter</button></p>`}
-      ${m.advice ? `<p class="tk-adv">💡 ${esc(m.advice)}</p>` : ''}
-      <div class="tk-act">
-        ${m.startedAt ? '' : `<button class="btn primary tk-go" data-tgo="${m.id}">▶️ Commencer</button>`}
-        ${app ? appBtn(app) : ''}
-        <button class="tk-app" data-tapp="${m.id}">${app ? '✎ autre appli' : '🔗 Lien vers une appli'}</button>
-      </div>
-      <div class="tk-fix"><button data-tedit="${m.id}">✏️ Modifier</button><button data-tdel="${m.id}">🗑️ Effacer</button></div>
-    </article>`;
+  // ---------- Votre rythme : les temps s'ajustent à vous ----------
+  // Quand vous utilisez le minuteur, on compare le temps réel au temps prévu.
+  const SKEY = 'rdv.speed.v1';
+  let speeds = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || []; } catch { return []; } })();
+  function factor() {
+    if (speeds.length < 3) return 1;
+    const s = [...speeds].sort((a, b) => a - b), f = s[Math.floor(s.length / 2)];
+    return Math.min(2, Math.max(0.5, f));
   }
+  function learnSpeed(real, est) {
+    if (!est || real < 1) return;
+    speeds.push(Math.min(3, Math.max(0.3, real / est))); speeds = speeds.slice(-20);
+    try { localStorage.setItem(SKEY, JSON.stringify(speeds)); } catch {}
+  }
+  const adj = n => Math.max(1, Math.round(n * factor()));
 
+  // ---------- Accueil : le chemin des tâches ----------
+  function node(m, i, first) {
+    const d = daysLeft(m), pd = planDate(m), done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
+    const late = (d !== null && d < 0) || (pd && pd < new Date() && !m.startedAt);
+    const when = pd ? `🗓️ ${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : '🗓️ à planifier';
+    return `<li class="node${first ? ' first' : ''}${m.startedAt ? ' started' : ''}${late ? ' late' : ''}" data-topen="${m.id}">
+      <span class="dot">${m.startedAt ? '🔄' : i + 1}</span>
+      <span class="n-ic">${icTask(m)}</span>
+      <div class="n-body"><b>${esc(m.title)}</b>
+        <small>${when} · ⏱️ ${fmtMin(left(m))}${tot ? ` · ${done}/${tot}` : ''}</small>
+        ${tot ? `<i class="n-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></i>` : ''}</div>
+      <span class="chev">›</span>
+    </li>`;
+  }
   function render() {
     const list = open().sort(order);
-    box.hidden = !list.length;
-    if (!list.length) { box.innerHTML = ''; return; }
+    box.hidden = false;
+    if (!list.length) {
+      box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong></div><p class="tk-guide">🎉 Plus rien à faire. Bravo !</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
+      renderPage(); return;
+    }
     const sum = list.reduce((n, m) => n + left(m), 0);
     const first = list[0], unplanned = list.filter(m => !m.planDay).length;
-    box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong><span class="pt-count">${list.length} tâche${list.length > 1 ? 's' : ''} · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">🔊</button></div>
+    box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong><span class="pt-count">${list.length} · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">🔊</button></div>
       <div class="tk-guide">👉 Commencez par <b>${esc(first.title)}</b> : ${why(first).t}.
-        ${unplanned ? `<button class="btn tk-org" data-torg>🗓️ Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>` +
-      list.map((m, i) => card(m, i === 0)).join('') +
-      `<button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
+        ${unplanned ? `<button class="btn tk-org" data-torg>🗓️ Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>
+      <ol class="path">${list.map((m, i) => node(m, i, i === 0)).join('')}</ol>
+      <button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
+    renderPage();
   }
   R.renderTaches = render;
+
+  // ---------- La page d'une tâche ----------
+  const page = $('#task-page');
+  let pageId = null;
+  function openTask(id) {
+    if (!(R.getMemos() || []).some(m => m.id === id)) return;
+    pageId = id; page.hidden = false; document.body.classList.add('page-open');
+    renderPage(); page.scrollTop = 0;
+    try { history.pushState({ task: id }, ''); } catch {}
+  }
+  function closeTask(fromHistory) {
+    if (page.hidden) return;
+    page.hidden = true; pageId = null; document.body.classList.remove('page-open');
+    if (!fromHistory) try { history.back(); } catch {}
+  }
+  window.addEventListener('popstate', () => closeTask(true));
+  R.openTask = openTask;
+
+  // Conseils pour aller plus vite
+  const TIPS = [
+    [/appel|telephon|numero|rendez-vous|rdv/, '📞 Notez en 3 mots ce que vous voulez dire avant d’appeler. Appelez le matin : moins d’attente.'],
+    [/commande|commander|ali ?ex/, '📝 Faites la liste complète avant d’ouvrir le site : la commande va deux fois plus vite.'],
+    [/dossier|papier|mdph|caf|formulaire|impot/, '📂 Mettez tous les papiers dans une seule pochette avant de remplir.'],
+    [/devis|prix/, '🧮 Repartez d’un ancien devis, ou demandez à Claude de le rédiger en bas de cette page.'],
+    [/vitrine|etiquette|affiche|promo/, '🖨️ Préparez et imprimez tout en une seule fois, puis installez.'],
+    [/mot(s)? de passe/, '🔐 Le gestionnaire de mots de passe du téléphone crée et retient les mots de passe pour vous.'],
+    [/\bsite\b/, '💻 Une page à la fois. Mettez en ligne même si ce n’est pas parfait, vous corrigerez après.'],
+    [/pompe|chauffage|installateur|renov/, '📞 Demandez tous les devis le même jour : c’est plus facile de comparer.'],
+  ];
+  function fastTips(m) {
+    const t = norm(m.title + ' ' + (m.notes || '') + ' ' + m.steps.map(s => s.t).join(' '));
+    const out = [];
+    if (m.advice) out.push('💡 ' + m.advice);
+    for (const [re, tip] of TIPS) if (re.test(t)) out.push(tip);
+    const rest = m.steps.filter(s => !s.ok);
+    const long = rest.find(s => stepMin(s) >= 60);
+    if (long) out.push(`✂️ « ${long.t} » est longue : faites-la en deux fois.`);
+    out.push('⏱️ Lancez le minuteur et faites une seule étape à la fois, téléphone en silencieux.');
+    const f = factor();
+    if (f !== 1) out.push(`📈 Vous allez en général ${f < 1 ? 'plus vite' : 'moins vite'} que prévu : les temps sont ajustés pour vous.`);
+    return out.slice(0, 5);
+  }
+
+  // Minuteur (une étape à la fois)
+  const TKEY = 'rdv.timer.v1';
+  let timer = (() => { try { return JSON.parse(localStorage.getItem(TKEY)); } catch { return null; } })();
+  let warned = false;
+  const saveTimer = () => { try { localStorage.setItem(TKEY, JSON.stringify(timer)); } catch {} };
+  const elapsed = () => timer ? (timer.acc || 0) + (timer.run ? Date.now() - timer.run : 0) : 0;
+  const mmss = ms => { const s = Math.floor(Math.abs(ms) / 1000); return (ms < 0 ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function startTimer(m, i) {
+    timer = { id: m.id, i, est: stepMin(m.steps[i]), base: m.steps[i].min || DEF_MIN[m.steps[i].lvl || 0], acc: 0, run: Date.now() }; warned = false; saveTimer();
+    if (!m.startedAt) { m.startedAt = Date.now(); R.saveMemos(); } else renderPage();
+  }
+  function timerHtml(m) {
+    const i = timer && timer.id === m.id ? timer.i : m.steps.findIndex(s => !s.ok);
+    if (i < 0) return '';
+    const s = m.steps[i], on = timer && timer.id === m.id && timer.i === i;
+    const rest = on ? timer.est * 6e4 - elapsed() : stepMin(s) * 6e4;
+    return `<div class="tp-timer${on && rest < 0 ? ' over' : ''}">
+      <div class="tp-now">Étape ${i + 1}/${m.steps.length}</div>
+      <div class="tp-step">${icStep(s)} ${esc(s.t)}</div>
+      <div class="tp-clock" id="tp-clock">${mmss(rest)}</div>
+      <div class="tp-tbtn">${on
+        ? `<button class="btn" data-tpause>${timer.run ? '⏸️ Pause' : '▶️ Reprendre'}</button><button class="btn primary" data-tdone="${i}">✓ Étape faite</button>`
+        : `<button class="btn primary" data-tstart="${i}">▶️ ${m.startedAt ? 'Lancer le minuteur' : 'Commencer'}</button>`}</div>
+    </div>`;
+  }
+  setInterval(() => {
+    if (!timer || !timer.run) return;
+    const rest = timer.est * 6e4 - elapsed();
+    const c = document.getElementById('tp-clock');
+    if (c && pageId === timer.id) { c.textContent = mmss(rest); c.parentElement.classList.toggle('over', rest < 0); }
+    if (rest < 0 && !warned) { warned = true; toast('⏰ Le temps prévu est passé — pas grave, finissez tranquillement'); R.speak && R.speak('Le temps prévu est passé.'); }
+  }, 1000);
+
+  // Demander à Claude, qui connaît toutes vos tâches
+  let sample = null, asking = false;
+  if (window.claude && typeof window.claude.use === 'function') window.claude.use('sample').then(fn => { sample = fn; renderPage(); }).catch(() => {});
+  const AKEY2 = 'rdv.ask.v1';
+  let chats = (() => { try { return JSON.parse(localStorage.getItem(AKEY2)) || {}; } catch { return {}; } })();
+  const saveChats = () => { try { localStorage.setItem(AKEY2, JSON.stringify(chats)); } catch {} };
+  function context(m) {
+    const now = new Date();
+    const all = open().sort(order).map(x => `- ${x.title}${x.id === m.id ? ' (CELLE-CI)' : ''}${x.planDay ? ` — prévue ${x.planDay} ${x.planTime || ''}` : ''}${x.startedAt ? ' — commencée' : ''} : reste ${x.steps.filter(s => !s.ok).map(s => s.t).join(' ; ') || 'rien'}`);
+    const rdv = (R.getItems ? R.getItems() : []).filter(it => it.start && !it.done && new Date(it.start.slice(0, 10)) >= startOfDay(now)).slice(0, 10).map(it => `- ${it.start.replace('T', ' ')} : ${it.title}`);
+    return `Nous sommes le ${now.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.
+La personne ne travaille pas le samedi. Elle veut des réponses simples, courtes, concrètes, en français, sans jargon.
+Toutes ses tâches :
+${all.join('\n')}
+Ses rendez-vous :
+${rdv.join('\n') || 'aucun'}
+La tâche dont on parle : « ${m.title} »${m.notes ? ' (' + m.notes + ')' : ''}.
+Étapes : ${m.steps.map((s, i) => `${i + 1}. ${s.t}${s.ok ? ' (fait)' : ''}`).join(' ; ') || 'aucune'}`;
+  }
+  async function ask(m, q) {
+    if (!sample || asking || !q.trim()) return;
+    const c = chats[m.id] = (chats[m.id] || []).slice(-6);
+    c.push({ who: 'moi', t: q.trim() }); asking = true; renderPage();
+    const hist = c.slice(0, -1).map(x => (x.who === 'moi' ? 'Personne : ' : 'Toi : ') + x.t).join('\n');
+    const prompt = `${context(m)}
+
+${hist ? 'Conversation jusqu’ici :\n' + hist + '\n\n' : ''}Sa question : ${q.trim()}
+
+Réponds directement et fais le travail quand c'est possible (écris le message, la liste, le texte, le devis…). Phrases courtes, listes avec des tirets si utile, emojis avec modération.
+Réponds en JSON : {"reponse": "ta réponse"}`;
+    try {
+      const res = await sample.json(prompt);
+      c.push({ who: 'claude', t: String(res?.reponse || '').trim() || 'Je n’ai pas su répondre, reformulez ?' });
+    } catch (e) {
+      c.push({ who: 'claude', t: e && e.code === 'rate_limited' ? 'Claude est très demandé, réessayez dans un moment.' : 'Claude n’a pas pu répondre, réessayez.' });
+    } finally { asking = false; saveChats(); renderPage(); const last = page.querySelector('.tp-chat .msg:last-child'); if (last) last.scrollIntoView({ block: 'nearest' }); }
+  }
+  const QUICK = ['Comment je commence ?', 'Fais-le à ma place si tu peux', 'Écris-moi le message ou l’e-mail', 'Comment aller plus vite ?'];
+
+  function renderPage() {
+    if (!page || page.hidden || !pageId) return;
+    const m = (R.getMemos() || []).find(x => x.id === pageId);
+    if (!m || m.done) return closeTask();
+    const app = forTask(appOf(m), m), d = daysLeft(m), pd = planDate(m), now = new Date();
+    const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
+    const keep = page.querySelector('#tp-q'); const draft = keep ? keep.value : '';
+    const chat = chats[m.id] || [];
+    page.innerHTML = `<header class="tp-bar"><button class="tp-back" data-tback>‹ Retour</button>${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}">✕ Arrêter</button>` : ''}</header>
+      <div class="tp-in">
+      <div class="tp-head"><div class="tp-ic">${icTask(m)}</div><div><h2>${esc(m.title)}</h2>
+        ${m.startedAt ? `<span class="tk-st on">🔄 Commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st">⏸️ Pas commencée</span>`}
+        ${d !== null ? `<span class="tk-st"> · ${d < 0 ? '⚠️ en retard' : d === 0 ? '⚠️ limite aujourd’hui' : 'limite ' + dayLabel(m.deadline).toLowerCase()}</span>` : ''}</div></div>
+      ${m.notes ? `<p class="tk-notes">${esc(m.notes)}</p>` : ''}
+      <div class="tp-facts">
+        <button class="tk-when${pd ? (pd < now ? ' late' : '') : ' none'}" data-twhen="${m.id}">🗓️ ${pd ? `${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')}` : 'Quand ?'} <u>${pd ? 'changer' : 'choisir'}</u></button>
+        <span class="tk-time">⏱️ ${done ? `reste ≈ ${fmtMin(left(m))} sur ${fmtMin(total(m))}` : `≈ ${fmtMin(total(m))}`}${factor() !== 1 ? ' <small>(pour vous)</small>' : ''}</span>
+      </div>
+      ${tot ? `<div class="pt-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>` : ''}
+      ${timerHtml(m)}
+      <h3>✅ Les étapes</h3>
+      ${tot ? `<ol class="tk-steps">${m.steps.map((s, i) => { const sa = !s.ok && forTask(stepApp(s, m), m, s); return `<li class="${s.ok ? 'ok' : ''}"><button class="tk-box" data-ttick="${m.id}" data-i="${i}" aria-label="${s.ok ? 'Pas encore fait' : 'Fait'}">${s.ok ? '✓' : ''}</button><span class="ic-s">${icStep(s)}</span><span class="tk-st-t">${esc(s.t)}<small>${s.lvl ? LVL[s.lvl] + ' ' : ''}${fmtMin(stepMin(s))}</small></span>${sa ? appBtn(sa, true) : ''}</li>`; }).join('')}</ol>`
+        : `<p class="muted">Pas encore d’étapes — <button class="linkish" data-tedit="${m.id}">les ajouter</button></p>`}
+      <div class="tk-act">${app ? appBtn(app) : ''}<button class="tk-app" data-tapp="${m.id}">${app ? '✎ autre appli' : '🔗 Lien vers une appli'}</button></div>
+      <h3>🚀 Pour aller plus vite</h3>
+      <ul class="tp-tips">${fastTips(m).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <h3>💬 Demander à Claude</h3>
+      ${sample ? `<p class="muted small-txt">Claude connaît toutes vos tâches et votre planning. Posez votre question, il fait le travail.</p>
+        <div class="tp-chat">${chat.map(x => `<div class="msg ${x.who}">${esc(x.t)}${x.who === 'claude' ? `<div class="msg-act"><button data-tsay>🔊</button><button data-tcopy>📋 Copier</button></div>` : ''}</div>`).join('')}${asking ? '<div class="msg claude">⏳ Claude réfléchit…</div>' : ''}</div>
+        <div class="tp-quick">${QUICK.map(q => `<button class="chip" data-tq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+        <form class="tp-ask" data-taskf><textarea id="tp-q" rows="2" placeholder="Votre question… (ou dictez avec le micro du clavier)">${esc(draft)}</textarea><button class="btn primary" ${asking ? 'disabled' : ''}>Envoyer</button></form>`
+        : `<p>${appBtn({ n: 'Ouvrir Claude avec cette tâche', ic: '✳️', c: '#d97757', u: claudeUrl(m) })}</p>`}
+      <div class="tk-fix"><button data-tedit="${m.id}">✏️ Modifier</button><button data-tfin="${m.id}">✅ C’est fait</button></div>
+      <p class="tp-del"><button class="linkish" data-tdel="${m.id}">Effacer cette tâche</button></p>
+      </div>`;
+  }
 
   // ---------- Organiser ma semaine ----------
   const SLOTS = ['10:00', '15:00'];
@@ -198,6 +351,8 @@
     const now = new Date();
     let day = startOfDay(now), n = 0, guard = 0;
     while (todo.length && guard++ < 60) {
+      // pas de travail le samedi ni le dimanche
+      if (day.getDay() === 6 || day.getDay() === 0) { day = addDays(day, 1); continue; }
       for (const t of SLOTS) {
         if (!todo.length) break;
         const [h, mi] = t.split(':').map(Number);
@@ -208,7 +363,7 @@
       day = addDays(day, 1);
     }
     R.saveMemos();
-    toast(`🗓️ ${n} tâche${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} dans la semaine — touchez la date pour changer`);
+    toast(`🗓️ ${n} tâche${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} du lundi au vendredi — touchez la date pour changer`);
     R.speak && R.speak(`J'ai rangé ${n} tâches dans votre semaine. Vous aurez un rappel à chaque fois.`);
   }
 
@@ -272,44 +427,111 @@
     choose({ n: aform.n.value.trim() || new URL(u).hostname.replace(/^www\./, ''), u, ic: '🔗' });
   });
 
-  // ---------- Clics ----------
-  box.addEventListener('click', e => {
+  // ---------- Ajouter une tâche : des modèles tout prêts ----------
+  const TPL = [
+    { ic: '🩺', t: 'Prendre rendez-vous chez le médecin', re: /medecin|docteur|dentiste|kine|ophtalmo|rendez-vous|rdv/, s: [['Chercher le médecin sur Doctolib', '🔎', 1, 5], ['Choisir un créneau', '📅', 1, 5], ['Préparer carte Vitale et ordonnances', '💳', 1, 5]] },
+    { ic: '📞', t: 'Appeler quelqu’un', re: /appel|telephon/, s: [['Noter ce que je veux dire', '📝', 1, 5], ['Appeler', '📞', 1, 10], ['Noter la réponse', '✍️', 1, 2]] },
+    { ic: '📦', t: 'Commande fournisseur', re: /commande|commander|fournisseur|stock/, s: [['Vérifier ce qui manque en stock', '📋', 1, 10], ['Faire la liste des produits', '📝', 1, 15], ['Passer la commande', '🛒', 2, 20], ['Noter la date de livraison', '📅', 1, 5]] },
+    { ic: '🧾', t: 'Faire un devis', re: /devis/, s: [['Noter ce que le client demande', '📝', 1, 10], ['Calculer les prix', '🧮', 2, 20], ['Écrire le devis', '✍️', 2, 20], ['Envoyer le devis', '📤', 1, 5]] },
+    { ic: '🏛️', t: 'Dossier administratif', re: /dossier|papier|formulaire|mdph|administ/, s: [['Lister les papiers demandés', '📋', 1, 10], ['Rassembler les papiers', '📄', 2, 30], ['Remplir le formulaire', '✍️', 2, 40], ['Faire des copies', '🖨️', 1, 15], ['Envoyer et garder la preuve', '📮', 1, 15]] },
+    { ic: '👨‍👩‍👧', t: 'Démarche CAF / impôts / Ameli', re: /caf|impot|ameli|secu|declar/, s: [['Se connecter au site', '🔑', 1, 5], ['Lire ce qui est demandé', '👀', 1, 10], ['Remplir', '✍️', 2, 20], ['Envoyer et garder la preuve', '📮', 1, 5]] },
+    { ic: '💶', t: 'Payer une facture', re: /facture|payer|paiement/, s: [['Retrouver la facture', '🔎', 1, 5], ['Vérifier le montant', '👀', 1, 5], ['Payer', '💳', 1, 5], ['Ranger le justificatif', '🗂️', 1, 2]] },
+    { ic: '✉️', t: 'Répondre à un courrier ou un e-mail', re: /courrier|mail|lettre|repondre/, s: [['Lire et noter ce qu’on me demande', '👀', 1, 5], ['Préparer la réponse (Claude peut l’écrire)', '✍️', 2, 15], ['Envoyer', '📤', 1, 5]] },
+    { ic: '🪟', t: 'Vitrine / promotion', re: /vitrine|promo|etiquette|affiche/, s: [['Choisir les produits', '🏷️', 1, 15], ['Préparer les étiquettes', '🏷️', 1, 30], ['Imprimer les affiches', '🖨️', 1, 15], ['Installer', '🪟', 2, 60]] },
+    { ic: '🛒', t: 'Faire les courses', re: /course|supermarche|acheter/, s: [['Faire la liste', '📝', 1, 10], ['Faire les courses', '🛒', 1, 45], ['Ranger', '🧺', 1, 15]] },
+    { ic: '🧹', t: 'Ranger / nettoyer', re: /ranger|nettoy|menage|trier/, s: [['Choisir une seule pièce', '🚪', 1, 2], ['Trier et jeter', '🗑️', 1, 20], ['Nettoyer', '🧽', 1, 30]] },
+    { ic: '🚗', t: 'Voiture au garage', re: /voiture|garage|pneu|vidange|controle tech/, s: [['Prendre rendez-vous au garage', '📞', 1, 10], ['Déposer la voiture', '🚗', 1, 20], ['Récupérer et payer', '💳', 1, 20]] },
+  ];
+  const GENERIC = [['Préparer ce qu’il faut', '🧰', 1, 10], ['Faire le plus gros', '💪', 2, 30], ['Vérifier et terminer', '✅', 1, 10]];
+  const tdlg = $('#tpl-dlg'), tform = $('#tpl-form');
+  const findTpl = title => TPL.find(x => x.re.test(norm(title)));
+  function preview() {
+    const v = tform.t.value.trim(), tp = v && findTpl(v);
+    $('#tpl-prev').innerHTML = v ? `<b>Étapes proposées :</b> ${(tp ? tp.s : GENERIC).map(s => s[1] + ' ' + esc(s[0])).join(' → ')}` : '';
+  }
+  function openTpl() {
+    $('#tpl-grid').innerHTML = TPL.map((x, i) => `<button type="button" class="tpl" data-tpl="${i}"><span>${x.ic}</span>${esc(x.t)}<small>${x.s.length} étapes · ≈ ${fmtMin(x.s.reduce((n, s) => n + s[3], 0))}</small></button>`).join('');
+    tform.t.value = ''; preview(); tdlg.showModal();
+  }
+  function create(title, tp, ic) {
+    const steps = (tp ? tp.s : GENERIC).map(([t, sic, lvl, min]) => ({ t, ic: sic, lvl, min, ok: false }));
+    const id = R.addMemo({ title, ic: ic || (tp && tp.ic) || window.iconFor(title, '📌'), steps });
+    tdlg.close(); openTask(id);
+    toast('➕ Tâche ajoutée — touchez 🗓️ pour choisir quand');
+  }
+  tform.t.addEventListener('input', preview);
+  tform.addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) { const tp = TPL[+b.dataset.tpl]; create(tp.t, tp, tp.ic); } });
+  tform.addEventListener('submit', e => {
+    e.preventDefault();
+    if (e.submitter && e.submitter.value === 'cancel') return tdlg.close();
+    const v = tform.t.value.trim(); if (!v) return toast('Écrivez la tâche, ou touchez un modèle');
+    create(v.charAt(0).toUpperCase() + v.slice(1), findTpl(v));
+  });
+  R.newTask = openTpl;
+
+  // ---------- Clics (accueil et page) ----------
+  function onClick(e) {
     const t = e.target;
+    if (t.closest('[data-tback]')) return closeTask();
     const tick = t.closest('[data-ttick]');
-    if (tick) { R.fx.pop(tick); return setTimeout(() => R.tickStep(tick.dataset.ttick, +tick.dataset.i), 250); }
-    const go = t.closest('[data-tgo]');
-    if (go) {
-      const m = open().find(x => x.id === go.dataset.tgo); if (!m) return;
-      m.startedAt = Date.now(); R.saveMemos();
-      const nx = m.steps.find(s => !s.ok);
-      toast('▶️ C’est parti !');
-      R.speak && R.speak(`C'est parti pour ${m.title}.` + (nx ? ` Première étape : ${nx.t}.` : ''));
-      return;
+    if (tick) {
+      R.fx.pop(tick);
+      const id = tick.dataset.ttick, i = +tick.dataset.i;
+      if (timer && timer.id === id && timer.i === i) { learnSpeed(elapsed() / 6e4, timer.base); timer = null; saveTimer(); }
+      return setTimeout(() => R.tickStep(id, i), 250);
     }
+    const st0 = t.closest('[data-tstart]');
+    if (st0) { const m = open().find(x => x.id === pageId); if (m) { startTimer(m, +st0.dataset.tstart); R.speak && R.speak(m.steps[+st0.dataset.tstart].t); } return; }
+    if (t.closest('[data-tpause]')) {
+      if (timer.run) { timer.acc = elapsed(); timer.run = 0; } else timer.run = Date.now();
+      saveTimer(); return renderPage();
+    }
+    const dn = t.closest('[data-tdone]');
+    if (dn) {
+      const i = +dn.dataset.tdone, id = timer.id;
+      learnSpeed(elapsed() / 6e4, timer.base); timer = null; saveTimer();
+      R.fx.pop(dn); return setTimeout(() => R.tickStep(id, i), 250);
+    }
+    const op = t.closest('[data-topen]'); if (op) return openTask(op.dataset.topen);
     const st = t.closest('[data-tstop]');
     if (st) {
       const m = open().find(x => x.id === st.dataset.tstop); if (!m) return;
       const before = { startedAt: m.startedAt, oks: m.steps.map(x => x.ok) };
+      if (timer && timer.id === m.id) { timer = null; saveTimer(); }
       delete m.startedAt; m.steps.forEach(x => { x.ok = false; }); R.saveMemos();
       return toast('⏹️ Arrêtée — la tâche est revenue comme au début', () => { m.startedAt = before.startedAt; m.steps.forEach((x, i) => { x.ok = before.oks[i]; }); R.saveMemos(); }, 'Annuler');
     }
+    const fin = t.closest('[data-tfin]');
+    if (fin) { const id = fin.dataset.tfin; if (timer && timer.id === id) { timer = null; saveTimer(); } closeTask(); return R.completeMemo(id); }
     const del = t.closest('[data-tdel]');
     if (del) {
       const m = open().find(x => x.id === del.dataset.tdel); if (!m) return;
-      if (confirm('Effacer la tâche « ' + m.title + ' » ?')) R.deleteMemo(m.id);
+      if (confirm('Effacer complètement la tâche « ' + m.title + ' » ?')) { closeTask(); R.deleteMemo(m.id); }
       return;
     }
-    if (t.closest('[data-tnew]')) return R.newMemo();
+    if (t.closest('[data-tnew]')) return openTpl();
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);
     const ap = t.closest('[data-tapp]'); if (ap) return openApps(ap.dataset.tapp);
     const ed = t.closest('[data-tedit]'); if (ed) return R.openMemo(ed.dataset.tedit);
     if (t.closest('[data-torg]')) return organise();
+    const q = t.closest('[data-tq]');
+    if (q) { const m = open().find(x => x.id === pageId); if (m) ask(m, q.dataset.tq); return; }
+    if (t.closest('[data-tsay]')) return R.speak(t.closest('.msg').firstChild.textContent);
+    if (t.closest('[data-tcopy]')) { const txt = t.closest('.msg').firstChild.textContent; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('📋 Copié'), () => toast('Copie impossible ici')); return; }
     if (t.closest('[data-tspeak]')) {
       const list = open().sort(order);
       const sum = list.reduce((n, m) => n + left(m), 0);
       return R.speak(`Vous avez ${list.length} tâche${list.length > 1 ? 's' : ''}, environ ${fmtMin(sum).replace('h', 'heures').replace('min', 'minutes')} en tout. Commencez par ${list[0].title}, ${why(list[0]).t}. ` +
         list.map(m => { const nx = m.steps.find(s => !s.ok); return m.title + (m.planDay ? `, prévue ${dayLabel(m.planDay).toLowerCase()} à ${hm(m.planTime || '10:00').replace('h', ' heures ')}` : '') + (nx ? ' : ' + nx.t : '') + '.'; }).join(' '));
     }
+  }
+  box.addEventListener('click', onClick);
+  page.addEventListener('click', onClick);
+  page.addEventListener('submit', e => {
+    if (!e.target.closest('[data-taskf]')) return;
+    e.preventDefault();
+    const m = open().find(x => x.id === pageId), ta = $('#tp-q');
+    if (m && ta.value.trim()) { const v = ta.value; ta.value = ''; ask(m, v); }
   });
 
   // ---------- Rappel à l'heure prévue ----------
@@ -326,7 +548,7 @@
         html: `<p><b>${icTask(m)} ${esc(m.title)}</b></p>${nx ? `<p>👉 ${esc(nx.t)} <span class="muted">· ≈ ${fmtMin(stepMin(nx))}</span></p>` : ''}<p class="muted">En tout ≈ ${fmtMin(left(m))}</p>${app ? `<p>${appBtn(app)}</p>` : ''}`,
         snoozeLabel: 'Dans 1 h',
         onSnooze: () => { const d = new Date(Date.now() + 3600e3); m.planDay = dayKey(d); m.planTime = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); m.planFired = ''; R.saveMemos(); toast('Rappel dans 1 heure'); },
-        onOpen: () => { if (!m.startedAt) { m.startedAt = Date.now(); R.saveMemos(); } R.setMode('plan'); },
+        onOpen: () => { R.setMode('plan'); openTask(m.id); },
       });
       R.speak && R.speak(`C'est le moment : ${m.title}.` + (nx ? ` ${nx.t}.` : ''));
     }

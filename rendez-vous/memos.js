@@ -490,6 +490,18 @@ Réponds uniquement avec ce JSON :
   R.newMemo = () => openMemo();
   R.tickStep = (id, i) => { const m = memos.find(x => x.id === id); if (m && m.steps[i]) { toggleStep(m, i); if (!m.done) toast('Bravo ✔'); } };
   R.saveMemos = () => save();
+  R.addMemo = data => {
+    const m = { id: uid(), created: Date.now(), done: false, snooze: null, notes: '', deadline: '', time: '09:00', daily: true, advice: '', steps: [], ...data };
+    m.lastDay = alreadyPassedToday(m.time) ? dayKey(new Date()) : '';
+    memos.push(m); save(); return m.id;
+  };
+  R.completeMemo = id => {
+    const m = memos.find(x => x.id === id); if (!m) return;
+    const before = m.steps.map(s => s.ok);
+    m.steps.forEach(s => { s.ok = true; }); m.done = true; m.doneAt = Date.now();
+    R.fx.confetti(); save();
+    toast(`Bravo, « ${m.title} » est terminée ✅`, () => { m.done = false; m.steps.forEach((s, i) => { s.ok = before[i]; }); save(); }, 'Annuler');
+  };
   R.deleteMemo = id => {
     const removed = memos.find(x => x.id === id); if (!removed) return;
     memos = memos.filter(x => x.id !== id); save();

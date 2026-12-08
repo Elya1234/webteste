@@ -10,6 +10,16 @@
       R.replaceMemos(window.RDV_SEED.map(m => ({ ...m })));
     }
     localStorage.setItem('rdv.seeded', '1');
+    // Petites corrections du planning (ex. pas de travail le samedi), une seule fois
+    if (Array.isArray(window.RDV_SEED_FIX) && localStorage.getItem('rdv.seedfix') !== '1') {
+      let n = 0;
+      for (const f of window.RDV_SEED_FIX) {
+        const m = R.getMemos().find(x => x.id === f.id);
+        if (m && Object.entries(f.when).every(([k, v]) => m[k] === v)) { Object.assign(m, f.set); n++; }
+      }
+      if (n) R.saveMemos();
+      localStorage.setItem('rdv.seedfix', '1');
+    }
   } catch {}
 
   if (!window.claude || typeof window.claude.use !== 'function') return;

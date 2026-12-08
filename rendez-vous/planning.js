@@ -170,7 +170,7 @@
       const [h, mi] = (m.planTime || '10:00').split(':').map(Number);
       const t = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate(), h, mi);
       const nx = m.steps.find(s => !s.ok);
-      events.push({ t, html: `<div class="pl-row planned" data-popen-memo="${m.id}"><div class="pl-time">${hm(t)}</div><div class="pl-ic">${icTask(m)}</div><div class="pl-body"><b>🎯 ${esc(m.title)}</b>${nx ? `<small>👉 ${esc(nx.t)}</small>` : ''}</div></div>` });
+      events.push({ t, html: `<div class="pl-row planned" data-popen-memo="${m.id}"><div class="pl-time">${hm(t)}</div><div class="pl-ic">${icTask(m)}</div><div class="pl-body"><b>🎯 ${esc(m.title)}</b>${nx ? `<small>👉 ${esc(nx.t)}</small>` : ''}</div><button class="pl-unplan" data-punplan="${m.id}" aria-label="Enlever du planning">✕</button></div>` });
     }
     if (isToday) events.push({ t: new Date(now.getTime() - 6e4), html: `<div class="pl-now"><span>${hm(now)}</span></div>`, now: true });
     events.sort((a, b) => a.t - b.t || (a.now ? -1 : b.now ? 1 : 0));
@@ -219,9 +219,16 @@
     }
     if (t.closest('[data-pspeak]')) return speakDay();
     const add = t.closest('[data-padd]');
-    if (add) return add.dataset.padd === 'memo' ? R.newMemo() : R.newItem({ date: dayKey(sel) });
+    if (add) return add.dataset.padd === 'memo' ? (R.newTask ? R.newTask() : R.newMemo()) : R.newItem({ date: dayKey(sel) });
+    const un = t.closest('[data-punplan]');
+    if (un) {
+      const m = memos().find(x => x.id === un.dataset.punplan); if (!m) return;
+      const was = { d: m.planDay, t: m.planTime };
+      m.planDay = ''; m.planTime = ''; R.saveMemos();
+      return R.toast('Enlevé du planning — la tâche reste dans « Mes tâches »', () => { m.planDay = was.d; m.planTime = was.t; R.saveMemos(); }, 'Annuler');
+    }
     const rdv = t.closest('[data-popen-rdv]'); if (rdv) return R.openItem(rdv.dataset.popenRdv);
-    const m = t.closest('[data-popen-memo]'); if (m) return R.openMemo(m.dataset.popenMemo);
+    const m = t.closest('[data-popen-memo]'); if (m) return R.openTask ? R.openTask(m.dataset.popenMemo) : R.openMemo(m.dataset.popenMemo);
   });
 
   R.planAdd = () => R.newItem({ date: dayKey(sel) });
