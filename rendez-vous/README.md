@@ -97,3 +97,9 @@ Le bouton rond 🎙️ (en bas à gauche) ouvre l'assistant et écoute tout de s
 « Qu'est-ce que je fais maintenant ? », « Montre mon planning de demain », « Organise ma semaine », « Ouvre la commande Itali » sont traités instantanément.
 Le reste part à Claude (version claude.ai), qui connaît vos tâches et rendez-vous et peut : ajouter / ouvrir / planifier / cocher / terminer une tâche, lancer le minuteur, préparer un rendez-vous, et montrer un bouton vers la bonne page (Doctolib, Google Maps, service-public…).
 La dictée utilise la capacité « dictation » de claude.ai (Chrome, appli bureau), sinon la reconnaissance vocale du navigateur, sinon le micro du clavier.
+
+## ☀️ Ma journée (version 18)
+
+En haut de l'accueil : la date, 3 chiffres (rendez-vous, tâches prévues, temps de travail) et la liste horaire du jour (RDV et tâches mélangés).
+« ▶ Écouter ma journée » lit tout, la ligne en cours s'allume. Une barre « Lecture » permet de choisir la vitesse (1×, 1,2×, 1,5× — 1,2× par défaut) et d'arrêter.
+Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en bouton segmenté.

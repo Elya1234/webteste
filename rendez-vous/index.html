@@ -39,6 +39,7 @@
 
   <!-- ===== Planning : tout au même endroit, jour par jour ===== -->
   <div id="mode-plan" hidden>
+    <section id="brief" class="brief" aria-live="polite"></section>
     <section id="plan-tasks" class="plan-tasks" hidden></section>
     <nav id="plan-week" class="plan-week" aria-label="Jours"></nav>
     <main id="plan-day" class="plan-day"></main>
@@ -91,7 +92,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 17 — Assistant vocal 🎙️</small>
+    <br><small class="muted">Version 18 — Ma journée à écouter, nouveau style</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -327,6 +328,7 @@
   <script src="planning.js"></script>
   <script src="taches.js"></script>
   <script src="voix.js"></script>
+  <script src="journee.js"></script>
   <script src="seed.js"></script>
   <script src="cloud.js"></script>
 </body>

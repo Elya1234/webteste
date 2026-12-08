@@ -496,20 +496,59 @@
   document.querySelectorAll('.mode-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
   // ---------- Écouter au lieu de lire ----------
-  let ttsP = null;
-  async function speak(text) {
-    text = String(text || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 1900);
-    if (!text) return;
+  let ttsP = null, curLine = null;
+  // Vitesse de la voix (1 = normal) : réglable, plus rapide par défaut
+  let rate = (() => { try { return +localStorage.getItem('rdv.voice.rate') || 1.2; } catch { return 1.2; } })();
+  const getTts = async () => { if (!ttsP && window.claude?.use) { ttsP = window.claude.use('tts'); ttsP.then(t => { if (!t) return; if (t.onState) t.onState(({ state }) => { playerState(state === 'speaking' || state === 'paused'); if (state === 'idle' && curLine) { curLine(-1); } }); if (t.onLine) t.onLine(({ id }) => { if (curLine && id && id.startsWith('L')) curLine(+id.slice(1)); }); }).catch(() => {}); } return ttsP ? await ttsP : null; };
+  const clean = t => String(t || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim();
+  // Lire une ou plusieurs lignes ; onLine(i) est appelé quand la ligne i commence
+  async function speakLines(lines, onLine) {
+    lines = lines.map(clean).filter(Boolean);
+    if (!lines.length) return;
     try {
-      if (!ttsP && window.claude?.use) ttsP = window.claude.use('tts');
-      const t = ttsP ? await ttsP : null;
-      if (t) { await t.speak(text, { language: 'fr' }); return; }
-    } catch (e) { if (e && e.code !== 'not_granted' && e.code !== 'rate_limited') return; }
+      const t = await getTts();
+      if (t) {
+        curLine = onLine || null;
+        playerState(true);
+        await t.speak(lines.map((text, i) => ({ text: text.slice(0, 1900), id: 'L' + i })), { language: 'fr', rate });
+        if (onLine) onLine(-1);
+        return;
+      }
+    } catch (e) { if (onLine) onLine(-1); if (e && e.code !== 'not_granted' && e.code !== 'rate_limited') return; }
     if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 0.95;
-      speechSynthesis.speak(u);
-    } else toast('La lecture à voix haute n\u2019est pas disponible ici');
+      speechSynthesis.cancel(); playerState(true);
+      const watch = setInterval(() => { if (!speechSynthesis.speaking && !speechSynthesis.pending) { clearInterval(watch); playerState(false); onLine && onLine(-1); } }, 800);
+      lines.forEach((text, i) => {
+        const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = rate;
+        u.onstart = () => onLine && onLine(i);
+        if (i === lines.length - 1) u.onend = () => { playerState(false); onLine && onLine(-1); };
+        speechSynthesis.speak(u);
+      });
+    } else toast('La lecture à voix haute n’est pas disponible ici');
+  }
+  function speak(text) { return speakLines([String(text || '').slice(0, 1900)]); }
+  async function stopSpeak() {
+    try { const t = ttsP ? await ttsP : null; if (t && t.stop) t.stop(); } catch {}
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    playerState(false);
+  }
+  // Petite barre « lecture en cours » : vitesse et arrêt
+  function playerState(on) {
+    let bar = document.getElementById('player');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'player'; bar.className = 'player'; bar.hidden = true;
+      bar.innerHTML = '<span class="pl-wave" aria-hidden="true"><i></i><i></i><i></i></span><span class="pl-lbl">Lecture</span>' +
+        [1, 1.2, 1.5].map(r => `<button data-rate="${r}">${String(r).replace('.', ',')}×</button>`).join('') + '<button class="pl-stop" aria-label="Arrêter la lecture">⏹</button>';
+      bar.addEventListener('click', async e => {
+        const r = e.target.closest('[data-rate]');
+        if (r) { rate = +r.dataset.rate; try { localStorage.setItem('rdv.voice.rate', rate); } catch {} markRate(); const t = ttsP ? await ttsP.catch(() => null) : null; if (t && t.setRate) t.setRate(rate); return; }
+        if (e.target.closest('.pl-stop')) stopSpeak();
+      });
+      document.body.append(bar);
+    }
+    const markRate = () => bar.querySelectorAll('[data-rate]').forEach(b => b.classList.toggle('on', +b.dataset.rate === rate));
+    markRate();
+    bar.hidden = !on;
   }
 
   // ---------- Animations ----------
@@ -533,7 +572,7 @@
   };
 
   // Outils partagés avec memos.js
-  Object.assign(RDV, { speak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
+  Object.assign(RDV, { speak, speakLines, stopSpeak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
     openItem: id => openForm(id),

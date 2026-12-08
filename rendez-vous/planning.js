@@ -141,7 +141,9 @@
     const { appts, due } = dayData(sel);
     const hasTimed = appts.some(hasTime);
     // Sans rendez-vous, « Mes tâches » suffit : pas de grand bloc « Libre » en double
-    const slots = !hasTimed || isPast ? [] : isToday ? fillSlots(freeSlots(sel, appts)) : freeSlots(sel, appts).map(s => ({ ...s, picks: [] }));
+    // Si des tâches sont déjà prévues ce jour-là, on ne propose pas d'étapes en plus (plus clair)
+    const hasPlanned = memos().some(m => m.planDay === dayKey(sel));
+    const slots = !hasTimed || isPast || hasPlanned ? [] : isToday ? fillSlots(freeSlots(sel, appts)) : freeSlots(sel, appts).map(s => ({ ...s, picks: [] }));
     const nSteps = slots.reduce((n, s) => n + s.picks.length, 0);
 
     let h = `<div class="pl-head"><div><strong>${dayName(sel)}</strong><span class="muted">${[
@@ -170,7 +172,7 @@
       const [h, mi] = (m.planTime || '10:00').split(':').map(Number);
       const t = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate(), h, mi);
       const nx = m.steps.find(s => !s.ok);
-      events.push({ t, html: `<div class="pl-row planned" data-popen-memo="${m.id}"><div class="pl-time">${hm(t)}</div><div class="pl-ic">${icTask(m)}</div><div class="pl-body"><b>🎯 ${esc(m.title)}</b>${nx ? `<small>👉 ${esc(nx.t)}</small>` : ''}</div><button class="pl-unplan" data-punplan="${m.id}" aria-label="Enlever du planning">✕</button></div>` });
+      events.push({ t, html: `<div class="pl-row appt planned${t < now ? ' past' : ''}" style="--c:var(--primary)" data-popen-memo="${m.id}"><div class="pl-time">${hm(t)}</div><div class="pl-ic">${icTask(m)}</div><div class="pl-body"><b>${esc(m.title)}</b>${nx ? `<small>👉 ${esc(nx.t)}</small>` : ''}</div><button class="pl-unplan" data-punplan="${m.id}" aria-label="Enlever du planning">✕</button></div>` });
     }
     if (isToday) events.push({ t: new Date(now.getTime() - 6e4), html: `<div class="pl-now"><span>${hm(now)}</span></div>`, now: true });
     events.sort((a, b) => a.t - b.t || (a.now ? -1 : b.now ? 1 : 0));
