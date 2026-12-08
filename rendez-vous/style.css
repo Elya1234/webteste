@@ -314,3 +314,49 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .k-avoid { --kc: #dc2626; }
 .k-tip   { --kc: #7c3aed; }
 @media (prefers-reduced-motion: reduce) { .coach-item { transition: none; } }
+
+/* ---------- Planning ---------- */
+.mode-switch button { padding: 10px 4px; font-size: .95rem; white-space: nowrap; }
+.plan-week { display: grid; grid-template-columns: 26px repeat(7, 1fr) 26px; gap: 5px; margin: 14px 0 10px; }
+.plan-week button { border: none; background: var(--card); color: var(--text); border-radius: 12px; padding: 7px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.plan-week button[data-pnav] { background: transparent; font-size: 1.3rem; color: var(--muted); padding: 0; }
+.plan-week button[disabled] { opacity: .25; }
+.plan-week .wd { font-size: .68rem; color: var(--muted); text-transform: uppercase; }
+.plan-week .dn { font-weight: 700; font-size: 1.05rem; }
+.plan-week .dots { height: 6px; display: flex; gap: 2px; }
+.plan-week .dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+.plan-week .dots i.due { background: #dc2626; border-radius: 1px; transform: rotate(45deg) scale(.85); }
+.plan-week button.today .dn { color: var(--primary); }
+.plan-week button.sel { background: var(--primary); color: #fff; }
+.plan-week button.sel .wd, .plan-week button.sel .dn { color: #fff; }
+.pl-head { display: flex; align-items: center; gap: 8px; margin: 4px 2px 10px; }
+.pl-head > div { flex: 1; display: flex; flex-direction: column; }
+.pl-head strong { font-size: 1.25rem; }
+.pl-head .muted { font-size: .85rem; }
+.pl-ic { font-size: 1.35rem; width: 38px; height: 38px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--primary-soft); }
+.pl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; cursor: pointer; }
+.pl-body small { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+.pl-due { background: var(--card); border-radius: var(--radius); border-left: 5px solid #dc2626; padding: 4px 12px; margin-bottom: 12px; }
+.pl-due-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; transition: opacity .3s, transform .3s; }
+.pl-due-row + .pl-due-row { border-top: 1px solid var(--border); }
+.pl-due-row .pl-ic { background: color-mix(in srgb, #dc2626 14%, transparent); }
+.pl-line { position: relative; padding-left: 14px; border-left: 2px solid var(--border); margin-left: 6px; display: flex; flex-direction: column; gap: 8px; }
+.pl-row.appt { display: flex; align-items: center; gap: 10px; background: var(--card); border-radius: var(--radius); padding: 10px 12px; border-left: 5px solid var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.04); cursor: pointer; }
+.pl-row.appt + .pl-row.appt { margin-top: 0; }
+#plan-day > .pl-row.appt { margin-bottom: 8px; }
+.pl-row.past { opacity: .5; }
+.pl-time { width: 46px; flex: none; font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
+.pl-time small { display: block; font-weight: 400; font-size: .72rem; color: var(--muted); }
+.pl-row .pl-ic { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.pl-free { border: 2px dashed color-mix(in srgb, #16a34a 45%, var(--border)); border-radius: var(--radius); padding: 8px 10px; }
+.pl-free-head { font-size: .85rem; color: #16a34a; }
+.pl-step { display: flex; align-items: center; gap: 10px; padding: 8px 0 2px; transition: opacity .3s, transform .3s; }
+.pl-step .pl-ic { background: color-mix(in srgb, #16a34a 14%, transparent); }
+.pl-step.leaving, .pl-due-row.leaving { opacity: 0; transform: translateX(40px); }
+.pl-now { position: relative; height: 0; border-top: 2px solid #dc2626; margin: 4px 0; }
+.pl-now::before { content: ''; position: absolute; left: -21px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: #dc2626; }
+.pl-now span { position: absolute; right: 0; top: -10px; background: #dc2626; color: #fff; font-size: .7rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+.pl-empty { text-align: center; color: var(--muted); font-size: 1.05rem; margin: 26px 0; }
+.pl-add { display: flex; gap: 8px; margin-top: 14px; }
+.pl-add .btn { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .pl-step, .pl-due-row { transition: none; } }

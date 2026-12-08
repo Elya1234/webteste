@@ -321,7 +321,7 @@
     render();
   }
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setView(t.dataset.view)));
-  $('#fab').addEventListener('click', () => { if (document.body.dataset.mode !== 'memo') openForm(); });
+  $('#fab').addEventListener('click', () => { const m = document.body.dataset.mode; if (m === 'rdv') openForm(); else if (m === 'plan' && RDV.planAdd) RDV.planAdd(); });
 
   // ---------- Rappels ----------
   let swReg = null;
@@ -487,9 +487,10 @@
     document.body.dataset.mode = m;
     $('#mode-rdv').hidden = m !== 'rdv';
     $('#mode-memo').hidden = m !== 'memo';
+    $('#mode-plan').hidden = m !== 'plan';
     document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-    $('#fab').setAttribute('aria-label', m === 'memo' ? 'Nouvelle tâche' : 'Nouveau rendez-vous');
-    try { localStorage.setItem('rdv.mode', m); } catch {}
+    $('#fab').setAttribute('aria-label', m === 'memo' ? 'Nouvelle tâche' : m === 'plan' ? 'Ajouter' : 'Nouveau rendez-vous');
+    try { localStorage.setItem('rdv.mode.v2', m); } catch {}
     for (const fn of RDV.renderers) fn();
   }
   document.querySelectorAll('.mode-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -535,15 +536,18 @@
   Object.assign(RDV, { speak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
-    openItem: id => { setMode('rdv'); openForm(id); },
+    openItem: id => openForm(id),
+    newItem: draft => openForm(null, draft || {}),
+    catOf,
     replaceItems: list => { items = list; try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} render(); } });
 
   // Exposé pour les tests
   window.__rdv = { parseQuick };
 
   render();
-  let savedMode = 'rdv'; try { savedMode = localStorage.getItem('rdv.mode'); } catch {}
-  setMode(savedMode === 'memo' ? 'memo' : 'rdv');
+  // Le planning s'ouvre en premier (sauf si on a choisi un autre espace depuis)
+  let savedMode = 'plan'; try { savedMode = localStorage.getItem('rdv.mode.v2') || 'plan'; } catch {}
+  setMode(['plan', 'rdv', 'memo'].includes(savedMode) ? savedMode : 'plan');
   // laisser memos.js s'installer avant la première vérification
   window.addEventListener('load', checkReminders);
 })();

@@ -42,6 +42,15 @@ le rappel est alors aussi géré par l'agenda du téléphone.
 2. Android : menu ⋮ › « Ajouter à l'écran d'accueil ». iPhone : bouton Partager › « Sur l'écran d'accueil ».
 3. Toucher « Activer les rappels » et accepter les notifications.
 
+## 🗓️ Le planning
+
+L'appli s'ouvre sur le planning : tout au même endroit, jour par jour.
+- les rendez-vous à leur heure, avec un trait rouge pour « maintenant » ;
+- en haut, les tâches à finir ce jour-là ou en retard, avec l'étape à faire ;
+- les **moments libres** entre les rendez-vous : aujourd'hui, l'appli y range les prochaines étapes des tâches
+  qui rentrent dans le temps libre (les plus urgentes d'abord), à cocher d'un geste ✓ ;
+- la bande des jours (‹ ›) pour voir les semaines suivantes, 🔊 pour écouter sa journée.
+
 ## 🧭 Le conseiller
 
 En haut de l'écran, le conseiller regarde les rendez-vous et les tâches et dit, en 3 lignes maximum :

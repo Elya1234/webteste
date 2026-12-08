@@ -458,7 +458,9 @@ Réponds uniquement avec ce JSON :
     },
   });
   R.getMemos = () => memos;
-  R.openMemo = id => { R.setMode('memo'); openMemo(id); };
+  R.openMemo = id => openMemo(id);
+  R.newMemo = () => openMemo();
+  R.tickStep = (id, i) => { const m = memos.find(x => x.id === id); if (m && m.steps[i]) { toggleStep(m, i); if (!m.done) toast('Bravo ✔'); } };
   R.replaceMemos = list => { memos = list; try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {} render(); };
   setInterval(render, 60000);
 

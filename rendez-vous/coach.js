@@ -71,7 +71,7 @@
     // Rendez-vous proche sans adresse ou sans heure
     for (const it of soon) {
       const n = Math.round((startOfDay(startOf(it)) - startOfDay(now)) / 864e5);
-      if (n > 2) continue;
+      if (n > 2 || startOf(it) < now) continue;
       if (!hasTime(it)) add(80, 'manque', 'notime:' + it.id, '🕑', `l’<b>heure</b> de « ${esc(it.title)} » (${dayWord(startOf(it))}).`, { t: 'Ajouter', rdv: it.id });
       else if (!it.place) add(60, 'manque', 'noplace:' + it.id, '📍', `l’<b>adresse</b> de « ${esc(it.title)} » (${dayWord(startOf(it))}).`, { t: 'Ajouter', rdv: it.id });
     }

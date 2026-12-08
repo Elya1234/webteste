@@ -29,14 +29,21 @@
 
   <!-- Deux espaces -->
   <div class="mode-switch" role="tablist">
-    <button data-mode="rdv" class="active">📅 Rendez-vous</button>
+    <button data-mode="plan" class="active">🗓️ Planning</button>
+    <button data-mode="rdv">📅 RDV</button>
     <button data-mode="memo">✅ Tâches <span id="memo-count" class="count" hidden></span></button>
   </div>
 
   <!-- Conseiller : ce qui manque, ce qu'on peut faire, ce qu'il faut éviter -->
   <section id="coach" class="coach" aria-live="polite"></section>
 
-  <div id="mode-rdv">
+  <!-- ===== Planning : tout au même endroit, jour par jour ===== -->
+  <div id="mode-plan" hidden>
+    <nav id="plan-week" class="plan-week" aria-label="Jours"></nav>
+    <main id="plan-day" class="plan-day"></main>
+  </div>
+
+  <div id="mode-rdv" hidden>
   <!-- Ajout rapide -->
   <form id="quick" class="quick" autocomplete="off">
     <input id="quick-input" type="text" placeholder="Ex : demain 14h30 dentiste avec Dr Cohen">
@@ -230,6 +237,7 @@
   <script src="app.js"></script>
   <script src="memos.js"></script>
   <script src="coach.js"></script>
+  <script src="planning.js"></script>
   <script src="cloud.js"></script>
 </body>
 </html>
