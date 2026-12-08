@@ -490,6 +490,11 @@ Réponds uniquement avec ce JSON :
   R.newMemo = () => openMemo();
   R.tickStep = (id, i) => { const m = memos.find(x => x.id === id); if (m && m.steps[i]) { toggleStep(m, i); if (!m.done) toast('Bravo ✔'); } };
   R.saveMemos = () => save();
+  R.deleteMemo = id => {
+    const removed = memos.find(x => x.id === id); if (!removed) return;
+    memos = memos.filter(x => x.id !== id); save();
+    toast('🗑️ « ' + removed.title + ' » effacée', () => { memos.push(removed); save(); }, 'Annuler');
+  };
   R.replaceMemos = list => { memos = list; try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {} render(); };
   setInterval(render, 60000);
 

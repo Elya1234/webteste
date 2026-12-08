@@ -21,7 +21,7 @@
     impots: { n: 'Impôts', ic: '🧾', c: '#000091', u: 'https://www.impots.gouv.fr/' },
     francetravail: { n: 'France Travail', ic: '💼', c: '#1d1d8f', u: 'https://www.francetravail.fr/' },
     francerenov: { n: 'France Rénov’', ic: '🌡️', c: '#00a95f', u: 'https://france-renov.gouv.fr/' },
-    canva: { n: 'Canva', ic: '🎨', c: '#00c4cc', u: 'https://www.canva.com/' },
+    claude: { n: 'Claude', ic: '✳️', c: '#d97757', u: 'https://claude.ai/new' },
     hostinger: { n: 'Hostinger', ic: '💻', c: '#673de6', u: 'https://hpanel.hostinger.com/' },
     gmail: { n: 'Gmail', ic: '✉️', c: '#d93025', u: 'https://mail.google.com/' },
     whatsapp: { n: 'WhatsApp', ic: '💬', c: '#25d366', u: 'https://wa.me/' },
@@ -40,7 +40,7 @@
     ['impots', /impot/],
     ['francetravail', /france travail|pole emploi/],
     ['francerenov', /pompe a chaleur|renov|isolation/],
-    ['canva', /vitrine|etiquette|affiche|flyer|promo/],
+    ['claude', /vitrine|etiquette|affiche|flyer|promo|devis|claude/],
     ['hostinger', /\bsite\b/],
     ['google', /mots? de passe/],
     ['whatsapp', /whatsapp/],
@@ -80,6 +80,14 @@
     const ta = appOf(m);
     return ta && ta.u === g.u ? null : g; // pas deux fois le même bouton
   }
+  // Claude s'ouvre avec la demande déjà écrite
+  function claudeUrl(m, s) {
+    const todo = m.steps.filter(x => !x.ok).map(x => '- ' + x.t).join('\n');
+    const q = s ? `Aide-moi à faire ceci : « ${s.t} » (pour ma tâche « ${m.title} »). Explique-moi simplement, étape par étape, et prépare ce que tu peux pour moi.`
+      : `Aide-moi à faire ma tâche : « ${m.title} »${m.notes ? ' (' + m.notes + ')' : ''}.${todo ? '\nIl me reste :\n' + todo : ''}\nExplique-moi simplement par quoi commencer, et prépare ce que tu peux pour moi (textes, listes, modèles).`;
+    return 'https://claude.ai/new?q=' + encodeURIComponent(q);
+  }
+  const forTask = (a, m, s) => a && a.u === APPS.claude.u ? { ...a, u: claudeUrl(m, s) } : a;
   const appBtn = (a, small) => `<a class="app-btn${small ? ' sm' : ''}" style="--ac:${a.c}" href="${esc(a.u)}" target="_blank" rel="noopener">${a.ic} ${esc(a.n)} ↗</a>`;
 
   // ---------- Temps ----------
@@ -128,14 +136,14 @@
 
   // ---------- Affichage ----------
   function card(m, first) {
-    const app = appOf(m), d = daysLeft(m), pd = planDate(m), now = new Date();
+    const app = forTask(appOf(m), m), d = daysLeft(m), pd = planDate(m), now = new Date();
     const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
     const flag = d === null ? '' : d < 0 ? `<span class="pt-flag late">⚠️ En retard</span>` : d === 0 ? `<span class="pt-flag late">⚠️ Aujourd’hui</span>` : d === 1 ? `<span class="pt-flag soon">Limite demain</span>` : d <= 7 ? `<span class="pt-flag">J-${d}</span>` : '';
     const status = m.startedAt ? `<span class="tk-st on">🔄 Commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st">⏸️ Pas commencée</span>`;
     const when = pd ? `<button class="tk-when${pd < now ? ' late' : ''}" data-twhen="${m.id}">🗓️ ${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')} <u>changer</u></button>`
       : `<button class="tk-when none" data-twhen="${m.id}">🗓️ Quand ? <u>choisir</u></button>`;
     const steps = m.steps.map((s, i) => {
-      const sa = !s.ok && stepApp(s, m);
+      const sa = !s.ok && forTask(stepApp(s, m), m, s);
       return `<li class="${s.ok ? 'ok' : ''}"><button class="tk-box" data-ttick="${m.id}" data-i="${i}" aria-label="${s.ok ? 'Pas encore fait' : 'Fait'}">${s.ok ? '✓' : ''}</button>
         <span class="ic-s">${icStep(s)}</span><span class="tk-st-t">${esc(s.t)}<small>${s.lvl ? LVL[s.lvl] + ' ' : ''}${fmtMin(stepMin(s))}</small></span>${sa ? appBtn(sa, true) : ''}</li>`;
     }).join('');
@@ -143,7 +151,7 @@
       ${first ? `<div class="tk-reco">👉 Par ici pour commencer</div>` : ''}
       <div class="tk-top"><div class="pt-ic">${icTask(m)}</div>
         <div class="tk-h"><div class="pt-title">${esc(m.title)} ${flag}</div>${status}</div>
-        <button class="tk-edit" data-tedit="${m.id}" aria-label="Modifier">✏️</button></div>
+        ${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}" aria-label="Arrêter">✕ Arrêter</button>` : ''}</div>
       ${m.notes ? `<p class="tk-notes">${esc(m.notes)}</p>` : ''}
       <div class="tk-meta">${when}<span class="tk-time">⏱️ ${m.startedAt && done ? `reste ≈ ${fmtMin(left(m))} <small>sur ${fmtMin(total(m))}</small>` : `≈ ${fmtMin(total(m))}`}</span></div>
       ${tot ? `<div class="pt-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>` : ''}
@@ -154,6 +162,7 @@
         ${app ? appBtn(app) : ''}
         <button class="tk-app" data-tapp="${m.id}">${app ? '✎ autre appli' : '🔗 Lien vers une appli'}</button>
       </div>
+      <div class="tk-fix"><button data-tedit="${m.id}">✏️ Modifier</button><button data-tdel="${m.id}">🗑️ Effacer</button></div>
     </article>`;
   }
 
@@ -166,7 +175,8 @@
     box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong><span class="pt-count">${list.length} tâche${list.length > 1 ? 's' : ''} · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">🔊</button></div>
       <div class="tk-guide">👉 Commencez par <b>${esc(first.title)}</b> : ${why(first).t}.
         ${unplanned ? `<button class="btn tk-org" data-torg>🗓️ Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>` +
-      list.map((m, i) => card(m, i === 0)).join('');
+      list.map((m, i) => card(m, i === 0)).join('') +
+      `<button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
   }
   R.renderTaches = render;
 
@@ -276,6 +286,20 @@
       R.speak && R.speak(`C'est parti pour ${m.title}.` + (nx ? ` Première étape : ${nx.t}.` : ''));
       return;
     }
+    const st = t.closest('[data-tstop]');
+    if (st) {
+      const m = open().find(x => x.id === st.dataset.tstop); if (!m) return;
+      const before = { startedAt: m.startedAt, oks: m.steps.map(x => x.ok) };
+      delete m.startedAt; m.steps.forEach(x => { x.ok = false; }); R.saveMemos();
+      return toast('⏹️ Arrêtée — la tâche est revenue comme au début', () => { m.startedAt = before.startedAt; m.steps.forEach((x, i) => { x.ok = before.oks[i]; }); R.saveMemos(); }, 'Annuler');
+    }
+    const del = t.closest('[data-tdel]');
+    if (del) {
+      const m = open().find(x => x.id === del.dataset.tdel); if (!m) return;
+      if (confirm('Effacer la tâche « ' + m.title + ' » ?')) R.deleteMemo(m.id);
+      return;
+    }
+    if (t.closest('[data-tnew]')) return R.newMemo();
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);
     const ap = t.closest('[data-tapp]'); if (ap) return openApps(ap.dataset.tapp);
     const ed = t.closest('[data-tedit]'); if (ed) return R.openMemo(ed.dataset.tedit);
@@ -295,7 +319,7 @@
       const key = m.planDay + ' ' + (m.planTime || '10:00');
       if (pd > now || m.planFired === key || now - pd > 12 * 3600e3) continue;
       m.planFired = key; R.saveMemos();
-      const nx = m.steps.find(s => !s.ok), app = appOf(m);
+      const nx = m.steps.find(s => !s.ok), app = forTask(appOf(m), m);
       notify('⏰ C’est le moment : ' + m.title, nx ? '👉 ' + nx.t : 'À faire maintenant', 'plan-' + m.id);
       R.pushAlarm({
         title: '⏰ C’est le moment',

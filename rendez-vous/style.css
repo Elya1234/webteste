@@ -430,3 +430,8 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .app-pick span { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; background: var(--ac, var(--border)); }
 .app-pick.on { border-color: var(--primary); }
 .pl-row.planned { --c: #facc15; }
+.tk-stop { flex: none; border: 1px solid #fecaca; background: #fee2e2; color: #b91c1c; font: inherit; font-size: .8rem; font-weight: 700; padding: 6px 10px; border-radius: 999px; cursor: pointer; }
+.tk-fix { display: flex; gap: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+.tk-fix button { flex: 1; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-size: .85rem; padding: 8px; border-radius: 10px; cursor: pointer; }
+.tk-fix button[data-tdel] { color: var(--danger); }
+.tk-new { display: block; width: 100%; margin-top: 10px; border: 2px dashed rgba(255,255,255,.6); background: rgba(255,255,255,.12); color: #fff; font: inherit; font-weight: 700; padding: 12px; border-radius: 14px; cursor: pointer; }
