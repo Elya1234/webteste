@@ -97,7 +97,8 @@
       const next = items.map(startOf).filter(d => d > now && d.toDateString() === now.toDateString()).sort((a, b) => a - b)[0];
       const free = next ? Math.round((next - now) / 6e4) : null;
       const room = free === null || free >= (quick.s.min || 15) + 10;
-      if (room && now.getHours() >= 7 && now.getHours() < 21)
+      // seulement avant un rendez-vous : sinon « Mes tâches » le montre déjà
+      if (next && room && now.getHours() >= 7 && now.getHours() < 21)
         add(40, 'faire', 'quick:' + quick.m.id, quick.s.ic || icon(quick.s.t, '⚡'), `faire « ${esc(quick.s.t)} »${quick.s.min ? ` (${fmtMin(quick.s.min)})` : ''}${next ? ` avant ${hhmm(next)}` : ''}.`, { t: 'Y aller', memo: quick.m.id });
     }
     // Tâche sans date limite (créée depuis plus de 3 jours)

@@ -120,14 +120,68 @@
     </div>`;
   }
 
+  // ---------- ⭐ Mes tâches : en grand, en haut de l'accueil ----------
+  let showAll = false;
+  const SHOW_TASKS = 4;
+  function renderTasks() {
+    const box = $('#plan-tasks');
+    const open = memos().sort(urgentFirst);
+    box.hidden = !open.length;
+    if (!open.length) { box.innerHTML = ''; return; }
+    const list = showAll ? open : open.slice(0, SHOW_TASKS);
+    box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong><span class="pt-count">${open.length} en cours</span><button class="speak" data-tspeak aria-label="Écouter">🔊</button></div>` +
+      list.map(m => {
+        const nx = m.steps.find(s => !s.ok), i = nx ? m.steps.indexOf(nx) : -1, d = daysLeft(m);
+        const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
+        const flag = d === null ? '' : d < 0 ? `<span class="pt-flag late">⚠️ En retard</span>` : d === 0 ? `<span class="pt-flag late">⚠️ Aujourd’hui</span>` : d === 1 ? `<span class="pt-flag soon">Demain</span>` : d <= 7 ? `<span class="pt-flag">J-${d}</span>` : '';
+        return `<div class="pt-card ${d !== null && d <= 0 ? 'urgent' : ''}" data-pm="${m.id}">
+          <div class="pt-ic" data-popen-memo="${m.id}">${icTask(m)}</div>
+          <div class="pt-body" data-popen-memo="${m.id}">
+            <div class="pt-title">${esc(m.title)} ${flag}</div>
+            <div class="pt-next">${nx ? `👉 <b>${esc(nx.t)}</b>${nx.min ? ` <span class="muted">· ${fmtMin(nx.min)}</span>` : ''}` : '<span class="muted">Ajouter les étapes</span>'}</div>
+            ${tot ? `<div class="pt-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div><div class="pt-prog muted">${done}/${tot} étapes</div>` : ''}
+          </div>
+          ${nx ? `<button class="done-btn" data-ptick="${m.id}" data-i="${i}" aria-label="Étape faite">✓</button>` : ''}
+        </div>`;
+      }).join('') +
+      (open.length > SHOW_TASKS ? `<button class="pt-more" data-tmore>${showAll ? 'Voir moins ▲' : `Voir les ${open.length - SHOW_TASKS} autres ▼`}</button>` : '');
+  }
+  $('#plan-tasks').addEventListener('click', e => {
+    const t = e.target;
+    const tick = t.closest('[data-ptick]');
+    if (tick) {
+      R.fx.pop(tick);
+      const card = tick.closest('.pt-card'); if (card) card.classList.add('ticked');
+      setTimeout(() => R.tickStep(tick.dataset.ptick, +tick.dataset.i), 350);
+      return;
+    }
+    if (t.closest('[data-tmore]')) { showAll = !showAll; return renderTasks(); }
+    if (t.closest('[data-tspeak]')) {
+      const open = memos().sort(urgentFirst);
+      return R.speak(`Vous avez ${open.length} tâche${open.length > 1 ? 's' : ''} en cours. ` + open.map(m => { const nx = m.steps.find(s => !s.ok); return m.title + (nx ? ' : maintenant, ' + nx.t : '') + '.'; }).join(' '));
+    }
+    const m = t.closest('[data-popen-memo]'); if (m) return R.openMemo(m.dataset.popenMemo);
+  });
+
+  // Le conseiller passe sous « Mes tâches » sur l'accueil, et reste en haut ailleurs
+  function placeCoach() {
+    const c = $('#coach'); if (!c) return;
+    if (document.body.dataset.mode === 'plan') { if (c.previousElementSibling !== $('#plan-tasks')) $('#plan-tasks').after(c); }
+    else if (c.nextElementSibling !== $('#mode-plan')) $('#mode-plan').before(c);
+  }
+
   function render() {
     if (!$('#plan-day')) return;
+    placeCoach();
+    renderTasks();
     renderWeek();
     const now = new Date();
     const isToday = dayKey(sel) === dayKey(now);
     const isPast = startOfDay(sel) < startOfDay(now);
     const { appts, due } = dayData(sel);
-    const slots = isToday ? fillSlots(freeSlots(sel, appts)) : (isPast ? [] : freeSlots(sel, appts).map(s => ({ ...s, picks: [] })));
+    const hasTimed = appts.some(hasTime);
+    // Sans rendez-vous, « Mes tâches » suffit : pas de grand bloc « Libre » en double
+    const slots = !hasTimed || isPast ? [] : isToday ? fillSlots(freeSlots(sel, appts)) : freeSlots(sel, appts).map(s => ({ ...s, picks: [] }));
     const nSteps = slots.reduce((n, s) => n + s.picks.length, 0);
 
     let h = `<div class="pl-head"><div><strong>${dayName(sel)}</strong><span class="muted">${[
@@ -159,7 +213,7 @@
     h += untimed.map(it => apptRow(it, now)).join('');
     h += events.length ? `<div class="pl-line">${events.map(e => e.html).join('')}</div>` : '';
     if (!appts.length && !due.length && !nSteps && !events.length)
-      h += `<p class="pl-empty">🌿 ${isPast ? 'Rien ce jour-là.' : 'Journée libre.'}</p>`;
+      h += `<p class="pl-empty">🌿 ${isPast ? 'Rien ce jour-là.' : 'Pas de rendez-vous' + (memos().length && isToday ? ' — avancez sur vos tâches ⬆️' : '.')}</p>`;
 
     if (!isPast) h += `<div class="pl-add"><button class="btn" data-padd="rdv">＋ Rendez-vous</button><button class="btn" data-padd="memo">＋ Tâche</button></div>`;
     $('#plan-day').innerHTML = h;
