@@ -1,5 +1,9 @@
 # Mes Rendez-vous — réglages pour Hostinger
 DirectoryIndex index.html
+# Ce dossier ignore les règles d'adresses du site principal (qui enlèvent le « / » final) :
+# l'adresse de l'appli est toujours /rendez-vous/ avec le « / ».
+DirectorySlash On
+RewriteEngine On
 <IfModule mod_headers.c>
   # Toujours vérifier s'il y a une nouvelle version de l'appli
   <FilesMatch "(sw\.js|index\.html|manifest\.webmanifest)$">

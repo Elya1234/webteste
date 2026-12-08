@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <script>
-    // Adresse sans « / » final (ex. monsite.fr/rendez-vous) : on ajoute le « / » pour que la page trouve ses fichiers.
-    if (window.top === window && location.protocol.startsWith('http') && !/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+    // Adresse sans « / » final (ex. monsite.fr/rendez-vous) : la page cherche quand même ses fichiers dans son dossier.
+    if (window.top === window && location.protocol.startsWith('http') && !/\/$|\.html$/.test(location.pathname))
+      document.write('<base href="' + location.pathname + '/">');
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#4f46e5">
