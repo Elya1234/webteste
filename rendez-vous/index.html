@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mes RDV">
   <title>Mes Rendez-vous</title>
-  <meta name="claude:search" content="Agenda de rendez-vous et pense-bêtes sur téléphone. On ajoute un rendez-vous en écrivant une phrase, on note ce qu'il faut faire avec une date limite, et l'appli rappelle chaque jour ce qu'il reste. Écran violet et blanc avec semaine, listes à cocher et fenêtre de rappel.">
+  <meta name="claude:search" content="Agenda de rendez-vous et de tâches sur téléphone. On ajoute un rendez-vous en écrivant une phrase, on note ce qu'il faut faire avec une date limite, et l'appli rappelle chaque jour ce qu'il reste. Écran violet et blanc avec semaine, listes à cocher et fenêtre de rappel.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
@@ -30,7 +30,7 @@
   <!-- Deux espaces -->
   <div class="mode-switch" role="tablist">
     <button data-mode="rdv" class="active">📅 Rendez-vous</button>
-    <button data-mode="memo">📝 Pense-bêtes <span id="memo-count" class="count" hidden></span></button>
+    <button data-mode="memo">✅ Tâches <span id="memo-count" class="count" hidden></span></button>
   </div>
 
   <div id="mode-rdv">
@@ -46,6 +46,9 @@
 
   <!-- Résumé -->
   <section class="summary" id="summary"></section>
+
+  <!-- Tableau de bord : la prochaine étape de chaque tâche -->
+  <section id="dash" class="dash" hidden></section>
 
   <!-- Onglets -->
   <div class="tabs" role="tablist">
@@ -64,7 +67,7 @@
       <input id="memo-quick-input" type="text" placeholder="Ex : Réparer la voiture avant vendredi">
       <button type="submit" class="btn primary">Créer</button>
     </form>
-    <p class="quick-preview muted">Chaque jour, je vous rappelle ce qu'il reste à faire jusqu'à ce que ce soit fini.</p>
+    <p class="quick-preview muted">Écrivez la grande tâche : je la découpe en petites étapes, de la plus simple à la plus difficile, et je vous rappelle chaque jour la suivante.</p>
     <section class="summary memo-summary" id="memo-summary"></section>
     <div class="tabs" role="tablist">
       <button class="tab active" data-mview="open">En cours</button>
@@ -157,18 +160,26 @@
   <!-- Formulaire pense-bête -->
   <dialog id="memo-dlg">
     <form id="memo-form" method="dialog">
-      <h2 id="memo-form-title">Nouveau pense-bête</h2>
-      <label>Sujet
+      <h2 id="memo-form-title">Nouvelle tâche</h2>
+      <label>La tâche
         <input name="title" required placeholder="Ex : Réparation de la voiture">
       </label>
-      <div class="field">
-        <span class="lbl">Ce qu'il faut faire (une chose par ligne)</span>
-        <div id="memo-steps" class="steps"></div>
-        <button type="button" id="memo-add-step" class="btn small">＋ Ajouter une chose à faire</button>
-      </div>
       <label>Pourquoi, détails, à qui prévenir, combien de temps…
         <textarea name="notes" rows="4" placeholder="Ex : Prévenir le garage parce que la pièce doit être commandée. Ça prend 3 jours. Prévoir 250 €."></textarea>
       </label>
+      <div class="field">
+        <div class="ai-box" id="ai-box" hidden>
+          <button type="button" id="memo-ai" class="btn ai">✨ Découper en petites étapes</button>
+          <p class="muted small-txt">L'assistant lit la tâche et les détails, puis propose les étapes de la plus simple à la plus difficile.</p>
+        </div>
+        <div id="memo-advice" class="advice" hidden></div>
+        <span class="lbl">Les étapes (une par ligne) — 🟢 facile · 🟡 moyen · 🔴 difficile</span>
+        <div id="memo-steps" class="steps"></div>
+        <div class="row">
+          <button type="button" id="memo-add-step" class="btn small">＋ Ajouter une étape</button>
+          <button type="button" id="memo-sort" class="btn small">↕️ Le plus simple d'abord</button>
+        </div>
+      </div>
       <div class="row">
         <label>Date limite
           <input name="deadline" type="date">

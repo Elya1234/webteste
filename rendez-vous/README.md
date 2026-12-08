@@ -13,7 +13,15 @@ Petite application (page web installable sur le téléphone) pour noter ses rend
 - Sauvegarder / restaurer ses rendez-vous dans un fichier.
 - Fonctionne sans internet ; les données restent dans l'appareil.
 
-## 📝 Pense-bêtes (choses à faire avec rappel chaque jour)
+## ✅ Tâches découpées en petites étapes
+- Écrivez une grande tâche et ses détails, puis touchez **✨ Découper en petites étapes** (version claude.ai) :
+  l'assistant propose 3 à 8 étapes, de la plus simple à la plus difficile (🟢 🟡 🔴, avec le temps estimé),
+  et un conseil « par quoi commencer ».
+- Partout (aussi sur Hostinger) : niveau de difficulté par étape et bouton **↕️ Le plus simple d'abord**.
+- **Tableau de bord** : sur l'écran principal, « 👉 Mes prochaines étapes » montre l'étape à faire maintenant
+  pour chaque tâche ; on la coche d'un geste et la suivante apparaît.
+
+## 📝 Détails des tâches (anciennement « pense-bêtes »)
 Deuxième onglet en haut de l'appli. Pour chaque pense-bête :
 - un **sujet** (ex. « Réparation de la voiture ») ;
 - **la liste de ce qu'il faut faire**, une chose par ligne, qu'on coche au fur et à mesure ;

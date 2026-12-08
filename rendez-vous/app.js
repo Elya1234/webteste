@@ -459,7 +459,7 @@
       let n = 0;
       for (const it of list) if (it && it.id && it.start && !ids.has(it.id)) { items.push(newItem(it)); n++; }
       let m = 0; for (const b of RDV.backups) m += b.restore(data) || 0;
-      save(); toast(`${n} rendez-vous et ${m} pense-bête(s) restauré(s)`);
+      save(); toast(`${n} rendez-vous et ${m} tâche(s) restaurée(s)`);
     } catch { toast('Fichier de sauvegarde illisible.'); }
     e.target.value = '';
   });
@@ -486,7 +486,7 @@
     $('#mode-rdv').hidden = m !== 'rdv';
     $('#mode-memo').hidden = m !== 'memo';
     document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-    $('#fab').setAttribute('aria-label', m === 'memo' ? 'Nouveau pense-bête' : 'Nouveau rendez-vous');
+    $('#fab').setAttribute('aria-label', m === 'memo' ? 'Nouvelle tâche' : 'Nouveau rendez-vous');
     try { localStorage.setItem('rdv.mode', m); } catch {}
     for (const fn of RDV.renderers) fn();
   }

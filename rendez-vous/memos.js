@@ -20,6 +20,11 @@
   function save() { persist(); render(); }
 
   const remaining = m => m.steps.filter(s => !s.ok);
+  const LVL = { 1: '🟢', 2: '🟡', 3: '🔴' };
+  const LVL_TXT = { 1: 'facile', 2: 'moyen', 3: 'difficile' };
+  const fmtMin = n => !n ? '' : n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ' ' + String(n % 60).padStart(2, '0') : ''}`;
+  const stepMeta = s => [s.lvl ? LVL[s.lvl] : '', fmtMin(s.min)].filter(Boolean).join(' ');
+  const nextStep = m => m.steps.find(s => !s.ok);
   const parseDay = k => { const [y, mo, d] = k.split('-').map(Number); return new Date(y, mo - 1, d); };
   const daysLeft = m => m.deadline ? Math.round((parseDay(m.deadline) - startOfDay(new Date())) / 864e5) : null;
 
@@ -45,21 +50,52 @@
   function memoCard(m) {
     const info = m.done ? { cls: 'done', text: '✅ Terminé' } : deadlineInfo(m);
     const total = m.steps.length, ok = total - remaining(m).length;
-    const steps = m.steps.map((s, i) => `<li class="${s.ok ? 'ok' : ''}" data-step="${i}"><span class="box">${s.ok ? '✓' : ''}</span><span>${esc(s.t)}</span></li>`).join('');
+    const nx = nextStep(m);
+    const steps = m.steps.map((s, i) => `<li class="${s.ok ? 'ok' : ''} ${s === nx && !m.done ? 'next' : ''}" data-step="${i}"><span class="box">${s.ok ? '✓' : ''}</span><span class="st">${s === nx && !m.done ? '<b class="now">👉 Maintenant</b> ' : ''}${esc(s.t)}</span>${stepMeta(s) ? `<span class="meta-s">${stepMeta(s)}</span>` : ''}</li>`).join('');
     const foot = m.done ? '' : (m.daily ? `🔔 Rappel chaque jour à ${m.time.replace(':', 'h')}` : (m.deadline ? '🔔 Rappel la veille et le jour de la limite' : '🔕 Pas de rappel'));
     return `<article class="memo ${m.done ? 'done' : ''}" style="--c:${COLORS[info.cls]}" data-mid="${m.id}">
       <div class="memo-head" data-open="${m.id}">
         <span class="title">${esc(m.title)}</span><span class="dl ${info.cls}">${info.text}</span>
       </div>
       ${total ? `<div class="progress" title="${ok}/${total} fait"><i style="width:${Math.round(ok / total * 100)}%"></i></div>
-      <div class="memo-foot">${ok}/${total} fait${remaining(m).length ? ` — il reste ${remaining(m).length} chose${remaining(m).length > 1 ? 's' : ''}` : ''}</div>
+      <div class="memo-foot">${ok}/${total} fait${remaining(m).length ? ` — il reste ${remaining(m).length} étape${remaining(m).length > 1 ? 's' : ''}` : ''}</div>
       <ul class="steps-view">${steps}</ul>` : ''}
+      ${m.advice && !m.done ? `<div class="advice">💡 ${esc(m.advice)}</div>` : ''}
       ${m.notes ? `<div class="memo-notes">📝 ${esc(m.notes)}</div>` : ''}
       ${foot ? `<div class="memo-foot">${foot}</div>` : ''}
     </article>`;
   }
 
+  // Tableau de bord (écran principal) : la prochaine étape de chaque tâche en cours
+  function renderDash() {
+    const open = memos.filter(m => !m.done).sort(sortOpen);
+    const dash = $('#dash');
+    dash.hidden = !open.length;
+    if (!open.length) { dash.innerHTML = ''; return; }
+    dash.innerHTML = `<div class="dash-head"><strong>👉 Mes prochaines étapes</strong><button class="link" data-goto="memo">Toutes les tâches ›</button></div>` +
+      open.slice(0, 5).map(m => {
+        const nx = nextStep(m), info = deadlineInfo(m);
+        const total = m.steps.length, ok = total - remaining(m).length;
+        const idx = nx ? m.steps.indexOf(nx) : -1;
+        return `<div class="dash-item" style="--c:${COLORS[info.cls]}">
+          ${nx ? `<button class="box dash-box" data-dtick="${m.id}" data-i="${idx}" aria-label="Fait"></button>` : '<span class="box"></span>'}
+          <div class="dash-body" data-dopen="${m.id}">
+            <div class="dash-step">${nx ? esc(nx.t) : 'Ajouter les étapes'}${nx && stepMeta(nx) ? ` <span class="meta-s">${stepMeta(nx)}</span>` : ''}</div>
+            <div class="dash-task">${esc(m.title)}${total ? ` · ${ok}/${total}` : ''} · <span class="dl ${info.cls}">${info.text}</span></div>
+          </div>
+        </div>`;
+      }).join('') + (open.length > 5 ? `<p class="muted dash-more">+ ${open.length - 5} autre${open.length > 6 ? 's' : ''} tâche${open.length > 6 ? 's' : ''}</p>` : '');
+  }
+  $('#dash').addEventListener('click', e => {
+    const t = e.target.closest('[data-dtick]');
+    if (t) { const m = memos.find(x => x.id === t.dataset.dtick); if (m) { toggleStep(m, +t.dataset.i); if (!m.done) toast('Étape faite ✔ — voici la suivante'); } return; }
+    const o = e.target.closest('[data-dopen]');
+    if (o) return openMemo(o.dataset.dopen);
+    if (e.target.closest('[data-goto]')) R.setMode('memo');
+  });
+
   function render() {
+    renderDash();
     const open = memos.filter(m => !m.done);
     const todo = open.reduce((n, m) => n + remaining(m).length, 0);
     const urgent = open.filter(m => { const d = daysLeft(m); return d !== null && d <= 1; });
@@ -69,9 +105,9 @@
 
     const sum = $('#memo-summary');
     sum.classList.toggle('calm', !urgent.length);
-    if (!open.length) sum.innerHTML = '<strong>Rien en attente 👍</strong><p>Créez un pense-bête pour ne rien oublier.</p>';
+    if (!open.length) sum.innerHTML = '<strong>Rien en attente 👍</strong><p>Notez une tâche : je la découpe en petites étapes et je vous rappelle la suivante.</p>';
     else {
-      let h = `<strong>${open.length} pense-bête${open.length > 1 ? 's' : ''} en cours · ${todo} chose${todo > 1 ? 's' : ''} à faire</strong>`;
+      let h = `<strong>${open.length} tâche${open.length > 1 ? 's' : ''} en cours · ${todo} chose${todo > 1 ? 's' : ''} à faire</strong>`;
       if (urgent.length) h += `<p>⚠️ Urgent : ${urgent.map(m => `<b>${esc(m.title)}</b> (${deadlineInfo(m).text.replace('⚠️ ', '')})`).join(', ')}</p>`;
       else h += '<p>Pas d’urgence pour l’instant.</p>';
       sum.innerHTML = h;
@@ -80,7 +116,7 @@
     document.querySelectorAll('[data-mview]').forEach(t => t.classList.toggle('active', t.dataset.mview === mview));
     const list = mview === 'open' ? open.sort(sortOpen) : memos.filter(m => m.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
     $('#memo-list').innerHTML = list.length ? list.map(memoCard).join('')
-      : `<div class="empty"><div class="big">📝</div><p>${mview === 'open' ? 'Aucun pense-bête en cours.<br>Touchez ＋ pour en créer un.' : 'Rien de terminé pour l’instant.'}</p></div>`;
+      : `<div class="empty"><div class="big">📝</div><p>${mview === 'open' ? 'Aucune tâche en cours.<br>Touchez ＋ pour en créer un.' : 'Rien de terminé pour l’instant.'}</p></div>`;
   }
 
   function toggleStep(m, i) {
@@ -104,10 +140,14 @@
   // ---------- Formulaire ----------
   const dlg = $('#memo-dlg'), form = $('#memo-form');
 
-  function stepRow(text = '', ok = false) {
+  function stepRow(text = '', ok = false, lvl = 0, min = 0) {
     const row = document.createElement('div');
     row.className = 'step-row';
-    row.innerHTML = `<input type="checkbox" ${ok ? 'checked' : ''} title="Fait"><input type="text" placeholder="Ex : Appeler le garage pour prévenir" value="${esc(text)}"><button type="button" class="x" title="Enlever">✕</button>`;
+    row.dataset.min = min || '';
+    row.innerHTML = `<input type="checkbox" ${ok ? 'checked' : ''} title="Fait"><input type="text" placeholder="Ex : Appeler le garage pour prévenir" value="${esc(text)}">
+      <select class="lvl" title="Difficulté"><option value="0">–</option><option value="1">🟢</option><option value="2">🟡</option><option value="3">🔴</option></select>
+      <button type="button" class="x" title="Enlever">✕</button>`;
+    row.querySelector('.lvl').value = String(lvl || 0);
     row.querySelector('.x').onclick = () => row.remove();
     row.querySelector('input[type=text]').addEventListener('keydown', e => {
       if (e.key === 'Enter') { e.preventDefault(); const r = stepRow(); row.after(r); r.querySelector('input[type=text]').focus(); }
@@ -127,8 +167,10 @@
     f.time.value = m?.time ?? '09:00';
     f.daily.checked = m ? m.daily : true;
     const box = $('#memo-steps'); box.innerHTML = '';
-    (m?.steps.length ? m.steps : [{ t: '' }, { t: '' }]).forEach(s => box.append(stepRow(s.t, s.ok)));
-    $('#memo-form-title').textContent = m ? 'Modifier le pense-bête' : 'Nouveau pense-bête';
+    (m?.steps.length ? m.steps : [{ t: '' }, { t: '' }]).forEach(s => box.append(stepRow(s.t, s.ok, s.lvl, s.min)));
+    formAdvice = m?.advice || '';
+    showAdvice();
+    $('#memo-form-title').textContent = m ? 'Modifier la tâche' : 'Nouvelle tâche';
     $('#memo-edit-actions').hidden = !m;
     $('#memo-done').textContent = m?.done ? '↩️ Remettre en cours' : '✅ Tout est fait';
     R.setMode('memo');
@@ -140,9 +182,15 @@
     e.preventDefault();
     const f = form.elements;
     const steps = [...$('#memo-steps').querySelectorAll('.step-row')]
-      .map(r => ({ t: r.querySelector('input[type=text]').value.trim(), ok: r.querySelector('input[type=checkbox]').checked }))
+      .map(r => {
+        const st = { t: r.querySelector('input[type=text]').value.trim(), ok: r.querySelector('input[type=checkbox]').checked };
+        const lvl = +r.querySelector('.lvl').value, min = +r.dataset.min;
+        if (lvl) st.lvl = lvl;
+        if (min) st.min = min;
+        return st;
+      })
       .filter(s => s.t);
-    const data = { title: f.title.value.trim(), notes: f.notes.value.trim(), deadline: f.deadline.value, time: f.time.value || '09:00', daily: f.daily.checked, steps };
+    const data = { title: f.title.value.trim(), notes: f.notes.value.trim(), deadline: f.deadline.value, time: f.time.value || '09:00', daily: f.daily.checked, steps, advice: formAdvice };
     if (editingId) {
       const m = memos.find(x => x.id === editingId);
       if (m.time !== data.time) m.lastDay = alreadyPassedToday(data.time) ? dayKey(new Date()) : '';
@@ -153,8 +201,73 @@
       // Le premier rappel : aujourd'hui si l'heure n'est pas encore passée, sinon demain.
       memos.push({ id: uid(), created: Date.now(), done: false, snooze: null, lastDay: alreadyPassedToday(data.time) ? dayKey(new Date()) : '', ...data });
     }
-    dlg.close(); mview = 'open'; save(); toast('Pense-bête enregistré ✔'); R.askNotifOnce();
+    dlg.close(); mview = 'open'; save(); toast('Tâche enregistrée ✔'); R.askNotifOnce();
   });
+  // Le plus simple d'abord (les étapes faites restent en haut, l'ordre est gardé à niveau égal)
+  $('#memo-sort').addEventListener('click', () => {
+    const box = $('#memo-steps');
+    const rows = [...box.querySelectorAll('.step-row')];
+    const key = r => r.querySelector('input[type=checkbox]').checked ? -1 : (+r.querySelector('.lvl').value || 2);
+    rows.map((r, i) => [r, i]).sort((a, b) => key(a[0]) - key(b[0]) || a[1] - b[1]).forEach(([r]) => box.append(r));
+    toast('Étapes rangées : la plus simple d\u2019abord');
+  });
+
+  // ---------- Assistant : découper une grande tâche ----------
+  let formAdvice = '';
+  function showAdvice() {
+    const a = $('#memo-advice');
+    a.hidden = !formAdvice;
+    a.textContent = formAdvice ? '💡 ' + formAdvice : '';
+  }
+  let sample = null;
+  if (window.claude && typeof window.claude.use === 'function') {
+    window.claude.use('sample').then(fn => { sample = fn; $('#ai-box').hidden = !fn; }).catch(() => {});
+  }
+  $('#memo-ai').addEventListener('click', async () => {
+    if (!sample) return;
+    const f = form.elements;
+    const title = f.title.value.trim();
+    if (!title) { f.title.focus(); return toast('Écrivez d\u2019abord la tâche'); }
+    const rows = [...$('#memo-steps').querySelectorAll('.step-row')];
+    const done = rows.filter(r => r.querySelector('input[type=checkbox]').checked);
+    const existing = rows.filter(r => !r.querySelector('input[type=checkbox]').checked).map(r => r.querySelector('input[type=text]').value.trim()).filter(Boolean);
+    const btn = $('#memo-ai');
+    btn.disabled = true; btn.textContent = '⏳ L\u2019assistant réfléchit…';
+    const prompt = `Tu aides une personne à s'organiser. Elle a une grande tâche à faire et ne sait pas par quoi commencer.
+Tâche : ${title}
+Détails : ${f.notes.value.trim() || 'aucun'}
+Date limite : ${f.deadline.value || 'aucune'} (nous sommes le ${dayKey(new Date())})
+Étapes déjà notées : ${existing.length ? existing.join(' ; ') : 'aucune'}
+Étapes déjà faites : ${done.length ? done.map(r => r.querySelector('input[type=text]').value.trim()).join(' ; ') : 'aucune'}
+
+Découpe ce qu'il reste à faire en 3 à 8 petites étapes concrètes, chacune faisable en une seule fois.
+Range-les en commençant par la plus simple et la plus rapide, pour se lancer facilement, tout en gardant l'ordre logique (une étape qui dépend d'une autre vient après).
+Reprends les étapes déjà notées si elles sont utiles, sans répéter celles déjà faites.
+Écris en français simple, chaque étape commence par un verbe (Appeler, Écrire, Acheter…), 80 caractères maximum.
+Réponds uniquement avec ce JSON :
+{"conseil": "une ou deux phrases : par quoi commencer et pourquoi", "etapes": [{"t": "Appeler le garage pour un devis", "min": 10, "niveau": 1}]}
+"min" = minutes estimées (nombre), "niveau" = 1 facile, 2 moyen, 3 difficile.`;
+    try {
+      const res = await sample.json(prompt);
+      const list = Array.isArray(res?.etapes) ? res.etapes : [];
+      const steps = list.map(x => ({ t: String(x?.t || '').trim().slice(0, 140), min: Math.max(0, Math.min(600, Math.round(+x?.min || 0))), lvl: [1, 2, 3].includes(+x?.niveau) ? +x.niveau : 0 })).filter(x => x.t);
+      if (!steps.length) throw { code: 'empty' };
+      const box = $('#memo-steps');
+      rows.filter(r => !r.querySelector('input[type=checkbox]').checked).forEach(r => r.remove());
+      steps.forEach(st => box.append(stepRow(st.t, false, st.lvl, st.min)));
+      formAdvice = String(res?.conseil || '').trim().slice(0, 400);
+      showAdvice();
+      toast(`${steps.length} étapes proposées — modifiez-les si besoin, puis Enregistrer`);
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'not_granted' || c === 'sampling_disabled' || c === 'not_declared' || c === 'capability_disabled' || c === 'capability_removed') { $('#ai-box').hidden = true; sample = null; toast('L\u2019assistant n\u2019est pas disponible ici'); }
+      else if (c === 'rate_limited') toast('L\u2019assistant est très demandé, réessayez dans un moment');
+      else if (c !== 'cancelled') toast('L\u2019assistant n\u2019a pas pu répondre, réessayez');
+    } finally {
+      btn.disabled = false; btn.textContent = '✨ Découper en petites étapes';
+    }
+  });
+
   function alreadyPassedToday(t) { const [h, mi] = t.split(':').map(Number); const n = new Date(); return n.getHours() * 60 + n.getMinutes() >= h * 60 + mi; }
 
   $('#memo-cancel').addEventListener('click', () => dlg.close());
@@ -191,14 +304,14 @@
   function reminderBody(m) {
     const rest = remaining(m);
     const info = deadlineInfo(m);
-    let head = rest.length ? `Il reste ${rest.length} chose${rest.length > 1 ? 's' : ''} à faire` : 'Pense-bête en cours';
+    let head = rest.length ? `Il reste ${rest.length} chose${rest.length > 1 ? 's' : ''} à faire` : 'Tâche en cours';
     if (m.deadline) head += ` — ${info.text.replace('⚠️ ', '').toLowerCase()}`;
     return { head, rest, info };
   }
 
   function fire(m) {
     const { head, rest } = reminderBody(m);
-    const text = head + (rest.length ? '\n' + rest.map(s => '• ' + s.t).join('\n') : '') + (m.notes ? '\n📝 ' + m.notes : '');
+    const text = head + (rest.length ? '\n👉 Maintenant : ' + rest[0].t + (rest.length > 1 ? '\nEnsuite :\n' + rest.slice(1).map(s => '• ' + s.t).join('\n') : '') : '') + (m.notes ? '\n📝 ' + m.notes : '');
     notify('📝 ' + m.title, text, 'memo-' + m.id);
     const id = m.id;
     const alarmHtml = () => {

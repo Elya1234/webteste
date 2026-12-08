@@ -1,5 +1,5 @@
 // Mes Rendez-vous — fonctionne même sans internet, et ouvre l'appli quand on touche un rappel.
-const CACHE = 'rdv-v3';
+const CACHE = 'rdv-v4';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'memos.js', 'cloud.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
