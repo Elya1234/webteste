@@ -138,6 +138,7 @@
 
     document.querySelectorAll('[data-mview]').forEach(t => t.classList.toggle('active', t.dataset.mview === mview));
     const list = mview === 'open' ? open.sort(sortOpen) : memos.filter(m => m.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+    if (R.renderTaskList) return R.renderTaskList($('#memo-list'), mview);
     $('#memo-list').innerHTML = list.length ? list.map(memoCard).join('')
       : `<div class="empty"><div class="big">📝</div><p>${mview === 'open' ? 'Aucune tâche en cours.<br>Touchez ＋ pour en créer un.' : 'Rien de terminé pour l’instant.'}</p></div>`;
   }
@@ -490,6 +491,7 @@ Réponds uniquement avec ce JSON :
   R.newMemo = () => openMemo();
   R.tickStep = (id, i) => { const m = memos.find(x => x.id === id); if (m && m.steps[i]) { toggleStep(m, i); if (!m.done) toast('Bravo ✔'); } };
   R.saveMemos = () => save();
+  R.renderMemos = () => render();
   R.addMemo = data => {
     const m = { id: uid(), created: Date.now(), done: false, snooze: null, notes: '', deadline: '', time: '09:00', daily: true, advice: '', steps: [], ...data };
     m.lastDay = alreadyPassedToday(m.time) ? dayKey(new Date()) : '';

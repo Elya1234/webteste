@@ -44,10 +44,9 @@
 
   function render() {
     const d = data(), now = new Date();
-    const date = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
     const nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     box.innerHTML = `<div class="br-top">
-        <div><div class="br-kicker">Ma journée</div><div class="br-date">${esc(date.charAt(0).toUpperCase() + date.slice(1))}</div></div>
+        <div><div class="br-kicker">Ma journée</div><div class="br-date">${now.getHours() < 12 ? 'Bonjour' : now.getHours() < 18 ? 'Bon après-midi' : 'Bonsoir'}</div><div class="br-sub">${d.rows.length ? `${d.rows.filter(r => r.t && r.t >= nowHm).length || 'Plus rien'} à venir aujourd’hui` : 'Journée libre'}</div></div>
         <button class="br-play${reading >= 0 ? ' on' : ''}" data-bplay>${reading >= 0 ? R.ic('stop') + 'Arrêter' : R.ic('play') + 'Écouter ma journée'}</button>
       </div>
       <div class="br-kpis">

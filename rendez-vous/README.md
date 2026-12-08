@@ -112,3 +112,11 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - L'accueil ne répète plus la journée : « Ma journée » en haut, puis la semaine.
 - Chaque onglet a un seul rôle : Agenda = rendez-vous, Tâches = tâches.
 - Cartes plus sobres (fond blanc, sans dégradés), minuteur sombre.
+
+## 📋 Liste des tâches par jour (version 20)
+
+- L'onglet **Tâches** est une liste compacte, rangée par jour : En retard, Aujourd'hui, Demain, Cette semaine, Plus tard, À planifier.
+- Chaque ligne montre la prochaine étape, l'heure prévue, le temps restant et l'avancement ; le rond ✓ coche l'étape sans ouvrir la tâche.
+- Toucher une ligne ouvre la page complète de la tâche.
+- L'accueil montre les 5 premières tâches, puis « Voir les autres tâches ».
+- « Ma journée » dit bonjour selon l'heure et indique ce qui reste à venir.

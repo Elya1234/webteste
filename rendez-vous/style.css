@@ -655,3 +655,32 @@ body.voice-open .dock { visibility: hidden; }
 .v-mic { background: #111827; display: grid; place-items: center; }
 /* Chaque onglet a un seul rôle : l'Agenda montre les rendez-vous, le Conseiller reste sur l'Accueil */
 body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coach { display: none !important; }
+
+/* ===== v20 : liste des tâches compacte, accueil allégé ===== */
+.br-sub { font-size: .85rem; color: var(--muted); margin-top: 2px; }
+.tk-more { display: flex; justify-content: space-between; align-items: center; width: 100%; margin: 6px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--primary); font-weight: 700; font-size: .95rem; cursor: pointer; }
+.tk-more span { font-size: 1.3rem; line-height: 1; }
+.tgroup { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 4px 8px; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tgroup span { font-weight: 600; letter-spacing: 0; text-transform: none; font-size: .8rem; }
+.tgroup.late { color: var(--bad); }
+.tlist { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.trow { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; cursor: pointer; }
+.trow + .trow { border-top: 1px solid var(--border); }
+.trow:active { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.trow .n-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--primary) 8%, var(--card)); font-size: 1.25rem; }
+.trow.started .n-ic { box-shadow: inset 0 0 0 2px var(--primary); }
+.tr-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tr-body b { font-size: .98rem; line-height: 1.25; }
+.tr-next { font-size: .85rem; color: var(--text); opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-next em { font-style: normal; font-weight: 700; color: var(--primary); margin-right: 2px; }
+.tr-body small { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: .78rem; }
+.tr-body small span { display: inline-flex; align-items: center; gap: 4px; }
+.tr-body small .i { width: 13px; height: 13px; }
+.tr-body .n-bar { margin-top: 3px; }
+.tr-tick { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); background: var(--card); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.tr-tick:active, .tr-tick:hover { border-color: var(--ok); color: var(--ok); }
+.tr-tick .i { width: 18px; height: 18px; }
+.trow.done { opacity: .75; }
+.trow.done b { text-decoration: line-through; text-decoration-color: var(--muted); }
+#memo-list .tk-org { width: 100%; margin-top: 16px; }
+#memo-list .empty .tk-new { margin-top: 8px; }

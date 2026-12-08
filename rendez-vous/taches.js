@@ -151,6 +151,7 @@
   }
   const adj = n => Math.max(1, Math.round(n * factor()));
 
+  const HOME_MAX = 5;
   // ---------- Accueil : le chemin des tâches ----------
   function node(m, i, first) {
     const d = daysLeft(m), pd = planDate(m), done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
@@ -177,11 +178,54 @@
     box.innerHTML = `<div class="pt-head"><strong>Mes tâches</strong><span class="pt-count">${list.length} en cours · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">${R.ic('speaker')}</button></div>
       <div class="tk-guide"><span class="tk-guide-k">À faire en premier</span> <b>${esc(first.title)}</b><span class="tk-guide-why">${why(first).t.charAt(0).toUpperCase() + why(first).t.slice(1)}</span>
         ${unplanned ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>
-      <ol class="path">${list.map((m, i) => node(m, i, i === 0)).join('')}</ol>
+      <ol class="path">${list.slice(0, HOME_MAX).map((m, i) => node(m, i, i === 0)).join('')}</ol>
+      ${list.length > HOME_MAX ? `<button class="tk-more" data-tall>Voir les ${list.length - HOME_MAX} autres tâches <span>›</span></button>` : ''}
       <button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
     renderPage();
   }
   R.renderTaches = render;
+
+  // ---------- Onglet Tâches : liste compacte rangée par jour ----------
+  function group(m) {
+    const d = daysLeft(m), pd = planDate(m), today = dayKey(new Date());
+    if ((d !== null && d < 0) || (pd && m.planDay < today && !m.startedAt)) return 0;
+    if (m.startedAt || (m.planDay && m.planDay === today) || d === 0) return 1;
+    if (!m.planDay) return 5;
+    const n = Math.round((parseDay(m.planDay) - startOfDay(new Date())) / 864e5);
+    return n === 1 ? 2 : n <= 7 ? 3 : 4;
+  }
+  const GROUPS = ['En retard', 'Aujourd’hui', 'Demain', 'Cette semaine', 'Plus tard', 'À planifier'];
+  function row(m) {
+    const tot = m.steps.length, done = m.steps.filter(s => s.ok).length, nx = m.steps.find(s => !s.ok), pd = planDate(m);
+    if (m.done) return `<li class="trow done" data-topen="${m.id}"><span class="n-ic">${icTask(m)}</span>
+      <div class="tr-body"><b>${esc(m.title)}</b><small>${R.ic('check')} Terminée${m.doneAt ? ' ' + fmtStart(m.doneAt) : ''}</small></div><span class="chev">›</span></li>`;
+    const meta = [pd ? `${R.ic('cal')}${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : '', `${R.ic('clock')}${fmtMin(left(m))}`, tot ? `${done}/${tot}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+    return `<li class="trow${m.startedAt ? ' started' : ''}" data-topen="${m.id}"><span class="n-ic">${icTask(m)}</span>
+      <div class="tr-body"><b>${esc(m.title)}</b>
+        ${nx ? `<span class="tr-next"><em>${m.startedAt ? 'En cours' : 'À faire'}</em> ${esc(nx.t)}</span>` : ''}
+        <small>${meta}</small>
+        ${tot ? `<i class="n-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></i>` : ''}</div>
+      ${nx ? `<button class="tr-tick" data-rtick="${m.id}" data-i="${m.steps.indexOf(nx)}" aria-label="Étape faite">${R.ic('check')}</button>` : '<span class="chev">›</span>'}</li>`;
+  }
+  R.renderTaskList = (el, mode) => {
+    const all = R.getMemos() || [];
+    if (mode === 'done') {
+      const l = all.filter(m => m.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+      el.innerHTML = l.length ? `<ul class="tlist">${l.map(row).join('')}</ul>` : `<div class="empty"><p>Rien de terminé pour l’instant.</p></div>`;
+      return;
+    }
+    const l = open().sort(order);
+    if (!l.length) { el.innerHTML = `<div class="empty"><p>Aucune tâche en cours.</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button></div>`; return; }
+    const g = [[], [], [], [], [], []];
+    l.forEach(m => g[group(m)].push(m));
+    el.innerHTML = g.map((x, i) => x.length ? `<h3 class="tgroup${i === 0 ? ' late' : ''}">${GROUPS[i]}<span>${x.length} · ≈ ${fmtMin(x.reduce((n, m) => n + left(m), 0))}</span></h3><ul class="tlist">${x.map(row).join('')}</ul>` : '').join('')
+      + (g[5].length ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Placer les ${g[5].length} tâches sans jour dans ma semaine</button>` : '');
+  };
+  function onList(e) {
+    const tk = e.target.closest('[data-rtick]');
+    if (tk) { e.stopPropagation(); R.fx.pop(tk); const id = tk.dataset.rtick, i = +tk.dataset.i; return setTimeout(() => R.tickStep(id, i), 220); }
+    onClick(e);
+  }
 
   // ---------- La page d'une tâche ----------
   const page = $('#task-page');
@@ -518,6 +562,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       return;
     }
     if (t.closest('[data-tnew]')) return openTpl();
+    if (t.closest('[data-tall]')) { R.setMode('memo'); return scrollTo(0, 0); }
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);
     const ap = t.closest('[data-tapp]'); if (ap) return openApps(ap.dataset.tapp);
     const ed = t.closest('[data-tedit]'); if (ed) return R.openMemo(ed.dataset.tedit);
@@ -534,6 +579,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     }
   }
   box.addEventListener('click', onClick);
+  const ml = $('#memo-list'); if (ml) ml.addEventListener('click', onList, true);
   page.addEventListener('click', onClick);
   page.addEventListener('submit', e => {
     if (!e.target.closest('[data-taskf]')) return;
@@ -564,4 +610,5 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
 
   R.renderers.push(render);
   render();
+  if (R.renderMemos) R.renderMemos();
 })();
