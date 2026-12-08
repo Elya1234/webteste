@@ -265,7 +265,7 @@
     const meta = [it.person && '👤 ' + esc(it.person), it.place && '📍 ' + esc(it.place)].filter(Boolean).join(' · ');
     const rem = it.remind >= 0 && !it.done ? ` <span class="muted" title="Rappel">🔔</span>` : '';
     return `<article class="card ${it.done ? 'done' : ''}" style="--c:${c.c}" data-id="${it.id}">
-      <div class="time">${fmtTime(s)}<small>${c.label}</small></div>
+      <div class="time"><span class="ic-rdv">${window.iconFor(it.title + ' ' + (it.place || ''), '📅')}</span>${fmtTime(s)}<small>${c.label}</small></div>
       <div><div class="title">${esc(it.title)}${rem}</div>${meta ? `<div class="meta">${meta}</div>` : ''}
         ${it.notes ? `<div class="notes">${esc(it.notes)}</div>` : ''}${badge}</div>
       <button class="check" data-done="${it.id}" aria-label="Marquer comme fait">${it.done ? '✓' : ''}</button>
@@ -374,9 +374,9 @@
       const s = parseStart(it.start);
       const when = s <= now ? 'maintenant' : relative(s - now);
       const body = `${fmtTime(s)} (${when})${it.person ? ' · avec ' + it.person : ''}${it.place ? ' · ' + it.place : ''}${it.notes ? '\n' + it.notes : ''}`;
-      notify('⏰ ' + it.title, body, it.id);
+      notify(window.iconFor(it.title + ' ' + (it.place || ''), '⏰') + ' ' + it.title, body, it.id);
       const id = it.id;
-      queue.push({ title: it.title, body, snoozeLabel: 'Me rappeler dans 10 min',
+      queue.push({ title: window.iconFor(it.title + ' ' + (it.place || ''), '⏰') + ' ' + it.title, body, snoozeLabel: 'Me rappeler dans 10 min',
         onSnooze: () => {
           const x = items.find(y => y.id === id);
           if (x) { x.snooze = Date.now() + 10 * 60000; x.notified = false; persistItems(); }
@@ -408,6 +408,7 @@
   $('#alarm-ok').addEventListener('click', () => closeAlarm('onOk'));
   $('#alarm-snooze').addEventListener('click', () => closeAlarm('onSnooze'));
   $('#alarm-open').addEventListener('click', () => closeAlarm('onOpen'));
+  $('#alarm-speak').addEventListener('click', () => speak($('#alarm-text').innerText.replace(/[✓]/g, '')));
   $('#alarm-text').addEventListener('click', e => { if (showing && showing.onClick) showing.onClick(e); });
 
   setInterval(() => { checkReminders(); renderSummary(); }, 20000);
@@ -492,8 +493,45 @@
   }
   document.querySelectorAll('.mode-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
+  // ---------- Écouter au lieu de lire ----------
+  let ttsP = null;
+  async function speak(text) {
+    text = String(text || '').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 1900);
+    if (!text) return;
+    try {
+      if (!ttsP && window.claude?.use) ttsP = window.claude.use('tts');
+      const t = ttsP ? await ttsP : null;
+      if (t) { await t.speak(text, { language: 'fr' }); return; }
+    } catch (e) { if (e && e.code !== 'not_granted' && e.code !== 'rate_limited') return; }
+    if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 0.95;
+      speechSynthesis.speak(u);
+    } else toast('La lecture à voix haute n\u2019est pas disponible ici');
+  }
+
+  // ---------- Animations ----------
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fx = {
+    pop(el) { if (calm || !el) return; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); },
+    confetti() {
+      if (calm) return;
+      const box = document.createElement('div'); box.className = 'confetti';
+      const bits = ['🎉', '✨', '⭐', '✅', '🎊', '💪'];
+      for (let i = 0; i < 26; i++) {
+        const b = document.createElement('span');
+        b.textContent = bits[i % bits.length];
+        b.style.left = (5 + Math.random() * 90) + '%';
+        b.style.animationDelay = (Math.random() * 0.4) + 's';
+        b.style.fontSize = (18 + Math.random() * 18) + 'px';
+        box.append(b);
+      }
+      document.body.append(box); setTimeout(() => box.remove(), 2600);
+    },
+  };
+
   // Outils partagés avec memos.js
-  Object.assign(RDV, { esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
+  Object.assign(RDV, { speak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
     replaceItems: list => { items = list; try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} render(); } });

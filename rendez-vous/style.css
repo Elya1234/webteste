@@ -239,3 +239,51 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .step-row input[type=text] { flex: 1; min-width: 0; width: auto; }
 .dash-head strong { flex: 1; }
 .dash-head .link { white-space: nowrap; font-size: .85rem; }
+
+/* ----- Icônes et vie ----- */
+.dash { padding: 14px; }
+.dash-head { gap: 8px; }
+.dash-head strong { font-size: 1.1rem; }
+.speak { border: none; background: var(--primary-soft); color: var(--primary); border-radius: 999px; width: 40px; height: 40px; font-size: 1.2rem; flex: none; }
+.dash-item { align-items: center; padding: 12px 0 12px 10px; transition: opacity .35s, transform .35s; }
+.dash-item.leaving { opacity: 0; transform: translateX(40px); }
+.dash-item.arriving { animation: arrive .5s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+.bubble {
+  flex: none; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center;
+  font-size: 1.9rem; background: color-mix(in srgb, var(--c) 14%, var(--card)); cursor: pointer;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 30%, transparent);
+}
+.dash-step { font-size: 1.05rem; line-height: 1.3; }
+.dash-task { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.ic-t { font-size: 1rem; }
+.dots { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--border); display: block; }
+.dots i.on { background: #16a34a; }
+.done-btn {
+  flex: none; width: 48px; height: 48px; border-radius: 50%; border: 3px solid #16a34a; background: transparent;
+  color: #16a34a; font-size: 1.4rem; font-weight: 700; display: grid; place-items: center; padding: 0;
+  transition: background .2s, color .2s;
+}
+.done-btn:hover, .done-btn.pop { background: #16a34a; color: #fff; }
+.pop { animation: pop .38s ease-out; }
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+
+.ic-big { font-size: 1.7rem; line-height: 1; }
+.ic-s { flex: none; width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); display: grid; place-items: center; font-size: 1.15rem; }
+.steps-view li { align-items: center; }
+.steps-view li.ok .ic-s { filter: grayscale(1); opacity: .6; }
+.steps-view li.next { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(79,70,229,0); } 50% { box-shadow: 0 0 0 3px rgba(79,70,229,.25); } }
+.alarm-list li { align-items: center; }
+.ic-rdv { display: block; font-size: 1.5rem; line-height: 1.2; }
+.step-row .ic-s { width: 30px; height: 30px; font-size: 1rem; }
+.progress i { transition: width .5s ease; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.confetti span { position: absolute; top: -40px; animation: fall 2.2s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .8; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-item, .dash-item.arriving, .steps-view li.next, .pop, .alarm-icon { animation: none !important; transition: none !important; }
+}
