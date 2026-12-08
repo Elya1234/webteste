@@ -288,3 +288,29 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
   .dash-item, .dash-item.arriving, .steps-view li.next, .pop, .alarm-icon { animation: none !important; transition: none !important; }
 }
 #ia-form p { margin: 0; }
+
+/* ---------- Conseiller ---------- */
+.coach { background: var(--card); border-radius: var(--radius); padding: 10px 14px; margin: 12px 0 4px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.coach:empty { display: none; }
+.coach-head { display: flex; align-items: center; gap: 8px; }
+.coach-head strong { flex: 1; }
+.coach.calm { padding: 8px 14px; }
+.coach.calm .coach-head strong { flex: none; color: #16a34a; }
+.coach.calm .coach-head .muted { flex: 1; font-size: .85rem; }
+.coach .speak { width: 34px; height: 34px; font-size: 1rem; }
+.coach-ai { font-size: .85rem; white-space: nowrap; }
+.coach-item { display: flex; align-items: center; gap: 10px; padding: 9px 0 9px 10px; border-top: 1px solid var(--border); border-left: 4px solid var(--kc); margin-left: -4px; transition: opacity .25s, transform .25s; }
+.coach-item.leaving { opacity: 0; transform: translateX(40px); }
+.coach-ic { font-size: 1.35rem; width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--kc) 14%, transparent); }
+.coach-txt { flex: 1; font-size: .95rem; line-height: 1.35; }
+.coach-k { display: inline; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--kc); margin-right: 2px; }
+.coach-item.go { cursor: pointer; }
+.coach-item.go:active { background: var(--primary-soft); }
+.coach-go { flex: none; font-size: 1.5rem; color: var(--muted); line-height: 1; }
+.coach-x { flex: none; border: none; background: transparent; color: var(--muted); font-size: .9rem; width: 28px; height: 28px; padding: 0; cursor: pointer; }
+.coach-more { display: block; margin: 6px auto 0; font-size: .85rem; }
+.k-miss  { --kc: #d97706; }
+.k-do    { --kc: #16a34a; }
+.k-avoid { --kc: #dc2626; }
+.k-tip   { --kc: #7c3aed; }
+@media (prefers-reduced-motion: reduce) { .coach-item { transition: none; } }

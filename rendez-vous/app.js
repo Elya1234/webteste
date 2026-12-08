@@ -200,6 +200,7 @@
   // ---------- Affichage ----------
   function render() {
     renderHeader(); renderWeek(); renderSummary(); renderList();
+    if (RDV.coach) RDV.coach();
   }
 
   function renderHeader() {
@@ -534,6 +535,7 @@
   Object.assign(RDV, { speak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
+    openItem: id => { setMode('rdv'); openForm(id); },
     replaceItems: list => { items = list; try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} render(); } });
 
   // Exposé pour les tests

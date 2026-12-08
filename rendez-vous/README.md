@@ -42,6 +42,17 @@ le rappel est alors aussi géré par l'agenda du téléphone.
 2. Android : menu ⋮ › « Ajouter à l'écran d'accueil ». iPhone : bouton Partager › « Sur l'écran d'accueil ».
 3. Toucher « Activer les rappels » et accepter les notifications.
 
+## 🧭 Le conseiller
+
+En haut de l'écran, le conseiller regarde les rendez-vous et les tâches et dit, en 3 lignes maximum :
+- **Il manque** : adresse ou heure d'un rendez-vous proche, étapes d'une tâche, date limite ;
+- **Vous pouvez** : se préparer avant un rendez-vous proche, commencer une tâche dont la limite approche, faire une petite étape rapide quand on est libre ;
+- **À éviter** : deux rendez-vous en même temps, une journée déjà trop chargée, commencer par l'étape la plus difficile ;
+- **Urgent** : une tâche en retard, avec la seule chose à faire maintenant.
+
+Il marche sans IA et sans clé. On touche une ligne pour ouvrir la chose, ✕ la cache pour aujourd'hui, 🔊 lit les conseils à voix haute.
+Sur claude.ai, « ✨ Avis de Claude » ajoute des conseils personnalisés écrits par Claude.
+
 ## Assistant IA sur Hostinger
 
 Sur Hostinger, le découpage en étapes passe par `ia.php`, qui appelle Claude (API Anthropic).

@@ -118,6 +118,7 @@
 
   function render() {
     renderDash();
+    if (R.coach) R.coach();
     const open = memos.filter(m => !m.done);
     const todo = open.reduce((n, m) => n + remaining(m).length, 0);
     const urgent = open.filter(m => { const d = daysLeft(m); return d !== null && d <= 1; });
@@ -457,6 +458,7 @@ Réponds uniquement avec ce JSON :
     },
   });
   R.getMemos = () => memos;
+  R.openMemo = id => { R.setMode('memo'); openMemo(id); };
   R.replaceMemos = list => { memos = list; try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {} render(); };
   setInterval(render, 60000);
 
