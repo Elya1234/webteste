@@ -3,7 +3,16 @@
 (async () => {
   'use strict';
   const R = window.RDV;
-  if (!R || !window.claude || typeof window.claude.use !== 'function') return;
+  if (!R) return;
+  // Vos tâches s'affichent tout de suite, même avant la réponse de votre espace (une seule fois par appareil)
+  try {
+    if (Array.isArray(window.RDV_SEED) && !R.getMemos().length && !localStorage.getItem('rdv.seeded')) {
+      R.replaceMemos(window.RDV_SEED.map(m => ({ ...m })));
+    }
+    localStorage.setItem('rdv.seeded', '1');
+  } catch {}
+
+  if (!window.claude || typeof window.claude.use !== 'function') return;
 
   const status = document.createElement('p');
   status.className = 'sync muted';
@@ -11,10 +20,12 @@
   document.querySelector('.foot').prepend(status);
   const say = t => { status.textContent = t; };
 
-  let db = null, user = null;
-  try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch {}
-  const uid = user ? await user.id().catch(() => null) : null;
-  if (!db || !uid) { say('📱 Données gardées sur cet appareil seulement'); return; }
+  const NO_CLOUD = '📱 Votre espace en ligne ne répond pas ici — les données restent sur cet appareil. Pour tout retrouver, ouvrez le lien dans Safari ou Chrome.';
+  const late = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+  let db = null, user = null, uid = null;
+  try { [db, user] = await late(Promise.all([window.claude.use('db'), window.claude.use('user')]), 12000); } catch {}
+  try { uid = user ? await late(user.id(), 8000) : null; } catch {}
+  if (!db || !uid) { say(NO_CLOUD); return; }
 
   const base = db.doc('data/users/' + uid + '/lists/main');
   const LISTS = {
@@ -56,7 +67,7 @@
 
   function listen(name) {
     const L = LISTS[name];
-    const timer = setTimeout(() => { if (!ready[name]) say('☁️ Votre espace ne répond pas encore — les données de cet appareil restent affichées'); }, 10000);
+    const timer = setTimeout(() => { if (!ready[name]) say(NO_CLOUD); }, 10000);
     L.col.onSnapshot(snap => {
       if (snap.metadata.fromCache) return; // attendre la vraie réponse avant de décider quoi que ce soit
       const remote = snap.docs.filter(d => d.exists).map(d => ({ ...d.data(), id: d.id }));
@@ -84,7 +95,7 @@
       if (!changed) return;
       synced[name] = new Map(remote.map(it => [it.id, canon(it)]));
       L.put(remote);
-    }, () => { clearTimeout(timer); say('📱 Données gardées sur cet appareil seulement'); });
+    }, () => { clearTimeout(timer); say(NO_CLOUD); });
   }
   listen('items');
   listen('memos');
