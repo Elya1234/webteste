@@ -121,6 +121,7 @@
     if (d !== null && d < 0) return { p: 1, t: 'elle est en retard' };
     if (d !== null && d <= 2) return { p: 1, t: d === 0 ? 'à finir aujourd’hui' : `à finir dans ${d} jour${d > 1 ? 's' : ''}` };
     if (m.planDay && m.planDay <= today) return { p: 2, t: 'prévue aujourd’hui' };
+    if (m.planDay) return { p: 3, t: `prévue ${dayLabel(m.planDay).toLowerCase()} à ${hm(m.planTime || '10:00')}` };
     return { p: 3, t: `la plus rapide (≈ ${fmtMin(left(m))})` };
   }
   function order(a, b) {
@@ -468,6 +469,13 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     create(v.charAt(0).toUpperCase() + v.slice(1), findTpl(v));
   });
   R.newTask = openTpl;
+  // Pour l'assistant vocal
+  R.organise = organise;
+  R.taskOrder = () => open().sort(order);
+  R.whyTask = m => why(m).t;
+  R.taskLeft = m => fmtMin(left(m));
+  R.planTask = (id, day, time) => { const m = open().find(x => x.id === id); if (!m) return false; m.planDay = day; m.planTime = time || '10:00'; m.planFired = ''; R.saveMemos(); return true; };
+  R.startTaskTimer = id => { const m = open().find(x => x.id === id); if (!m) return false; openTask(id); const i = m.steps.findIndex(x => !x.ok); if (i >= 0) startTimer(m, i); return true; };
 
   // ---------- Clics (accueil et page) ----------
   function onClick(e) {

@@ -232,6 +232,9 @@
   });
 
   R.planAdd = () => R.newItem({ date: dayKey(sel) });
+  // Aller à un jour du planning (utilisé par l'assistant vocal)
+  R.showDay = k => { const d = parseDay(k); sel = startOfDay(d); wk = Math.max(0, Math.floor((sel - startOfDay(new Date())) / (7 * 864e5))); R.setMode('plan'); render(); const el = $('#plan-day'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  R.speakDay = () => speakDay();
   R.renderers.push(render);
   // se met à jour quand les rendez-vous ou les tâches changent
   const prevCoach = R.coach;

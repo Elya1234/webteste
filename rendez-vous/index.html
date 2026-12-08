@@ -91,7 +91,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 16 — Chemin des tâches, page détaillée, minuteur</small>
+    <br><small class="muted">Version 17 — Assistant vocal 🎙️</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -189,6 +189,28 @@
       </div>
     </form>
   </dialog>
+
+  <!-- 🎙️ Assistant vocal -->
+  <button id="mic-fab" class="mic-fab" aria-label="Parler à l'assistant">🎙️</button>
+  <section id="voice" class="voice" hidden>
+    <div class="v-sheet">
+      <header class="v-head"><strong>🎙️ Assistant</strong><button id="v-read" class="v-read" type="button"></button><button id="v-close" class="v-x" type="button" aria-label="Fermer">✕</button></header>
+      <div id="v-log" class="v-log"></div>
+      <p id="v-partial" class="v-partial" hidden></p>
+      <p id="v-status" class="v-status muted"></p>
+      <div id="v-chips" class="v-chips">
+        <button type="button" class="chip" data-vq="Qu'est-ce que je fais maintenant ?">👉 Je fais quoi ?</button>
+        <button type="button" class="chip" data-vq="Montre mon planning de demain">🗓️ Demain</button>
+        <button type="button" class="chip" data-vq="Organise ma semaine">🧭 Organiser</button>
+        <button type="button" class="chip" data-vq="Comment avancer plus vite aujourd'hui ?">🚀 Aller vite</button>
+      </div>
+      <form id="v-form" class="v-form">
+        <button type="button" id="v-mic" class="v-mic" aria-label="Parler">🎙️</button>
+        <textarea id="v-in" rows="1" placeholder="Parlez ou écrivez…"></textarea>
+        <button class="btn primary v-send" aria-label="Envoyer">➤</button>
+      </form>
+    </div>
+  </section>
 
   <!-- La page d'une tâche -->
   <section id="task-page" class="task-page" hidden></section>
@@ -304,6 +326,7 @@
   <script src="coach.js"></script>
   <script src="planning.js"></script>
   <script src="taches.js"></script>
+  <script src="voix.js"></script>
   <script src="seed.js"></script>
   <script src="cloud.js"></script>
 </body>

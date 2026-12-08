@@ -90,3 +90,10 @@ Sur l'accueil, toutes les tâches sont affichées en entier, sans rien à ouvrir
 - **＋ Ajouter une tâche** : des modèles tout prêts (rendez-vous médecin, commande, devis, dossier, facture…) ou un titre libre avec des étapes proposées.
 - **✅ C'est fait** termine la tâche ; **✕** sur une ligne du planning l'enlève de l'agenda sans l'effacer.
 - « Organiser ma semaine » ne place rien le samedi ni le dimanche.
+
+## 🎙️ Assistant vocal (version 17)
+
+Le bouton rond 🎙️ (en bas à gauche) ouvre l'assistant et écoute tout de suite. Il répond à voix haute (🔊 Voix : oui/non) et agit dans l'appli :
+« Qu'est-ce que je fais maintenant ? », « Montre mon planning de demain », « Organise ma semaine », « Ouvre la commande Itali » sont traités instantanément.
+Le reste part à Claude (version claude.ai), qui connaît vos tâches et rendez-vous et peut : ajouter / ouvrir / planifier / cocher / terminer une tâche, lancer le minuteur, préparer un rendez-vous, et montrer un bouton vers la bonne page (Doctolib, Google Maps, service-public…).
+La dictée utilise la capacité « dictation » de claude.ai (Chrome, appli bureau), sinon la reconnaissance vocale du navigateur, sinon le micro du clavier.
