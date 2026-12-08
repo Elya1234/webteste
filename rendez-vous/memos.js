@@ -429,9 +429,10 @@ Réponds uniquement avec ce JSON :
   function tick(now) {
     const today = dayKey(now);
     let changed = false;
+    const due = [];
     for (const m of memos) {
       if (m.done) continue;
-      if (m.snooze && now.getTime() >= m.snooze) { m.snooze = null; changed = true; fire(m); continue; }
+      if (m.snooze && now.getTime() >= m.snooze) { m.snooze = null; changed = true; due.push(m); continue; }
       if (m.snooze || m.lastDay === today) continue;
       const d = daysLeft(m);
       const wanted = m.daily || (d !== null && d <= 1); // sans rappel quotidien : la veille et le jour J (et en retard)
@@ -439,9 +440,35 @@ Réponds uniquement avec ce JSON :
       const [h, mi] = (m.time || '09:00').split(':').map(Number);
       if (now.getHours() * 60 + now.getMinutes() < h * 60 + mi) continue;
       m.lastDay = today; changed = true;
-      fire(m);
+      due.push(m);
     }
+    // 1 ou 2 tâches : un rappel chacune. Plus : un seul rappel « Votre journée ».
+    if (due.length <= 2) due.forEach(fire);
+    else fireGroup(due);
     if (changed) { persist(); render(); }
+  }
+
+  function fireGroup(list) {
+    const ids = list.sort(sortOpen).map(m => m.id);
+    const lines = () => ids.map(id => memos.find(m => m.id === id)).filter(m => m && !m.done);
+    notify('☀️ Votre journée : ' + list.length + ' tâches', list.map(m => { const nx = nextStep(m); return '• ' + m.title + (nx ? ' → ' + nx.t : ''); }).join('\n'), 'memo-day');
+    R.pushAlarm({
+      title: '☀️ Votre journée',
+      html: `<p class="muted">${list.length} tâches en cours — la prochaine étape de chacune :</p><ul class="alarm-list">` + lines().map(m => {
+        const nx = nextStep(m), i = nx ? m.steps.indexOf(nx) : -1, d = daysLeft(m);
+        return `<li data-gm="${m.id}" data-gi="${i}"><span class="box"></span><span class="ic-s">${nx ? icStep(nx) : icTask(m)}</span><span><b>${esc(nx ? nx.t : 'Ajouter les étapes')}</b><br><small class="muted">${esc(m.title)}${d !== null && d <= 1 ? ' · ⚠️ ' + (d < 0 ? 'en retard' : d === 0 ? 'aujourd’hui' : 'demain') : ''}</small></span></li>`;
+      }).join('') + '</ul>',
+      snoozeLabel: 'Me rappeler dans 1 h',
+      onSnooze: () => { const t = Date.now() + 3600e3; for (const m of lines()) m.snooze = t; persist(); toast('Rappel dans 1 heure'); },
+      onOpen: () => R.setMode('plan'),
+      onClick: e => {
+        const li = e.target.closest('[data-gm]'); if (!li || li.classList.contains('ok')) return;
+        const m = memos.find(x => x.id === li.dataset.gm), i = +li.dataset.gi;
+        if (!m || i < 0) return openMemo(li.dataset.gm);
+        li.classList.add('ok'); li.querySelector('.box').textContent = '✓';
+        toggleStep(m, i);
+      },
+    });
   }
 
   // ---------- Branchements avec app.js ----------

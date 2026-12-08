@@ -36,7 +36,7 @@
     if (da !== null && db !== null) return da - db;
     if (da !== null) return -1;
     if (db !== null) return 1;
-    return (a.created || 0) - (b.created || 0);
+    return (b.created || 0) - (a.created || 0);
   }
 
   // Ce qui se passe un jour donné

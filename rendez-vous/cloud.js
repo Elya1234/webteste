@@ -67,9 +67,14 @@
           push(name, L.get());
         } else {
           for (const it of remote) synced[name].set(it.id, canon(it));
-          L.put(remote);
+          // Premier branchement de cet appareil : garder aussi ce qu'il avait déjà, sans rien perdre
+          let first = false; try { first = !localStorage.getItem('rdv.cloud.joined'); } catch {}
+          const ids = new Set(remote.map(it => it.id));
+          const extra = first ? L.get().filter(it => it && it.id && !ids.has(it.id)) : [];
+          L.put(extra.length ? [...remote, ...extra] : remote);
+          if (extra.length) push(name, L.get());
         }
-        if (ready.items && ready.memos) { say('☁️ Enregistré dans votre espace — retrouvez tout sur vos autres appareils'); R.checkReminders(); }
+        if (ready.items && ready.memos) { try { localStorage.setItem('rdv.cloud.joined', '1'); } catch {} say('☁️ Enregistré dans votre espace — retrouvez tout sur vos autres appareils'); R.checkReminders(); }
         return;
       }
       if (snap.metadata.hasPendingWrites) return; // nos propres changements en cours
