@@ -204,9 +204,9 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .btn.small { padding: 8px 12px; font-size: .9rem; align-self: flex-start; }
 #memo-form label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
 #memo-form label.inline input { width: auto; }
-#memo-form, #ia-form { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-#memo-form h2, #ia-form h2 { margin: 0 0 4px; }
-#memo-form label, #ia-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); flex: 1; }
+#memo-form, #ia-form, #when-form, #app-form { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+#memo-form h2, #ia-form h2, #when-form h2, #app-form h2 { margin: 0 0 4px; }
+#memo-form label, #ia-form label, #when-form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; color: var(--muted); flex: 1; }
 .alarm-list { text-align: left; list-style: none; padding: 0; margin: 8px 0; }
 .alarm-list li { padding: 6px 0; border-top: 1px solid var(--border); display: flex; gap: 10px; cursor: pointer; }
 .alarm-list li.ok span:not(.box) { text-decoration: line-through; color: var(--muted); }
@@ -287,7 +287,9 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 @media (prefers-reduced-motion: reduce) {
   .dash-item, .dash-item.arriving, .steps-view li.next, .pop, .alarm-icon { animation: none !important; transition: none !important; }
 }
-#ia-form p { margin: 0; }
+#ia-form p, #when-form p, #app-form p { margin: 0; }
+#app-form input { padding: 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg); color: var(--text); min-width: 0; }
+#when-form input { padding: 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg); color: var(--text); }
 
 /* ---------- Conseiller ---------- */
 .coach { background: var(--card); border-radius: var(--radius); padding: 10px 14px; margin: 12px 0 4px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
@@ -383,3 +385,48 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .pt-more { display: block; width: 100%; margin-top: 10px; border: none; background: rgba(255,255,255,.18); color: #fff; font-weight: 600; padding: 10px; border-radius: 12px; }
 #mode-plan > .coach { margin-top: 12px; }
 @media (prefers-reduced-motion: reduce) { .pt-card, .pt-bar i { transition: none; } }
+
+/* ⭐ Mes tâches détaillées */
+.tk-guide { background: rgba(255,255,255,.16); color: #fff; border-radius: 14px; padding: 10px 12px; margin: 0 0 4px; line-height: 1.4; }
+.tk-guide b { font-weight: 800; }
+.tk-org { display: block; width: 100%; margin-top: 8px; background: #fff; color: var(--primary); border: none; font-weight: 700; }
+.tk-org small { font-weight: 500; opacity: .75; }
+.tk-card { background: var(--card); border-radius: 18px; padding: 12px; margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.tk-card.first { box-shadow: 0 0 0 3px #facc15; }
+.tk-card.urgent { box-shadow: inset 4px 0 0 #dc2626; }
+.tk-card.first.urgent { box-shadow: 0 0 0 3px #facc15, inset 4px 0 0 #dc2626; }
+.tk-reco { align-self: flex-start; font-size: .78rem; font-weight: 800; background: #fef9c3; color: #854d0e; padding: 2px 10px; border-radius: 999px; }
+.tk-top { display: flex; align-items: center; gap: 12px; }
+.tk-h { flex: 1; min-width: 0; }
+.tk-st { display: inline-block; margin-top: 3px; font-size: .78rem; color: var(--muted); }
+.tk-st.on { color: #15803d; font-weight: 600; }
+.tk-edit { border: none; background: none; font-size: 1.1rem; padding: 6px; cursor: pointer; opacity: .7; }
+.tk-notes { margin: 0; font-size: .88rem; color: var(--muted); }
+.tk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .88rem; }
+.tk-when { border: 1px solid var(--border); background: var(--primary-soft); color: var(--primary); border-radius: 999px; padding: 5px 11px; font: inherit; font-weight: 600; cursor: pointer; }
+.tk-when u { font-weight: 400; opacity: .7; margin-left: 4px; font-size: .8rem; }
+.tk-when.none { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.tk-when.late { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+.tk-time { color: var(--muted); }
+.tk-time small { opacity: .8; }
+.tk-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.tk-steps li { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-top: 1px solid var(--border); }
+.tk-steps li:first-child { border-top: none; }
+.tk-steps li.ok .tk-st-t { text-decoration: line-through; color: var(--muted); }
+.tk-box { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 2px solid var(--primary); background: transparent; color: #fff; font-weight: 800; cursor: pointer; }
+.tk-steps li.ok .tk-box { background: #16a34a; border-color: #16a34a; }
+.tk-st-t { flex: 1; min-width: 0; line-height: 1.3; font-size: .95rem; }
+.tk-st-t small { display: block; font-size: .75rem; color: var(--muted); }
+.tk-adv { margin: 0; font-size: .88rem; background: #fefce8; color: #713f12; border-radius: 10px; padding: 8px 10px; }
+.tk-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tk-go { flex: 1; min-width: 140px; }
+.tk-app { border: none; background: none; color: var(--muted); font: inherit; font-size: .82rem; text-decoration: underline; cursor: pointer; padding: 6px 2px; }
+.tk-nosteps { margin: 0; }
+.linkish { border: none; background: none; color: var(--primary); text-decoration: underline; font: inherit; padding: 0; cursor: pointer; }
+.app-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--ac); color: #fff; text-decoration: none; font-weight: 700; padding: 10px 14px; border-radius: 12px; font-size: .92rem; }
+.app-btn.sm { flex: none; padding: 5px 9px; font-size: .75rem; border-radius: 9px; }
+.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.app-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 12px; border: 2px solid var(--border); background: var(--card); color: var(--text); font: inherit; font-size: .78rem; cursor: pointer; }
+.app-pick span { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.3rem; background: var(--ac, var(--border)); }
+.app-pick.on { border-color: var(--primary); }
+.pl-row.planned { --c: #facc15; }

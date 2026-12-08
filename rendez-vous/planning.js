@@ -120,48 +120,8 @@
     </div>`;
   }
 
-  // ---------- ⭐ Mes tâches : en grand, en haut de l'accueil ----------
-  let showAll = false;
-  const SHOW_TASKS = 4;
-  function renderTasks() {
-    const box = $('#plan-tasks');
-    const open = memos().sort(urgentFirst);
-    box.hidden = !open.length;
-    if (!open.length) { box.innerHTML = ''; return; }
-    const list = showAll ? open : open.slice(0, SHOW_TASKS);
-    box.innerHTML = `<div class="pt-head"><strong>⭐ Mes tâches</strong><span class="pt-count">${open.length} en cours</span><button class="speak" data-tspeak aria-label="Écouter">🔊</button></div>` +
-      list.map(m => {
-        const nx = m.steps.find(s => !s.ok), i = nx ? m.steps.indexOf(nx) : -1, d = daysLeft(m);
-        const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
-        const flag = d === null ? '' : d < 0 ? `<span class="pt-flag late">⚠️ En retard</span>` : d === 0 ? `<span class="pt-flag late">⚠️ Aujourd’hui</span>` : d === 1 ? `<span class="pt-flag soon">Demain</span>` : d <= 7 ? `<span class="pt-flag">J-${d}</span>` : '';
-        return `<div class="pt-card ${d !== null && d <= 0 ? 'urgent' : ''}" data-pm="${m.id}">
-          <div class="pt-ic" data-popen-memo="${m.id}">${icTask(m)}</div>
-          <div class="pt-body" data-popen-memo="${m.id}">
-            <div class="pt-title">${esc(m.title)} ${flag}</div>
-            <div class="pt-next">${nx ? `👉 <b>${esc(nx.t)}</b>${nx.min ? ` <span class="muted">· ${fmtMin(nx.min)}</span>` : ''}` : '<span class="muted">Ajouter les étapes</span>'}</div>
-            ${tot ? `<div class="pt-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div><div class="pt-prog muted">${done}/${tot} étapes</div>` : ''}
-          </div>
-          ${nx ? `<button class="done-btn" data-ptick="${m.id}" data-i="${i}" aria-label="Étape faite">✓</button>` : ''}
-        </div>`;
-      }).join('') +
-      (open.length > SHOW_TASKS ? `<button class="pt-more" data-tmore>${showAll ? 'Voir moins ▲' : `Voir les ${open.length - SHOW_TASKS} autres ▼`}</button>` : '');
-  }
-  $('#plan-tasks').addEventListener('click', e => {
-    const t = e.target;
-    const tick = t.closest('[data-ptick]');
-    if (tick) {
-      R.fx.pop(tick);
-      const card = tick.closest('.pt-card'); if (card) card.classList.add('ticked');
-      setTimeout(() => R.tickStep(tick.dataset.ptick, +tick.dataset.i), 350);
-      return;
-    }
-    if (t.closest('[data-tmore]')) { showAll = !showAll; return renderTasks(); }
-    if (t.closest('[data-tspeak]')) {
-      const open = memos().sort(urgentFirst);
-      return R.speak(`Vous avez ${open.length} tâche${open.length > 1 ? 's' : ''} en cours. ` + open.map(m => { const nx = m.steps.find(s => !s.ok); return m.title + (nx ? ' : maintenant, ' + nx.t : '') + '.'; }).join(' '));
-    }
-    const m = t.closest('[data-popen-memo]'); if (m) return R.openMemo(m.dataset.popenMemo);
-  });
+  // « ⭐ Mes tâches » est dessiné par taches.js
+  function renderTasks() { if (R.renderTaches) R.renderTaches(); }
 
   // Le conseiller passe sous « Mes tâches » sur l'accueil, et reste en haut ailleurs
   function placeCoach() {
@@ -205,6 +165,13 @@
       ...timed.map(it => ({ t: startOf(it), html: apptRow(it, now) })),
       ...slots.map(sl => ({ t: sl.from, html: `<div class="pl-free"><div class="pl-free-head">🌿 Libre <b>${hm(sl.from)} – ${hm(sl.to)}</b>${sl.picks.length ? ' · vous pouvez :' : ''}</div>${sl.picks.map(stepRow).join('')}</div>` })),
     ];
+    // Tâches prévues ce jour-là, à leur heure
+    for (const m of memos().filter(m => m.planDay === dayKey(sel))) {
+      const [h, mi] = (m.planTime || '10:00').split(':').map(Number);
+      const t = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate(), h, mi);
+      const nx = m.steps.find(s => !s.ok);
+      events.push({ t, html: `<div class="pl-row planned" data-popen-memo="${m.id}"><div class="pl-time">${hm(t)}</div><div class="pl-ic">${icTask(m)}</div><div class="pl-body"><b>🎯 ${esc(m.title)}</b>${nx ? `<small>👉 ${esc(nx.t)}</small>` : ''}</div></div>` });
+    }
     if (isToday) events.push({ t: new Date(now.getTime() - 6e4), html: `<div class="pl-now"><span>${hm(now)}</span></div>`, now: true });
     events.sort((a, b) => a.t - b.t || (a.now ? -1 : b.now ? 1 : 0));
     // pas de trait « maintenant » à la toute fin si rien ne suit

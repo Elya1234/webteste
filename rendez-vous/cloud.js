@@ -21,10 +21,11 @@
     items: { col: base.collection('rdv'), get: R.getItems, put: R.replaceItems },
     memos: { col: base.collection('memos'), get: R.getMemos, put: R.replaceMemos },
   };
+  if (R.getApps) LISTS.apps = { col: base.collection('apps'), get: R.getApps, put: R.replaceApps };
   // Même texte pour le même contenu, quel que soit l'ordre des champs
   const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
-  const synced = { items: new Map(), memos: new Map() }; // id -> JSON déjà enregistré en ligne
-  const ready = { items: false, memos: false };
+  const synced = { items: new Map(), memos: new Map(), apps: new Map() }; // id -> JSON déjà enregistré en ligne
+  const ready = { items: false, memos: false, apps: false };
   const chains = new Map(); // une écriture à la fois par document
   let failed = false;
 
@@ -41,7 +42,7 @@
   }
 
   function push(name, list) {
-    if (!ready[name] || failed) return;
+    if (!LISTS[name] || !ready[name] || failed) return;
     const seen = new Set();
     for (const it of list) {
       if (!it || !it.id) continue;
@@ -87,4 +88,5 @@
   }
   listen('items');
   listen('memos');
+  if (LISTS.apps) listen('apps');
 })();

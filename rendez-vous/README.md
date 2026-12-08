@@ -73,3 +73,12 @@ Sur Hostinger, le découpage en étapes passe par `ia.php`, qui appelle Claude (
 - `.htaccess` interdit la lecture des fichiers `.ia-*`. Limites : 40 découpages par jour, 15 par heure et par appareil,
   8 mauvais codes par heure.
 - Pour changer de code : modifiez `"code"` dans `.ia-config.php` avec le gestionnaire de fichiers Hostinger.
+
+## ⭐ Mes tâches détaillées (version 13)
+
+Sur l'accueil, toutes les tâches sont affichées en entier, sans rien à ouvrir :
+- **Par quoi commencer** : la tâche recommandée est en haut (déjà commencée, en retard, prévue aujourd'hui, ou la plus rapide), avec la raison.
+- **Combien de temps** : estimation totale, puis ce qu'il reste une fois commencée.
+- **Commencée le…** : la date s'enregistre au bouton « ▶️ Commencer » ou à la première étape cochée.
+- **Quand ?** : choisissez un jour et une heure, ou touchez « 🗓️ Organiser ma semaine » pour tout ranger (10h et 15h, en évitant les rendez-vous). Un rappel « ⏰ C'est le moment » sonne à l'heure prévue, et la tâche apparaît dans le planning du jour.
+- **Appli** : un bouton ouvre la bonne appli (AliExpress, Doctolib, MDPH en ligne, CAF, Ameli…). « ✎ autre appli » permet de choisir, ou de coller un autre lien ; le choix est retenu pour les tâches du même genre.

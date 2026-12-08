@@ -144,6 +144,7 @@
 
   function toggleStep(m, i) {
     m.steps[i].ok = !m.steps[i].ok;
+    if (m.steps[i].ok && !m.startedAt) m.startedAt = Date.now();
     if (m.steps.length && !remaining(m).length && !m.done) {
       m.done = true; m.doneAt = Date.now();
       R.fx.confetti();
@@ -488,6 +489,7 @@ Réponds uniquement avec ce JSON :
   R.openMemo = id => openMemo(id);
   R.newMemo = () => openMemo();
   R.tickStep = (id, i) => { const m = memos.find(x => x.id === id); if (m && m.steps[i]) { toggleStep(m, i); if (!m.done) toast('Bravo ✔'); } };
+  R.saveMemos = () => save();
   R.replaceMemos = list => { memos = list; try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {} render(); };
   setInterval(render, 60000);
 
