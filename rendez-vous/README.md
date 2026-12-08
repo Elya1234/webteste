@@ -120,3 +120,11 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Toucher une ligne ouvre la page complète de la tâche.
 - L'accueil montre les 5 premières tâches, puis « Voir les autres tâches ».
 - « Ma journée » dit bonjour selon l'heure et indique ce qui reste à venir.
+
+## ✨ Page de tâche épurée (version 21)
+
+- Icônes dessinées à la place des emojis : Retour, Arrêter, date, durée, minuteur (Lancer / Pause / Étape faite), Modifier, C'est fait.
+- Sections claires : « Les étapes » (avec 1/4), « Pour aller plus vite », « Demander à Claude ».
+- Difficulté écrite en mots (facile, moyen, difficile) au lieu de pastilles de couleur.
+- Gros bouton vert « C'est fait » ; petite animation pendant que Claude réfléchit.
+- Onglet Tâches : plus de long texte d'aide en haut.

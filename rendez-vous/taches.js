@@ -287,11 +287,11 @@
     const rest = on ? timer.est * 6e4 - elapsed() : stepMin(s) * 6e4;
     return `<div class="tp-timer${on && rest < 0 ? ' over' : ''}">
       <div class="tp-now">Étape ${i + 1}/${m.steps.length}</div>
-      <div class="tp-step">${icStep(s)} ${esc(s.t)}</div>
+      <div class="tp-step">${esc(s.t)}</div>
       <div class="tp-clock" id="tp-clock">${mmss(rest)}</div>
       <div class="tp-tbtn">${on
-        ? `<button class="btn" data-tpause>${timer.run ? '⏸️ Pause' : '▶️ Reprendre'}</button><button class="btn primary" data-tdone="${i}">✓ Étape faite</button>`
-        : `<button class="btn primary" data-tstart="${i}">▶️ ${m.startedAt ? 'Lancer le minuteur' : 'Commencer'}</button>`}</div>
+        ? `<button class="btn" data-tpause>${timer.run ? R.ic('pause') + 'Pause' : R.ic('play') + 'Reprendre'}</button><button class="btn primary" data-tdone="${i}">${R.ic('done')}Étape faite</button>`
+        : `<button class="btn primary" data-tstart="${i}">${R.ic('play')}${m.startedAt ? 'Lancer le minuteur' : 'Commencer'}</button>`}</div>
     </div>`;
   }
   setInterval(() => {
@@ -349,31 +349,31 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
     const keep = page.querySelector('#tp-q'); const draft = keep ? keep.value : '';
     const chat = chats[m.id] || [];
-    page.innerHTML = `<header class="tp-bar"><button class="tp-back" data-tback>‹ Retour</button>${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}">✕ Arrêter</button>` : ''}</header>
+    page.innerHTML = `<header class="tp-bar"><button class="tp-back" data-tback>${R.ic('back')}Retour</button>${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}">${R.ic('x')}Arrêter</button>` : ''}</header>
       <div class="tp-in">
       <div class="tp-head"><div class="tp-ic">${icTask(m)}</div><div><h2>${esc(m.title)}</h2>
-        ${m.startedAt ? `<span class="tk-st on">🔄 Commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st">⏸️ Pas commencée</span>`}
-        ${d !== null ? `<span class="tk-st"> · ${d < 0 ? '⚠️ en retard' : d === 0 ? '⚠️ limite aujourd’hui' : 'limite ' + dayLabel(m.deadline).toLowerCase()}</span>` : ''}</div></div>
+        ${m.startedAt ? `<span class="tk-st on"><i class="pill-dot"></i>En cours · commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st"><i class="pill-dot"></i>Pas commencée</span>`}
+        ${d !== null ? `<span class="tk-st"> · ${d < 0 ? 'en retard' : d === 0 ? 'limite aujourd’hui' : 'limite ' + dayLabel(m.deadline).toLowerCase()}</span>` : ''}</div></div>
       ${m.notes ? `<p class="tk-notes">${esc(m.notes)}</p>` : ''}
       <div class="tp-facts">
-        <button class="tk-when${pd ? (pd < now ? ' late' : '') : ' none'}" data-twhen="${m.id}">🗓️ ${pd ? `${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')}` : 'Quand ?'} <u>${pd ? 'changer' : 'choisir'}</u></button>
-        <span class="tk-time">⏱️ ${done ? `reste ≈ ${fmtMin(left(m))} sur ${fmtMin(total(m))}` : `≈ ${fmtMin(total(m))}`}${factor() !== 1 ? ' <small>(pour vous)</small>' : ''}</span>
+        <button class="tk-when${pd ? (pd < now ? ' late' : '') : ' none'}" data-twhen="${m.id}">${R.ic('cal')}${pd ? `${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')}` : 'Quand ?'} <u>${pd ? 'changer' : 'choisir'}</u></button>
+        <span class="tk-time">${R.ic('clock')}${done ? `reste ≈ ${fmtMin(left(m))} sur ${fmtMin(total(m))}` : `≈ ${fmtMin(total(m))}`}${factor() !== 1 ? ' <small>(pour vous)</small>' : ''}</span>
       </div>
       ${tot ? `<div class="pt-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></div>` : ''}
       ${timerHtml(m)}
-      <h3>✅ Les étapes</h3>
-      ${tot ? `<ol class="tk-steps">${m.steps.map((s, i) => { const sa = !s.ok && forTask(stepApp(s, m), m, s); return `<li class="${s.ok ? 'ok' : ''}"><button class="tk-box" data-ttick="${m.id}" data-i="${i}" aria-label="${s.ok ? 'Pas encore fait' : 'Fait'}">${s.ok ? '✓' : ''}</button><span class="ic-s">${icStep(s)}</span><span class="tk-st-t">${esc(s.t)}<small>${s.lvl ? LVL[s.lvl] + ' ' : ''}${fmtMin(stepMin(s))}</small></span>${sa ? appBtn(sa, true) : ''}</li>`; }).join('')}</ol>`
+      <h3 class="tp-h">${R.ic('task')}Les étapes<span>${done}/${tot}</span></h3>
+      ${tot ? `<ol class="tk-steps">${m.steps.map((s, i) => { const sa = !s.ok && forTask(stepApp(s, m), m, s); return `<li class="${s.ok ? 'ok' : ''}"><button class="tk-box" data-ttick="${m.id}" data-i="${i}" aria-label="${s.ok ? 'Pas encore fait' : 'Fait'}">${s.ok ? '✓' : ''}</button><span class="ic-s">${icStep(s)}</span><span class="tk-st-t">${esc(s.t)}<small>${s.lvl ? `<i class="lvl l${s.lvl}">${['', 'facile', 'moyen', 'difficile'][s.lvl]}</i>` : ''}${fmtMin(stepMin(s))}</small></span>${sa ? appBtn(sa, true) : ''}</li>`; }).join('')}</ol>`
         : `<p class="muted">Pas encore d’étapes — <button class="linkish" data-tedit="${m.id}">les ajouter</button></p>`}
-      <div class="tk-act">${app ? appBtn(app) : ''}<button class="tk-app" data-tapp="${m.id}">${app ? '✎ autre appli' : '🔗 Lien vers une appli'}</button></div>
-      <h3>🚀 Pour aller plus vite</h3>
+      <div class="tk-act">${app ? appBtn(app) : ''}<button class="tk-app" data-tapp="${m.id}">${app ? R.ic('edit') + 'Autre appli' : R.ic('link') + 'Lien vers une appli'}</button></div>
+      <h3 class="tp-h">${R.ic('bolt')}Pour aller plus vite</h3>
       <ul class="tp-tips">${fastTips(m).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-      <h3>💬 Demander à Claude</h3>
+      <h3 class="tp-h">${R.ic('chat')}Demander à Claude</h3>
       ${sample ? `<p class="muted small-txt">Claude connaît toutes vos tâches et votre planning. Posez votre question, il fait le travail.</p>
-        <div class="tp-chat">${chat.map(x => `<div class="msg ${x.who}">${esc(x.t)}${x.who === 'claude' ? `<div class="msg-act"><button data-tsay>🔊</button><button data-tcopy>📋 Copier</button></div>` : ''}</div>`).join('')}${asking ? '<div class="msg claude">⏳ Claude réfléchit…</div>' : ''}</div>
+        <div class="tp-chat">${chat.map(x => `<div class="msg ${x.who}">${esc(x.t)}${x.who === 'claude' ? `<div class="msg-act"><button data-tsay>${R.ic('speaker')}Écouter</button><button data-tcopy>${R.ic('copy')}Copier</button></div>` : ''}</div>`).join('')}${asking ? '<div class="msg claude thinking"><i></i><i></i><i></i></div>' : ''}</div>
         <div class="tp-quick">${QUICK.map(q => `<button class="chip" data-tq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
         <form class="tp-ask" data-taskf><textarea id="tp-q" rows="2" placeholder="Votre question… (ou dictez avec le micro du clavier)">${esc(draft)}</textarea><button class="btn primary" ${asking ? 'disabled' : ''}>Envoyer</button></form>`
         : `<p>${appBtn({ n: 'Ouvrir Claude avec cette tâche', ic: '✳️', c: '#d97757', u: claudeUrl(m) })}</p>`}
-      <div class="tk-fix"><button data-tedit="${m.id}">✏️ Modifier</button><button data-tfin="${m.id}">✅ C’est fait</button></div>
+      <div class="tk-fix"><button data-tedit="${m.id}">${R.ic('edit')}Modifier</button><button class="fin" data-tfin="${m.id}">${R.ic('done')}C’est fait</button></div>
       <p class="tp-del"><button class="linkish" data-tdel="${m.id}">Effacer cette tâche</button></p>
       </div>`;
   }

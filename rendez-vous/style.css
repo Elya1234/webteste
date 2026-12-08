@@ -684,3 +684,31 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .trow.done b { text-decoration: line-through; text-decoration-color: var(--muted); }
 #memo-list .tk-org { width: 100%; margin-top: 16px; }
 #memo-list .empty .tk-new { margin-top: 8px; }
+
+/* ===== v21 : page de tâche épurée ===== */
+.tp-back, .tk-stop, .tk-when, .tk-time, .tk-app, .tk-fix button, .msg-act button, .tp-tbtn .btn, .tp-h { display: inline-flex; align-items: center; gap: 6px; }
+.tp-back .i { width: 20px; height: 20px; }
+.tk-stop .i { width: 14px; height: 14px; }
+.tk-when .i, .tk-time .i { width: 16px; height: 16px; }
+.tk-st { display: inline-flex; align-items: center; gap: 6px; }
+.pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+.tk-st.on .pill-dot { background: var(--ok, #16a34a); box-shadow: 0 0 0 3px color-mix(in srgb, #16a34a 20%, transparent); }
+.tp-in h3.tp-h { display: flex; gap: 8px; margin: 18px 0 2px; font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tp-h .i { width: 16px; height: 16px; color: var(--primary); }
+.tp-h span { margin-left: auto; font-weight: 600; letter-spacing: 0; }
+.lvl { font-style: normal; font-weight: 700; margin-right: 6px; }
+.lvl.l1 { color: #15803d; } .lvl.l2 { color: #b45309; } .lvl.l3 { color: #b91c1c; }
+.tp-tbtn .btn { justify-content: center; }
+.tp-tbtn .i { width: 16px; height: 16px; }
+.tp-timer .tp-step { font-weight: 600; opacity: .95; }
+.tk-fix { padding-top: 14px; margin-top: 10px; }
+.tk-fix button { justify-content: center; padding: 12px; font-weight: 700; font-size: .95rem; border-radius: 12px; background: var(--card); }
+.tk-fix button.fin { background: var(--ok, #16a34a); border-color: transparent; color: #fff; }
+.tk-fix .i { width: 18px; height: 18px; }
+.msg-act .i, .tk-app .i { width: 14px; height: 14px; }
+.tk-app { text-decoration: none; }
+.msg.thinking { display: inline-flex; gap: 5px; padding: 12px 14px; }
+.msg.thinking i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite ease-in-out; }
+.msg.thinking i:nth-child(2) { animation-delay: .2s; } .msg.thinking i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+#mode-memo .memo-summary { padding: 12px 14px; }
