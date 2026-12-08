@@ -736,3 +736,8 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .arow.done { opacity: .6; }
 .arow.done .a-title { text-decoration: line-through; }
 #mode-rdv .summary { border-left-width: 4px; }
+
+/* v23 : récupérer ses tâches */
+.tk-import { display: flex; flex-direction: column; gap: 8px; }
+.tk-import .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-size: 1rem; }
+.tk-import .btn .i { width: 18px; height: 18px; }

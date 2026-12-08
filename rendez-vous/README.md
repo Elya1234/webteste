@@ -135,3 +135,7 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Personne, lieu et rappel affichés avec de petites icônes.
 - Rond ✓ à droite pour marquer comme fait ; toucher la ligne ouvre le rendez-vous.
 - Recherche avec une vraie loupe ; mode sombre vérifié.
+
+## 📥 Récupérer mes tâches (version 23)
+
+- Sur un téléphone où l'appli est vide, l'accueil affiche un bouton « Récupérer mes tâches » qui ouvre directement le fichier de sauvegarde.

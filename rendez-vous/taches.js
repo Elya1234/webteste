@@ -170,7 +170,11 @@
     const list = open().sort(order);
     box.hidden = false;
     if (!list.length) {
-      box.innerHTML = `<div class="pt-head"><strong>Mes tâches</strong></div><p class="tk-guide">Plus rien à faire. Bravo !</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
+      const none = !(R.getMemos() || []).length;
+      box.innerHTML = `<div class="pt-head"><strong>Mes tâches</strong></div>` + (none
+        ? `<div class="tk-guide tk-import"><b>Vos tâches ne sont pas encore sur ce téléphone</b><span class="tk-guide-why">Touchez le bouton, puis choisissez le fichier « mes-taches.json » (dans Fichiers ou Téléchargements).</span>
+            <button class="btn primary" data-timport>${R.ic('task')} Récupérer mes tâches</button></div>`
+        : `<p class="tk-guide">Plus rien à faire. Bravo !</p>`) + `<button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
       renderPage(); return;
     }
     const sum = list.reduce((n, m) => n + left(m), 0);
@@ -562,6 +566,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       return;
     }
     if (t.closest('[data-tnew]')) return openTpl();
+    if (t.closest('[data-timport]')) return $('#import-file').click();
     if (t.closest('[data-tall]')) { R.setMode('memo'); return scrollTo(0, 0); }
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);
     const ap = t.closest('[data-tapp]'); if (ap) return openApps(ap.dataset.tapp);
