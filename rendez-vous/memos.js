@@ -13,7 +13,10 @@
   let editingId = null;
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
-  function persist() { localStorage.setItem(KEY, JSON.stringify(memos)); }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {}
+    for (const fn of R.savers) fn('memos', memos);
+  }
   function save() { persist(); render(); }
 
   const remaining = m => m.steps.filter(s => !s.ok);
@@ -156,7 +159,6 @@
 
   $('#memo-cancel').addEventListener('click', () => dlg.close());
   $('#memo-delete').addEventListener('click', () => {
-    if (!confirm('Supprimer ce pense-bête ?')) return;
     const removed = memos.find(x => x.id === editingId);
     memos = memos.filter(x => x.id !== editingId);
     dlg.close(); save();
@@ -253,6 +255,8 @@
       persist(); render(); return n;
     },
   });
+  R.getMemos = () => memos;
+  R.replaceMemos = list => { memos = list; try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {} render(); };
   setInterval(render, 60000);
 
   render();

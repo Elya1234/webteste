@@ -1,0 +1,85 @@
+/* Version en ligne (claude.ai) : vos rendez-vous et pense-bêtes sont gardés dans votre espace privé,
+   pour les retrouver sur le téléphone et l'ordinateur. Ailleurs (Hostinger), ce fichier ne fait rien. */
+(async () => {
+  'use strict';
+  const R = window.RDV;
+  if (!R || !window.claude || typeof window.claude.use !== 'function') return;
+
+  const status = document.createElement('p');
+  status.className = 'sync muted';
+  status.textContent = '☁️ Connexion à votre espace…';
+  document.querySelector('.foot').prepend(status);
+  const say = t => { status.textContent = t; };
+
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch {}
+  const uid = user ? await user.id().catch(() => null) : null;
+  if (!db || !uid) { say('📱 Données gardées sur cet appareil seulement'); return; }
+
+  const base = db.doc('data/users/' + uid + '/lists/main');
+  const LISTS = {
+    items: { col: base.collection('rdv'), get: R.getItems, put: R.replaceItems },
+    memos: { col: base.collection('memos'), get: R.getMemos, put: R.replaceMemos },
+  };
+  // Même texte pour le même contenu, quel que soit l'ordre des champs
+  const canon = v => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
+  const synced = { items: new Map(), memos: new Map() }; // id -> JSON déjà enregistré en ligne
+  const ready = { items: false, memos: false };
+  const chains = new Map(); // une écriture à la fois par document
+  let failed = false;
+
+  function write(name, id, body) {
+    const key = name + '/' + id;
+    const run = () => (body === null ? LISTS[name].col.doc(id).delete() : LISTS[name].col.doc(id).set(body))
+      .catch(e => {
+        if (e && (e.code === 'invalid_argument' || e.code === 'revoked' || e.code === 'quota_exceeded')) {
+          failed = true; say('⚠️ Enregistrement en ligne impossible — données gardées sur cet appareil');
+        }
+      });
+    const p = (chains.get(key) || Promise.resolve()).then(run);
+    chains.set(key, p);
+  }
+
+  function push(name, list) {
+    if (!ready[name] || failed) return;
+    const seen = new Set();
+    for (const it of list) {
+      if (!it || !it.id) continue;
+      seen.add(it.id);
+      const json = canon(it);
+      if (synced[name].get(it.id) !== json) { synced[name].set(it.id, json); write(name, it.id, JSON.parse(json)); }
+    }
+    for (const id of [...synced[name].keys()]) if (!seen.has(id)) { synced[name].delete(id); write(name, id, null); }
+  }
+  R.savers.push(push);
+
+  function listen(name) {
+    const L = LISTS[name];
+    const timer = setTimeout(() => { if (!ready[name]) say('☁️ Votre espace ne répond pas encore — les données de cet appareil restent affichées'); }, 10000);
+    L.col.onSnapshot(snap => {
+      if (snap.metadata.fromCache) return; // attendre la vraie réponse avant de décider quoi que ce soit
+      const remote = snap.docs.filter(d => d.exists).map(d => ({ ...d.data(), id: d.id }));
+      if (!ready[name]) {
+        clearTimeout(timer);
+        ready[name] = true;
+        if (!remote.length) {
+          // Première fois : on envoie ce qui est déjà dans cet appareil
+          push(name, L.get());
+        } else {
+          for (const it of remote) synced[name].set(it.id, canon(it));
+          L.put(remote);
+        }
+        if (ready.items && ready.memos) { say('☁️ Enregistré dans votre espace — retrouvez tout sur vos autres appareils'); R.checkReminders(); }
+        return;
+      }
+      if (snap.metadata.hasPendingWrites) return; // nos propres changements en cours
+      // Changement venu d'un autre appareil
+      const changed = remote.length !== L.get().length || remote.some(it => synced[name].get(it.id) !== canon(it));
+      if (!changed) return;
+      synced[name] = new Map(remote.map(it => [it.id, canon(it)]));
+      L.put(remote);
+    }, () => { clearTimeout(timer); say('📱 Données gardées sur cet appareil seulement'); });
+  }
+  listen('items');
+  listen('memos');
+})();

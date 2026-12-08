@@ -1,7 +1,7 @@
 /* Mes Rendez-vous — tout est enregistré dans le téléphone / l'ordinateur (localStorage). */
 (() => {
   'use strict';
-  const RDV = window.RDV = window.RDV || { tickers: [], backups: [], openers: [], renderers: [] };
+  const RDV = window.RDV = window.RDV || { tickers: [], backups: [], openers: [], renderers: [], savers: [] };
 
   const KEY = 'rdv.items.v1';
   const CATS = [
@@ -29,7 +29,11 @@
   // ---------- Données ----------
   let items = load();
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
-  function save() { localStorage.setItem(KEY, JSON.stringify(items)); render(); }
+  function persistItems() {
+    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {}
+    for (const fn of RDV.savers) fn('items', items);
+  }
+  function save() { persistItems(); render(); }
   const sorted = () => items.slice().sort((a, b) => a.start.localeCompare(b.start));
   const remindAt = it => it.remind < 0 ? null : new Date(parseStart(it.start).getTime() - it.remind * 60000);
   const endOf = it => new Date(parseStart(it.start).getTime() + (it.duration || 60) * 60000);
@@ -180,7 +184,6 @@
   });
   $('#btn-cancel').addEventListener('click', () => dlg.close());
   $('#btn-delete').addEventListener('click', () => {
-    if (!confirm('Supprimer ce rendez-vous ?')) return;
     const removed = items.find(x => x.id === editingId);
     items = items.filter(x => x.id !== editingId);
     dlg.close(); save();
@@ -329,8 +332,8 @@
     asked = true; Notification.requestPermission().then(renderHeader);
   }
   $('#btn-notif').addEventListener('click', async () => {
-    if (!('Notification' in window)) return alert('Ce navigateur ne gère pas les notifications. Les rappels s\u2019afficheront quand l\u2019appli est ouverte. Astuce : utilisez « 📅 Agenda du téléphone » dans un rendez-vous.');
-    if (Notification.permission === 'denied') return alert('Les notifications sont bloquées. Autorisez-les dans les réglages du navigateur pour ce site.');
+    if (!('Notification' in window)) return toast('Ce navigateur ne gère pas les notifications. Les rappels s\u2019afficheront quand l\u2019appli est ouverte. Astuce : utilisez « 📅 Agenda du téléphone » dans un rendez-vous.');
+    if (Notification.permission === 'denied') return toast('Les notifications sont bloquées. Autorisez-les dans les réglages du navigateur pour ce site.');
     const p = await Notification.requestPermission();
     renderHeader();
     if (p === 'granted') notify('Rappels activés ✔', 'Vous serez prévenu avant vos rendez-vous.', 'test');
@@ -376,11 +379,11 @@
       queue.push({ title: it.title, body, snoozeLabel: 'Me rappeler dans 10 min',
         onSnooze: () => {
           const x = items.find(y => y.id === id);
-          if (x) { x.snooze = Date.now() + 10 * 60000; x.notified = false; localStorage.setItem(KEY, JSON.stringify(items)); }
+          if (x) { x.snooze = Date.now() + 10 * 60000; x.notified = false; persistItems(); }
           toast('Rappel dans 10 minutes');
         } });
     }
-    if (changed) { localStorage.setItem(KEY, JSON.stringify(items)); render(); }
+    if (changed) { persistItems(); render(); }
     for (const fn of RDV.tickers) { try { fn(now); } catch (e) { console.error(e); } }
     showNextAlarm();
   }
@@ -426,18 +429,24 @@
       lines.push('END:VEVENT');
     }
     lines.push('END:VCALENDAR');
-    const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+    saveFile((list.length === 1 ? list[0].title : 'rendez-vous').replace(/[^\w\u00C0-\u017F -]/g, '') + '.ics', lines.join('\r\n'), 'text/calendar');
+  }
+
+  // Enregistrer un fichier : en ligne sur claude.ai via la capacité « downloads », sinon téléchargement classique
+  async function saveFile(filename, text, type) {
+    try {
+      const dl = window.claude?.use ? await window.claude.use('downloads') : null;
+      if (dl) { await dl.save({ filename, data: new Blob([text], { type }) }); return; }
+    } catch (e) { toast('Fichier non enregistré'); return; }
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = (list.length === 1 ? list[0].title : 'rendez-vous').replace(/[^\w\u00C0-\u017F -]/g, '') + '.ics';
+    a.href = URL.createObjectURL(new Blob([text], { type })); a.download = filename;
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
   // ---------- Sauvegarde ----------
   $('#btn-export').addEventListener('click', () => {
     const extra = {}; for (const b of RDV.backups) Object.assign(extra, b.get());
-    const blob = new Blob([JSON.stringify({ app: 'mes-rendez-vous', version: 1, items, ...extra }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `rendez-vous-${dayKey(new Date())}.json`; a.click();
+    saveFile(`rendez-vous-${dayKey(new Date())}.json`, JSON.stringify({ app: 'mes-rendez-vous', version: 1, items, ...extra }, null, 2), 'application/json');
   });
   $('#btn-import').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', async e => {
@@ -451,7 +460,7 @@
       for (const it of list) if (it && it.id && it.start && !ids.has(it.id)) { items.push(newItem(it)); n++; }
       let m = 0; for (const b of RDV.backups) m += b.restore(data) || 0;
       save(); toast(`${n} rendez-vous et ${m} pense-bête(s) restauré(s)`);
-    } catch { alert('Fichier de sauvegarde illisible.'); }
+    } catch { toast('Fichier de sauvegarde illisible.'); }
     e.target.value = '';
   });
 
@@ -478,20 +487,23 @@
     $('#mode-memo').hidden = m !== 'memo';
     document.querySelectorAll('.mode-switch button').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
     $('#fab').setAttribute('aria-label', m === 'memo' ? 'Nouveau pense-bête' : 'Nouveau rendez-vous');
-    localStorage.setItem('rdv.mode', m);
+    try { localStorage.setItem('rdv.mode', m); } catch {}
     for (const fn of RDV.renderers) fn();
   }
   document.querySelectorAll('.mode-switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
   // Outils partagés avec memos.js
   Object.assign(RDV, { esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
-    pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders });
+    pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
+    getItems: () => items,
+    replaceItems: list => { items = list; try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} render(); } });
 
   // Exposé pour les tests
   window.__rdv = { parseQuick };
 
   render();
-  setMode(localStorage.getItem('rdv.mode') === 'memo' ? 'memo' : 'rdv');
+  let savedMode = 'rdv'; try { savedMode = localStorage.getItem('rdv.mode'); } catch {}
+  setMode(savedMode === 'memo' ? 'memo' : 'rdv');
   // laisser memos.js s'installer avant la première vérification
   window.addEventListener('load', checkReminders);
 })();

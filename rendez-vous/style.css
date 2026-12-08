@@ -210,3 +210,4 @@ li.ok .box { background: #16a34a; border-color: #16a34a; }
 .alarm-list { text-align: left; list-style: none; padding: 0; margin: 8px 0; }
 .alarm-list li { padding: 6px 0; border-top: 1px solid var(--border); display: flex; gap: 10px; cursor: pointer; }
 .alarm-list li.ok span:not(.box) { text-decoration: line-through; color: var(--muted); }
+.sync { margin: 0 0 8px; font-size: .8rem; }
