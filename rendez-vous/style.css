@@ -741,3 +741,34 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .tk-import { display: flex; flex-direction: column; gap: 8px; }
 .tk-import .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-size: 1rem; }
 .tk-import .btn .i { width: 18px; height: 18px; }
+
+/* ===== v24 : enregistrer un projet ===== */
+.br-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.br-btns .br-play, .br-proj { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 12px 10px; border-radius: 12px; font-weight: 750; font-size: .9rem; cursor: pointer; }
+.br-btns .br-play { box-shadow: none; }
+.br-proj { border: 1.5px solid var(--primary); background: var(--card); color: var(--primary); }
+.br-proj .i { width: 16px; height: 16px; }
+.proj-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: none; border-radius: 20px; padding: 0; background: var(--card); color: var(--text); box-shadow: 0 24px 60px rgba(0,0,0,.25); }
+.proj-dlg::backdrop { background: rgba(15, 23, 42, .5); }
+.proj-f { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.proj-head { display: flex; align-items: center; justify-content: space-between; }
+.proj-head h2 { margin: 0; font-size: 1.2rem; }
+.proj-x { border: none; background: none; color: var(--muted); padding: 6px; cursor: pointer; }
+.proj-x .i { width: 20px; height: 20px; }
+.proj-help { margin: 0; color: var(--muted); font-size: .88rem; }
+.proj-f input, .proj-f textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.proj-f textarea { resize: vertical; min-height: 180px; line-height: 1.45; }
+.proj-box { position: relative; }
+.proj-live { margin-top: 6px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--bad) 10%, var(--card)); color: var(--text); font-size: .9rem; font-style: italic; }
+.proj-tools { display: flex; align-items: center; gap: 8px; }
+.proj-tools .btn { display: inline-flex; align-items: center; gap: 6px; }
+.proj-tools .i { width: 16px; height: 16px; }
+.proj-dict.on { background: var(--bad); border-color: transparent; color: #fff; }
+.proj-n { margin-left: auto; color: var(--muted); font-size: .82rem; }
+.proj-act { display: flex; gap: 8px; justify-content: flex-end; padding-top: 4px; }
+.proj-act .btn.primary { flex: 1; padding: 13px; font-size: 1rem; }
+.tp-detail { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.tp-detail-h { display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tp-detail-h .i { width: 15px; height: 15px; color: var(--primary); }
+.tp-detail-h button { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.tp-detail p { margin: 8px 0 0; white-space: pre-wrap; line-height: 1.5; font-size: .93rem; }

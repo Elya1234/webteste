@@ -11,6 +11,10 @@
 
   const norm = t => (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
   let sample = null, dict = null, busy = false, listening = false, heard = '';
+  let ext = null; // dictée prêtée à une autre fenêtre (ex. Enregistrer un projet)
+  // Dictée pour les autres écrans : à appeler directement depuis un clic
+  R.dictate = cb => { if (!dict || listening) return false; ext = cb; dict.start().catch(() => { ext = null; cb.end(true); }); return true; };
+  R.dictateStop = () => { try { if (dict && ext) dict.stop(); } catch {} };
   let history = []; // [{who:'moi'|'claude', t}]
   let autoRead = (() => { try { return localStorage.getItem('rdv.voice.read') !== '0'; } catch { return true; } })();
 
@@ -18,9 +22,9 @@
     window.claude.use('sample').then(s => { sample = s; }).catch(() => {});
     window.claude.use('dictation').then(d => {
       dict = d; if (!d) return;
-      d.onPartial(({ text }) => { if (listening) showPartial(heard + ' ' + text); });
-      d.onFinal(({ text }) => { heard = (heard + ' ' + text).trim(); showPartial(heard); });
-      d.onState(({ state }) => { if (state === 'idle' && listening) endListen(); });
+      d.onPartial(({ text }) => { if (ext) return ext.partial(text); if (listening) showPartial(heard + ' ' + text); });
+      d.onFinal(({ text }) => { if (ext) return ext.final(text); heard = (heard + ' ' + text).trim(); showPartial(heard); });
+      d.onState(({ state }) => { if (state === 'idle' && ext) { const x = ext; ext = null; return x.end(); } if (state === 'idle' && listening) endListen(); });
     }).catch(() => {});
   }
 

@@ -47,7 +47,10 @@
     const nowHm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
     box.innerHTML = `<div class="br-top">
         <div><div class="br-kicker">Ma journée</div><div class="br-date">${now.getHours() < 12 ? 'Bonjour' : now.getHours() < 18 ? 'Bon après-midi' : 'Bonsoir'}</div><div class="br-sub">${d.rows.length ? `${d.rows.filter(r => r.t && r.t >= nowHm).length || 'Plus rien'} à venir aujourd’hui` : 'Journée libre'}</div></div>
+      </div>
+      <div class="br-btns">
         <button class="br-play${reading >= 0 ? ' on' : ''}" data-bplay>${reading >= 0 ? R.ic('stop') + 'Arrêter' : R.ic('play') + 'Écouter ma journée'}</button>
+        <button class="br-proj" data-bproj>${R.ic('mic')}Enregistrer un projet</button>
       </div>
       <div class="br-kpis">
         <div><b>${d.nRdv}</b><span>rendez-vous</span></div>
@@ -62,6 +65,7 @@
   }
 
   box.addEventListener('click', e => {
+    if (e.target.closest('[data-bproj]')) return R.newProject && R.newProject();
     if (e.target.closest('[data-bplay]')) {
       if (reading >= 0) { reading = -1; R.stopSpeak(); return render(); }
       const lines = speech(data());

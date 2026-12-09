@@ -139,3 +139,11 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 ## 📥 Récupérer mes tâches (version 23)
 
 - Sur un téléphone où l'appli est vide, l'accueil affiche un bouton « Récupérer mes tâches » qui ouvre directement le fichier de sauvegarde.
+
+## 🎙️ Enregistrer un projet (version 24)
+
+- À côté de « Écouter ma journée », un bouton « Enregistrer un projet » (aussi dans le menu Ajouter).
+- On écrit ou on dicte tout le détail (but, personnes, dates, prix…) ; le brouillon est gardé si on ferme.
+- « Écouter » relit ce qu'on a écrit.
+- À l'enregistrement, le texte est gardé en entier ; Claude (quand il est là) donne un nom, découpe en étapes, propose un conseil et repère la date limite. Sans Claude, l'appli utilise un modèle d'étapes.
+- La page du projet affiche « Détail du projet » avec un bouton Écouter.

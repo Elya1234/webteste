@@ -358,7 +358,9 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       <div class="tp-head"><div class="tp-ic">${icTask(m)}</div><div><h2>${esc(m.title)}</h2>
         ${m.startedAt ? `<span class="tk-st on"><i class="pill-dot"></i>En cours · commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st"><i class="pill-dot"></i>Pas commencée</span>`}
         ${d !== null ? `<span class="tk-st"> · ${d < 0 ? 'en retard' : d === 0 ? 'limite aujourd’hui' : 'limite ' + dayLabel(m.deadline).toLowerCase()}</span>` : ''}</div></div>
-      ${m.notes ? `<p class="tk-notes">${esc(m.notes)}</p>` : ''}
+      ${m.notes ? (m.project || m.notes.length > 90
+        ? `<div class="tp-detail"><div class="tp-detail-h">${R.ic('task')}Détail du projet<button data-tread="${m.id}">${R.ic('speaker')}Écouter</button></div><p>${esc(m.notes)}</p></div>`
+        : `<p class="tk-notes">${esc(m.notes)}</p>`) : ''}
       <div class="tp-facts">
         <button class="tk-when${pd ? (pd < now ? ' late' : '') : ' none'}" data-twhen="${m.id}">${R.ic('cal')}${pd ? `${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')}` : 'Quand ?'} <u>${pd ? 'changer' : 'choisir'}</u></button>
         <span class="tk-time">${R.ic('clock')}${done ? `reste ≈ ${fmtMin(left(m))} sur ${fmtMin(total(m))}` : `≈ ${fmtMin(total(m))}`}${factor() !== 1 ? ' <small>(pour vous)</small>' : ''}</span>
@@ -517,6 +519,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     create(v.charAt(0).toUpperCase() + v.slice(1), findTpl(v));
   });
   R.newTask = openTpl;
+  R.tplFor = title => { const tp = findTpl(title || ''); return { ic: tp ? tp.ic : '', steps: (tp ? tp.s : GENERIC).map(([t, ic, lvl, min]) => ({ t, ic, lvl, min, ok: false })) }; };
   // Pour l'assistant vocal
   R.organise = organise;
   R.taskOrder = () => open().sort(order);
@@ -566,6 +569,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       return;
     }
     if (t.closest('[data-tnew]')) return openTpl();
+    const rd = t.closest('[data-tread]'); if (rd) { const m = open().find(x => x.id === rd.dataset.tread); if (m) R.speak(m.title + '. ' + m.notes); return; }
     if (t.closest('[data-timport]')) return $('#import-file').click();
     if (t.closest('[data-tall]')) { R.setMode('memo'); return scrollTo(0, 0); }
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);

@@ -27,7 +27,9 @@
   menu.addEventListener('click', e => {
     const b = e.target.closest('[data-add]'); if (!b) return;
     menu.hidden = true; closePage();
-    if (b.dataset.add === 'task') (R.newTask || R.newMemo)(); else R.newItem({});
+    if (b.dataset.add === 'task') (R.newTask || R.newMemo)();
+    else if (b.dataset.add === 'proj') R.newProject();
+    else R.newItem({});
   });
   document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('#add-menu, #dock-add')) menu.hidden = true; });
 })();
