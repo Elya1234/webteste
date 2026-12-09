@@ -253,7 +253,7 @@
   var BGS = { photo: 0, ciel: 1, ivoire: 1, pierre: 1, "bleu-doux": 0, nuit: 0, ohel: 2, "marbre-nuit": 1, "luxe-or": 2, "luxe-marine": 2, "luxe-bordeaux": 2 };
   function applyBg() {
     var q = (window.location.search.match(/[?&]fond=([\w-]+)/) || [])[1];
-    var bg = q in BGS ? q : CFG.background in BGS ? CFG.background : "ohel";
+    var bg = q in BGS ? q : CFG.background in BGS ? CFG.background : "luxe-or";
     stage.setAttribute("data-bg", bg);
     stage.classList.toggle("bg-light", BGS[bg] === 1);
     stage.classList.toggle("bg-clair", BGS[bg] === 2);

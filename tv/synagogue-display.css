@@ -246,7 +246,7 @@ select.sd-in option { color: #111; }
 .sd-stage[data-bg="photo"] .sd-col .gold-text, .sd-stage[data-bg="photo"] .sd-header .gold-text { text-shadow: none; filter: drop-shadow(0 1px 2px rgba(0,10,40,.6)); }
 
 /* ───────── Style « clair et rouge » (fond gris très clair, cases blanches, écriture noire, titres rouges) ───────── */
-.sd-stage.bg-clair { --ivory: #141414; --gold: var(--accent); --gold-hi: var(--accent-hi); color: #141414;
+.sd-stage.bg-clair { --ink: #0f2a5c; --ivory: var(--ink); --gold: var(--accent); --gold-hi: var(--accent-hi); color: var(--ink);
   background: #e9e9ec url("synagogue-marbre.jpg") center / cover no-repeat; }
 /* Teintes : rouge (comme l'application), et trois teintes « luxe » très claires */
 .sd-stage[data-bg="ohel"] { --accent: #b3202a; --accent-hi: #c8303a; --accent-rgb: 179,32,42; --accent-soft: #fdf0f1; }
@@ -268,21 +268,21 @@ select.sd-in option { color: #111; }
 .sd-stage.bg-clair .hair { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),.45), transparent); }
 .sd-stage.bg-clair .sd-zmanim li { border-bottom-color: #ececf0; }
 .sd-stage.bg-clair .sd-tile { background: #f6f6f8; border-color: #e6e6ea; }
-.sd-stage.bg-clair .sd-clock, .sd-stage.bg-clair .sd-zt, .sd-stage.bg-clair .sd-tv { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #141414; }
+.sd-stage.bg-clair .sd-clock, .sd-stage.bg-clair .sd-zt, .sd-stage.bg-clair .sd-tv { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); }
 .sd-stage.bg-clair .sd-logo { background: #12224a; border-color: #b8a46a; }
 .sd-stage.bg-clair .sd-header .sd-logo span { color: #ffffff; }
-.sd-stage.bg-clair .sd-pnote, .sd-stage.bg-clair .sd-sp-empty, .sd-stage.bg-clair .sd-ts { color: #555; }
+.sd-stage.bg-clair .sd-pnote, .sd-stage.bg-clair .sd-sp-empty, .sd-stage.bg-clair .sd-ts { color: #3d5a8c; }
 .sd-stage.bg-clair .sd-sponsor { border: 1.5px dashed var(--accent); }
 .sd-stage.bg-clair .sd-sponsor.is-on { border-style: solid; box-shadow: 0 8px 24px rgba(var(--accent-rgb),.12); }
-.sd-stage.bg-clair .sd-ded-main { text-shadow: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #141414; }
+.sd-stage.bg-clair .sd-ded-main { text-shadow: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #08163a; }
 .sd-stage.bg-clair .sd-ded-sep span { text-shadow: none; }
 .sd-stage.bg-clair .sd-ded-sep i:first-child { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),.6)); }
 .sd-stage.bg-clair .sd-ded-sep i:last-child { background: linear-gradient(90deg, rgba(var(--accent-rgb),.6), transparent); }
-.sd-stage.bg-clair .sd-foot { color: #666; }
+.sd-stage.bg-clair .sd-foot { color: #5b73a0; }
 /* Case à dédier libre : bien visible (fond rosé, cadre rouge épais qui « respire » doucement) */
 .sd-stage.bg-clair .sd-sponsor:not(.is-on) { background: var(--accent-soft); border: 3px solid var(--accent); animation: sd-sp-pulse 3s ease-in-out infinite; }
 .sd-stage.bg-clair .sd-sponsor:not(.is-on) .sd-sp-head .serif { font-size: 31px; font-weight: 700; }
-.sd-stage.bg-clair .sd-sponsor:not(.is-on) .sd-sp-empty { color: #222; }
+.sd-stage.bg-clair .sd-sponsor:not(.is-on) .sd-sp-empty { color: var(--ink); }
 .sd-stage.bg-clair .sd-sp-contact { color: var(--accent); font-weight: 700; }
 @keyframes sd-sp-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.0), 0 8px 24px rgba(var(--accent-rgb),.12); } 50% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb),.18), 0 8px 24px rgba(var(--accent-rgb),.2); } }
 
@@ -325,7 +325,7 @@ select.sd-in option { color: #111; }
 .sd-dedx.is-out { opacity: 0; }
 .sd-dedx-item { font-family: var(--font-he), var(--font-serif), serif; font-size: 32px; font-weight: 700; line-height: 1.15; text-align: center; max-height: 2.3em; overflow: hidden; }
 .sd-dedx-main { text-align: center; width: 100%; }
-.sd-dedx-main .sd-ded-main { font-size: 26px; }
+.sd-dedx-main .sd-ded-main { font-size: 22px; }
 .sd-dedx-fondu { border-radius: 14px; background: linear-gradient(90deg, transparent, rgba(217,191,140,.16), transparent); }
 .sd-dedx-trois { gap: 16px; }
 .sd-dedx-trois .sd-dedx-item { flex: 1 1 0; min-width: 0; font-size: 21px; max-height: 3.6em; align-self: stretch; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(217,191,140,.5); background: rgba(255,255,255,.06); }
@@ -335,4 +335,4 @@ select.sd-in option { color: #111; }
 @keyframes sd-dedx-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
 .sd-stage.bg-clair .sd-dedx-trois .sd-dedx-item { background: rgba(255,255,255,.85); border-color: rgba(var(--accent-rgb), .35); }
 .sd-stage.bg-clair .sd-dedx-fondu { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .08), transparent); }
-.sd-stage.bg-clair .sd-dedx-item, .sd-stage.bg-clair .sd-dedx-track { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); }
+.sd-stage.bg-clair .sd-dedx-item, .sd-stage.bg-clair .sd-dedx-track { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #24509e; }

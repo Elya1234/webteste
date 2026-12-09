@@ -77,7 +77,7 @@
       dedication: s.dedication || "", dedicationNames: s.dedicationNames || "", useSchedule: s.useSchedule !== false,
       dedicationsExtra: dedList(s.dedicationsExtra), dedicationStyle: s.dedicationStyle || "fondu",
       dedicationSeconds: Math.max(4, Math.min(60, Number(s.dedicationSeconds) || 8)),
-      sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto", zmanimSource: s.zmanimSource === "hebcal" ? "hebcal" : "torahbox",
+      sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "luxe-or", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto", zmanimSource: s.zmanimSource === "hebcal" ? "hebcal" : "torahbox",
       prayers: s.prayers.map(function (p) { return { id: p.id, group: p.group, label: p.label, labelHe: p.labelHe, times: p.times }; }),
       announcements: s.announcements.filter(function (a) { return a.trim(); }).slice(0, 3),
       zmanim: s.zmanim.filter(function (z) { return z.visible; }).map(function (z) { return { id: z.id, method: z.method }; }) };
@@ -340,7 +340,7 @@
 
     h += '<section class="sd-card"><h2>Fond de l\'écran</h2><select class="sd-in" data-k="background">' +
       [["ohel", "Clair : blanc, noir et rouge"], ["luxe-or", "Luxe très clair : ivoire et or"], ["luxe-marine", "Luxe très clair : ivoire et bleu marine"], ["luxe-bordeaux", "Luxe très clair : ivoire et bordeaux"], ["marbre-nuit", "Marbre gris, cases bleu nuit"], ["photo", "Photo de la synagogue"], ["ciel", "Ciel clair"], ["ivoire", "Ivoire et étoiles"], ["pierre", "Pierre de Jérusalem"], ["bleu-doux", "Bleu doux"], ["nuit", "Bleu nuit"]].map(function (o) {
-        return '<option value="' + o[0] + '"' + ((s.background || "ohel") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
+        return '<option value="' + o[0] + '"' + ((s.background || "luxe-or") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
       '<label class="sd-lab">Rafraîchir l\'écran toutes les (heures)<input class="sd-in" type="number" min="1" max="24" data-k="reloadEvery" value="' + esc(Number(s.reloadEvery) > 0 ? s.reloadEvery : 2) + '"></label>' +
       '<label class="sd-lab">Et aussi chaque jour à<input class="sd-in" data-k="reloadTimes" value="' + esc(s.reloadTimes || "04:00 / 07:00") + '" placeholder="04:00 / 07:00"></label>' +
       '<span class="sd-help">La télé recharge aussi toute seule dès qu\'une nouvelle version du site est en ligne.</span>' +
