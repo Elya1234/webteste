@@ -378,8 +378,8 @@ select.sd-in option { color: #111; }
   transition: transform 1s cubic-bezier(.45,.05,.25,1), opacity 1s ease; will-change: transform, opacity;
   border: 2px solid #3b67b5; background: linear-gradient(180deg, rgba(238,244,253,.96), rgba(222,233,250,.96)); box-shadow: 0 4px 16px rgba(20,40,90,.14); }
 .sd-car-card[data-pos="0"]  { transform: translate(-50%, -50%) scale(1); opacity: 1; z-index: 3; }
-.sd-car-card[data-pos="-1"] { transform: translate(calc(-50% + 600px), -50%) scale(.68); opacity: .55; z-index: 2; }
-.sd-car-card[data-pos="1"]  { transform: translate(calc(-50% - 600px), -50%) scale(.68); opacity: .55; z-index: 2; }
+.sd-car-card[data-pos="-1"] { transform: translate(calc(-50% + 682px), -50%) scale(.68); opacity: .55; z-index: 2; }
+.sd-car-card[data-pos="1"]  { transform: translate(calc(-50% - 682px), -50%) scale(.68); opacity: .55; z-index: 2; }
 .sd-car-card[data-pos="-2"] { transform: translate(calc(-50% + 1150px), -50%) scale(.5); opacity: 0; }
 .sd-car-card[data-pos="2"]  { transform: translate(calc(-50% - 1150px), -50%) scale(.5); opacity: 0; }
 .sd-car-card[data-pos="-2"] { z-index: 1; }
@@ -387,9 +387,9 @@ select.sd-in option { color: #111; }
 .sd-car-txt { font-family: var(--font-he), var(--font-serif), serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #24509e;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 0; }
 /* la principale garde son cadre doré */
-.sd-car-card.is-main { border: none; background: none; box-shadow: none; padding: 0; }
+.sd-car-card.is-main { width: 880px; border: none; background: none; box-shadow: none; padding: 0; }
 .sd-car-card.is-main .sd-ded-frame { display: block; padding: 4px 22px 5px; }
 .sd-car-card.is-main .sd-ded-main { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sd-stage:not(.bg-clair) .sd-car-card:not(.is-main) { background: linear-gradient(180deg, rgba(20,40,90,.85), rgba(12,28,70,.9)); border-color: #6f93d8; }
 .sd-stage:not(.bg-clair) .sd-car-txt { color: #e6eeff; }
-.sd-car-card.is-main[data-pos="-1"] { opacity: .9; }
+.sd-car-card.is-main[data-pos="-1"] { opacity: .9; transform: translate(calc(-50% + 672px), -50%) scale(.6); }
