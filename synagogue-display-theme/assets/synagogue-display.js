@@ -543,7 +543,8 @@
   function updateCar() {
     var box = stage.querySelector("[data-car]"); if (!box) return;
     var items = carItems(), n = items.length; if (!n) return;
-    var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), step = Math.floor(Date.now() / 1000 / sec);
+    // compté depuis l'ouverture de la page : au démarrage, la principale est au milieu, puis la ronde commence
+    var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), step = Math.floor((Date.now() - LOADED_AT) / 1000 / sec);
     if (step === carStep) return;
     var fresh = carStep === null || step - carStep > 1; carStep = step;
     var at = function (a) { return ((a % n) + n) % n; };
