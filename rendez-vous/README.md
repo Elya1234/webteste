@@ -147,3 +147,9 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - « Écouter » relit ce qu'on a écrit.
 - À l'enregistrement, le texte est gardé en entier ; Claude (quand il est là) donne un nom, découpe en étapes, propose un conseil et repère la date limite. Sans Claude, l'appli utilise un modèle d'étapes.
 - La page du projet affiche « Détail du projet » avec un bouton Écouter.
+
+## ✏️ Modifications d'un projet (version 25)
+
+- Dans la page d'un projet (ou d'une tâche), une section « Modifications » : une case à remplir (ou à dicter) et un bouton « Enregistrer la modification ».
+- Chaque modification est gardée avec sa date et son heure, la plus récente en haut ; on peut en effacer une (avec Annuler).
+- Le bouton Écouter du projet lit aussi les modifications, et Claude en tient compte quand on lui pose une question.

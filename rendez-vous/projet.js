@@ -41,10 +41,44 @@
   }
   function close() { stop(); if (R.stopSpeak) R.stopSpeak(); dlg.close(); }
 
-  // ---------- Dicter ----------
-  let rec = null, on = false;
+  // ---------- Dicter (réutilisable : projet et modifications) ----------
+  // add(texte) reçoit chaque phrase reconnue, live(texte) le texte en cours, state(on) l'état
+  function dictCtl({ add, live, state, hint }) {
+    let rec = null, on = false;
+    const set = v => { on = v; state(v); };
+    function start() {
+      if (R.stopSpeak) R.stopSpeak();
+      // 1) la dictée de Claude
+      if (R.dictate && R.dictate({ partial: t => live(t), final: t => { add(t); live('…'); }, end: () => set(false) })) return set(true);
+      // 2) la reconnaissance vocale du téléphone
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SR) {
+        try {
+          rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = true;
+          rec.onresult = e => {
+            let part = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) add(r[0].transcript); else part += r[0].transcript; }
+            live(part || '…');
+          };
+          rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { rec = null; set(false); hint(); } };
+          rec.onend = () => { rec = null; set(false); };
+          rec.start(); return set(true);
+        } catch { rec = null; }
+      }
+      // 3) le micro du clavier
+      hint();
+    }
+    function stop() {
+      if (!on) return;
+      if (R.dictateStop) R.dictateStop();
+      try { if (rec) rec.stop(); } catch {}
+      set(false);
+    }
+    return { toggle: () => (on ? stop() : start()), stop, get on() { return on; } };
+  }
+  R.dictCtl = dictCtl;
+
   function setOn(v) {
-    on = v;
     const b = dlg.querySelector('[data-pdict]');
     b.classList.toggle('on', v);
     b.innerHTML = R.ic(v ? 'stop' : 'mic') + `<span>${v ? 'Arrêter' : 'Dicter'}</span>`;
@@ -55,36 +89,9 @@
     ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + ' ' : '') + t;
     ta.scrollTop = ta.scrollHeight; count();
   }
-  function dictate() {
-    if (on) return stop();
-    if (R.stopSpeak) R.stopSpeak();
-    // 1) la dictée de Claude
-    if (R.dictate && R.dictate({ partial: t => { live.textContent = t; }, final: t => { add(t); live.textContent = '…'; }, end: () => setOn(false) })) return setOn(true);
-    // 2) la reconnaissance vocale du téléphone
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      try {
-        rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = true;
-        rec.onresult = e => {
-          let part = '';
-          for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) add(r[0].transcript); else part += r[0].transcript; }
-          live.textContent = part || '…';
-        };
-        rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { rec = null; setOn(false); hint(); } };
-        rec.onend = () => { rec = null; setOn(false); };
-        rec.start(); return setOn(true);
-      } catch { rec = null; }
-    }
-    // 3) le micro du clavier
-    hint();
-  }
-  function stop() {
-    if (!on) return;
-    if (R.dictateStop) R.dictateStop();
-    try { if (rec) rec.stop(); } catch {}
-    setOn(false);
-  }
-  function hint() { ta.focus(); R.toast('Touchez le micro du clavier pour dicter'); }
+  const dc = dictCtl({ add, live: t => { live.textContent = t; }, state: setOn, hint: () => { ta.focus(); R.toast('Touchez le micro du clavier pour dicter'); } });
+  const dictate = () => dc.toggle();
+  const stop = () => dc.stop();
 
   // ---------- Enregistrer ----------
   const firstLine = t => {

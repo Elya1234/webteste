@@ -242,6 +242,7 @@
   }
   function closeTask(fromHistory) {
     if (page.hidden) return;
+    if (modDict) modDict.stop();
     page.hidden = true; pageId = null; document.body.classList.remove('page-open');
     if (!fromHistory) try { history.back(); } catch {}
   }
@@ -322,7 +323,7 @@ Toutes ses tâches :
 ${all.join('\n')}
 Ses rendez-vous :
 ${rdv.join('\n') || 'aucun'}
-La tâche dont on parle : « ${m.title} »${m.notes ? ' (' + m.notes + ')' : ''}.
+La tâche dont on parle : « ${m.title} »${m.notes ? ' (' + m.notes + ')' : ''}.${(m.updates || []).length ? '\nModifications ajoutées ensuite (la plus récente compte) :\n' + m.updates.map(u => `- ${new Date(u.at).toLocaleDateString('fr-FR')} : ${u.t}`).join('\n') : ''}
 Étapes : ${m.steps.map((s, i) => `${i + 1}. ${s.t}${s.ok ? ' (fait)' : ''}`).join(' ; ') || 'aucune'}`;
   }
   async function ask(m, q) {
@@ -345,6 +346,33 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
   }
   const QUICK = ['Comment je commence ?', 'Fais-le à ma place si tu peux', 'Écris-moi le message ou l’e-mail', 'Comment aller plus vite ?'];
 
+  // ---------- Modifications d'un projet ----------
+  const modDrafts = {};
+  const fmtAt = ts => { const d = new Date(ts); return (dayKey(d) === dayKey(new Date()) ? 'Aujourd’hui' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + ' à ' + d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
+  function modsHtml(m, draft) {
+    const l = (m.updates || []).slice().reverse();
+    return `<section class="tp-mods">
+      <div class="tp-detail-h">${R.ic('edit')}Modifications${l.length ? `<span class="tp-mods-n">${l.length}</span>` : ''}</div>
+      ${l.length ? `<ol class="tp-mods-list">${l.map(u => `<li><div class="tp-mod-top"><time>${fmtAt(u.at)}</time><button class="tp-mod-x" data-moddel="${u.at}" aria-label="Effacer cette modification">${R.ic('x')}</button></div><p>${esc(u.t)}</p></li>`).join('')}</ol>` : ''}
+      <form class="tp-mod-f" data-modf>
+        <textarea id="tp-mod" data-id="${m.id}" rows="3" placeholder="Ajouter une modification : ce qui a changé, une nouvelle info, un prix, une date…">${esc(draft || '')}</textarea>
+        <div class="tp-mod-live" hidden></div>
+        <div class="tp-mod-row"><button type="button" class="btn" data-moddict>${R.ic('mic')}<span>Dicter</span></button><button class="btn primary">${R.ic('done')}Enregistrer la modification</button></div>
+      </form>
+    </section>`;
+  }
+  let modDict = null;
+  function modDictToggle() {
+    if (!R.dictCtl) return toast('Touchez le micro du clavier pour dicter');
+    if (!modDict) modDict = R.dictCtl({
+      add: t => { const ta = $('#tp-mod'); if (!ta) return; t = String(t || '').trim(); if (!t) return; ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + ' ' : '') + t; modDrafts[pageId] = ta.value; },
+      live: t => { const l = page.querySelector('.tp-mod-live'); if (l) l.textContent = t; },
+      state: on => { const b = page.querySelector('[data-moddict]'), l = page.querySelector('.tp-mod-live'); if (b) { b.classList.toggle('on', on); b.innerHTML = R.ic(on ? 'stop' : 'mic') + `<span>${on ? 'Arrêter' : 'Dicter'}</span>`; } if (l) { l.hidden = !on; l.textContent = on ? 'Je vous écoute…' : ''; } },
+      hint: () => { const ta = $('#tp-mod'); if (ta) ta.focus(); toast('Touchez le micro du clavier pour dicter'); },
+    });
+    modDict.toggle();
+  }
+
   function renderPage() {
     if (!page || page.hidden || !pageId) return;
     const m = (R.getMemos() || []).find(x => x.id === pageId);
@@ -352,6 +380,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     const app = forTask(appOf(m), m), d = daysLeft(m), pd = planDate(m), now = new Date();
     const done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
     const keep = page.querySelector('#tp-q'); const draft = keep ? keep.value : '';
+    const mk0 = page.querySelector('#tp-mod'), mk = mk0 && mk0.dataset.id === pageId ? mk0 : null; const modDraft = mk ? mk.value : (modDrafts[pageId] || ''); const modFocus = mk && document.activeElement === mk;
     const chat = chats[m.id] || [];
     page.innerHTML = `<header class="tp-bar"><button class="tp-back" data-tback>${R.ic('back')}Retour</button>${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}">${R.ic('x')}Arrêter</button>` : ''}</header>
       <div class="tp-in">
@@ -361,6 +390,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       ${m.notes ? (m.project || m.notes.length > 90
         ? `<div class="tp-detail"><div class="tp-detail-h">${R.ic('task')}Détail du projet<button data-tread="${m.id}">${R.ic('speaker')}Écouter</button></div><p>${esc(m.notes)}</p></div>`
         : `<p class="tk-notes">${esc(m.notes)}</p>`) : ''}
+      ${modsHtml(m, modDraft)}
       <div class="tp-facts">
         <button class="tk-when${pd ? (pd < now ? ' late' : '') : ' none'}" data-twhen="${m.id}">${R.ic('cal')}${pd ? `${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')}` : 'Quand ?'} <u>${pd ? 'changer' : 'choisir'}</u></button>
         <span class="tk-time">${R.ic('clock')}${done ? `reste ≈ ${fmtMin(left(m))} sur ${fmtMin(total(m))}` : `≈ ${fmtMin(total(m))}`}${factor() !== 1 ? ' <small>(pour vous)</small>' : ''}</span>
@@ -382,6 +412,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       <div class="tk-fix"><button data-tedit="${m.id}">${R.ic('edit')}Modifier</button><button class="fin" data-tfin="${m.id}">${R.ic('done')}C’est fait</button></div>
       <p class="tp-del"><button class="linkish" data-tdel="${m.id}">Effacer cette tâche</button></p>
       </div>`;
+    if (modFocus) { const t = page.querySelector('#tp-mod'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
   }
 
   // ---------- Organiser ma semaine ----------
@@ -569,7 +600,15 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       return;
     }
     if (t.closest('[data-tnew]')) return openTpl();
-    const rd = t.closest('[data-tread]'); if (rd) { const m = open().find(x => x.id === rd.dataset.tread); if (m) R.speak(m.title + '. ' + m.notes); return; }
+    if (t.closest('[data-moddict]')) return modDictToggle();
+    const md = t.closest('[data-moddel]');
+    if (md) {
+      const m = open().find(x => x.id === pageId); if (!m || !m.updates) return;
+      const i = m.updates.findIndex(u => String(u.at) === md.dataset.moddel); if (i < 0) return;
+      const [u] = m.updates.splice(i, 1); R.saveMemos();
+      return toast('Modification effacée', () => { m.updates.splice(i, 0, u); R.saveMemos(); }, 'Annuler');
+    }
+    const rd = t.closest('[data-tread]'); if (rd) { const m = open().find(x => x.id === rd.dataset.tread); if (m) R.speak(m.title + '. ' + m.notes + ((m.updates || []).length ? '. Modifications : ' + m.updates.map(u => u.t).join('. ') : '')); return; }
     if (t.closest('[data-timport]')) return $('#import-file').click();
     if (t.closest('[data-tall]')) { R.setMode('memo'); return scrollTo(0, 0); }
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);
@@ -590,7 +629,19 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
   box.addEventListener('click', onClick);
   const ml = $('#memo-list'); if (ml) ml.addEventListener('click', onList, true);
   page.addEventListener('click', onClick);
+  page.addEventListener('input', e => { if (e.target.id === 'tp-mod' && pageId) modDrafts[pageId] = e.target.value; });
   page.addEventListener('submit', e => {
+    if (e.target.closest('[data-modf]')) {
+      e.preventDefault();
+      const m = open().find(x => x.id === pageId), ta = $('#tp-mod');
+      const v = ta ? ta.value.trim() : '';
+      if (!m || !v) { if (ta) ta.focus(); return toast('Écrivez ou dictez la modification'); }
+      if (modDict) modDict.stop();
+      (m.updates = m.updates || []).push({ at: Date.now(), t: v });
+      ta.value = ''; delete modDrafts[m.id];
+      R.saveMemos(); toast('Modification enregistrée');
+      return;
+    }
     if (!e.target.closest('[data-taskf]')) return;
     e.preventDefault();
     const m = open().find(x => x.id === pageId), ta = $('#tp-q');
