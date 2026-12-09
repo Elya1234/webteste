@@ -313,3 +313,26 @@ select.sd-in option { color: #111; }
 .sd-stage.bg-clair.is-hanouka .sd-han h2.gold-text { background: linear-gradient(180deg, #c9a24a, #8a6a22); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .sd-stage.bg-clair.is-hanouka .sd-han h2 .hebrew { color: #8a6a22; -webkit-text-fill-color: #8a6a22; }
 .sd-stage.bg-clair.is-hanouka .sd-han-he { color: #1e4f9c; }
+
+/* ───────── Dédicaces tournantes (au-dessus de la dédicace principale) ───────── */
+.sd-stage.has-dedx .sd-prayers, .sd-stage.has-dedx .sd-zmanim { height: 736px; }
+.sd-stage.has-dedx .sd-ann { height: 198px; }
+.sd-stage.has-dedx.is-hanouka .sd-shabbat { height: 276px; }
+.sd-stage.has-dedx.is-hanouka .sd-ann { top: 494px; height: 230px; }
+.sd-stage.has-dedx.is-hanouka .sd-han-m svg { height: 66px; }
+.sd-stage.has-dedx .sd-sponsor { top: 738px; }
+.sd-stage.has-dedx .sd-ded { top: 1000px; }
+.sd-stage.has-dedx .sd-ded-main { font-size: 20px; }
+.sd-dedx { position: absolute; left: 56px; right: 56px; top: 952px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity .45s; }
+.sd-dedx.is-out { opacity: 0; }
+.sd-dedx-item { font-family: var(--font-he), var(--font-serif), serif; font-size: 29px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-dedx-fondu { border-radius: 14px; background: linear-gradient(90deg, transparent, rgba(217,191,140,.16), transparent); }
+.sd-dedx-trois { gap: 16px; }
+.sd-dedx-trois .sd-dedx-item { flex: 1 1 0; min-width: 0; font-size: 22px; text-align: center; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(217,191,140,.5); background: rgba(255,255,255,.06); }
+.sd-dedx-defil { justify-content: flex-start; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.sd-dedx-track { display: inline-flex; align-items: center; gap: 36px; white-space: nowrap; font-family: var(--font-he), var(--font-serif), serif; font-size: 29px; font-weight: 700; animation: sd-dedx-scroll linear infinite; }
+.sd-dedx-track i { font-style: normal; font-size: 18px; }
+@keyframes sd-dedx-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.sd-stage.bg-clair .sd-dedx-trois .sd-dedx-item { background: rgba(255,255,255,.85); border-color: rgba(var(--accent-rgb), .35); }
+.sd-stage.bg-clair .sd-dedx-fondu { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .08), transparent); }
+.sd-stage.bg-clair .sd-dedx-item, .sd-stage.bg-clair .sd-dedx-track { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); }

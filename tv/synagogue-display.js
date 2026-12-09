@@ -15,7 +15,7 @@
   if (/sd=/.test(window.location.hash)) history.replaceState(null, "", window.location.pathname + window.location.search);
   var K_REMOTE = "sd.remote.v1";
   var SHARED_KEYS = ["name", "nameHe", "geonameid", "cityLabel", "elevation", "candleMinutes", "havdalah", "validatedByRav",
-    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode", "zmanimSource"];
+    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode", "zmanimSource", "dedicationsExtra", "dedicationStyle", "dedicationSeconds"];
   function withShared(base, rs) {
     var c = Object.assign({}, base);
     if (!rs) return c;
@@ -315,6 +315,7 @@
     // tic de chaque seconde : uniquement l'horloge et le compte à rebours
     var key = todayIn(tz, now) + nowMin + (next ? next.id + next.t : "");
     if (!force && key === lastMinute) {
+      updateDedx();
       var clk = stage.querySelector("[data-clock]"); if (clk) clk.innerHTML = clockHtml(np);
       var cd = stage.querySelector("[data-countdown]");
       if (cd) cd.textContent = pad(Math.floor(remain / 3600)) + ":" + pad(Math.floor((remain % 3600) / 60)) + ":" + pad(remain % 60);
@@ -453,7 +454,19 @@
             '<b class="sd-sp-contact">' + esc(CFG.sponsorContact || "Contactez M. Zarka, responsable de la synagogue") + "</b></div>") + "</section>";
 
     // Pied
-    // Dédicace : grande ligne, puis les noms en plus petit
+    // Dédicaces ajoutées depuis l'administration : elles tournent au-dessus de la dédicace principale (fixe)
+    var dedx = dedExtras();
+    stage.classList.toggle("has-dedx", dedx.length > 0);
+    if (dedx.length) {
+      var dstyle = dedStyle();
+      if (dstyle === "defilant") {
+        var items = dedx.map(function (d) { return '<span dir="auto">' + esc(d) + "</span><i>✦</i>"; }).join("");
+        var dur = Math.max(20, dedx.join(" ").length * 0.28);
+        h += '<div class="sd-dedx sd-dedx-defil"><div class="sd-dedx-track gold-text" style="animation-duration:' + dur.toFixed(1) + "s;animation-delay:-" + ((Date.now() / 1000) % dur).toFixed(1) + 's">' + items + items + "</div></div>";
+      } else h += '<div class="sd-dedx sd-dedx-' + dstyle + '" data-dedx></div>';
+      lastDedx = "";
+    }
+    // Dédicace principale : grande ligne, puis les noms en plus petit
     var dedNames = String(CFG.dedicationNames || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
     if (CFG.dedication || dedNames.length) {
       h += '<div class="sd-ded"><div class="hair"></div>' +
@@ -465,6 +478,7 @@
       esc(CFG.footerRight) + "</span></footer>";
 
     stage.innerHTML = h;
+    updateDedx();
     // beaucoup d'offices : la liste rétrécit jusqu'à tenir dans le cadre
     var groups = stage.querySelector(".sd-groups");
     for (var fs = 11; fs > 6 && groups.scrollHeight > groups.clientHeight + 1; fs -= 0.25) groups.style.fontSize = (fs - 0.25) + "px";
@@ -499,6 +513,30 @@
       '<radialGradient id="hglow"><stop offset="0" stop-color="rgba(255,190,70,.55)"/><stop offset="1" stop-color="rgba(255,190,70,0)"/></radialGradient></defs>' +
       '<rect x="14" y="84" width="332" height="7" rx="3" fill="url(#hg)"/><rect x="174" y="91" width="12" height="16" fill="url(#hg)"/>' +
       '<path d="M140 116 Q180 100 220 116Z" fill="url(#hg)"/>' + s + "</svg>";
+  }
+  /* Dédicaces tournantes (bas de l'écran) : « fondu » une à la fois, « trois » par groupe de trois, « defilant » en bandeau */
+  function dedExtras() {
+    var x = CFG.dedicationsExtra;
+    if (typeof x === "string") x = x.split("\n");
+    return (Array.isArray(x) ? x : []).map(function (d) { return String(d).trim(); }).filter(Boolean).slice(0, 40);
+  }
+  function dedStyle() {
+    var q = (window.location.search.match(/[?&]dedx=(fondu|trois|defilant)/) || [])[1];
+    return q || (["fondu", "trois", "defilant"].indexOf(CFG.dedicationStyle) >= 0 ? CFG.dedicationStyle : "fondu");
+  }
+  var lastDedx = "";
+  function updateDedx() {
+    var box = stage.querySelector("[data-dedx]"); if (!box) return;
+    var list = dedExtras(); if (!list.length) return;
+    var per = dedStyle() === "trois" ? 3 : 1, groups = Math.ceil(list.length / per);
+    var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), g = Math.floor(Date.now() / 1000 / sec) % groups;
+    var key = per + ":" + g + ":" + list.length;
+    if (key === lastDedx) return;
+    var first = !lastDedx; lastDedx = key;
+    var html = list.slice(g * per, g * per + per).map(function (d) { return '<div class="sd-dedx-item gold-text" dir="auto">' + esc(d) + "</div>"; }).join("");
+    if (first) { box.innerHTML = html; return; }
+    box.classList.add("is-out");
+    setTimeout(function () { box.innerHTML = html; box.classList.remove("is-out"); }, 450);
   }
   function clockHtml(np) { return pad(np.h) + ":" + pad(np.m) + (CFG.showSeconds ? '<span class="sd-sec">:' + pad(np.s) + "</span>" : ""); }
   function tile(label, he, item, tz) {

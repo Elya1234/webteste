@@ -75,6 +75,8 @@
       elevation: !!s.elevation, candleMinutes: Number(s.candleMinutes), havdalah: s.havdalah || "",
       validatedByRav: !!s.validatedByRav, showSeconds: !!s.showSeconds, showCountdown: !!s.showCountdown,
       dedication: s.dedication || "", dedicationNames: s.dedicationNames || "", useSchedule: s.useSchedule !== false,
+      dedicationsExtra: dedList(s.dedicationsExtra), dedicationStyle: s.dedicationStyle || "fondu",
+      dedicationSeconds: Math.max(4, Math.min(60, Number(s.dedicationSeconds) || 8)),
       sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto", zmanimSource: s.zmanimSource === "hebcal" ? "hebcal" : "torahbox",
       prayers: s.prayers.map(function (p) { return { id: p.id, group: p.group, label: p.label, labelHe: p.labelHe, times: p.times }; }),
       announcements: s.announcements.filter(function (a) { return a.trim(); }).slice(0, 3),
@@ -264,6 +266,8 @@
       }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; });
   }
 
+  function dedList(x) { return (typeof x === "string" ? x.split("\n") : Array.isArray(x) ? x : []).map(function (d) { return String(d).trim(); }).filter(Boolean).slice(0, 40); }
+
   /* ───────── Connexion ───────── */
   function unlock() { $("sd-login").hidden = true; $("sd-panel").hidden = false; s = current(); render(); }
   store.del(K_OVERRIDE); store.del(K_AUTH); // anciens réglages « sur cet appareil »
@@ -320,9 +324,14 @@
     });
     h += '<button type="button" class="sd-btn sd-ghost" data-act="addp">+ Ajouter un office</button><p class="sd-help">Format HH:MM, séparés par « / ». Une heure invalide n\'est pas affichée.</p></section>';
 
-    h += '<section class="sd-card"><h2>Dédicace (bas de l\'écran)</h2>' +
-      '<label class="sd-lab">Ligne principale (grande)<input class="sd-in" dir="rtl" data-k="dedication" value="' + esc(s.dedication) + '" placeholder="לעלוי נשמת…"></label>' +
-      '<label class="sd-lab">Noms (plus petits, un par ligne)<textarea class="sd-in" dir="rtl" rows="3" data-k="dedicationNames">' + esc(s.dedicationNames) + "</textarea></label></section>";
+    // la dédicace principale (bas de l'écran) est fixe : elle n'est plus modifiable ici
+    h += '<section class="sd-card"><h2>Dédicaces ajoutées (bas de l\'écran)</h2>' +
+      '<p class="sd-muted">Elles s\'affichent au-dessus de la dédicace principale, en plus grand, et tournent pour que chacune passe à l\'écran.</p>' +
+      '<label class="sd-lab">Une dédicace par ligne<textarea class="sd-in" dir="auto" rows="5" data-k="dedicationsExtra" placeholder="לעילוי נשמת …">' + esc(dedList(s.dedicationsExtra).join("\n")) + "</textarea></label>" +
+      '<label class="sd-lab">Présentation<select class="sd-in" data-k="dedicationStyle">' +
+      [["fondu", "Une à la fois, en fondu"], ["trois", "Trois à la fois, en cases"], ["defilant", "Bandeau qui défile en continu"]].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((s.dedicationStyle || "fondu") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
+      '<label class="sd-lab">Durée d\'affichage de chacune (secondes)<input class="sd-in" type="number" min="4" max="60" data-k="dedicationSeconds" value="' + esc(Number(s.dedicationSeconds) || 8) + '"></label></section>';
 
     h += '<section class="sd-card"><h2>Case à dédier (parrainage)</h2>' +
       '<label class="sd-lab">Texte de la dédicace<textarea class="sd-in" rows="3" data-k="sponsor" placeholder="Ex. : Cette semaine, l\'écran est dédié à l\'anniversaire de…">' + esc(s.sponsor) + "</textarea>" +
@@ -366,6 +375,7 @@
     var t = e.target, k = t.dataset.k;
     if (t.dataset.p != null) s.prayers[+t.dataset.p][t.dataset.f] = t.value;
     else if (t.dataset.z != null) s.zmanim[+t.dataset.z][t.dataset.f] = t.type === "checkbox" ? t.checked : t.value;
+    else if (k === "dedicationsExtra") s.dedicationsExtra = t.value;
     else if (k === "announcements") s.announcements = t.value.split("\n").slice(0, 3);
     else if (k === "city") { if (t.value !== "other") s.geonameid = Number(t.value); else s.geonameid = ""; render(); }
     else if (k === "candleMinutes") s.candleMinutes = Math.max(0, Math.min(90, Number(t.value) || 0));
