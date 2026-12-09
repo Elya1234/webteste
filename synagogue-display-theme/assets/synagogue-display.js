@@ -466,8 +466,8 @@
       } else h += '<div class="sd-dedx sd-dedx-' + dstyle + '" data-dedx></div>';
       lastDedx = "";
     }
-    // Dédicace principale (fixe) : affichée seule s'il n'y a pas de dédicace ajoutée, sinon elle tourne avec les autres
-    if (!dedx.length && mainDedHtml()) h += '<div class="sd-ded">' + mainDedHtml() + "</div>";
+    // Dédicace principale : toujours affichée, fixe, dans son cadre doré ; les dédicaces ajoutées défilent au-dessus
+    if (mainDedHtml()) h += '<div class="sd-ded">' + mainDedHtml() + "</div>";
     h += '<footer class="sd-foot"><span>' + esc(CFG.footerLeft) + (state.offline ? " · hors connexion" : "") + "</span><span>" +
       esc(CFG.footerRight) + "</span></footer>";
 
@@ -515,8 +515,8 @@
     return (Array.isArray(x) ? x : []).map(function (d) { return String(d).trim(); }).filter(Boolean).slice(0, 40);
   }
   function dedStyle() {
-    var q = (window.location.search.match(/[?&]dedx=(fondu|trois|defilant)/) || [])[1];
-    return q || (["fondu", "trois", "defilant"].indexOf(CFG.dedicationStyle) >= 0 ? CFG.dedicationStyle : "fondu");
+    var q = (window.location.search.match(/[?&]dedx=(glisse|fondu|trois|defilant)/) || [])[1];
+    return q || (["glisse", "fondu", "trois", "defilant"].indexOf(CFG.dedicationStyle) >= 0 ? CFG.dedicationStyle : "glisse");
   }
   var lastDedx = "";
   function mainDedText() {
@@ -531,22 +531,24 @@
       (m.names ? '<div class="hebrew gold-text sd-ded-main">' + esc(m.names) + "</div>" : "") + "</div>";
   }
   // la ronde : la dédicace principale d'abord, puis celles ajoutées
-  function dedRing() {
-    var m = mainDedText(), first = [m.main, m.names].filter(Boolean).join(" · ");
-    return (first ? [first] : []).concat(dedExtras());
-  }
+  function dedRing() { return dedExtras(); }
   function updateDedx() {
     var box = stage.querySelector("[data-dedx]"); if (!box) return;
     var list = dedRing(); if (!list.length) return;
-    var hasMain = !!mainDedHtml();
     var per = dedStyle() === "trois" ? 3 : 1, groups = Math.ceil(list.length / per);
     var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), g = Math.floor(Date.now() / 1000 / sec) % groups;
     var key = per + ":" + g + ":" + list.length;
     if (key === lastDedx) return;
     var first = !lastDedx; lastDedx = key;
-    var html = per === 1 && g === 0 && hasMain ? '<div class="sd-dedx-main">' + mainDedHtml() + "</div>"
-      : list.slice(g * per, g * per + per).map(function (d) { return '<div class="sd-dedx-item gold-text" dir="auto">' + esc(d) + "</div>"; }).join("");
+    var html = list.slice(g * per, g * per + per).map(function (d) { return '<div class="sd-dedx-item gold-text" dir="auto">' + esc(d) + "</div>"; }).join("");
     if (first) { box.innerHTML = html; return; }
+    if (dedStyle() === "glisse") { // la nouvelle arrive par la gauche et pousse l'ancienne vers la droite
+      var old = box.firstElementChild, tmp = document.createElement("div"); tmp.innerHTML = html;
+      var nu = tmp.firstElementChild; nu.classList.add("is-enter"); box.appendChild(nu);
+      void nu.offsetWidth; nu.classList.remove("is-enter"); if (old) old.classList.add("is-leave");
+      setTimeout(function () { if (old && old.parentNode) old.parentNode.removeChild(old); }, 900);
+      return;
+    }
     box.classList.add("is-out");
     setTimeout(function () { box.innerHTML = html; box.classList.remove("is-out"); }, 450);
   }

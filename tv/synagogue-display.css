@@ -357,3 +357,17 @@ select.sd-in option { color: #111; }
 .sd-dedx-main { display: flex; justify-content: center; }
 .sd-dedx-fondu { background: none !important; }
 .sd-stage.bg-clair .sd-dedx-item, .sd-stage.bg-clair .sd-dedx-track { color: #24509e; }
+
+/* Dédicaces ajoutées au-dessus de la principale encadrée */
+.sd-stage.has-dedx .sd-ded { top: 998px; }
+.sd-stage.has-dedx .sd-ded-frame { padding: 3px 30px 4px; }
+.sd-stage.has-dedx .sd-ded-main { font-size: 20px; }
+.sd-stage.has-dedx .sd-dedx { top: 950px; height: 44px; }
+.sd-stage.has-dedx .sd-dedx-defil { top: 950px; height: 44px; }
+.sd-dedx-item { font-size: 30px; max-height: 1.25em; white-space: nowrap; text-overflow: ellipsis; }
+/* « glisse » : chaque dédicace arrive par la gauche et pousse la précédente vers la droite */
+.sd-dedx-glisse { position: absolute; }
+.sd-dedx-glisse .sd-dedx-item { position: absolute; left: 0; right: 0; transition: transform .85s ease, opacity .85s ease; }
+.sd-dedx-glisse .sd-dedx-item.is-enter { transform: translateX(-60%); opacity: 0; transition: none; }
+.sd-dedx-glisse .sd-dedx-item.is-leave { transform: translateX(60%); opacity: 0; }
+.sd-dedx-trois .sd-dedx-item { font-size: 21px; max-height: none; white-space: normal; }
