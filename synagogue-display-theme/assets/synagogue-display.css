@@ -321,15 +321,15 @@ select.sd-in option { color: #111; }
 .sd-stage.has-dedx.is-hanouka .sd-ann { top: 494px; height: 230px; }
 .sd-stage.has-dedx.is-hanouka .sd-han-m svg { height: 66px; }
 .sd-stage.has-dedx .sd-sponsor { top: 738px; }
-.sd-stage.has-dedx .sd-ded { top: 1000px; }
-.sd-stage.has-dedx .sd-ded-main { font-size: 20px; }
-.sd-dedx { position: absolute; left: 56px; right: 56px; top: 952px; height: 44px; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity .45s; }
+.sd-dedx { position: absolute; left: 56px; right: 56px; top: 956px; height: 96px; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity .45s; }
 .sd-dedx.is-out { opacity: 0; }
-.sd-dedx-item { font-family: var(--font-he), var(--font-serif), serif; font-size: 29px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-dedx-item { font-family: var(--font-he), var(--font-serif), serif; font-size: 32px; font-weight: 700; line-height: 1.15; text-align: center; max-height: 2.3em; overflow: hidden; }
+.sd-dedx-main { text-align: center; width: 100%; }
+.sd-dedx-main .sd-ded-main { font-size: 26px; }
 .sd-dedx-fondu { border-radius: 14px; background: linear-gradient(90deg, transparent, rgba(217,191,140,.16), transparent); }
 .sd-dedx-trois { gap: 16px; }
-.sd-dedx-trois .sd-dedx-item { flex: 1 1 0; min-width: 0; font-size: 22px; text-align: center; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(217,191,140,.5); background: rgba(255,255,255,.06); }
-.sd-dedx-defil { justify-content: flex-start; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.sd-dedx-trois .sd-dedx-item { flex: 1 1 0; min-width: 0; font-size: 21px; max-height: 3.6em; align-self: stretch; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(217,191,140,.5); background: rgba(255,255,255,.06); }
+.sd-dedx-defil { justify-content: flex-start; top: 980px; height: 56px; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .sd-dedx-track { display: inline-flex; align-items: center; gap: 36px; white-space: nowrap; font-family: var(--font-he), var(--font-serif), serif; font-size: 29px; font-weight: 700; animation: sd-dedx-scroll linear infinite; }
 .sd-dedx-track i { font-style: normal; font-size: 18px; }
 @keyframes sd-dedx-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
