@@ -371,3 +371,23 @@ select.sd-in option { color: #111; }
 .sd-dedx-glisse .sd-dedx-item.is-enter { transform: translateX(-60%); opacity: 0; transition: none; }
 .sd-dedx-glisse .sd-dedx-item.is-leave { transform: translateX(60%); opacity: 0; }
 .sd-dedx-trois .sd-dedx-item { font-size: 21px; max-height: none; white-space: normal; }
+
+/* ───────── Carrousel des dédicaces (bas de l'écran) ───────── */
+.sd-car { position: absolute; left: 0; right: 0; top: 946px; height: 112px; overflow: hidden; }
+.sd-car-card { position: absolute; left: 50%; top: 50%; width: 700px; padding: 6px 24px; border-radius: 14px; text-align: center;
+  transition: transform 1s cubic-bezier(.45,.05,.25,1), opacity 1s ease; will-change: transform, opacity;
+  border: 2px solid #3b67b5; background: linear-gradient(180deg, rgba(238,244,253,.96), rgba(222,233,250,.96)); box-shadow: 0 4px 16px rgba(20,40,90,.14); }
+.sd-car-card[data-pos="0"]  { transform: translate(-50%, -50%) scale(1); opacity: 1; z-index: 3; }
+.sd-car-card[data-pos="-1"] { transform: translate(calc(-50% + 600px), -50%) scale(.68); opacity: .55; z-index: 2; }
+.sd-car-card[data-pos="1"]  { transform: translate(calc(-50% - 600px), -50%) scale(.68); opacity: .55; z-index: 2; }
+.sd-car-card[data-pos="-2"] { transform: translate(calc(-50% + 1150px), -50%) scale(.5); opacity: 0; }
+.sd-car-card[data-pos="2"]  { transform: translate(calc(-50% - 1150px), -50%) scale(.5); opacity: 0; }
+.sd-car.is-two .sd-car-card[data-pos="1"] { opacity: 0; }
+.sd-car-txt { font-family: var(--font-he), var(--font-serif), serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #24509e;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 0; }
+/* la principale garde son cadre doré */
+.sd-car-card.is-main { border: none; background: none; box-shadow: none; padding: 0; }
+.sd-car-card.is-main .sd-ded-frame { display: block; padding: 4px 22px 5px; }
+.sd-car-card.is-main .sd-ded-main { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-stage:not(.bg-clair) .sd-car-card:not(.is-main) { background: linear-gradient(180deg, rgba(20,40,90,.85), rgba(12,28,70,.9)); border-color: #6f93d8; }
+.sd-stage:not(.bg-clair) .sd-car-txt { color: #e6eeff; }

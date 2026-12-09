@@ -75,7 +75,7 @@
       elevation: !!s.elevation, candleMinutes: Number(s.candleMinutes), havdalah: s.havdalah || "",
       validatedByRav: !!s.validatedByRav, showSeconds: !!s.showSeconds, showCountdown: !!s.showCountdown,
       dedication: s.dedication || "", dedicationNames: s.dedicationNames || "", useSchedule: s.useSchedule !== false,
-      dedicationsExtra: dedList(s.dedicationsExtra), dedicationStyle: s.dedicationStyle || "glisse",
+      dedicationsExtra: dedList(s.dedicationsExtra), dedicationStyle: s.dedicationStyle || "carrousel",
       dedicationSeconds: Math.max(4, Math.min(60, Number(s.dedicationSeconds) || 8)),
       sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto", zmanimSource: s.zmanimSource === "hebcal" ? "hebcal" : "torahbox",
       prayers: s.prayers.map(function (p) { return { id: p.id, group: p.group, label: p.label, labelHe: p.labelHe, times: p.times }; }),
@@ -329,8 +329,8 @@
       '<p class="sd-muted">Elles défilent au-dessus de la dédicace principale (qui reste fixe dans son cadre), en plus grand, pour que chacune passe à l\'écran.</p>' +
       '<label class="sd-lab">Une dédicace par ligne<textarea class="sd-in" dir="auto" rows="5" data-k="dedicationsExtra" placeholder="לעילוי נשמת …">' + esc(dedList(s.dedicationsExtra).join("\n")) + "</textarea></label>" +
       '<label class="sd-lab">Présentation<select class="sd-in" data-k="dedicationStyle">' +
-      [["glisse", "Une à la fois, qui glisse vers la droite"], ["defilant", "Bandeau qui défile en continu vers la droite"], ["fondu", "Une à la fois, en fondu"], ["trois", "Trois à la fois, en cases"]].map(function (o) {
-        return '<option value="' + o[0] + '"' + ((s.dedicationStyle || "glisse") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
+      [["carrousel", "Carrousel : celle du milieu passe à droite, la suivante arrive au milieu (la principale tourne aussi)"], ["glisse", "Une à la fois, qui glisse vers la droite"], ["defilant", "Bandeau qui défile en continu vers la droite"], ["fondu", "Une à la fois, en fondu"], ["trois", "Trois à la fois, en cases"]].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((s.dedicationStyle || "carrousel") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
       '<label class="sd-lab">Durée d\'affichage de chacune (secondes)<input class="sd-in" type="number" min="4" max="60" data-k="dedicationSeconds" value="' + esc(Number(s.dedicationSeconds) || 8) + '"></label></section>';
 
     h += '<section class="sd-card"><h2>Case à dédier (parrainage)</h2>' +

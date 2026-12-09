@@ -463,11 +463,12 @@
         var items = dedRing().map(function (d) { return '<span dir="auto">' + esc(d) + "</span><i>✦</i>"; }).join("");
         var dur = Math.max(20, dedRing().join(" ").length * 0.28);
         h += '<div class="sd-dedx sd-dedx-defil"><div class="sd-dedx-track gold-text" style="animation-duration:' + dur.toFixed(1) + "s;animation-delay:-" + ((Date.now() / 1000) % dur).toFixed(1) + 's">' + items + items + "</div></div>";
-      } else h += '<div class="sd-dedx sd-dedx-' + dstyle + '" data-dedx></div>';
-      lastDedx = "";
+      } else if (dstyle === "carrousel") h += '<div class="sd-car" data-car></div>';
+      else h += '<div class="sd-dedx sd-dedx-' + dstyle + '" data-dedx></div>';
+      lastDedx = ""; carStep = null;
     }
     // Dédicace principale : toujours affichée, fixe, dans son cadre doré ; les dédicaces ajoutées défilent au-dessus
-    if (mainDedHtml()) h += '<div class="sd-ded">' + mainDedHtml() + "</div>";
+    if (mainDedHtml() && !(dedx.length && dedStyle() === "carrousel")) h += '<div class="sd-ded">' + mainDedHtml() + "</div>";
     h += '<footer class="sd-foot"><span>' + esc(CFG.footerLeft) + (state.offline ? " · hors connexion" : "") + "</span><span>" +
       esc(CFG.footerRight) + "</span></footer>";
 
@@ -515,8 +516,8 @@
     return (Array.isArray(x) ? x : []).map(function (d) { return String(d).trim(); }).filter(Boolean).slice(0, 40);
   }
   function dedStyle() {
-    var q = (window.location.search.match(/[?&]dedx=(glisse|fondu|trois|defilant)/) || [])[1];
-    return q || (["glisse", "fondu", "trois", "defilant"].indexOf(CFG.dedicationStyle) >= 0 ? CFG.dedicationStyle : "glisse");
+    var q = (window.location.search.match(/[?&]dedx=(carrousel|glisse|fondu|trois|defilant)/) || [])[1];
+    return q || (["carrousel", "glisse", "fondu", "trois", "defilant"].indexOf(CFG.dedicationStyle) >= 0 ? CFG.dedicationStyle : "carrousel");
   }
   var lastDedx = "";
   function mainDedText() {
@@ -532,7 +533,39 @@
   }
   // la ronde : la dédicace principale d'abord, puis celles ajoutées
   function dedRing() { return dedExtras(); }
+  /* Carrousel : la dédicace du milieu passe à droite, la suivante arrive au milieu depuis la gauche.
+     La principale (cadre doré) tourne avec les autres (cases bleues). Positions : +1 gauche, 0 milieu, -1 droite. */
+  var carStep = null;
+  function carItems() {
+    var m = mainDedHtml(), list = (m ? [{ main: true, html: m }] : []);
+    return list.concat(dedExtras().map(function (d) { return { html: '<div class="sd-car-txt" dir="auto">' + esc(d) + "</div>" }; }));
+  }
+  function updateCar() {
+    var box = stage.querySelector("[data-car]"); if (!box) return;
+    var items = carItems(), n = items.length; if (!n) return;
+    var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), step = Math.floor(Date.now() / 1000 / sec);
+    if (step === carStep) return;
+    var fresh = carStep === null || step - carStep > 1; carStep = step;
+    var place = function (el, pos) { el.setAttribute("data-pos", String(Math.max(-2, Math.min(2, pos)))); };
+    var make = function (a) {
+      var it = items[((a % n) + n) % n], el = document.createElement("div");
+      el.className = "sd-car-card" + (it.main ? " is-main" : ""); el.setAttribute("data-a", String(a)); el.innerHTML = it.html; return el;
+    };
+    if (fresh) {
+      box.innerHTML = "";
+      for (var a = step - 1; a <= step + 1; a++) { var el = make(a); place(el, a - step); box.appendChild(el); }
+    } else {
+      // la carte qui arrivera ensuite attend hors champ à gauche, puis tout glisse d'un cran vers la droite
+      var nu = make(step + 1); place(nu, 2); box.appendChild(nu); void nu.offsetWidth;
+      Array.prototype.forEach.call(box.children, function (el) {
+        var pos = Number(el.getAttribute("data-a")) - step; place(el, pos);
+        if (pos < -1) setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
+      });
+    }
+    box.classList.toggle("is-two", n < 3);
+  }
   function updateDedx() {
+    updateCar();
     var box = stage.querySelector("[data-dedx]"); if (!box) return;
     var list = dedRing(); if (!list.length) return;
     var per = dedStyle() === "trois" ? 3 : 1, groups = Math.ceil(list.length / per);
