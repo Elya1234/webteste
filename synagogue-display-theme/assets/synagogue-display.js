@@ -253,7 +253,7 @@
   var BGS = { photo: 0, ciel: 1, ivoire: 1, pierre: 1, "bleu-doux": 0, nuit: 0, ohel: 2, "marbre-nuit": 1, "luxe-or": 2, "luxe-marine": 2, "luxe-bordeaux": 2 };
   function applyBg() {
     var q = (window.location.search.match(/[?&]fond=([\w-]+)/) || [])[1];
-    var bg = q in BGS ? q : CFG.background in BGS ? CFG.background : "luxe-or";
+    var bg = q in BGS ? q : CFG.background in BGS ? CFG.background : "ohel";
     stage.setAttribute("data-bg", bg);
     stage.classList.toggle("bg-light", BGS[bg] === 1);
     stage.classList.toggle("bg-clair", BGS[bg] === 2);
@@ -526,9 +526,9 @@
   // grande ligne, puis les noms, séparés par ✦ (présentation d'origine)
   function mainDedHtml() {
     var m = mainDedText(); if (!m.main && !m.names) return "";
-    return (m.main ? '<div class="hebrew gold-text sd-ded-main">' + esc(m.main) + "</div>" : "") +
+    return '<div class="sd-ded-frame">' + (m.main ? '<div class="hebrew gold-text sd-ded-main">' + esc(m.main) + "</div>" : "") +
       (m.main && m.names ? '<div class="sd-ded-sep"><i></i><span>✦</span><i></i></div>' : "") +
-      (m.names ? '<div class="hebrew gold-text sd-ded-main">' + esc(m.names) + "</div>" : "");
+      (m.names ? '<div class="hebrew gold-text sd-ded-main">' + esc(m.names) + "</div>" : "") + "</div>";
   }
   // la ronde : la dédicace principale d'abord, puis celles ajoutées
   function dedRing() {
