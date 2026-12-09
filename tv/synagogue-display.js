@@ -546,23 +546,33 @@
     var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), step = Math.floor(Date.now() / 1000 / sec);
     if (step === carStep) return;
     var fresh = carStep === null || step - carStep > 1; carStep = step;
-    var place = function (el, pos) { el.setAttribute("data-pos", String(Math.max(-2, Math.min(2, pos)))); };
-    var make = function (a) {
-      var it = items[((a % n) + n) % n], el = document.createElement("div");
-      el.className = "sd-car-card" + (it.main ? " is-main" : ""); el.setAttribute("data-a", String(a)); el.innerHTML = it.html; return el;
+    var at = function (a) { return ((a % n) + n) % n; };
+    var hasMain = !!items[0].main;
+    // ce qui doit être visible : clé de carte -> position (+1 gauche, 0 milieu, -1 droite)
+    // la principale ne quitte jamais l'écran : au milieu à son tour, sinon garée à droite
+    var want = {}, c = at(step);
+    if (hasMain) want.P = c === 0 ? 0 : -1;
+    if (!(hasMain && c === 0)) want["x" + step] = 0;
+    else if (n > 1) want["x" + (step - 1)] = -1;            // la principale au milieu : la précédente reste à droite
+    var nx = step + 1; if (hasMain && at(nx) === 0) nx++;   // la suivante à gauche (jamais la principale, déjà à droite)
+    var shown = Object.keys(want).map(function (k) { return k === "P" ? 0 : at(Number(k.slice(1))); });
+    if (shown.indexOf(at(nx)) < 0) want["x" + nx] = 1;       // jamais deux fois la même dédicace à l'écran
+    var make = function (key) {
+      var a = key === "P" ? 0 : at(Number(key.slice(1))), it = items[a], el = document.createElement("div");
+      el.className = "sd-car-card" + (it.main ? " is-main" : ""); el.setAttribute("data-k", key); el.innerHTML = it.html; return el;
     };
-    if (fresh) {
-      box.innerHTML = "";
-      for (var a = step - 1; a <= step + 1; a++) { var el = make(a); place(el, a - step); box.appendChild(el); }
-    } else {
-      // la carte qui arrivera ensuite attend hors champ à gauche, puis tout glisse d'un cran vers la droite
-      var nu = make(step + 1); place(nu, 2); box.appendChild(nu); void nu.offsetWidth;
-      Array.prototype.forEach.call(box.children, function (el) {
-        var pos = Number(el.getAttribute("data-a")) - step; place(el, pos);
-        if (pos < -1) setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1100);
-      });
-    }
-    box.classList.toggle("is-two", n < 3);
+    var place = function (el, pos) { el.setAttribute("data-pos", String(pos)); };
+    if (fresh) box.innerHTML = "";
+    var have = {};
+    Array.prototype.forEach.call(box.children, function (el) { have[el.getAttribute("data-k")] = el; });
+    Object.keys(have).forEach(function (k) {                 // ce qui n'est plus voulu sort par la droite
+      if (!(k in want)) { place(have[k], -2); setTimeout(function () { if (have[k].parentNode) have[k].parentNode.removeChild(have[k]); }, 1100); }
+    });
+    Object.keys(want).forEach(function (k) {
+      var el = have[k];
+      if (!el) { el = make(k); place(el, fresh ? want[k] : 2); box.appendChild(el); void el.offsetWidth; }
+      place(el, want[k]);
+    });
   }
   function updateDedx() {
     updateCar();
