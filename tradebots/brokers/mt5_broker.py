@@ -8,6 +8,18 @@ try:
 except ImportError:  # pas sous Windows ou paquet absent
     mt5 = None
 
+# Le même marché porte des noms différents selon le broker (Pepperstone : SpotCrude, NatGas...).
+ALIASES = {
+    "XAUUSD": ["GOLD", "XAUUSD"],
+    "XAGUSD": ["SILVER", "XAGUSD"],
+    "USOIL": ["SpotCrude", "WTI", "XTIUSD", "USOUSD", "CL-OIL", "OILCash", "CrudeOIL"],
+    "UKOIL": ["SpotBrent", "BRENT", "XBRUSD", "UKOUSD", "BRN", "UKOILCash"],
+    "XNGUSD": ["NatGas", "NGAS", "NATGAS", "XNGUSD", "NG"],
+    "US500": ["US500", "SPX500", "SP500", "US500Cash", "SPX", "USA500"],
+    "EURUSD": ["EURUSD"],
+    "BTCUSD": ["BTCUSD", "BITCOIN", "BTCUSDT"],
+}
+
 
 class MT5Broker(Broker):
     name = "mt5"
@@ -35,6 +47,32 @@ class MT5Broker(Broker):
             raise RuntimeError(f"Compte MT5 introuvable : {mt5.last_error()}")
         self.is_demo = info.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO
         return info
+
+    def resolve_symbols(self, wanted):
+        """Trouve le vrai nom chez ce broker de chaque marché demandé.
+        Retourne (liste des noms trouvés, {demandé: trouvé}, [introuvables])."""
+        names = [x.name for x in (mt5.symbols_get() or [])]
+        exact = {n.upper(): n for n in names}
+        found, mapping, missing = [], {}, []
+        for w in wanted:
+            real = None
+            for cand in [w] + [a for a in ALIASES.get(w.upper(), []) if a.upper() != w.upper()]:
+                c = cand.upper()
+                if c in exact:  # nom exact
+                    real = exact[c]
+                    break
+                pref = sorted(n for n in names if n.upper().startswith(c) and len(n) - len(c) <= 6
+                              and not n[len(c):len(c) + 1].isalnum())  # suffixe du broker : XAUUSD.m, US500.cash...
+                if pref:
+                    real = pref[0]
+                    break
+            if real and real not in found:
+                mt5.symbol_select(real, True)
+                found.append(real)
+                mapping[w] = real
+            elif not real:
+                missing.append(w)
+        return found, mapping, missing
 
     def shutdown(self):
         mt5.shutdown()

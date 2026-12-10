@@ -29,6 +29,19 @@ def build_broker(cfg, store):
         if mode == "mt5_live" and b.is_demo:
             store.log("Coordinateur", "Attention : mode mt5_live mais le compte est un compte démo.", "warn")
         store.log("Coordinateur", f"Connecté à MT5 : compte {info.login} ({info.server}), {info.balance} {info.currency}")
+        found, mapping, missing = b.resolve_symbols(cfg["symbols"])
+        renamed = [f"{k} → {v}" for k, v in mapping.items() if k != v]
+        if renamed:
+            store.log("Scanner", "Noms des marchés chez ce broker : " + ", ".join(renamed))
+        if missing:
+            store.log("Scanner", "Marchés introuvables chez ce broker (ignorés) : " + ", ".join(missing), "warn")
+            store.say("Scanner", "Toi", "Je ne trouve pas ces marchés chez ton broker : " + ", ".join(missing)
+                      + ". Je travaille sans eux. Tu peux corriger leurs noms dans config.yaml (liste symbols).", kind="alert")
+        if not found:
+            sys.exit("⛔ Aucun des marchés de config.yaml n'existe chez ce broker : vérifie la liste « symbols ».")
+        cfg["symbols"] = found
+        store.say("Coordinateur", "Équipe", f"Connecté au compte {info.login} chez {info.company} ({info.server}). "
+                  f"{len(found)} marchés disponibles : " + ", ".join(found) + ". Au travail !")
         return b
     sys.exit(f"Mode inconnu : {mode}")
 

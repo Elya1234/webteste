@@ -381,7 +381,7 @@ const who = n => PEOPLE[n] || {name:n, ico:'🤖', c:'var(--mut)'};
 const MNAMES = {XAUUSD:'Or', GOLD:'Or', XAGUSD:'Argent', SILVER:'Argent', USOIL:'Pétrole WTI', WTI:'Pétrole WTI', XTIUSD:'Pétrole WTI',
   UKOIL:'Pétrole Brent', BRENT:'Pétrole Brent', XBRUSD:'Pétrole Brent', XNGUSD:'Gaz naturel', NATGAS:'Gaz naturel', US500:'S&P 500', SPX500:'S&P 500',
   US30:'Dow Jones', NAS100:'Nasdaq', USTEC:'Nasdaq', GER40:'DAX', FRA40:'CAC 40', EURUSD:'Euro / Dollar', GBPUSD:'Livre / Dollar', USDJPY:'Dollar / Yen',
-  BTCUSD:'Bitcoin', ETHUSD:'Ethereum'};
+  BTCUSD:'Bitcoin', ETHUSD:'Ethereum', SPOTCRUDE:'Pétrole WTI', SPOTBRENT:'Pétrole Brent', NGAS:'Gaz naturel', SPX500:'S&P 500', US500CASH:'S&P 500'};
 const mname = sym => MNAMES[String(sym).toUpperCase().replace(/[^A-Z0-9].*$/, '')] || sym;
 const mlabel = sym => mname(sym) === sym ? esc(sym) : `${esc(mname(sym))}<span class="sym">${esc(sym)}</span>`;
 const KIND = {question:'question', approve:'validé', veto:'veto', order:'ordre', win:'gain', loss:'perte', alert:'alerte'};
