@@ -1,1 +1,3 @@
 app-cles-a-garder/
+tradebots/*.db
+__pycache__/

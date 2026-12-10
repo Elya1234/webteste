@@ -1,0 +1,86 @@
+"""Lance l'équipe de bots + le tableau de bord.
+
+    python main.py                 # selon config.yaml
+    python main.py --mode paper    # forcer la simulation
+    python main.py --cycles 50     # s'arrête après 50 tours (tests)
+"""
+import argparse
+import sys
+import threading
+import time
+
+import yaml
+
+from bots.coordinator import Coordinator
+from storage import Storage
+
+
+def build_broker(cfg, store):
+    mode = cfg["mode"]
+    if mode == "paper":
+        from brokers.paper_broker import PaperBroker
+        return PaperBroker(cfg["paper"]["starting_balance"])
+    if mode in ("mt5_demo", "mt5_live"):
+        from brokers.mt5_broker import MT5Broker
+        b = MT5Broker(cfg["mt5"])
+        info = b.connect()
+        if mode == "mt5_demo" and not b.is_demo:
+            sys.exit("⛔ mode mt5_demo mais le compte connecté est RÉEL. Arrêt par sécurité.")
+        if mode == "mt5_live" and b.is_demo:
+            store.log("Coordinateur", "Attention : mode mt5_live mais le compte est un compte démo.", "warn")
+        store.log("Coordinateur", f"Connecté à MT5 : compte {info.login} ({info.server}), {info.balance} {info.currency}")
+        return b
+    sys.exit(f"Mode inconnu : {mode}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--mode", choices=["paper", "mt5_demo", "mt5_live"])
+    ap.add_argument("--cycles", type=int, default=0)
+    ap.add_argument("--no-dashboard", action="store_true")
+    args = ap.parse_args()
+
+    with open(args.config, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    if args.mode:
+        cfg["mode"] = args.mode
+
+    if cfg["mode"] == "mt5_live" and cfg.get("confirm_live") is not True:
+        sys.exit("⛔ Mode RÉEL bloqué : mets 'confirm_live: true' dans config.yaml quand tu es prêt.\n"
+                 "   Conseil : fais d'abord tourner les bots plusieurs semaines en mt5_demo.")
+
+    store = Storage(cfg["database"])
+    broker = build_broker(cfg, store)
+    team = Coordinator(broker, store, cfg)
+
+    if not args.no_dashboard:
+        import uvicorn
+        from dashboard.app import create_app
+        app = create_app(store, cfg)
+        d = cfg["dashboard"]
+        threading.Thread(target=uvicorn.run, args=(app,),
+                         kwargs={"host": d["host"], "port": d["port"], "log_level": "warning"}, daemon=True).start()
+        store.log("Coordinateur", f"Application : http://localhost:{d['port']} (ou http://IP-DE-CE-PC:{d['port']} sur ton téléphone)")
+        if str(d.get("password") or "") in ("", "change-moi"):
+            store.log("Coordinateur", "⚠️ Change le mot de passe de l'application dans config.yaml (dashboard > password) !", "warn")
+
+    wait = cfg["paper_cycle_seconds"] if cfg["mode"] == "paper" else cfg["cycle_seconds"]
+    store.log("Coordinateur", f"Équipe démarrée en mode {cfg['mode']} — un tour toutes les {wait}s")
+    try:
+        while True:
+            try:
+                team.run_cycle()
+            except Exception as e:
+                store.log("Coordinateur", f"Erreur pendant le tour : {e}", "error")
+            if args.cycles and team.cycle >= args.cycles:
+                break
+            time.sleep(wait)
+    except KeyboardInterrupt:
+        store.log("Coordinateur", "Arrêt demandé (Ctrl+C). Les positions ouvertes restent protégées par leurs SL/TP.")
+    finally:
+        broker.shutdown()
+
+
+if __name__ == "__main__":
+    main()

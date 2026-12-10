@@ -1,0 +1,6 @@
+pandas>=2.0
+numpy>=1.24
+pyyaml>=6.0
+fastapi>=0.110
+uvicorn>=0.27
+MetaTrader5>=5.0.45 ; platform_system == "Windows"

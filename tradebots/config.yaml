@@ -1,0 +1,70 @@
+# =====================================================================
+#  CONFIGURATION DE L'ÉQUIPE DE BOTS
+# =====================================================================
+
+# Mode de fonctionnement :
+#   paper     -> simulation interne (aucun MT5 nécessaire, marché simulé)
+#   mt5_demo  -> vrais prix, compte DÉMO MetaTrader 5 (argent fictif)
+#   mt5_live  -> compte RÉEL : vrais ordres, vrai argent
+mode: paper
+
+# Sécurité : le mode mt5_live refuse de démarrer tant que ce n'est pas "true".
+confirm_live: false
+
+mt5:
+  login: 0            # ton numéro de compte MT5
+  password: ""        # ton mot de passe de trading
+  server: ""          # ex: "ICMarketsSC-Demo"
+  path: ""            # optionnel : chemin vers terminal64.exe
+  magic: 770077       # identifiant des ordres passés par les bots
+
+# Les noms changent selon le broker (ex: XAUUSD, GOLD, XAUUSD.m, USOIL, WTI...)
+# Vérifie-les dans MT5 > Affichage > Symboles.
+symbols:
+  - XAUUSD   # Or
+  - XAGUSD   # Argent
+  - USOIL    # Pétrole WTI
+  - UKOIL    # Pétrole Brent
+  - XNGUSD   # Gaz naturel
+  - US500    # Indice S&P 500
+  - EURUSD   # Forex
+  - BTCUSD   # Crypto
+
+timeframe: M15        # M1 M5 M15 M30 H1 H4 D1
+cycle_seconds: 60     # fréquence d'un tour complet de l'équipe
+paper_cycle_seconds: 3
+
+scanner:
+  top_n: 4            # nombre de marchés retenus à chaque tour
+  bars: 300
+
+strategy:
+  ema_fast: 20
+  ema_slow: 50
+  ema_trend: 200
+  rsi_period: 14
+  atr_period: 14
+  sl_atr: 1.5         # stop loss = 1.5 x ATR
+  tp_atr: 3.0         # take profit = 3 x ATR (ratio 1:2)
+  rsi_buy_min: 50
+  rsi_buy_max: 70
+  rsi_sell_min: 30
+  rsi_sell_max: 50
+
+risk:
+  risk_per_trade_pct: 0.5     # % du capital risqué par trade
+  max_open_positions: 3
+  max_daily_loss_pct: 3.0     # au-delà : l'équipe se met en pause pour la journée
+  max_spread_atr_ratio: 0.15  # refuse si le spread est trop large
+  one_position_per_symbol: true
+
+dashboard:
+  host: 0.0.0.0
+  port: 8000
+  # Mot de passe de l'application (OBLIGATOIRE si tu l'ouvres depuis Internet / ton téléphone)
+  password: "change-moi"
+
+paper:
+  starting_balance: 10000
+
+database: tradebots.db

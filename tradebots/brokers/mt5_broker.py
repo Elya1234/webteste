@@ -1,0 +1,124 @@
+"""Connexion à MetaTrader 5 (Windows + terminal MT5 installé et ouvert)."""
+import pandas as pd
+
+from .base import Broker
+
+try:
+    import MetaTrader5 as mt5
+except ImportError:  # pas sous Windows ou paquet absent
+    mt5 = None
+
+
+class MT5Broker(Broker):
+    name = "mt5"
+
+    def __init__(self, cfg):
+        if mt5 is None:
+            raise RuntimeError("Le paquet MetaTrader5 est introuvable. Il fonctionne uniquement sous Windows : "
+                               "pip install MetaTrader5")
+        self.cfg = cfg
+        self.magic = int(cfg.get("magic", 770077))
+        self.TF = {"M1": mt5.TIMEFRAME_M1, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15,
+                   "M30": mt5.TIMEFRAME_M30, "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4,
+                   "D1": mt5.TIMEFRAME_D1}
+
+    def connect(self):
+        kwargs = {}
+        if self.cfg.get("path"):
+            kwargs["path"] = self.cfg["path"]
+        if self.cfg.get("login"):
+            kwargs.update(login=int(self.cfg["login"]), password=self.cfg["password"], server=self.cfg["server"])
+        if not mt5.initialize(**kwargs):
+            raise RuntimeError(f"Connexion MT5 impossible : {mt5.last_error()}")
+        info = mt5.account_info()
+        if info is None:
+            raise RuntimeError(f"Compte MT5 introuvable : {mt5.last_error()}")
+        self.is_demo = info.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO
+        return info
+
+    def shutdown(self):
+        mt5.shutdown()
+
+    def get_bars(self, symbol, timeframe, n):
+        mt5.symbol_select(symbol, True)
+        rates = mt5.copy_rates_from_pos(symbol, self.TF[timeframe], 0, n)
+        if rates is None or len(rates) == 0:
+            return None
+        df = pd.DataFrame(rates)
+        df["time"] = pd.to_datetime(df["time"], unit="s")
+        return df[["time", "open", "high", "low", "close"]]
+
+    def get_symbol_info(self, symbol):
+        s = mt5.symbol_info(symbol)
+        if s is None:
+            return None
+        tick = mt5.symbol_info_tick(symbol)
+        return {"tick_size": s.trade_tick_size, "tick_value": s.trade_tick_value,
+                "volume_min": s.volume_min, "volume_max": s.volume_max, "volume_step": s.volume_step,
+                "spread": (tick.ask - tick.bid) if tick else s.spread * s.point,
+                "digits": s.digits, "bid": tick.bid if tick else None, "ask": tick.ask if tick else None,
+                "filling_mode": s.filling_mode, "stops_level": s.trade_stops_level * s.point}
+
+    def get_account(self):
+        a = mt5.account_info()
+        return {"balance": a.balance, "equity": a.equity, "currency": a.currency}
+
+    def get_positions(self):
+        out = []
+        for p in mt5.positions_get() or []:
+            if p.magic != self.magic:
+                continue  # on ne touche qu'aux positions des bots
+            out.append({"ticket": p.ticket, "symbol": p.symbol,
+                        "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL",
+                        "volume": p.volume, "entry": p.price_open, "sl": p.sl, "tp": p.tp,
+                        "price": p.price_current, "profit": p.profit})
+        return out
+
+    def _filling(self, info):
+        fm = info["filling_mode"]
+        if fm & 1:
+            return mt5.ORDER_FILLING_FOK
+        if fm & 2:
+            return mt5.ORDER_FILLING_IOC
+        return mt5.ORDER_FILLING_RETURN
+
+    def place_order(self, symbol, side, volume, sl, tp, comment=""):
+        info = self.get_symbol_info(symbol)
+        price = info["ask"] if side == "BUY" else info["bid"]
+        req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": symbol, "volume": float(volume),
+               "type": mt5.ORDER_TYPE_BUY if side == "BUY" else mt5.ORDER_TYPE_SELL,
+               "price": price, "sl": round(sl, info["digits"]), "tp": round(tp, info["digits"]),
+               "deviation": 20, "magic": self.magic, "comment": comment[:30],
+               "type_time": mt5.ORDER_TIME_GTC, "type_filling": self._filling(info)}
+        r = mt5.order_send(req)
+        if r is None:
+            return False, f"order_send a échoué : {mt5.last_error()}"
+        if r.retcode != mt5.TRADE_RETCODE_DONE:
+            return False, f"refusé par le broker (code {r.retcode}) : {r.comment}"
+        return True, f"ticket {r.order} @ {r.price}"
+
+    def closed_info(self, ticket):
+        """Résultat réel d'une position fermée (historique des transactions MT5)."""
+        deals = mt5.history_deals_get(position=ticket) or []
+        if not deals:
+            return None
+        out = [d for d in deals if d.entry in (mt5.DEAL_ENTRY_OUT, mt5.DEAL_ENTRY_OUT_BY)]
+        pnl = sum(d.profit + d.commission + d.swap for d in deals)
+        why = "fermée"
+        if out:
+            why = {mt5.DEAL_REASON_SL: "stop loss", mt5.DEAL_REASON_TP: "take profit"}.get(out[-1].reason, "fermée")
+        return {"exit": out[-1].price if out else None, "pnl": round(pnl, 2), "why": why}
+
+    def close_all(self):
+        msgs = []
+        for p in self.get_positions():
+            info = self.get_symbol_info(p["symbol"])
+            buy = p["side"] == "BUY"
+            req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": p["symbol"], "volume": p["volume"],
+                   "type": mt5.ORDER_TYPE_SELL if buy else mt5.ORDER_TYPE_BUY, "position": p["ticket"],
+                   "price": info["bid"] if buy else info["ask"], "deviation": 20, "magic": self.magic,
+                   "comment": "kill switch", "type_time": mt5.ORDER_TIME_GTC,
+                   "type_filling": self._filling(info)}
+            r = mt5.order_send(req)
+            msgs.append(f"{p['symbol']} #{p['ticket']}: {'fermée' if r and r.retcode == mt5.TRADE_RETCODE_DONE else 'ÉCHEC'}")
+        return msgs
