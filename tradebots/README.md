@@ -92,6 +92,8 @@ Cinq onglets :
 
 > 🔒 Pour plus de sécurité depuis Internet, tu peux passer par **Tailscale** (gratuit) : installe-le sur le VPS et sur le téléphone, et utilise l'adresse Tailscale à la place de l'IP publique, sans ouvrir de port.
 
+**En ligne** : l'application est aussi publiée sur Hostinger, à l'adresse https://tradebots.corpushovdjo.com (dossier `public_html/tradebots` de corpushovdjo.com). Elle s'y ouvre en démo ; pour y voir tes vrais bots, indique leur adresse https dans Apprendre › Réglages.
+
 **Aperçu sans les bots** : ajoute `#demo` à la fin de l'adresse pour voir l'app avec des données simulées (discussion et réactions comprises). Le dossier `dashboard/` peut aussi être mis tel quel sur n'importe quel hébergement (GitHub Pages, Hostinger…) : il s'ouvre en démo, et dans Apprendre › Réglages tu peux indiquer l'adresse **https** de tes bots (Tailscale Funnel, tunnel Cloudflare).
 
 ---
