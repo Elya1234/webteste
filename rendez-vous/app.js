@@ -542,6 +542,23 @@
   };
   const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
+  // ---------- Indicateur « Enregistré » ----------
+  let chipT = null;
+  function saveChip(state, text) {
+    const c = document.getElementById('save-chip'); if (!c) return;
+    c.hidden = false; c.className = 'save-chip ' + state;
+    c.innerHTML = (state === 'ok' ? ic('done') : state === 'warn' ? '⚠️ ' : '<i class="spin"></i>') + esc(text);
+    clearTimeout(chipT);
+    if (state === 'ok') chipT = setTimeout(() => c.classList.add('calm'), 2500);
+  }
+  // Sans espace en ligne (appli installée) : tout est gardé sur le téléphone, on le montre à chaque changement
+  const CLOUD = !!(window.claude && typeof window.claude.use === 'function');
+  if (!CLOUD) {
+    RDV.savers.push(() => saveChip('ok', 'Enregistré'));
+    setTimeout(() => saveChip('ok', 'Enregistré'), 0);
+    setTimeout(() => { const c = document.getElementById('save-chip'); if (c) c.classList.add('calm'); }, 0);
+  }
+
   // ---------- Écouter au lieu de lire ----------
   let ttsP = null, curLine = null;
   // Vitesse de la voix (1 = normal) : réglable, plus rapide par défaut
@@ -619,7 +636,7 @@
   };
 
   // Outils partagés avec memos.js
-  Object.assign(RDV, { ic, speak, speakLines, stopSpeak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
+  Object.assign(RDV, { ic, saveChip, speak, speakLines, stopSpeak, fx, esc, pad, dayKey, fmtDay, fmtTime, startOfDay, addDays, norm, uid, notify, toast, setMode, askNotifOnce,
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
     openItem: id => openForm(id),

@@ -155,7 +155,7 @@
   // ---------- Accueil : le chemin des tâches ----------
   function node(m, i, first) {
     const d = daysLeft(m), pd = planDate(m), done = m.steps.filter(s => s.ok).length, tot = m.steps.length;
-    const late = (d !== null && d < 0) || (pd && pd < new Date() && !m.startedAt);
+    const late = d !== null && d < 0;
     const when = pd ? `${R.ic('cal')}${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : `${R.ic('cal')}<em>à planifier</em>`;
     return `<li class="node${first ? ' first' : ''}${m.startedAt ? ' started' : ''}${late ? ' late' : ''}" data-topen="${m.id}">
       <span class="dot">${m.startedAt ? '🔄' : i + 1}</span>
@@ -192,7 +192,7 @@
   // ---------- Onglet Tâches : liste compacte rangée par jour ----------
   function group(m) {
     const d = daysLeft(m), pd = planDate(m), today = dayKey(new Date());
-    if ((d !== null && d < 0) || (pd && m.planDay < today && !m.startedAt)) return 0;
+    if (d !== null && d < 0) return 0;
     if (m.startedAt || (m.planDay && m.planDay === today) || d === 0) return 1;
     if (!m.planDay) return 5;
     const n = Math.round((parseDay(m.planDay) - startOfDay(new Date())) / 864e5);
@@ -348,6 +348,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
 
   // ---------- Modifications d'un projet ----------
   const modDrafts = {};
+  const isProj = m => !!(m.project || (m.notes && m.notes.length > 90) || (m.updates || []).length);
   const fmtAt = ts => { const d = new Date(ts); return (dayKey(d) === dayKey(new Date()) ? 'Aujourd’hui' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })) + ' à ' + d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
   function modsHtml(m, draft) {
     const l = (m.updates || []).slice().reverse();
@@ -382,7 +383,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     const keep = page.querySelector('#tp-q'); const draft = keep ? keep.value : '';
     const mk0 = page.querySelector('#tp-mod'), mk = mk0 && mk0.dataset.id === pageId ? mk0 : null; const modDraft = mk ? mk.value : (modDrafts[pageId] || ''); const modFocus = mk && document.activeElement === mk;
     const chat = chats[m.id] || [];
-    page.innerHTML = `<header class="tp-bar"><button class="tp-back" data-tback>${R.ic('back')}Retour</button>${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}">${R.ic('x')}Arrêter</button>` : ''}</header>
+    page.innerHTML = `<header class="tp-bar"><button class="tp-back" data-tback>${R.ic('back')}Retour</button><span class="tp-bar-r">${m.startedAt ? `<button class="tk-stop" data-tstop="${m.id}">${R.ic('x')}Arrêter</button>` : ''}<button class="tp-fin-top" data-tfin="${m.id}">${R.ic('done')}Terminée</button></span></header>
       <div class="tp-in">
       <div class="tp-head"><div class="tp-ic">${icTask(m)}</div><div><h2>${esc(m.title)}</h2>
         ${m.startedAt ? `<span class="tk-st on"><i class="pill-dot"></i>En cours · commencée ${fmtStart(m.startedAt)}</span>` : `<span class="tk-st"><i class="pill-dot"></i>Pas commencée</span>`}
@@ -390,7 +391,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       ${m.notes ? (m.project || m.notes.length > 90
         ? `<div class="tp-detail"><div class="tp-detail-h">${R.ic('task')}Détail du projet<button data-tread="${m.id}">${R.ic('speaker')}Écouter</button></div><p>${esc(m.notes)}</p></div>`
         : `<p class="tk-notes">${esc(m.notes)}</p>`) : ''}
-      ${modsHtml(m, modDraft)}
+      ${isProj(m) ? modsHtml(m, modDraft) : ''}
       <div class="tp-facts">
         <button class="tk-when${pd ? (pd < now ? ' late' : '') : ' none'}" data-twhen="${m.id}">${R.ic('cal')}${pd ? `${dayLabel(m.planDay)} à ${hm(m.planTime || '10:00')}` : 'Quand ?'} <u>${pd ? 'changer' : 'choisir'}</u></button>
         <span class="tk-time">${R.ic('clock')}${done ? `reste ≈ ${fmtMin(left(m))} sur ${fmtMin(total(m))}` : `≈ ${fmtMin(total(m))}`}${factor() !== 1 ? ' <small>(pour vous)</small>' : ''}</span>
@@ -409,6 +410,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
         <div class="tp-quick">${QUICK.map(q => `<button class="chip" data-tq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
         <form class="tp-ask" data-taskf><textarea id="tp-q" rows="2" placeholder="Votre question… (ou dictez avec le micro du clavier)">${esc(draft)}</textarea><button class="btn primary" ${asking ? 'disabled' : ''}>Envoyer</button></form>`
         : `<p>${appBtn({ n: 'Ouvrir Claude avec cette tâche', ic: '✳️', c: '#d97757', u: claudeUrl(m) })}</p>`}
+      ${isProj(m) ? '' : modsHtml(m, modDraft)}
       <div class="tk-fix"><button data-tedit="${m.id}">${R.ic('edit')}Modifier</button><button class="fin" data-tfin="${m.id}">${R.ic('done')}C’est fait</button></div>
       <p class="tp-del"><button class="linkish" data-tdel="${m.id}">Effacer cette tâche</button></p>
       </div>`;
@@ -429,7 +431,13 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     }) || open().some(m => m.planDay === dayKey(day) && (m.planTime || '10:00') === time);
   }
   function organise() {
-    const todo = open().filter(m => !m.planDay).sort(order);
+    const n = fill(open().filter(m => !m.planDay).sort(order));
+    R.saveMemos();
+    toast(`🗓️ ${n} tâche${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} du lundi au vendredi — touchez la date pour changer`);
+    R.speak && R.speak(`J'ai rangé ${n} tâches dans votre semaine. Vous aurez un rappel à chaque fois.`);
+  }
+  // Place les tâches données dans les prochains créneaux libres (10h et 15h, du lundi au vendredi)
+  function fill(todo) {
     const now = new Date();
     let day = startOfDay(now), n = 0, guard = 0;
     while (todo.length && guard++ < 60) {
@@ -444,9 +452,18 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       }
       day = addDays(day, 1);
     }
+    return n;
+  }
+  // Une tâche prévue un jour passé et pas finie : reportée au prochain créneau libre (plus de « en retard » partout)
+  function reportMissed() {
+    const today = dayKey(new Date());
+    const missed = open().filter(m => m.planDay && m.planDay < today).sort((a, b) => (a.planDay + (a.planTime || '')).localeCompare(b.planDay + (b.planTime || '')));
+    if (!missed.length) return 0;
+    missed.forEach(m => { m.planDay = ''; m.planTime = ''; });
+    const n = fill(missed);
     R.saveMemos();
-    toast(`🗓️ ${n} tâche${n > 1 ? 's' : ''} rangée${n > 1 ? 's' : ''} du lundi au vendredi — touchez la date pour changer`);
-    R.speak && R.speak(`J'ai rangé ${n} tâches dans votre semaine. Vous aurez un rappel à chaque fois.`);
+    toast(`🗓️ ${n} tâche${n > 1 ? 's' : ''} pas encore faite${n > 1 ? 's' : ''} : reportée${n > 1 ? 's' : ''} au prochain créneau libre`);
+    return n;
   }
 
   // ---------- Dialogue « Quand ? » ----------
@@ -673,6 +690,8 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
   });
 
   R.renderers.push(render);
+  let lastDay = '';
+  R.tickers.push(now => { const k = dayKey(now); if (k !== lastDay) { lastDay = k; reportMissed(); } });
   render();
   if (R.renderMemos) R.renderMemos();
 })();

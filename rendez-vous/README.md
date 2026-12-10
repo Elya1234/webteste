@@ -159,3 +159,11 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Le rappel tient toujours dans l'écran : la liste défile, les boutons restent visibles en bas.
 - Une croix ✕ en haut, toucher à côté ou OK le ferme ; « Tout fermer » quand plusieurs rappels attendent.
 - À l'ouverture, plus d'alertes « C'est le moment » pour les heures déjà passées depuis plus d'une heure (la tâche reste dans « Ma journée »).
+
+## 💾 Enregistrement sûr (version 27)
+
+- Version Claude : fusion à trois entre cet appareil, l'espace en ligne et le dernier état confirmé. Ce que vous faites (même avant que l'espace réponde, ou s'il refuse un moment) n'est plus jamais écrasé ; les envois ratés sont réessayés.
+- Si l'espace en ligne ne répond pas, un bandeau le dit clairement en haut.
+- Petit indicateur sous la date : « Enregistré », « Enregistrement… » ou « Pas encore enregistré en ligne ».
+- Les tâches prévues un jour passé et pas finies sont reportées toutes seules au prochain créneau libre : plus de « en retard » partout (seule une date limite dépassée compte comme retard).
+- Bouton vert « Terminée » en haut de la page d'une tâche.

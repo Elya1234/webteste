@@ -804,3 +804,20 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .alarm-box .row .btn.primary { min-width: 90px; }
 .alarm-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--bg); color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; z-index: 1; }
 .alarm-all { flex-basis: 100%; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 4px; }
+
+/* ===== v27 : enregistrement visible ===== */
+.save-chip { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; transition: background .4s, color .4s; }
+.save-chip .i { width: 13px; height: 13px; }
+.save-chip.ok { background: color-mix(in srgb, #16a34a 14%, var(--card)); color: #15803d; }
+.save-chip.ok.calm { background: transparent; color: var(--muted); padding-left: 0; font-weight: 600; }
+.save-chip.wait { background: var(--bg); color: var(--muted); }
+.save-chip.warn { background: color-mix(in srgb, #f59e0b 18%, var(--card)); color: #b45309; }
+.save-chip .spin { width: 10px; height: 10px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cloud-warn { position: relative; display: flex; flex-direction: column; gap: 4px; margin: 0 0 14px; padding: 12px 44px 12px 14px; border-radius: 14px; background: color-mix(in srgb, #f59e0b 16%, var(--card)); border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent); font-size: .88rem; }
+.cloud-warn b { color: #92400e; }
+.cloud-warn button { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: inherit; font-size: 1rem; cursor: pointer; }
+.tp-bar-r { display: flex; gap: 8px; align-items: center; }
+.tp-fin-top { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 999px; padding: 7px 14px; background: var(--ok, #16a34a); color: #fff; font: inherit; font-size: .85rem; font-weight: 750; cursor: pointer; }
+.tp-fin-top .i { width: 15px; height: 15px; }
+.save-chip { white-space: nowrap; }
