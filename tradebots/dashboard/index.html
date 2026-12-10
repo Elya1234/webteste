@@ -364,6 +364,8 @@ function openSheet(id){ $(id).classList.add('on'); }
 function closeSheet(id){ $(id).classList.remove('on'); }
 
 /* ---------- connexion aux bots (live) ou démo ---------- */
+{ const q = new URLSearchParams(location.search).get('bots');   // lien donné par l'installateur : ?bots=https://...
+  if (q && /^https?:\/\//.test(q)) { ls.set('tb_server', q); ls.set('tb_token', null); history.replaceState(null, '', location.pathname); } }
 let SERVER = ls.get('tb_server') || '';
 let token = ls.get('tb_token') || '', DEMO = location.hash === '#demo' || SERVER === 'demo', last = null;
 const api = p => (SERVER && SERVER !== 'demo' ? SERVER.replace(/\/+$/, '') + '/' : '') + 'api/' + p;

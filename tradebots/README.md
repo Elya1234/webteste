@@ -14,6 +14,27 @@ Le **tableau de bord web** (http://localhost:8000) affiche le compte, la courbe 
 
 ---
 
+## ⚡ Installation automatique (ordinateur qui reste allumé)
+
+Les bots tournent sur un ordinateur **Windows allumé 24h/24** : ton PC, ou mieux un **VPS Windows** (souvent offert par le broker). Ton argent reste **chez ton broker** : le site ne fait que regarder et commander les bots.
+
+```
+Broker (ton argent)  ←→  MetaTrader 5  ←→  bots (main.py)  ←→  Tailscale (https)  ←→  tradebots.corpushovdjo.com
+                         └──────── sur l'ordinateur allumé ────────┘
+```
+
+1. Installe **MetaTrader 5** (celui de ton broker), connecte-toi à ton compte (démo pour commencer) et active **Algo Trading**.
+2. Copie le dossier `tradebots` sur l'ordinateur et double-clique sur **`windows\INSTALLER.bat`**. Il :
+   - installe Python et les bibliothèques ;
+   - te demande ton compte MT5 (démo ou réel) et le mot de passe de l'application, et les écrit dans `config.yaml` ;
+   - désactive la mise en veille et fait démarrer les bots **tout seuls à chaque ouverture de session**, avec relance automatique s'ils s'arrêtent (journal : `tradebots.log`) ;
+   - relie l'ordinateur à ton site avec **Tailscale** (gratuit, à créer une fois) et t'affiche **un lien à ouvrir sur ton téléphone** (aussi enregistré dans `ADRESSE-DES-BOTS.txt`).
+3. Ouvre ce lien sur ton téléphone, entre le mot de passe : tu vois tes vrais bots en direct.
+
+On peut relancer `INSTALLER.bat` à tout moment pour changer les réglages. Pour qu'ils repartent aussi après une coupure de courant, active l'ouverture de session automatique (`netplwiz`).
+
+---
+
 ## 1. Installation (PC Windows)
 
 La bibliothèque MetaTrader 5 pour Python ne marche que sous **Windows** (ou un VPS Windows).
