@@ -184,6 +184,7 @@
         ${unplanned ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>
       <ol class="path">${list.slice(0, HOME_MAX).map((m, i) => node(m, i, i === 0)).join('')}</ol>
       ${list.length > HOME_MAX ? `<button class="tk-more" data-tall>Voir les ${list.length - HOME_MAX} autres tâches <span>›</span></button>` : ''}
+      ${R.doneCount && R.doneCount() ? `<button class="tk-donelink" data-tdonelist>${R.ic('done')} ${R.doneCount()} tâche${R.doneCount() > 1 ? 's' : ''} terminée${R.doneCount() > 1 ? 's' : ''} — voir</button>` : ''}
       <button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
     renderPage();
   }
@@ -202,14 +203,14 @@
   function row(m) {
     const tot = m.steps.length, done = m.steps.filter(s => s.ok).length, nx = m.steps.find(s => !s.ok), pd = planDate(m);
     if (m.done) return `<li class="trow done" data-topen="${m.id}"><span class="n-ic">${icTask(m)}</span>
-      <div class="tr-body"><b>${esc(m.title)}</b><small>${R.ic('check')} Terminée${m.doneAt ? ' ' + fmtStart(m.doneAt) : ''}</small></div><span class="chev">›</span></li>`;
+      <div class="tr-body"><b>${esc(m.title)}</b><small>${R.ic('check')} Terminée${m.doneAt ? ' ' + fmtStart(m.doneAt) : ''}</small></div><button class="tr-undo" data-rundo="${m.id}">Remettre</button></li>`;
     const meta = [pd ? `${R.ic('cal')}${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : '', `${R.ic('clock')}${fmtMin(left(m))}`, tot ? `${done}/${tot}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
     return `<li class="trow${m.startedAt ? ' started' : ''}" data-topen="${m.id}"><span class="n-ic">${icTask(m)}</span>
       <div class="tr-body"><b>${esc(m.title)}</b>
         ${nx ? `<span class="tr-next"><em>${m.startedAt ? 'En cours' : 'À faire'}</em> ${esc(nx.t)}</span>` : ''}
         <small>${meta}</small>
         ${tot ? `<i class="n-bar"><i style="width:${Math.round(done / tot * 100)}%"></i></i>` : ''}</div>
-      ${nx ? `<button class="tr-tick" data-rtick="${m.id}" data-i="${m.steps.indexOf(nx)}" aria-label="Étape faite">${R.ic('check')}</button>` : '<span class="chev">›</span>'}</li>`;
+      <button class="tr-done" data-rdone="${m.id}" aria-label="Tâche finie">${R.ic('check')}<span>Fini</span></button></li>`;
   }
   R.renderTaskList = (el, mode) => {
     const all = R.getMemos() || [];
@@ -219,15 +220,40 @@
       return;
     }
     const l = open().sort(order);
-    if (!l.length) { el.innerHTML = `<div class="empty"><p>Aucune tâche en cours.</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button></div>`; return; }
+    if (!l.length) { el.innerHTML = `<div class="empty"><p>Plus aucune tâche en cours. Bravo !</p><button class="tk-new" data-tnew>＋ Ajouter une tâche</button></div>` + doneSection(all); return; }
     const g = [[], [], [], [], [], []];
     l.forEach(m => g[group(m)].push(m));
     el.innerHTML = g.map((x, i) => x.length ? `<h3 class="tgroup${i === 0 ? ' late' : ''}">${GROUPS[i]}<span>${x.length} · ≈ ${fmtMin(x.reduce((n, m) => n + left(m), 0))}</span></h3><ul class="tlist">${x.map(row).join('')}</ul>` : '').join('')
-      + (g[5].length ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Placer les ${g[5].length} tâches sans jour dans ma semaine</button>` : '');
+      + (g[5].length ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Placer les ${g[5].length} tâches sans jour dans ma semaine</button>` : '')
+      + doneSection(all);
   };
+  // En bas : tout ce qui est terminé, le plus récent d'abord
+  let showAllDone = false;
+  function doneSection(all) {
+    const d = all.filter(m => m.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+    if (!d.length) return '';
+    const shown = showAllDone ? d : d.slice(0, 5);
+    return `<h3 class="tgroup tdone-h" id="done-sec">${R.ic('done')}Terminées<span>${d.length}</span></h3><ul class="tlist tdone">${shown.map(row).join('')}</ul>`
+      + (d.length > shown.length ? `<button class="tk-more" data-alldone>Voir les ${d.length - shown.length} autres terminées <span>›</span></button>` : '');
+  }
+  R.doneCount = () => (R.getMemos() || []).filter(m => m.done).length;
   function onList(e) {
-    const tk = e.target.closest('[data-rtick]');
-    if (tk) { e.stopPropagation(); R.fx.pop(tk); const id = tk.dataset.rtick, i = +tk.dataset.i; return setTimeout(() => R.tickStep(id, i), 220); }
+    const dn = e.target.closest('[data-rdone]');
+    if (dn) {
+      e.stopPropagation(); e.preventDefault();
+      const li = dn.closest('.trow'); R.fx.pop(dn); if (li) li.classList.add('leaving');
+      return setTimeout(() => R.completeMemo(dn.dataset.rdone), 320);
+    }
+    const un = e.target.closest('[data-rundo]');
+    if (un) {
+      e.stopPropagation(); e.preventDefault();
+      const m = (R.getMemos() || []).find(x => x.id === un.dataset.rundo); if (!m) return;
+      m.done = false; m.doneAt = null; if (m.steps.length && m.steps.every(x => x.ok)) m.steps[m.steps.length - 1].ok = false;
+      R.saveMemos(); return toast('Tâche remise dans la liste');
+    }
+    if (e.target.closest('[data-alldone]')) { e.stopPropagation(); showAllDone = true; return R.renderMemos(); }
+    const op = e.target.closest('.trow.done[data-topen]');
+    if (op) { e.stopPropagation(); return; } // une tâche terminée ne s'ouvre pas : « Remettre » pour la reprendre
     onClick(e);
   }
 
@@ -628,6 +654,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     const rd = t.closest('[data-tread]'); if (rd) { const m = open().find(x => x.id === rd.dataset.tread); if (m) R.speak(m.title + '. ' + m.notes + ((m.updates || []).length ? '. Modifications : ' + m.updates.map(u => u.t).join('. ') : '')); return; }
     if (t.closest('[data-timport]')) return $('#import-file').click();
     if (t.closest('[data-tall]')) { R.setMode('memo'); return scrollTo(0, 0); }
+    if (t.closest('[data-tdonelist]')) { R.setMode('memo'); return setTimeout(() => { const d = document.getElementById('done-sec'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
     const w = t.closest('[data-twhen]'); if (w) return openWhen(w.dataset.twhen);
     const ap = t.closest('[data-tapp]'); if (ap) return openApps(ap.dataset.tapp);
     const ed = t.closest('[data-tedit]'); if (ed) return R.openMemo(ed.dataset.tedit);

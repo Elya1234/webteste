@@ -821,3 +821,19 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .tp-fin-top { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 999px; padding: 7px 14px; background: var(--ok, #16a34a); color: #fff; font: inherit; font-size: .85rem; font-weight: 750; cursor: pointer; }
 .tp-fin-top .i { width: 15px; height: 15px; }
 .save-chip { white-space: nowrap; }
+
+/* ===== v28 : ce qui est fini quitte la liste et va en bas ===== */
+#mode-memo .tabs { display: none; }
+.tr-done { flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 52px; height: 48px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, #16a34a 45%, var(--border)); background: color-mix(in srgb, #16a34a 8%, var(--card)); color: #15803d; font: inherit; font-size: .7rem; font-weight: 800; cursor: pointer; }
+.tr-done .i { width: 18px; height: 18px; }
+.tr-done:active { background: #16a34a; color: #fff; }
+.trow.leaving { transition: opacity .3s, transform .3s; opacity: 0; transform: translateX(40px); }
+.tgroup.tdone-h { color: #15803d; margin-top: 28px; display: flex; align-items: center; gap: 6px; }
+.tgroup.tdone-h .i { width: 15px; height: 15px; }
+.tgroup.tdone-h span { margin-left: auto; }
+.tlist.tdone { background: transparent; box-shadow: none; }
+.tlist.tdone .trow, .tlist.tdone .arow { opacity: .7; cursor: default; }
+.tlist.tdone .n-ic { filter: grayscale(.6); }
+.tr-undo { flex: none; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.tk-donelink { display: flex; align-items: center; gap: 6px; width: 100%; margin: 4px 0; padding: 8px 4px; border: none; background: none; color: #15803d; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+.tk-donelink .i { width: 16px; height: 16px; }

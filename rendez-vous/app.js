@@ -294,6 +294,10 @@
       $('#list').innerHTML = `<div class="empty"><div class="big">🗓️</div><p>${q ? 'Aucun résultat.' : empty}</p></div>`;
       return;
     }
+    // Les rendez-vous marqués « fait » quittent la liste et passent en bas
+    const doneL = view === 'past' ? [] : list.filter(it => it.done);
+    if (view !== 'past') list = list.filter(it => !it.done);
+    const doneHtml = doneL.length ? `<h3 class="tgroup tdone-h">${ic('done')}Faits<span>${doneL.length}</span></h3><ul class="tlist alist tdone">${doneL.slice().reverse().map(card).join('')}</ul>` : '';
     const groups = [];
     for (const it of list) {
       const k = it.start.slice(0, 10);
@@ -305,7 +309,7 @@
       const tag = diffDays === 0 ? 'Aujourd\u2019hui' : diffDays === 1 ? 'Demain' : diffDays === -1 ? 'Hier' : '';
       const day = fmtDay(d).replace(/^\w/, x => x.toUpperCase());
       return `<h3 class="tgroup${diffDays === 0 ? ' today' : ''}">${tag ? tag + ' · ' + day.replace(/^\S+ /, '') : day}<span>${g.l.length} rendez-vous</span></h3><ul class="tlist alist">${g.l.map(card).join('')}</ul>`;
-    }).join('');
+    }).join('') + (groups.length ? '' : '<div class="empty"><p>Plus rien à venir. Tout est fait !</p></div>') + doneHtml;
   }
 
   $('#list').addEventListener('click', e => {

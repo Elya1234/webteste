@@ -167,3 +167,10 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Petit indicateur sous la date : « Enregistré », « Enregistrement… » ou « Pas encore enregistré en ligne ».
 - Les tâches prévues un jour passé et pas finies sont reportées toutes seules au prochain créneau libre : plus de « en retard » partout (seule une date limite dépassée compte comme retard).
 - Bouton vert « Terminée » en haut de la page d'une tâche.
+
+## Version 28 — Les tâches finies vont en bas
+
+- Chaque ligne de tâche a un bouton « Fini » : la tâche entière est terminée et quitte la liste active (avec « Annuler » dans le message).
+- Les tâches terminées sont rangées en bas, dans « Terminées » (les 5 dernières, puis « Tout voir »), avec « Remettre » pour en rouvrir une.
+- L'accueil affiche « N tâches terminées — voir ».
+- Dans l'Agenda, les rendez-vous faits vont dans « Faits », en bas.
