@@ -180,6 +180,22 @@
   .login { position:fixed; inset:0; background:var(--bg); display:none; flex-direction:column; justify-content:center; padding:30px; z-index:20; }
   .login.on { display:flex; } .login input { background:var(--card); border:1px solid var(--line); color:var(--txt); border-radius:12px; padding:14px; font-size:16px; margin:16px 0 10px; }
   .login .err { color:var(--dn); font-size:13px; min-height:18px; }
+  body.nc nav, body.nc .statusline { display:none; } body.nc { padding-bottom:20px; }
+  .welcome h2 { font-size:24px; line-height:1.2; margin:6px 0 8px; } .welcome p { color:#c7d0db; font-size:14.5px; line-height:1.5; margin:0 0 10px; }
+  .welcome .warn { background:#f59e0b14; border:1px solid #f59e0b44; color:#f3d08b; border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.45; margin-bottom:12px; display:none; }
+  .welcome input { width:100%; background:var(--card2); border:1px solid var(--line); color:var(--txt); border-radius:12px; padding:13px; font-size:16px; margin-top:6px; }
+  .welcome .btn { width:100%; padding:14px; font-size:15px; }
+  .acct { display:flex; gap:12px; align-items:center; }
+  .acct .ic { width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:22px; background:var(--card2); flex:none; }
+  .acct .t { font-weight:700; font-size:15.5px; } .acct .d { font-size:12.5px; color:var(--mut); margin-top:2px; line-height:1.4; }
+  .tag { white-space:nowrap; display:inline-block; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:6px; margin-left:6px; vertical-align:1px; }
+  .tag.demo { background:#f59e0b22; color:var(--acc); } .tag.real { background:#ef444422; color:var(--dn); } .tag.sim { background:#3b82f622; color:#8fb8ff; }
+  .pc { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:13px; display:flex; gap:7px; align-items:center; }
+  .now { display:flex; gap:10px; padding:8px 0; font-size:14px; line-height:1.45; border-bottom:1px solid var(--line); } .now:last-child { border-bottom:0; }
+  .now .e { flex:none; width:22px; text-align:center; }
+  .sym { font-size:11px; color:var(--mut); font-weight:500; margin-left:4px; }
+  .demo-note { font-size:13.5px; }
+  .demo-note button { margin-left:6px; background:#fff; color:#0b0f14; border:0; border-radius:8px; padding:4px 9px; font-weight:700; font-size:12.5px; cursor:pointer; }
   .toast { position:fixed; left:50%; bottom:calc(80px + var(--sb)); transform:translateX(-50%); background:#1f2a37; border:1px solid var(--line); padding:10px 14px; border-radius:12px; font-size:13.5px; z-index:30; display:none; max-width:90vw; }
   .toast.on { display:block; animation:fade .2s; }
 </style>
@@ -191,20 +207,40 @@
   <span id="mode" class="badge b-demo">…</span>
 </div>
 <div class="statusline"><span id="dot" class="dot off"></span><span id="status" class="mut">Connexion…</span></div>
-<div class="demo-note" id="demoNote">Mode démo : données simulées. Pour voir tes vrais bots, ouvre l'adresse de ton PC/VPS où tourne <b>main.py</b>, ou indique-la dans <a href="#" onclick="go('learn');return false">Apprendre › Réglages</a>.</div>
+<div class="demo-note" id="demoNote">👀 <b>EXEMPLE avec de faux chiffres</b> : ce n'est pas ton argent ni ton compte. <button onclick="quitDemo()">Quitter l'exemple</button></div>
+
+<section class="view welcome" id="v-welcome">
+  <div class="card">
+    <div style="font-size:34px">🔌</div>
+    <h2>Ton compte n'est pas encore relié</h2>
+    <p>Ce site affiche <b>ton compte de trading</b> et <b>tes bots</b> dès que l'ordinateur qui les fait tourner est relié. Pour l'instant rien n'est relié : aucun chiffre ne s'affiche, rien ne se passe à ton nom.</p>
+    <div class="warn" id="wWarn"></div>
+  </div>
+  <div class="card">
+    <h3>Pour le relier (une seule fois)</h3>
+    <div class="step"><div class="n">1</div><div><b>Sur l'ordinateur qui reste allumé</b><p>Installe MetaTrader 5 de ton broker et connecte-toi à ton compte (démo pour commencer).</p></div></div>
+    <div class="step"><div class="n">2</div><div><b>Lance l'installateur</b><p>Dans le dossier TradeBots, double-clique sur <b>windows\INSTALLER.bat</b> et réponds aux questions.</p></div></div>
+    <div class="step"><div class="n">3</div><div><b>Ouvre le lien qu'il te donne</b><p>Il commence par https://tradebots.corpushovdjo.com/?bots=… Ouvre-le sur ce téléphone, ou colle-le ci-dessous.</p></div></div>
+    <form id="linkForm"><input id="linkIn" placeholder="Colle ici le lien ou l'adresse de tes bots" inputmode="url" autocomplete="off">
+    <button class="btn">Relier mon compte</button></form>
+  </div>
+  <button class="btn g" style="width:100%;margin-bottom:20px" onclick="startDemo()">Voir un exemple (avec de faux chiffres)</button>
+</section>
 
 <!-- ============ ACCUEIL ============ -->
 <section class="view on" id="v-home">
+  <div class="card" id="acctCard"></div>
+  <div class="card"><h3>En ce moment</h3><div id="nowBox"></div></div>
   <div class="card hero">
-    <div class="l">Équité</div>
+    <div class="l">Ton argent en ce moment <span class="mut">(trades en cours compris)</span></div>
     <div class="v num" id="equity">–</div>
     <div class="num" id="daypnl">–</div>
     <div class="chartwrap"><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Courbe d'équité"></svg><div class="tip" id="tip"></div></div>
     <div class="grid2">
-      <div class="mini"><div class="v num" id="balance">–</div><div class="l">Solde</div></div>
-      <div class="mini"><div class="v num" id="npos">–</div><div class="l">Positions ouvertes</div></div>
-      <div class="mini"><div class="v num" id="winrate">–</div><div class="l">Trades gagnants</div></div>
-      <div class="mini"><div class="v num" id="totpnl">–</div><div class="l">P&amp;L des trades clôturés</div></div>
+      <div class="mini"><div class="v num" id="balance">–</div><div class="l">Sans les trades en cours</div></div>
+      <div class="mini"><div class="v num" id="npos">–</div><div class="l">Trades en cours</div></div>
+      <div class="mini"><div class="v num" id="winrate">–</div><div class="l">Trades gagnés (terminés)</div></div>
+      <div class="mini"><div class="v num" id="totpnl">–</div><div class="l">Gagné / perdu au total</div></div>
     </div>
   </div>
   <div class="card">
@@ -220,7 +256,7 @@
       <button class="c-kill" onclick="openSheet('killSheet')">⛔ Tout fermer</button>
     </div>
   </div>
-  <div class="card"><h3>Positions ouvertes</h3><div id="positions"></div></div>
+  <div class="card"><h3>Trades en cours</h3><div id="positions"></div></div>
 </section>
 
 <!-- ============ ÉQUIPE ============ -->
@@ -342,6 +378,12 @@ const BOTS = [
 ];
 const PEOPLE = {...Object.fromEntries(BOTS.map(b => [b.name, b])), 'Toi': {name:'Toi', ico:'🙂', c:'var(--c-toi)'}, 'Équipe': {name:'Équipe', ico:'👥', c:'var(--mut)'}};
 const who = n => PEOPLE[n] || {name:n, ico:'🤖', c:'var(--mut)'};
+const MNAMES = {XAUUSD:'Or', GOLD:'Or', XAGUSD:'Argent', SILVER:'Argent', USOIL:'Pétrole WTI', WTI:'Pétrole WTI', XTIUSD:'Pétrole WTI',
+  UKOIL:'Pétrole Brent', BRENT:'Pétrole Brent', XBRUSD:'Pétrole Brent', XNGUSD:'Gaz naturel', NATGAS:'Gaz naturel', US500:'S&P 500', SPX500:'S&P 500',
+  US30:'Dow Jones', NAS100:'Nasdaq', USTEC:'Nasdaq', GER40:'DAX', FRA40:'CAC 40', EURUSD:'Euro / Dollar', GBPUSD:'Livre / Dollar', USDJPY:'Dollar / Yen',
+  BTCUSD:'Bitcoin', ETHUSD:'Ethereum'};
+const mname = sym => MNAMES[String(sym).toUpperCase().replace(/[^A-Z0-9].*$/, '')] || sym;
+const mlabel = sym => mname(sym) === sym ? esc(sym) : `${esc(mname(sym))}<span class="sym">${esc(sym)}</span>`;
 const KIND = {question:'question', approve:'validé', veto:'veto', order:'ordre', win:'gain', loss:'perte', alert:'alerte'};
 
 /* ---------- navigation ---------- */
@@ -379,11 +421,26 @@ async function fetchState() {
     if (!r.ok) throw 0;
     return await r.json();
   } catch {
-    if (!last) { DEMO = true; demo.start(); return demo.state(); }   // page ouverte seule -> démo
-    $('dot').className = 'dot err'; $('status').textContent = 'Bots injoignables — vérifie que main.py tourne';
+    if (!last) { showWelcome(); return null; }   // rien de relié : on le dit, sans faux chiffres
+    $('dot').className = 'dot err'; $('status').textContent = 'L\'ordinateur des bots ne répond plus — vérifie qu\'il est allumé';
     return null;
   }
 }
+function showWelcome() {
+  document.body.classList.add('nc'); $('demoNote').style.display = 'none';
+  $('mode').textContent = 'NON RELIÉ'; $('mode').className = 'badge b-mt5_demo';
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-welcome'));
+  if (SERVER && SERVER !== 'demo') { $('wWarn').style.display = 'block';
+    $('wWarn').innerHTML = `⚠️ L'ordinateur de tes bots ne répond pas (${esc(SERVER)}). Vérifie qu'il est allumé, que les bots tournent et que Tailscale est connecté. Nouvel essai toutes les 3 secondes…`; }
+}
+function connected() { if (document.body.classList.contains('nc')) { document.body.classList.remove('nc'); go(view === 'welcome' ? 'home' : view); } }
+function startDemo() { DEMO = true; connected(); demo.start(); load(); }
+function quitDemo() { if (SERVER === 'demo') ls.set('tb_server', null); location.hash = ''; location.reload(); }
+$('linkForm').onsubmit = e => {
+  e.preventDefault(); let v = $('linkIn').value.trim(); if (!v) return;
+  try { const u = new URL(v); v = u.searchParams.get('bots') || v; } catch { if (!/^https?:/.test(v)) v = 'https://' + v; }
+  ls.set('tb_server', v.replace(/\/+$/, '')); ls.set('tb_token', null); location.reload();
+};
 async function post(p, body) {
   if (DEMO) return demo.post(p, body);
   const r = await fetch(api(p), {method: 'POST', headers: headers(!!body), body: body ? JSON.stringify(body) : undefined});
@@ -498,10 +555,11 @@ function showBot(name) {
 
 /* ---------- affichage ---------- */
 function render(s) {
+  connected();
   const first = !last; last = s;
   $('demoNote').style.display = DEMO ? 'block' : 'none';
   const m = DEMO ? 'demo' : s.mode;
-  $('mode').textContent = {demo:'DÉMO', paper:'SIMULATION', mt5_demo:'MT5 DÉMO', mt5_live:'MT5 RÉEL'}[m];
+  $('mode').textContent = {demo:'EXEMPLE', paper:'SIMULATION', mt5_demo:'COMPTE DÉMO', mt5_live:'COMPTE RÉEL'}[m];
   $('mode').className = 'badge b-' + m;
   $('dot').className = 'dot' + (s.paused ? ' off' : '');
   $('status').textContent = s.paused ? (s.daily_stop ? 'Pause auto : perte max du jour atteinte' : 'Équipe en pause') : `Équipe active · tour n°${s.cycle}`;
@@ -517,16 +575,17 @@ function render(s) {
   $('winrate').textContent = st.win_rate == null ? '–' : fmt(st.win_rate, 0) + ' %';
   $('totpnl').innerHTML = `<span class="${cls(st.total_pnl)}">${sgn(st.total_pnl)}</span>`;
   drawChart(s.equity, cur);
+  renderAccount(s, cur);
 
   $('positions').innerHTML = s.positions.length ? s.positions.map(p => {
     const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), at = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100));
     return `<div class="pos" style="display:block"><div style="display:flex;justify-content:space-between">
-      <div><div class="s">${esc(p.symbol)}<span class="pill ${p.side === 'BUY' ? 'p-buy' : 'p-sell'}">${p.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span></div>
+      <div><div class="s">${mlabel(p.symbol)}<span class="pill ${p.side === 'BUY' ? 'p-buy' : 'p-sell'}">${p.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span></div>
       <div class="d num">${p.volume} lot · entrée ${px(p.entry)} · SL ${px(p.sl)} · TP ${px(p.tp)}</div></div>
       <div style="text-align:right"><div class="num ${cls(p.profit)}" style="font-weight:700">${sgn(p.profit)}</div><div class="d num">${px(p.price)}</div></div></div>
       <div class="sl-bar" title="Où en est le prix entre le stop (rouge) et l'objectif (vert)" style="background:linear-gradient(90deg,${p.side === 'BUY' ? '#ef444455,#22c55e55' : '#22c55e55,#ef444455'})">
         <i style="left:${at(p.entry)}%;opacity:.45"></i><i style="left:${at(p.price)}%"></i></div></div>`; }).join('')
-    : '<div class="empty">Aucune position. Les bots attendent une bonne occasion.</div>';
+    : '<div class="empty">Aucun trade en cours. Les bots attendent une bonne occasion.</div>';
 
   /* équipe */
   const chat = s.chat || [], byId = Object.fromEntries(chat.map(x => [x.id, x]));
@@ -566,7 +625,7 @@ function render(s) {
   const rows = s.scan.rows, mx = Math.max(1, ...rows.map(r => r.score));
   $('scanTs').textContent = s.scan.ts ? '· ' + ago(s.scan.ts) : '';
   $('scan').innerHTML = rows.length ? rows.map((r, i) => `
-    <div class="mk" title="Score ${r.score} · tendance ${r.trend}"><div><span class="s">${esc(r.symbol)}</span>${i < 4 ? '<span class="top4">TOP</span>' : ''}
+    <div class="mk" title="Score ${r.score} · tendance ${r.trend}"><div><span class="s">${mlabel(r.symbol)}</span>${i < 4 ? '<span class="top4">TOP</span>' : ''}
       <div class="n">${r.direction} · RSI ${r.rsi} · volat. ${r.atr_pct} % · score ${r.score}</div></div>
       <div class="p num">${px(r.price)}</div>
       <div class="meter"><i style="width:${r.score / mx * 100}%;background:${r.trend > 0 ? 'var(--up)' : 'var(--dn)'}"></i></div></div>`).join('')
@@ -574,13 +633,41 @@ function render(s) {
   $('signals').innerHTML = s.signals.length ? s.signals.slice(0, 15).map(g => {
     const stc = g.status === 'exécuté' ? 'st-ok' : g.status === 'rejeté' ? 'st-no' : 'st-err';
     return `<div class="sig"><div style="display:flex;justify-content:space-between;align-items:center">
-      <div><b>${esc(g.symbol)}</b><span class="pill ${g.side === 'BUY' ? 'p-buy' : 'p-sell'}">${g.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span></div>
+      <div><b>${mlabel(g.symbol)}</b><span class="pill ${g.side === 'BUY' ? 'p-buy' : 'p-sell'}">${g.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span></div>
       <span class="st ${stc}">${esc(g.status)}</span></div>
       <div class="mut" style="margin-top:4px">${hm(g.ts)}${g.volume ? ' · ' + g.volume + ' lot' : ''} · ${esc(g.reason || '')}</div></div>`; }).join('')
     : '<div class="empty">Aucun signal pour l\'instant.</div>';
 
   renderStats(s, cur);
   if (first) renderLearn(s);
+}
+
+/* ---------- ton compte & en ce moment ---------- */
+function renderAccount(s, cur) {
+  const a = s.account || {}, m = DEMO ? 'demo' : s.mode;
+  const tag = m === 'mt5_live' ? '<span class="tag real">ARGENT RÉEL</span>' : m === 'mt5_demo' ? '<span class="tag demo">DÉMO · argent fictif</span>' : '<span class="tag sim">FAUX CHIFFRES</span>';
+  const title = m === 'demo' ? 'Compte d\'exemple' : m === 'paper' ? 'Simulation (pas de broker)' : `Compte n° ${esc(a.login ?? '–')}`;
+  const details = m === 'demo' || m === 'paper' ? 'Marché simulé : aucun ordre réel, aucun argent en jeu.'
+    : [a.name, a.company, a.server, a.leverage ? 'levier 1:' + a.leverage : ''].filter(Boolean).map(esc).join(' · ');
+  const hb = s.heartbeat ? Date.now() / 1000 - s.heartbeat : 0, late = hb > Math.max(180, (s.cycle_seconds || 60) * 3);
+  const pc = DEMO ? '' : `<div class="pc"><span class="dot ${late ? 'err' : s.paused ? 'off' : ''}"></span>
+    <span>🖥️ Ordinateur <b>${esc(s.computer || '')}</b> · ${late ? `<span class="dn">aucune nouvelle depuis ${ago(s.heartbeat).replace('il y a ', '')} : les bots sont peut-être arrêtés</span>` : `actif ${s.heartbeat ? ago(s.heartbeat) : ''}`}</span></div>`;
+  $('acctCard').innerHTML = `<div class="acct"><div class="ic">${m === 'mt5_live' ? '💶' : m === 'mt5_demo' ? '🧪' : '👀'}</div>
+    <div><div class="t">${title}${tag}</div><div class="d">${details}</div></div></div>${pc}`;
+
+  const L = [];
+  const top = (s.scan.rows || []).slice(0, 4).map(r => mname(r.symbol));
+  if (late && !DEMO) L.push(['⚠️', 'Les bots ne donnent plus de nouvelles. Vérifie que l\'ordinateur est allumé.']);
+  else if (s.paused) L.push(['⏸', s.daily_stop ? 'Pause automatique : la perte maximale du jour est atteinte. Reprise demain.' : 'L\'équipe est en pause : aucun nouveau trade. Appuie sur ▶ Reprendre pour relancer.']);
+  else L.push(['✅', `Les bots travaillent : ils surveillent ${(s.scan.rows || []).length || '…'} marchés${top.length ? ', en ce moment surtout ' + top.map(esc).join(', ') : ''}.`]);
+  if (s.positions.length) for (const p of s.positions)
+    L.push([p.profit >= 0 ? '📈' : '📉', `${p.side === 'BUY' ? 'Achat' : 'Vente'} en cours sur <b>${esc(mname(p.symbol))}</b> : <span class="${cls(p.profit)}"><b>${sgn(p.profit)}${cur}</b></span> pour l'instant. Protégé par un stop à ${px(p.sl)}.`]);
+  else L.push(['⏳', 'Aucun trade en cours : les bots attendent une occasion propre.']);
+  const t = (s.trades || [])[0];
+  if (t) L.push(['🏁', `Dernier trade terminé : ${esc(mname(t.symbol))}, <span class="${cls(t.pnl)}"><b>${sgn(t.pnl)}${cur}</b></span> (${esc(t.why)}, ${ago(t.ts_close)}).`]);
+  const lm = (s.chat || []).filter(x => x.sender !== 'Toi').slice(-1)[0];
+  if (lm) L.push([who(lm.sender).ico, `<span class="mut">${esc(lm.sender)} :</span> ${esc(lm.message)}`]);
+  $('nowBox').innerHTML = L.map(([e, t]) => `<div class="now"><span class="e">${e}</span><span>${t}</span></div>`).join('');
 }
 
 /* ---------- stats ---------- */
@@ -608,13 +695,13 @@ function renderStats(s, cur) {
     {label:'🛡️ Validés', v:validated, txt:String(validated), c:'var(--blue)', tip:`Validés par Risk : ${validated} · vetos : ${st.vetoed || 0}`},
     {label:'⚡ Exécutés', v:st.executed || 0, txt:String(st.executed || 0), c:'var(--blue)'},
   ]) + `<div class="hint">✋ ${st.vetoed || 0} veto(s) du Risk manager · ⚠️ ${st.failed || 0} refus du broker</div>`;
-  $('bysym').innerHTML = hbars((st.by_symbol || []).map(r => ({label:esc(r.symbol), v:r.pnl, txt:sgn(r.pnl, 0), c:r.pnl >= 0 ? 'var(--up)' : 'var(--dn)',
+  $('bysym').innerHTML = hbars((st.by_symbol || []).map(r => ({label:esc(mname(r.symbol)), v:r.pnl, txt:sgn(r.pnl, 0), c:r.pnl >= 0 ? 'var(--up)' : 'var(--dn)',
     tip:`${r.symbol} : ${r.n} trade(s), ${r.wins} gagnant(s), P&L ${sgn(r.pnl)}`})), {signed:true});
   const msgs = st.messages || {};
   $('talk').innerHTML = hbars([...BOTS, who('Toi')].map(b => ({label:`${b.ico} ${b.name}`, v:msgs[b.name] || 0, txt:String(msgs[b.name] || 0), c:b.c}))
     .sort((x, y) => y.v - x.v));
   const tr = s.trades || [];
-  $('trades').innerHTML = tr.length ? tr.slice(0, 20).map(t => `<div class="tr"><div><b>${esc(t.symbol)}</b><span class="pill ${t.side === 'BUY' ? 'p-buy' : 'p-sell'}">${t.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span>
+  $('trades').innerHTML = tr.length ? tr.slice(0, 20).map(t => `<div class="tr"><div><b>${mlabel(t.symbol)}</b><span class="pill ${t.side === 'BUY' ? 'p-buy' : 'p-sell'}">${t.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span>
       <div class="mut" style="font-size:12px;margin-top:2px">${hmShort(t.ts_close)} · ${esc(t.why)} · ${t.volume} lot</div></div>
       <div class="num ${cls(t.pnl)}" style="font-weight:700">${sgn(t.pnl)}</div></div>`).join('')
     + `<details class="tbl"><summary>Voir en tableau</summary><table><tr><th>Heure</th><th>Marché</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>P&L</th></tr>
@@ -821,7 +908,7 @@ const demo = (() => {
   };
 })();
 
-if (DEMO) demo.start();
+if (DEMO) { demo.start(); connected(); }
 load(); setInterval(load, 3000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>

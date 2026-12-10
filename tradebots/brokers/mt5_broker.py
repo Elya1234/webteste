@@ -61,7 +61,10 @@ class MT5Broker(Broker):
 
     def get_account(self):
         a = mt5.account_info()
-        return {"balance": a.balance, "equity": a.equity, "currency": a.currency}
+        return {"balance": a.balance, "equity": a.equity, "currency": a.currency,
+                "login": a.login, "name": a.name, "server": a.server, "company": a.company,
+                "leverage": a.leverage, "is_demo": a.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO,
+                "margin_free": a.margin_free}
 
     def get_positions(self):
         out = []

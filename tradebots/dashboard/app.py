@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import secrets
+import socket
 import time
 from pathlib import Path
 
@@ -80,7 +81,8 @@ def create_app(store, cfg):
             "scan": store.last_scan(), "signals": store.recent_signals(), "events": store.recent_events(80),
             "equity": store.equity_series(300), "bots": store.last_by_bot(),
             "chat": store.recent_chat(120), "trades": store.recent_trades(50), "stats": store.stats(),
-            "heartbeat": store.get_state("heartbeat"),
+            "heartbeat": store.get_state("heartbeat"), "computer": socket.gethostname(),
+            "cycle_seconds": cfg["paper_cycle_seconds"] if cfg["mode"] == "paper" else cfg["cycle_seconds"],
             "config": {"symbols": cfg["symbols"], "timeframe": cfg["timeframe"], "risk": cfg["risk"],
                        "strategy": cfg["strategy"]},
         }

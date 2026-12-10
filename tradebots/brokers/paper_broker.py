@@ -93,7 +93,9 @@ class PaperBroker(Broker):
 
     def get_account(self):
         eq = self.balance + sum(self._pnl(p, self._price(p["symbol"])) for p in self.positions)
-        return {"balance": round(self.balance, 2), "equity": round(eq, 2), "currency": "USD"}
+        return {"balance": round(self.balance, 2), "equity": round(eq, 2), "currency": "USD",
+                "login": None, "name": "Simulation", "server": "Marché simulé", "company": "TradeBots",
+                "leverage": 100, "is_demo": True}
 
     def get_positions(self):
         out = []
