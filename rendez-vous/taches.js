@@ -650,10 +650,13 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
 
   // ---------- Rappel à l'heure prévue ----------
   R.tickers.push(now => {
+    let stale = false;
     for (const m of open()) {
       const pd = planDate(m); if (!pd) continue;
       const key = m.planDay + ' ' + (m.planTime || '10:00');
-      if (pd > now || m.planFired === key || now - pd > 12 * 3600e3) continue;
+      if (pd > now || m.planFired === key) continue;
+      // Heure passée depuis plus d'une heure (appli fermée) : pas d'alerte en retard, la tâche reste dans « Ma journée »
+      if (now - pd > 3600e3) { m.planFired = key; stale = true; continue; }
       m.planFired = key; R.saveMemos();
       const nx = m.steps.find(s => !s.ok), app = forTask(appOf(m), m);
       notify('⏰ C’est le moment : ' + m.title, nx ? '👉 ' + nx.t : 'À faire maintenant', 'plan-' + m.id);
@@ -666,6 +669,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
       });
       R.speak && R.speak(`C'est le moment : ${m.title}.` + (nx ? ` ${nx.t}.` : ''));
     }
+    if (stale) R.saveMemos();
   });
 
   R.renderers.push(render);

@@ -92,7 +92,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 25 — Modifications de projet</small>
+    <br><small class="muted">Version 26 — Rappels faciles à fermer</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -101,6 +101,7 @@
   <!-- Bandeau de rappel -->
   <div id="alarm" class="alarm" hidden>
     <div class="alarm-box">
+      <button id="alarm-x" class="alarm-x" aria-label="Fermer">✕</button>
       <div class="alarm-icon">⏰</div>
       <div id="alarm-text"></div>
       <div class="row">
@@ -108,6 +109,7 @@
         <button id="alarm-open" class="btn" hidden>Ouvrir</button>
         <button id="alarm-speak" class="btn" aria-label="Écouter">🔊</button>
         <button id="alarm-ok" class="btn primary">OK</button>
+        <button id="alarm-all" class="btn alarm-all" hidden>Tout fermer</button>
       </div>
     </div>
   </div>

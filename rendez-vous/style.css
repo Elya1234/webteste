@@ -793,3 +793,14 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .tp-mod-row .btn.primary { flex: 1; }
 .tp-mod-row .i { width: 16px; height: 16px; }
 .tp-mod-row [data-moddict].on { background: var(--bad); border-color: transparent; color: #fff; }
+
+/* ===== v26 : le rappel tient toujours dans l'écran et se ferme facilement ===== */
+.alarm { padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); z-index: 80; }
+.alarm-box { position: relative; display: flex; flex-direction: column; max-height: calc(100dvh - 32px); max-height: calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); overflow: hidden; padding: 18px 18px 14px; }
+@supports (height: 100dvh) { .alarm-box { max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); } }
+.alarm-icon { flex: none; font-size: 2rem; }
+#alarm-text { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.alarm-box .row { flex: none; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.alarm-box .row .btn.primary { min-width: 90px; }
+.alarm-x { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--bg); color: var(--text); font-size: 1.1rem; font-weight: 700; cursor: pointer; z-index: 1; }
+.alarm-all { flex-basis: 100%; background: none; border: none; color: var(--muted); text-decoration: underline; padding: 4px; }

@@ -391,14 +391,17 @@
     showNextAlarm();
   }
 
+  function updAll() { const b = $('#alarm-all'); b.hidden = !showing || !queue.length; b.textContent = `Tout fermer (${queue.length + 1})`; }
   function showNextAlarm() {
-    if (showing || !queue.length) return;
+    if (showing || !queue.length) return updAll();
     showing = queue.shift();
     $('#alarm-text').innerHTML = `<h2 style="margin:6px 0">${esc(showing.title)}</h2>` +
       (showing.html || `<p class="muted" style="white-space:pre-wrap">${esc(showing.body)}</p>`);
     $('#alarm-snooze').textContent = showing.snoozeLabel || 'Me rappeler dans 10 min';
     $('#alarm-snooze').hidden = !showing.onSnooze;
     $('#alarm-open').hidden = !showing.onOpen;
+    updAll();
+    $('#alarm-text').scrollTop = 0;
     $('#alarm').hidden = false;
     beep();
   }
@@ -409,6 +412,15 @@
     showNextAlarm();
   }
   $('#alarm-ok').addEventListener('click', () => closeAlarm('onOk'));
+  // Fermer : la croix, ou toucher à côté
+  $('#alarm-x').addEventListener('click', () => closeAlarm('onOk'));
+  $('#alarm').addEventListener('click', e => { if (e.target === $('#alarm')) closeAlarm('onOk'); });
+  $('#alarm-all').addEventListener('click', () => {
+    const all = [showing, ...queue.splice(0)];
+    $('#alarm').hidden = true; showing = null;
+    for (const c of all) { try { if (c && c.onOk) c.onOk(); } catch {} }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && showing) closeAlarm('onOk'); });
   $('#alarm-snooze').addEventListener('click', () => closeAlarm('onSnooze'));
   $('#alarm-open').addEventListener('click', () => closeAlarm('onOpen'));
   $('#alarm-speak').addEventListener('click', () => speak($('#alarm-text').innerText.replace(/[✓]/g, '')));

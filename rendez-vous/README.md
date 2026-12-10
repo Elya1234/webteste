@@ -153,3 +153,9 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Dans la page d'un projet (ou d'une tâche), une section « Modifications » : une case à remplir (ou à dicter) et un bouton « Enregistrer la modification ».
 - Chaque modification est gardée avec sa date et son heure, la plus récente en haut ; on peut en effacer une (avec Annuler).
 - Le bouton Écouter du projet lit aussi les modifications, et Claude en tient compte quand on lui pose une question.
+
+## 🔔 Rappels faciles à fermer (version 26)
+
+- Le rappel tient toujours dans l'écran : la liste défile, les boutons restent visibles en bas.
+- Une croix ✕ en haut, toucher à côté ou OK le ferme ; « Tout fermer » quand plusieurs rappels attendent.
+- À l'ouverture, plus d'alertes « C'est le moment » pour les heures déjà passées depuis plus d'une heure (la tâche reste dans « Ma journée »).
