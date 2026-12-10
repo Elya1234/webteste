@@ -6,6 +6,8 @@
 #   paper     -> simulation interne (aucun MT5 nécessaire, marché simulé)
 #   mt5_demo  -> vrais prix, compte DÉMO MetaTrader 5 (argent fictif)
 #   mt5_live  -> compte RÉEL : vrais ordres, vrai argent
+#   binance_demo -> vrais marchés crypto, argent FICTIF (Binance testnet / démo)
+#   binance_live -> Binance RÉEL : vrais ordres, vrai argent
 mode: paper
 
 # Sécurité : le mode mt5_live refuse de démarrer tant que ce n'est pas "true".
@@ -17,6 +19,21 @@ mt5:
   server: ""          # ex: "ICMarketsSC-Demo"
   path: ""            # optionnel : chemin vers terminal64.exe
   magic: 770077       # identifiant des ordres passés par les bots
+
+binance:
+  api_key: ""         # clé API (droit « trading spot » UNIQUEMENT, jamais « retrait »)
+  api_secret: ""      # clé secrète
+  demo_network: testnet   # testnet (testnet.binance.vision) ou demo (Démo trading de binance.com)
+  quote: USDT
+  symbols:            # cryptos surveillées (en USDT)
+    - BTCUSDT   # Bitcoin
+    - ETHUSDT   # Ethereum
+    - BNBUSDT   # BNB
+    - SOLUSDT   # Solana
+    - XRPUSDT   # XRP
+    - ADAUSDT   # Cardano
+    - DOGEUSDT  # Dogecoin
+    - LINKUSDT  # Chainlink
 
 # Les noms changent selon le broker (ex: XAUUSD, GOLD, XAUUSD.m, USOIL, WTI...)
 # Vérifie-les dans MT5 > Affichage > Symboles.

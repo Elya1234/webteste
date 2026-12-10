@@ -33,7 +33,7 @@
   .logo { width:34px; height:34px; border-radius:10px; background:var(--card); display:grid; place-items:center; }
   .badge { font-size:11px; font-weight:700; padding:4px 9px; border-radius:999px; letter-spacing:.03em; }
   .b-paper,.b-demo { background:#3b82f622; color:var(--blue); } .b-mt5_demo { background:#f59e0b22; color:var(--acc); }
-  .b-mt5_live { background:#ef444422; color:var(--dn); }
+  .b-mt5_live,.b-binance_live { background:#ef444422; color:var(--dn); } .b-binance_demo { background:#f59e0b22; color:var(--acc); }
   .statusline { padding:0 16px 10px; font-size:13px; display:flex; align-items:center; gap:7px; }
   .dot { width:8px; height:8px; border-radius:50%; background:var(--up); box-shadow:0 0 0 0 #22c55e88; animation:pulse 2s infinite; flex:none; display:inline-block; }
   .dot.off { background:var(--acc); animation:none; } .dot.err { background:var(--dn); animation:none; }
@@ -381,7 +381,7 @@ const who = n => PEOPLE[n] || {name:n, ico:'🤖', c:'var(--mut)'};
 const MNAMES = {XAUUSD:'Or', GOLD:'Or', XAGUSD:'Argent', SILVER:'Argent', USOIL:'Pétrole WTI', WTI:'Pétrole WTI', XTIUSD:'Pétrole WTI',
   UKOIL:'Pétrole Brent', BRENT:'Pétrole Brent', XBRUSD:'Pétrole Brent', XNGUSD:'Gaz naturel', NATGAS:'Gaz naturel', US500:'S&P 500', SPX500:'S&P 500',
   US30:'Dow Jones', NAS100:'Nasdaq', USTEC:'Nasdaq', GER40:'DAX', FRA40:'CAC 40', EURUSD:'Euro / Dollar', GBPUSD:'Livre / Dollar', USDJPY:'Dollar / Yen',
-  BTCUSD:'Bitcoin', ETHUSD:'Ethereum', SPOTCRUDE:'Pétrole WTI', SPOTBRENT:'Pétrole Brent', NGAS:'Gaz naturel', SPX500:'S&P 500', US500CASH:'S&P 500'};
+  BTCUSD:'Bitcoin', ETHUSD:'Ethereum', BTCUSDT:'Bitcoin', ETHUSDT:'Ethereum', BNBUSDT:'BNB', SOLUSDT:'Solana', XRPUSDT:'XRP', ADAUSDT:'Cardano', DOGEUSDT:'Dogecoin', LINKUSDT:'Chainlink', AVAXUSDT:'Avalanche', DOTUSDT:'Polkadot', LTCUSDT:'Litecoin', TRXUSDT:'Tron', SPOTCRUDE:'Pétrole WTI', SPOTBRENT:'Pétrole Brent', NGAS:'Gaz naturel', SPX500:'S&P 500', US500CASH:'S&P 500'};
 const mname = sym => MNAMES[String(sym).toUpperCase().replace(/[^A-Z0-9].*$/, '')] || sym;
 const mlabel = sym => mname(sym) === sym ? esc(sym) : `${esc(mname(sym))}<span class="sym">${esc(sym)}</span>`;
 const KIND = {question:'question', approve:'validé', veto:'veto', order:'ordre', win:'gain', loss:'perte', alert:'alerte'};
@@ -559,12 +559,12 @@ function render(s) {
   const first = !last; last = s;
   $('demoNote').style.display = DEMO ? 'block' : 'none';
   const m = DEMO ? 'demo' : s.mode;
-  $('mode').textContent = {demo:'EXEMPLE', paper:'SIMULATION', mt5_demo:'COMPTE DÉMO', mt5_live:'COMPTE RÉEL'}[m];
+  $('mode').textContent = ({demo:'EXEMPLE', paper:'SIMULATION', mt5_demo:'COMPTE DÉMO', mt5_live:'COMPTE RÉEL', binance_demo:'BINANCE DÉMO', binance_live:'BINANCE RÉEL'}[m] || m);
   $('mode').className = 'badge b-' + m;
   $('dot').className = 'dot' + (s.paused ? ' off' : '');
   $('status').textContent = s.paused ? (s.daily_stop ? 'Pause auto : perte max du jour atteinte' : 'Équipe en pause') : `Équipe active · tour n°${s.cycle}`;
 
-  const a = s.account || {}, cur = a.currency === 'EUR' ? ' €' : a.currency === 'USD' ? ' $' : ' ' + (a.currency || '');
+  const a = s.account || {}, cur = a.currency === 'EUR' ? ' €' : a.currency === 'USD' || a.currency === 'USDT' ? ' $' : ' ' + (a.currency || '');
   const st = s.stats || {};
   $('equity').textContent = fmt(a.equity) + cur;
   $('balance').textContent = fmt(a.balance, 0) + cur;
@@ -645,14 +645,15 @@ function render(s) {
 /* ---------- ton compte & en ce moment ---------- */
 function renderAccount(s, cur) {
   const a = s.account || {}, m = DEMO ? 'demo' : s.mode;
-  const tag = m === 'mt5_live' ? '<span class="tag real">ARGENT RÉEL</span>' : m === 'mt5_demo' ? '<span class="tag demo">DÉMO · argent fictif</span>' : '<span class="tag sim">FAUX CHIFFRES</span>';
-  const title = m === 'demo' ? 'Compte d\'exemple' : m === 'paper' ? 'Simulation (pas de broker)' : `Compte n° ${esc(a.login ?? '–')}`;
+  const live = m === 'mt5_live' || m === 'binance_live', dem = m === 'mt5_demo' || m === 'binance_demo';
+  const tag = live ? '<span class="tag real">ARGENT RÉEL</span>' : dem ? '<span class="tag demo">DÉMO · argent fictif</span>' : '<span class="tag sim">FAUX CHIFFRES</span>';
+  const title = m === 'demo' ? 'Compte d\'exemple' : m === 'paper' ? 'Simulation (pas de broker)' : a.login == null ? esc(a.name || 'Ton compte') : `Compte n° ${esc(a.login)}`;
   const details = m === 'demo' || m === 'paper' ? 'Marché simulé : aucun ordre réel, aucun argent en jeu.'
     : [a.name, a.company, a.server, a.leverage ? 'levier 1:' + a.leverage : ''].filter(Boolean).map(esc).join(' · ');
   const hb = s.heartbeat ? Date.now() / 1000 - s.heartbeat : 0, late = hb > Math.max(180, (s.cycle_seconds || 60) * 3);
   const pc = DEMO ? '' : `<div class="pc"><span class="dot ${late ? 'err' : s.paused ? 'off' : ''}"></span>
     <span>🖥️ Ordinateur <b>${esc(s.computer || '')}</b> · ${late ? `<span class="dn">aucune nouvelle depuis ${ago(s.heartbeat).replace('il y a ', '')} : les bots sont peut-être arrêtés</span>` : `actif ${s.heartbeat ? ago(s.heartbeat) : ''}`}</span></div>`;
-  $('acctCard').innerHTML = `<div class="acct"><div class="ic">${m === 'mt5_live' ? '💶' : m === 'mt5_demo' ? '🧪' : '👀'}</div>
+  $('acctCard').innerHTML = `<div class="acct"><div class="ic">${live ? '💶' : dem ? '🧪' : '👀'}</div>
     <div><div class="t">${title}${tag}</div><div class="d">${details}</div></div></div>${pc}`;
 
   const L = [];

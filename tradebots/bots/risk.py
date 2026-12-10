@@ -75,11 +75,11 @@ class RiskBot:
                 reject("capital insuffisant pour le lot minimum avec ce risque"); continue
             s["volume"] = vol
             approved.append(s)
-            self.store.log(self.name, f"OK {s['symbol']} : {vol} lot(s), risque {self.cfg['risk_per_trade_pct']}% du capital")
+            self.store.log(self.name, f"OK {s['symbol']} : {vol} {info.get('unit', 'lot(s)')}, risque {self.cfg['risk_per_trade_pct']}% du capital")
             risk_money = account["equity"] * self.cfg["risk_per_trade_pct"] / 100
             self.store.react(s.get("chat_id"), self.name, "👍")
             s["risk_chat_id"] = self.store.say(
                 self.name, "Exécuteur",
-                f"Validé : {vol} lot(s) sur {s['symbol']}, risque max ≈ {risk_money:.2f} ({self.cfg['risk_per_trade_pct']} % du capital). "
+                f"Validé : {vol} {info.get('unit', 'lot(s)')} sur {s['symbol']}, risque max ≈ {risk_money:.2f} ({self.cfg['risk_per_trade_pct']} % du capital). "
                 "Exécuteur, à toi.", kind="approve", reply_to=s.get("chat_id"))
         return approved

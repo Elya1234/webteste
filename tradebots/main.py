@@ -43,13 +43,37 @@ def build_broker(cfg, store):
         store.say("Coordinateur", "Équipe", f"Connecté au compte {info.login} chez {info.company} ({info.server}). "
                   f"{len(found)} marchés disponibles : " + ", ".join(found) + ". Au travail !")
         return b
+    if mode in ("binance_demo", "binance_live"):
+        from brokers.binance_broker import BinanceBroker
+        bcfg = cfg.get("binance") or {}
+        network = "live" if mode == "binance_live" else bcfg.get("demo_network", "testnet")
+        b = BinanceBroker(bcfg, store, network)
+        try:
+            acc = b.connect()
+        except Exception as e:
+            store.say("Coordinateur", "Toi", f"Je n'arrive pas à me connecter à Binance : {e}", kind="alert")
+            sys.exit(f"⛔ Connexion Binance impossible : {e}")
+        cfg["can_short"] = False
+        wanted = bcfg.get("symbols") or cfg["symbols"]
+        found, mapping, missing = b.resolve_symbols(wanted)
+        if missing:
+            store.say("Scanner", "Toi", "Ces marchés n'existent pas chez Binance : " + ", ".join(missing)
+                      + ". Je travaille sans eux.", kind="alert")
+        if not found:
+            sys.exit("⛔ Aucun des marchés demandés n'existe chez Binance : vérifie binance > symbols dans config.yaml.")
+        cfg["symbols"] = found
+        store.log("Coordinateur", f"Connecté à {acc['name']} : {acc['equity']} {acc['currency']}")
+        store.say("Coordinateur", "Équipe", f"Connecté à {acc['name']} ({acc['equity']} {acc['currency']}). "
+                  f"{len(found)} cryptos surveillées : " + ", ".join(found)
+                  + ". En spot on ne fait que des achats, protégés chez Binance par un stop et un objectif. Au travail !")
+        return b
     sys.exit(f"Mode inconnu : {mode}")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config.yaml")
-    ap.add_argument("--mode", choices=["paper", "mt5_demo", "mt5_live"])
+    ap.add_argument("--mode", choices=["paper", "mt5_demo", "mt5_live", "binance_demo", "binance_live"])
     ap.add_argument("--cycles", type=int, default=0)
     ap.add_argument("--no-dashboard", action="store_true")
     args = ap.parse_args()
@@ -59,9 +83,9 @@ def main():
     if args.mode:
         cfg["mode"] = args.mode
 
-    if cfg["mode"] == "mt5_live" and cfg.get("confirm_live") is not True:
+    if cfg["mode"] in ("mt5_live", "binance_live") and cfg.get("confirm_live") is not True:
         sys.exit("⛔ Mode RÉEL bloqué : mets 'confirm_live: true' dans config.yaml quand tu es prêt.\n"
-                 "   Conseil : fais d'abord tourner les bots plusieurs semaines en mt5_demo.")
+                 "   Conseil : fais d'abord tourner les bots plusieurs semaines en démo (mt5_demo ou binance_demo).")
 
     store = Storage(cfg["database"])
     broker = build_broker(cfg, store)

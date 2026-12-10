@@ -17,6 +17,7 @@ class AnalystBot:
         self.store, self.cfg = store, cfg["strategy"]
         self.seen = {}  # évite de traiter deux fois la même bougie
         self.quiet = 0  # tours sans signal (pour ne pas encombrer la discussion)
+        self.can_short = cfg.get("can_short", True)  # False en crypto spot : uniquement des achats
 
     def analyse(self, symbol, df):
         c = self.cfg
@@ -30,7 +31,7 @@ class AnalystBot:
             return {"symbol": symbol, "side": "BUY", "entry": price,
                     "sl": price - c["sl_atr"] * atr, "tp": price + c["tp_atr"] * atr, "atr": atr,
                     "reason": f"Tendance haussière, repli sur EMA{c['ema_fast']} puis reprise, RSI {r:.0f}"}
-        if (dn and max(prev["high"], last["high"]) >= last["ema_fast"] and price < last["ema_fast"]
+        if (self.can_short and dn and max(prev["high"], last["high"]) >= last["ema_fast"] and price < last["ema_fast"]
                 and price < last["open"] and c["rsi_sell_min"] <= r <= c["rsi_sell_max"]):
             return {"symbol": symbol, "side": "SELL", "entry": price,
                     "sl": price + c["sl_atr"] * atr, "tp": price - c["tp_atr"] * atr, "atr": atr,
