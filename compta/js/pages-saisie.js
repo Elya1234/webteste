@@ -200,6 +200,7 @@ Pages.operations = {
     return `<p>Solde calculé au ${U.dfr(rb.date)} : <b>${U.eur(calc)}</b> · Relevé : <b>${U.eur(rb.solde)}</b> → ${Math.abs(ec) < 0.01 ? '<span class="ok-msg">✓ Parfait, tout correspond.</span>' : `<span class="warn-txt">Écart de ${U.eur(ec)} : ${ec > 0 ? 'une recette manque ou une dépense est en trop' : 'une dépense manque ou une recette est en trop'}. Vérifiez aussi le solde d'ouverture (Mon entreprise).</span>`}</p>`;
   },
   after(params) {
+    if (params.nouveau) { history.replaceState(null, '', '#/operations'); Ops.form({ type: params.nouveau === 'recette' ? 'recette' : 'depense' }); }
     const f = document.getElementById('opFilters');
     const apply = () => { const d = UI.formData(f); const q = new URLSearchParams(Object.entries(d).filter(([, v]) => v)).toString(); history.replaceState(null, '', '#/operations' + (q ? '?' + q : '')); UI.refresh(); };
     let tm; f.addEventListener('input', e => { if (e.target.name === 'q') { clearTimeout(tm); tm = setTimeout(() => { apply(); const s = document.querySelector('#opFilters [name=q]'); s.focus(); s.setSelectionRange(s.value.length, s.value.length); }, 350); } });
@@ -578,6 +579,7 @@ Pages.factures = {
             <button class="btn small ghost" data-act="printFact" data-id="${f.id}">Imprimer / PDF</button>
             ${f.doc === 'facture' && f.statut === 'emise' && Math.abs(reste) > 0.01 ? `<button class="btn small" data-act="payFact" data-id="${f.id}">Encaisser</button>` : ''}
             ${f.doc === 'facture' && f.statut !== 'brouillon' ? `<button class="btn small ghost" data-act="avoirFact" data-id="${f.id}">Avoir</button>` : ''}
+            ${f.doc !== 'devis' && f.statut !== 'brouillon' && f.numero ? `<button class="btn small ghost" data-act="einvoice" data-id="${f.id}" title="Facture électronique (format CII / Factur-X)">XML</button>` : ''}
             ${f.doc === 'devis' && f.statut !== 'brouillon' ? `<button class="btn small" data-act="devis2fact" data-id="${f.id}">→ Facture</button>` : ''}
             <button class="btn small ghost" data-act="dupFact" data-id="${f.id}" title="Dupliquer">⧉</button></td></tr>`; }).join('')}
       </tbody></table></div>` : UI.empty(`Aucun ${DOCS[tab].toLowerCase()}`, 'Créez votre premier document : toutes les mentions légales sont ajoutées pour vous.', `<button class="btn" data-act="newFact" data-doc="${tab === 'avoir' ? 'facture' : tab}">+ Créer</button>`)}</div>`;
@@ -589,7 +591,7 @@ Actions.editFact = el => {
   const f = Store.c.factures.find(x => x.id === el.dataset.id);
   if (f.statut !== 'brouillon' && f.doc !== 'devis') {
     UI.modal({ titre: `${DOCS[f.doc || 'facture']} ${f.numero}`, large: true, body: `<div class="inv-preview">${Fact.html(f)}</div>`,
-      footer: `<p class="muted small">Une facture validée ne se modifie plus : faites un avoir pour la corriger.</p><span class="spacer"></span><button class="btn ghost" data-act="printFact" data-id="${f.id}">Imprimer / PDF</button><button class="btn" data-act="closeModal">Fermer</button>` });
+      footer: `<p class="muted small">Une facture validée ne se modifie plus : faites un avoir pour la corriger.</p><span class="spacer"></span><button class="btn ghost" data-act="einvoice" data-id="${f.id}">Facture électronique (XML)</button><button class="btn ghost" data-act="printFact" data-id="${f.id}">Imprimer / PDF</button><button class="btn" data-act="closeModal">Fermer</button>` });
     return;
   }
   Fact.form(U.clone(f));

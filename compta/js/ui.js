@@ -11,10 +11,11 @@ const NAV = [
   ['Saisie', ['operations', 'import', 'factures', 'immos']],
   ['Déclarations', ['tva', 'urssaf', 'impots']],
   ['Comptabilité', ['livres', 'journal', 'grandlivre', 'balance', 'etats']],
-  ['Outils', ['export', 'entreprise', 'parametres', 'aide']],
+  ['Outils', ['export', 'compte', 'entreprise', 'parametres', 'aide']],
 ];
 
 const ICONS = {
+  compte: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   accueil: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   calendrier: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   cloture: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
@@ -49,7 +50,13 @@ const UI = {
   go(hash) { if (location.hash === hash) UI.render(); else location.hash = hash; },
 
   render() {
-    if (!Store.c) { Onboarding.show(); return; }
+    if (!Store.c) {
+      if (UI.parseHash().page === 'compte' && typeof Sync !== 'undefined' && Sync.configure) {
+        UI.close(); document.body.classList.add('onboarding'); UI.route = UI.parseHash();
+        document.getElementById('view').innerHTML = `<p><a href="#/accueil" class="link">← Retour</a></p>${Pages.compte.render(UI.route.params)}`; Pages.compte.after(UI.route.params); return;
+      }
+      Onboarding.show(); return;
+    }
     document.body.classList.remove('onboarding');
     UI.route = UI.parseHash();
     let p = Pages[UI.route.page];
@@ -87,7 +94,7 @@ const UI = {
       html += '</div>';
     });
     html += '</nav>';
-    html += `<div class="side-foot"><small>Données enregistrées uniquement dans ce navigateur.<br><a href="#/export">Faire une sauvegarde</a></small></div>`;
+    html += `<div class="side-foot">${typeof AppInstall !== 'undefined' ? AppInstall.html() : ''}${typeof Sync !== 'undefined' ? Sync.badge() : '<small>Données enregistrées uniquement dans ce navigateur.<br><a href="#/export">Faire une sauvegarde</a></small>'}</div>`;
     document.getElementById('sidebar').innerHTML = html;
   },
 

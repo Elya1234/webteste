@@ -236,3 +236,14 @@ body.onboarding #sidebar, body.onboarding #topbar { display: none; } body.onboar
   .invoice header { flex-direction: column; } .inv-meta { text-align: left; }
   .modal-wrap { padding: 0; } .modal { max-height: 100vh; height: 100%; border-radius: 0; }
 }
+
+/* --- Application, synchronisation, facture électronique --- */
+.install { width: 100%; justify-content: center; margin-bottom: .6rem; background: #2d6aa3; border-color: #2d6aa3; }
+.sync-badge { display: flex; align-items: center; gap: .45rem; color: #b8d4ef; text-decoration: none; font-size: .78rem; }
+.sync-badge i { width: 8px; height: 8px; border-radius: 50%; background: #8ca3ba; flex: none; }
+.sync-badge.on i { background: #4cc38a; } .sync-badge.err i { background: #e8833a; } .sync-badge.busy i { background: #6fb1f0; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+body.offline #topbar { box-shadow: inset 0 -3px 0 #e8a33d; }
+.auth-box { max-width: 460px; }
+.xml-view { max-height: 50vh; overflow: auto; background: #0f1b2a; color: #d7e2ee; padding: 1rem; border-radius: 8px; font-size: .78rem; white-space: pre; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

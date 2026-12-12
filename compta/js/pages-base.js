@@ -108,7 +108,7 @@ const Onboarding = {
         <p class="muted">4 petites étapes. Vous pourrez tout modifier plus tard.</p></div>`}
         <div class="stepper">${[1, 2, 3, 4].map(n => `<span data-s="${n}">${n}</span>`).join('')}</div>
         <form id="obForm" class="form" novalidate>${champsEntreprise(Object.assign(base, { exerciceDebut: `${y}-01-01`, exerciceFin: `${y}-12-31` }), { etapes: true })}</form>`,
-      footer: `${ajout ? '<button class="btn ghost" data-act="obCancel">Annuler</button>' : '<button class="btn ghost" data-act="obDemo">Essayer avec un exemple</button>'}
+      footer: `${ajout ? '<button class="btn ghost" data-act="obCancel">Annuler</button>' : '<button class="btn ghost" data-act="obDemo">Essayer avec un exemple</button>' + (typeof Sync !== 'undefined' && Sync.configure ? '<a class="btn ghost" href="#/compte">J\'ai déjà un compte</a>' : '')}
         <span class="spacer"></span><button class="btn ghost" data-act="obPrev">Précédent</button><button class="btn" data-act="obNext">Suivant</button>`,
       onOpen: m => {
         const f = m.querySelector('#obForm');
