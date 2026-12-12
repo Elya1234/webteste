@@ -1,5 +1,5 @@
 {
- "source": "Feuilles des horaires du 26/09 au 23/10/2026 et du 23/10 au 11/12/2026",
+ "source": "Feuilles des horaires du 26/09 au 11/12/2026 et du 11/12/2026 au 29/01/2027",
  "days": [
   {
    "date": "2026-09-26",
@@ -1573,6 +1573,994 @@
    "minha": {
     "times": [
      "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2026-12-12",
+   "title": "Parachat Mikets · 8e jour de Hanouka",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h25"
+   },
+   "minha": {
+    "times": [
+     "16:00"
+    ],
+    "note": "Séoudat Chélichit de 16h35 à 16h50 · Chiour Mixte 16h55"
+   },
+   "arvit": {
+    "times": [
+     "17:42"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "17:48"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2026-12-13",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h25"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:53"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-14",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h26"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:53"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-15",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h27"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:54"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-16",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h28"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:54"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-17",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h28"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:54"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-18",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h29"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2026-12-19",
+   "title": "Parachat Vayigache",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h30"
+   },
+   "minha": {
+    "times": [
+     "16:00"
+    ],
+    "note": "Séoudat Chélichit de 16h35 à 16h50 · Chiour Mixte 16h55"
+   },
+   "arvit": {
+    "times": [
+     "17:43"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "17:50"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2026-12-20",
+   "title": "Jeûne du 10 Tévet · début 6h57 · fin 17h41",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h30"
+   },
+   "minha": {
+    "times": [
+     "16:30"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:55"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-21",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h31"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:56"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-22",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h31"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:56"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-23",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h32"
+   },
+   "minha": {
+    "times": [
+     "16:40"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:57"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-24",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h32"
+   },
+   "minha": {
+    "times": [
+     "16:40"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:57"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-25",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h32"
+   },
+   "minha": {
+    "times": [
+     "16:40"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2026-12-26",
+   "title": "Parachat Vayehi",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:05"
+    ],
+    "note": "Séoudat Chélichit de 16h40 à 16h55 · Chiour Mixte 17h00"
+   },
+   "arvit": {
+    "times": [
+     "17:47"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "17:54"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2026-12-27",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:40"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "16:59"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-28",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:40"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:00"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-29",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:40"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:01"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-30",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:45"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:02"
+    ]
+   }
+  },
+  {
+   "date": "2026-12-31",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:45"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:03"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-01",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:45"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2027-01-02",
+   "title": "Parachat Chemot · Bénédiction du mois",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:10"
+    ],
+    "note": "Séoudat Chélichit de 16h45 à 17h00 · Chiour Mixte 17h05"
+   },
+   "arvit": {
+    "times": [
+     "17:53"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "18:00"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2027-01-03",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:50"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:06"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-04",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:50"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:07"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-05",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:50"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:08"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-06",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h34"
+   },
+   "minha": {
+    "times": [
+     "16:50"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:09"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-07",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:10"
+    ]
+   },
+   "minha": {
+    "times": [
+     "16:50"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-08",
+   "title": "Ce soir c'est Roch Hodech",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:55"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2027-01-09",
+   "title": "Parachat Vaera · Chabbat · Roch Hodech",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:15"
+    ],
+    "note": "Séoudat Chélichit de 16h50 à 17h05 · Chiour Mixte 17h10"
+   },
+   "arvit": {
+    "times": [
+     "18:01"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "18:07"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2027-01-10",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:55"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:14"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-11",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h33"
+   },
+   "minha": {
+    "times": [
+     "16:55"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:15"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-12",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h32"
+   },
+   "minha": {
+    "times": [
+     "17:00"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:17"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-13",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h32"
+   },
+   "minha": {
+    "times": [
+     "17:00"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:18"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-14",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h31"
+   },
+   "minha": {
+    "times": [
+     "17:00"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:19"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-15",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h31"
+   },
+   "minha": {
+    "times": [
+     "17:00"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2027-01-16",
+   "title": "Parachat Bo",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h30"
+   },
+   "minha": {
+    "times": [
+     "16:25"
+    ],
+    "note": "Séoudat Chélichit de 17h00 à 17h15 · Chiour Mixte 17h20"
+   },
+   "arvit": {
+    "times": [
+     "18:09"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "18:16"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2027-01-17",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h30"
+   },
+   "minha": {
+    "times": [
+     "17:05"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:24"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-18",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h29"
+   },
+   "minha": {
+    "times": [
+     "17:05"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:25"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-19",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h28"
+   },
+   "minha": {
+    "times": [
+     "17:10"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:27"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-20",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h28"
+   },
+   "minha": {
+    "times": [
+     "17:10"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:28"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-21",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h27"
+   },
+   "minha": {
+    "times": [
+     "17:10"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:30"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-22",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h26"
+   },
+   "minha": {
+    "times": [
+     "17:10"
+    ]
+   },
+   "arvit": {
+    "times": [],
+    "text": "Suivi"
+   }
+  },
+  {
+   "date": "2027-01-23",
+   "title": "Parachat Bechalah · Chabbat Chira · Tou Bichvat",
+   "chaharit": {
+    "times": [
+     "07:30",
+     "08:45"
+    ],
+    "note": "Début Talith à 7h25"
+   },
+   "minha": {
+    "times": [
+     "16:35"
+    ],
+    "note": "Séoudat Chélichit de 17h10 à 17h25 · Chiour Mixte 17h30"
+   },
+   "arvit": {
+    "times": [
+     "18:19"
+    ]
+   },
+   "sortie": {
+    "times": [
+     "18:25"
+    ]
+   },
+   "sortieLabel": "Sortie de Chabbat"
+  },
+  {
+   "date": "2027-01-24",
+   "chaharit": {
+    "times": [
+     "07:30"
+    ],
+    "note": "Début Talith & Tefilines à 7h24"
+   },
+   "minha": {
+    "times": [
+     "17:15"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:34"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-25",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h23"
+   },
+   "minha": {
+    "times": [
+     "17:15"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:36"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-26",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h23"
+   },
+   "minha": {
+    "times": [
+     "17:20"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:38"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-27",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h22"
+   },
+   "minha": {
+    "times": [
+     "17:20"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:39"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-28",
+   "chaharit": {
+    "times": [
+     "06:45"
+    ],
+    "note": "Début Talith & Tefilines à 7h21"
+   },
+   "minha": {
+    "times": [
+     "17:20"
+    ]
+   },
+   "arvit": {
+    "times": [
+     "17:41"
+    ]
+   }
+  },
+  {
+   "date": "2027-01-29",
+   "chaharit": {
+    "times": [
+     "07:00"
+    ],
+    "note": "Début Talith & Tefilines à 7h19"
+   },
+   "minha": {
+    "times": [
+     "17:20"
     ]
    },
    "arvit": {
