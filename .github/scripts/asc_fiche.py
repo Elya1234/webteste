@@ -125,16 +125,20 @@ def _():
         if k in SKIP_KEYS:
             continue
         attrs[k] = False if (isinstance(v, bool) or (v is None and k in BOOL_KEYS)) else "NONE"
+    print("Âge, valeurs actuelles :", json.dumps(a["attributes"]))
     try:
         call("PATCH", "/v1/ageRatingDeclarations/" + a["id"], {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": attrs}})
-    except RuntimeError:
+    except RuntimeError as first:
+        print("Âge, refus groupé :", first)
         # une clé inconnue fait tout refuser : on réessaie clé par clé
         bad = []
         for k, v in attrs.items():
             try:
                 call("PATCH", "/v1/ageRatingDeclarations/" + a["id"], {"data": {"type": "ageRatingDeclarations", "id": a["id"], "attributes": {k: v}}})
-            except RuntimeError:
+            except RuntimeError as e:
                 bad.append(k)
+                if len(bad) == 1:
+                    print("Âge, premier refus :", e)
         if bad:
             raise RuntimeError("questions non remplies : " + ", ".join(bad))
 
@@ -222,6 +226,20 @@ def _():
         url = r.get("links", {}).get("next")
     inc = [{"type": "territoryAvailabilities", "id": "${t%s}" % t, "attributes": {"available": t != "CHN"},
             "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in terrs]
+    try:
+        cur = call("GET", "/v1/apps/%s/appAvailabilityV2" % APP)["data"]
+    except RuntimeError:
+        cur = None
+    if cur:
+        url = "/v2/appAvailabilities/%s/territoryAvailabilities?limit=200&include=territory" % cur["id"]
+        while url:
+            r = call("GET", url)
+            for ta in r["data"]:
+                t = ta["relationships"]["territory"]["data"]["id"]
+                if t == "CHN" and ta["attributes"].get("available"):
+                    call("PATCH", "/v1/territoryAvailabilities/" + ta["id"], {"data": {"type": "territoryAvailabilities", "id": ta["id"], "attributes": {"available": False}}})
+            url = r.get("links", {}).get("next")
+        return "déjà configurés, Chine retirée"
     call("POST", "/v2/appAvailabilities", {
         "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {
             "app": {"data": {"type": "apps", "id": APP}},
