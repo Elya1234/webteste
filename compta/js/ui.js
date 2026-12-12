@@ -168,6 +168,11 @@ const UI = {
   },
   tvaOptions(sel) { return Store.rates.tvaTaux.map(t => `<option value="${t}" ${Number(sel) === Number(t) ? 'selected' : ''}>${U.nb(t, t % 1 ? 1 : 0)} %</option>`).join(''); },
   printHtml(titre, html) {
+    if (U.native()) {
+      // Application : document HTML autonome à ouvrir / imprimer / envoyer depuis le menu de partage
+      fetch('css/print.css').then(r => r.text()).then(printCss => U.download(titre.replace(/\s+/g, '_') + '.html', `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${U.esc(titre)}</title><style>${printCss}</style></head><body>${html}</body></html>`, 'text/html')).catch(() => UI.toast('Impression impossible.', 'error'));
+      return;
+    }
     const w = window.open('', '_blank');
     if (!w) { UI.toast('Autorisez les fenêtres pop-up pour imprimer.', 'error'); return; }
     w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${U.esc(titre)}</title><link rel="stylesheet" href="${location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '')}css/print.css"></head><body>${html}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);

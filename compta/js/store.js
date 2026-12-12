@@ -34,14 +34,28 @@ const U = {
   esc: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
   norm: s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''),
   sum: (arr, f = x => x) => U.r2(arr.reduce((a, x) => a + (Number(f(x)) || 0), 0)),
+  native: () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()),
   download: (name, content, type = 'text/plain;charset=utf-8') => {
     const blob = content instanceof Blob ? content : new Blob([content], { type });
+    if (U.native()) { U.partager(name, blob); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
   clone: o => JSON.parse(JSON.stringify(o)),
+  /* Application mobile : enregistre le fichier puis ouvre le menu de partage (e-mail, Drive, Fichiers, imprimer…) */
+  partager(name, blob) {
+    const { Filesystem, Share } = window.Capacitor.Plugins;
+    const r = new FileReader();
+    r.onload = async () => {
+      try {
+        const res = await Filesystem.writeFile({ path: name.replace(/[^\w.\-]+/g, '_'), data: String(r.result).split(',')[1], directory: 'CACHE' });
+        await Share.share({ title: name, files: [res.uri] });
+      } catch (e) { if (!/cancel/i.test(e.message || '')) UI.toast('Partage impossible : ' + (e.message || e), 'error'); }
+    };
+    r.readAsDataURL(blob);
+  },
 };
 
 /* ---------- Modèle ---------- */

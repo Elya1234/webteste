@@ -1,0 +1,22 @@
+{
+  "name": "compta-facile-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node copy-web.mjs",
+    "sync": "node copy-web.mjs && cap sync",
+    "android": "node copy-web.mjs && cap sync android && cap open android",
+    "ios": "node copy-web.mjs && cap sync ios && cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/filesystem": "^8.0.0",
+    "@capacitor/share": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/cli": "^8.6.0",
+    "@capacitor/ios": "^8.6.0"
+  }
+}
