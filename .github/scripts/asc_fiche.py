@@ -112,9 +112,10 @@ def _():
 
 
 BOOL_KEYS = {"gambling", "unrestrictedWebAccess", "lootBox", "advertising", "ageAssurance", "healthOrWellnessTopics",
-             "messagingAndChat", "parentalControls", "userGeneratedContent", "seventeenPlus", "gamblingAndContests"}
+             "messagingAndChat", "parentalControls", "userGeneratedContent", "seventeenPlus", "gamblingAndContests",
+             "datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"}
 SKIP_KEYS = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
-             "developerAgeRatingInfoUrl"}
+             "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
 
 
 @step("Classification par âge (aucun contenu sensible → 4+)")
