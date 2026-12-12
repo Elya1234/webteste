@@ -1,0 +1,17 @@
+body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 1.5cm; font-size: 11pt; }
+h1 { font-size: 16pt; margin: 0 0 4pt; } h2 { font-size: 13pt; color: #1f4e79; }
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 9.5pt; }
+th, td { border-bottom: 1px solid #ccc; padding: 4pt 5pt; text-align: left; vertical-align: top; }
+th { background: #1f4e79; color: #fff; }
+.num, td.num { text-align: right; white-space: nowrap; }
+tr.sec td { background: #eef2f7; font-weight: bold; } tr.tot td, tr.grand td, tfoot td { font-weight: bold; } tr.grand td { background: #e8f0f8; }
+td small { display: block; color: #666; }
+button, .btn, .actions, .toolbar, .icon-btn, form, .tip, select, input, .tabs, .periods, .copy { display: none !important; }
+.card { margin-bottom: 14pt; page-break-inside: avoid; } .kpis { display: flex; gap: 10pt; } .kpi { border: 1px solid #ccc; padding: 6pt; flex: 1; } .kpi span, .kpi small { display: block; font-size: 8pt; color: #555; } .kpi b { font-size: 13pt; }
+.invoice header { display: flex; justify-content: space-between; gap: 20pt; } .invoice h1 { color: #1f4e79; letter-spacing: 3pt; font-size: 22pt; }
+.inv-logo { max-height: 60pt; } .inv-meta { text-align: right; } .inv-client { text-align: left; border: 1px solid #ccc; padding: 6pt; margin-top: 8pt; }
+.invoice td:nth-child(n+2), .invoice th:nth-child(n+2) { text-align: right; }
+.inv-tot { margin-left: auto; width: 45%; } .inv-tot div { display: flex; justify-content: space-between; padding: 2pt 0; } .inv-tot .grand { border-top: 2px solid #111; font-size: 12pt; }
+.invoice footer { margin-top: 24pt; font-size: 8pt; color: #555; border-top: 1px solid #ccc; padding-top: 6pt; }
+.grid2, .grid-decl { display: block; } a { color: #111; text-decoration: none; }
+.note, .hint { border-left: 3px solid #1f4e79; padding: 4pt 8pt; background: #f4f6f9; }

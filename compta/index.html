@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Compta Facile — votre comptabilité, simplement</title>
+  <meta name="description" content="Comptabilité, TVA, URSSAF, factures, bilan et FEC : tout est calculé automatiquement pour les micro-entreprises, EI et sociétés.">
+  <meta name="theme-color" content="#1f4e79">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231f4e79'/><text x='32' y='45' font-size='38' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>€</text></svg>">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#view" class="skip">Aller au contenu</a>
+  <aside id="sidebar" aria-label="Menu principal"></aside>
+  <div class="main">
+    <header id="topbar"></header>
+    <main id="view" tabindex="-1"><p class="loading">Chargement…</p></main>
+  </div>
+  <aside id="aidePanel" aria-label="Aide"></aside>
+  <div class="scrim" data-act="toggleNav"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <noscript><p style="padding:2rem">Ce site a besoin de JavaScript pour fonctionner.</p></noscript>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pages-base.js"></script>
+  <script src="js/pages-saisie.js"></script>
+  <script src="js/pages-decl.js"></script>
+  <script src="js/pages-compta.js"></script>
+  <script>
+    Store.load();
+    UI.render();
+  </script>
+</body>
+</html>
