@@ -86,7 +86,8 @@ Pages.etats = {
   render() {
     const exo = Store.exo(); const B = Engine.bilan(exo); const R = B.R; const A = B.A; const Pa = B.P;
     const l = (code, lib, v, cls = '') => `<tr class="${cls}"><td class="code">${code}</td><td>${lib}</td><td class="num">${U.eur(v)}</td></tr>`;
-    return `<div class="toolbar">${printBtn}</div>
+    const bnc = P.isBNC() ? Pages.etats.bloc2035(exo) : '';
+    return `<div class="toolbar">${printBtn}</div>${bnc}
       <div class="kpis">${UI.kpi('Chiffre d\'affaires', U.eur(R.ca, 0))}${UI.kpi('Résultat d\'exploitation', U.eur(R.resExpl, 0))}${UI.kpi(R.resultat >= 0 ? 'Bénéfice net' : 'Perte nette', U.eur(R.resultat, 0), '', R.resultat >= 0 ? 'accent' : 'neg')}${UI.kpi('Total du bilan', U.eur(A.total, 0), Math.abs(B.ecart) < 0.01 ? '✓ actif = passif' : 'écart ' + U.eur(B.ecart))}</div>
       <div class="grid2 cols">
       <div class="card"><h3>Compte de résultat ${exo.label}</h3><table class="tbl decl"><thead><tr><th title="Case du formulaire 2033-B">Case</th><th>Poste (formulaire 2033-B)</th><th class="num">Montant</th></tr></thead><tbody>
@@ -119,12 +120,33 @@ Pages.etats = {
         ${Math.abs(B.ecart) >= 0.01 ? `<p class="warn-txt">Écart de ${U.eur(B.ecart)} entre actif et passif : vérifiez les opérations « à classer ».</p>` : ''}
         ${!P.isSociete() && Pa.exploitant < 0 ? '<p class="hint">Compte de l\'exploitant négatif : vos prélèvements personnels dépassent vos apports (normal si compensé par le bénéfice).</p>' : ''}
       </div></div>
-      <div class="card"><h3>Préparer la liasse fiscale</h3><ol class="steps">
+      ${P.isBNC() ? '' : `<div class="card"><h3>Préparer la liasse fiscale</h3><ol class="steps">
         <li>Vérifiez la page <a href="#/cloture">Clôture</a> : tout doit être coché.</li>
         <li>Formulaires : <b>${P.isIS() ? '2065-SD + 2033-A à 2033-G' : '2031-SD + 2033-A à 2033-G'}</b> (régime simplifié) — ou 2050 à 2059 au régime réel normal (CA &gt; 840 000 € en services / 4 M€ en ventes, hors taxes, ordres de grandeur).</li>
         <li>Reportez les montants du compte de résultat (cases indiquées) et du bilan (2033-A).</li>
         <li>Joignez le <b>FEC</b> (page Export) en cas de demande de l'administration.</li>
-        <li>Dépôt en ligne obligatoire : votre espace professionnel impots.gouv.fr (ou via un partenaire EDI).</li></ol></div>`;
+        <li>Dépôt en ligne obligatoire : votre espace professionnel impots.gouv.fr (ou via un partenaire EDI).</li></ol></div>`}`;
+  },
+  /* Profession libérale : déclaration 2035 */
+  bloc2035(exo) {
+    const d = Engine.d2035(exo);
+    const l = (lib, v, cls = '') => `<tr class="${cls}"><td>${lib}</td><td class="num">${U.eur(v)}</td></tr>`;
+    return `<div class="card"><h3>Déclaration 2035 — revenus non commerciaux ${exo.label}</h3>
+      <p class="muted">Profession libérale au réel : vous déposez la <b>2035</b> (avec les annexes 2035-A et 2035-B) au lieu de la liasse 2031/2033. Montants calculés hors TVA, en recettes encaissées et dépenses payées. Reportez chaque montant sur la ligne <b>du même nom</b> de l'annexe 2035-A.</p>
+      <div class="grid2 cols">
+      <div><table class="tbl d2035"><thead><tr><th>Recettes (2035-A, partie I)</th><th class="num">Montant</th></tr></thead><tbody>
+        ${l('Recettes encaissées', d.recettes)}
+        ${l('Produits financiers', d.prodFin)}${l('Gains divers (subventions, indemnités…)', d.gains)}
+        ${l('Total des recettes', d.totalRecettes, 'tot')}
+      </tbody></table>${d.ajust ? `<p class="hint">Chiffre d'affaires facturé ${U.eur(d.ca)}, ${d.ajust < 0 ? `moins ${U.eur(-d.ajust)} de factures pas encore payées au ${U.dfr(exo.fin)}` : `plus ${U.eur(d.ajust)} de factures de l'an dernier encaissées cette année`} (montants hors TVA).</p>` : ''}</div>
+      <table class="tbl d2035"><thead><tr><th>Dépenses professionnelles</th><th class="num">Montant</th></tr></thead><tbody>
+        ${d.POSTES.filter(([k]) => d.D[k]).map(([k, lib]) => l(lib, d.D[k])).join('') || '<tr><td colspan="2" class="muted">Aucune dépense sur l\'exercice.</td></tr>'}
+        ${l('Total des dépenses', d.totalDepenses, 'tot')}
+        ${l('Dotations aux amortissements (détail : page Immobilisations)', d.dotations)}
+        ${l(d.resultat >= 0 ? 'Bénéfice' : 'Déficit', d.resultat, 'grand')}
+      </tbody></table></div>
+      <ol class="steps"><li>Vérifiez la page <a href="#/cloture">Clôture</a>.</li><li>Sur impots.gouv.fr (espace professionnel) : « Déclarer le résultat » → formulaire <b>2035</b>, avant le 2e jour ouvré après le 1er mai (+15 jours en ligne).</li><li>Puis reportez le bénéfice dans votre déclaration de revenus (<b>2042-C-PRO</b>, revenus non commerciaux professionnels).</li><li>Adhérent d'une association agréée (AGA) ? Elle peut transmettre la 2035 pour vous.</li></ol>
+    </div>`;
   },
 };
 
@@ -182,11 +204,11 @@ Changes.chk = el => { const exo = Store.exo(); Store.c.checklist[exo.label][el.d
 /* =================== EXPORT & SAUVEGARDE =================== */
 Pages.export = {
   titre: 'Export et sauvegarde', menu: 'Export / sauvegarde',
-  aide: `<p><b>Vos données restent dans ce navigateur</b> (rien n'est envoyé sur internet). Pensez donc à :</p><ul><li>faire une <b>sauvegarde</b> régulière (fichier .json) et la garder en lieu sûr ;</li><li>la <b>restaurer</b> pour retrouver vos données sur un autre ordinateur.</li></ul><p>Le <b>FEC</b> est le fichier officiel exigé par l'administration fiscale en cas de contrôle (entreprises au réel).</p>`,
+  aide: `<p>Vos données sont gardées <b>sur cet appareil</b> et, si vous êtes connecté à votre compte, <b>dans la base de données en ligne</b> (avec l'historique des versions). En plus, vous pouvez :</p><ul><li>télécharger une <b>sauvegarde</b> (fichier .json) et la garder en lieu sûr ;</li><li>la <b>restaurer</b> pour revenir à cet état, même sans compte.</li></ul><p>Le <b>FEC</b> est le fichier officiel exigé par l'administration fiscale en cas de contrôle (entreprises au réel).</p>`,
   render() {
-    const exo = Store.exo(); const size = Math.round((localStorage.getItem(DB_KEY) || '').length / 1024);
+    const exo = Store.exo();
     return `<div class="grid2 cols">
-      <div class="card"><h3>💾 Sauvegarde complète</h3><p>Toutes vos entreprises, opérations, factures et justificatifs dans un seul fichier.</p><p class="muted small">Taille actuelle : ${size} Ko${size > 4000 ? ' — attention, proche de la limite du navigateur (~5 Mo) : retirez des justificatifs anciens après les avoir archivés.' : ''}</p>
+      <div class="card"><h3>💾 Sauvegarde complète</h3><p>Toutes vos entreprises, opérations, factures et justificatifs dans un seul fichier.</p><p class="muted small" id="espaceAppareil">Calcul de l'espace utilisé…</p>
         <div class="actions"><button class="btn" data-act="backup">Télécharger la sauvegarde</button><label class="btn ghost">Restaurer une sauvegarde<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div></div>
       ${!P.isMicro() ? `<div class="card"><h3>📄 FEC — Fichier des écritures comptables</h3><p>Format officiel (article A.47 A-1 du Livre des procédures fiscales), exercice ${exo.label}.</p><div class="actions"><button class="btn" data-act="fec">Télécharger le FEC</button></div><p class="muted small">Nom du fichier : SIREN + FEC + date de clôture. Renseignez votre SIREN dans « Mon entreprise ».</p></div>` : ''}
       <div class="card"><h3>📊 Exports tableur</h3><div class="actions col"><button class="btn ghost" data-act="exportOpsAll">Opérations de l'exercice (CSV)</button>${!P.isMicro() ? '<button class="btn ghost" data-act="exportJournal">Journal comptable (CSV)</button><button class="btn ghost" data-act="exportBal">Balance (CSV)</button>' : ''}<button class="btn ghost" data-act="exportFact">Factures (CSV)</button></div></div>
@@ -195,6 +217,11 @@ Pages.export = {
     </div>`;
   },
   after() {
+    Coffre.usage().then(u => {
+      const el = document.getElementById('espaceAppareil'); if (!el) return;
+      const reste = u.quota && u.utilise != null ? u.quota - u.utilise : null;
+      el.innerHTML = `Sur cet appareil : données ${octets(u.donnees)}, ${u.nbFichiers} justificatif(s) ${octets(u.fichiers)}${reste != null ? ` · espace encore libre : ${octets(reste)}` : ''}${u.persistant ? ' · stockage protégé ✓' : ''}.`;
+    });
     const f = document.getElementById('restoreFile');
     f.addEventListener('change', e => {
       const file = e.target.files[0]; if (!file) return;
@@ -203,7 +230,7 @@ Pages.export = {
         try {
           const d = JSON.parse(r.result);
           if (!d.companies) throw new Error('format');
-          UI.confirm('Remplacer toutes les données actuelles par cette sauvegarde ?', () => { localStorage.setItem(DB_KEY, JSON.stringify(d)); Store.load(); UI.toast('Sauvegarde restaurée.'); UI.go('#/accueil'); });
+          UI.confirm('Remplacer toutes les données actuelles par cette sauvegarde ?', () => { Store.utiliser(d); Store.save(); UI.toast('Sauvegarde restaurée.'); UI.go('#/accueil'); });
         } catch (err) { UI.toast('Fichier de sauvegarde invalide.', 'error'); }
       };
       r.readAsText(file);
@@ -216,7 +243,7 @@ Actions.exportOpsAll = () => { UI.route.params = {}; Actions.exportOps(); };
 Actions.exportJournal = () => U.download(`journal-${Store.exo().label}.csv`, UI.csv([['N°', 'Date', 'Journal', 'Compte', 'Libellé compte', 'Libellé', 'Pièce', 'Débit', 'Crédit']].concat(Engine.entries().map(e => [e.num, U.dfr(e.date), e.journal, e.compte, Engine.compteLib(e.compte), e.lib, e.piece, U.nb(e.debit), U.nb(e.credit)]))), 'text/csv');
 Actions.exportFact = () => U.download('factures.csv', UI.csv([['Type', 'N°', 'Date', 'Échéance', 'Client', 'HT', 'TVA', 'TTC', 'Payé', 'Statut']].concat(Store.c.factures.map(f => { const t = Engine.factureTotaux(f); return [DOCS[f.doc || 'facture'], f.numero || '', U.dfr(f.date), U.dfr(f.echeance), f.client.nom, U.nb(t.ht), U.nb(t.tva), U.nb(t.ttc), U.nb(Engine.facturePaye(f)), Fact.statutLabel(f)[0]]; }))), 'text/csv');
 Actions.dlAllJustif = () => {
-  const exo = Store.exo(); const ops = Store.c.operations.filter(o => o.justif && o.date >= exo.debut && o.date <= exo.fin);
+  const exo = Store.exo(); const ops = Store.c.operations.filter(o => o.justif && o.justif.data && o.justif.data.startsWith('data:') && o.date >= exo.debut && o.date <= exo.fin);
   if (!ops.length) { UI.toast('Aucun justificatif sur cet exercice.', 'error'); return; }
   ops.forEach((o, k) => setTimeout(() => fetch(o.justif.data).then(r => r.blob()).then(b => U.download(`${o.date}_${U.nb(o.ttc).replace(/\s/g, '')}EUR_${(o.libelle || '').replace(/[^\w-]+/g, '_').slice(0, 30)}.${o.justif.type === 'application/pdf' ? 'pdf' : 'jpg'}`, b)), k * 400));
   UI.toast(`${ops.length} fichier(s) en cours de téléchargement.`);

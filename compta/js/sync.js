@@ -72,8 +72,10 @@ const Sync = {
     const connus = new Set(Sync.meta.justifs || []);
     for (const c of Object.values(data.companies || {})) for (const o of (c.operations || [])) {
       if (o.justif && typeof o.justif.data === 'string' && o.justif.data.startsWith('data:')) {
-        const h = await Sync.empreinte(o.justif.data);
+        const h = o.justif.h || await Sync.empreinte(o.justif.data);
         if (h && connus.has(h)) o.justif.data = 'ref:' + h;
+      } else if (o.justif && !o.justif.data && o.justif.h && connus.has(o.justif.h)) {
+        o.justif.data = 'ref:' + o.justif.h; // fichier absent de cet appareil mais déjà en ligne
       }
     }
     return data;
@@ -82,9 +84,7 @@ const Sync = {
   appliquer(data, version) {
     Sync.applying = true;
     const meta = Object.assign({}, Sync.meta, { version, dirty: false, last: new Date().toISOString(), userId: Sync.user.id });
-    try { localStorage.setItem(DB_KEY, JSON.stringify(Object.assign({}, data, { sync: meta }))); }
-    catch (e) { UI.toast('Espace de stockage de l\'appareil plein : certaines données n\'ont pas pu être copiées ici (elles restent en ligne).', 'error', 9000); }
-    Store.load();
+    Store.utiliser(Object.assign({}, data, { sync: meta }));
     Store.save();
     Sync.applying = false;
     UI.render();
@@ -101,7 +101,7 @@ const Sync = {
       const autreCompte = m.userId && m.userId !== Sync.user.id;
       if (!v.version) {
         // premier envoi : les données de cet appareil deviennent celles du compte
-        if (autreCompte) { localStorage.removeItem(DB_KEY); Store.load(); UI.render(); }
+        if (autreCompte) { localStorage.removeItem(DB_KEY); Coffre.vider(); Store.load(); UI.render(); }
         Object.assign(Sync.meta, { version: 0, userId: Sync.user.id, dirty: true, justifs: [] });
         await Sync.pousser();
         return;
@@ -215,7 +215,7 @@ const Sync = {
   },
 };
 
-const octets = n => n > 1048576 ? U.nb(n / 1048576, 1) + ' Mo' : n > 1024 ? U.nb(n / 1024, 0) + ' Ko' : n + ' o';
+const octets = n => n > 1073741824 ? U.nb(n / 1073741824, 1) + ' Go' : n > 1048576 ? U.nb(n / 1048576, 1) + ' Mo' : n > 1024 ? U.nb(n / 1024, 0) + ' Ko' : n + ' o';
 
 /* ---------- Page « Mon compte » ---------- */
 Pages.compte = {
@@ -359,7 +359,7 @@ Actions.logout = () => UI.modal({
     if (wipe && Sync.meta.dirty) { UI.toast('Des modifications n\'ont pas pu être envoyées : données de l\'appareil conservées.', 'error', 8000); return; }
     try { await Sync.appel('deconnexion', {}, { sansDeconnexion: true }); } catch (e) { /* déjà déconnecté */ }
     Sync.oublierSession();
-    if (wipe) { localStorage.removeItem(DB_KEY); Store.load(); }
+    if (wipe) { localStorage.removeItem(DB_KEY); Coffre.vider(); Store.load(); }
     else { Sync.meta.userId = null; Store.save(); }
     UI.go('#/accueil'); UI.render();
   },

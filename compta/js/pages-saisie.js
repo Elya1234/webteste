@@ -146,7 +146,7 @@ const Ops = {
     if (params.cat) list = list.filter(o => o.cat === params.cat);
     if (params.mois) list = list.filter(o => o.date.slice(0, 7) === params.mois);
     if (params.filtre === 'a_classer') list = list.filter(o => !CAT[o.cat]);
-    if (params.filtre === 'sans_justif') list = list.filter(o => o.type === 'depense' && !o.justif && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind));
+    if (params.filtre === 'sans_justif') list = list.filter(o => o.type === 'depense' && !o.justif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind));
     if (params.filtre === 'non_pointe') list = list.filter(o => !o.pointe);
     if (q) list = list.filter(o => U.norm(o.libelle + ' ' + o.tiers + ' ' + o.ref + ' ' + (CAT[o.cat] ? CAT[o.cat].label : '') + ' ' + o.ttc).includes(q));
     return list.sort((a, b) => b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1));
@@ -176,6 +176,7 @@ Pages.operations = {
         <button class="btn" data-act="newOp" data-type="recette">+ Recette</button>
         <button class="btn alt" data-act="newOp" data-type="depense">+ Dépense</button>
         <a class="btn ghost" href="#/import">${icon('import')} Importer un relevé</a>
+        ${P.isMicro() ? '' : '<button class="btn ghost" data-act="fraisKm" title="Indemnités kilométriques au barème fiscal">🚗 Frais km</button>'}
         <span class="spacer"></span>
         <button class="btn ghost small" data-act="exportOps">Exporter (Excel/CSV)</button>
       </div>
@@ -258,10 +259,11 @@ Actions.rmJustif = () => { const f = document.getElementById('opForm'); f._justi
 Actions.voirJustif = el => {
   const op = Store.c.operations.find(o => o.id === el.dataset.id); if (!op || !op.justif) return;
   const j = op.justif;
+  if (!j.data || !j.data.startsWith('data:')) { UI.toast('Ce justificatif n\'est pas encore sur cet appareil : connectez-vous à votre compte pour le récupérer.', 'error', 6000); return; }
   UI.modal({ titre: j.name, large: true, body: j.type === 'application/pdf' ? `<iframe src="${j.data}" class="pdf-view" title="Justificatif"></iframe>` : `<img src="${j.data}" alt="Justificatif" class="justif-img">`,
     footer: `<button class="btn ghost" data-act="dlJustif" data-id="${op.id}">Télécharger</button><button class="btn" data-act="closeModal">Fermer</button>` });
 };
-Actions.dlJustif = el => { const op = Store.c.operations.find(o => o.id === el.dataset.id); fetch(op.justif.data).then(r => r.blob()).then(b => U.download(op.justif.name, b)); };
+Actions.dlJustif = el => { const op = Store.c.operations.find(o => o.id === el.dataset.id); if (!op.justif.data || !op.justif.data.startsWith('data:')) return; fetch(op.justif.data).then(r => r.blob()).then(b => U.download(op.justif.name, b)); };
 Actions.opSelAll = el => { document.querySelectorAll('.opSel').forEach(c => { c.checked = el.checked; }); Pages.operations._majBulk(); };
 Actions.bulkCat = () => {
   const cat = document.getElementById('bulkCat').value; if (!CAT[cat]) return;
@@ -592,6 +594,7 @@ Pages.factures = {
           <td class="nowrap right f-act">
             <button class="btn small ghost" data-act="printFact" data-id="${f.id}">Imprimer / PDF</button>
             ${f.doc === 'facture' && f.statut === 'emise' && Math.abs(reste) > 0.01 ? `<button class="btn small" data-act="payFact" data-id="${f.id}">Encaisser</button>` : ''}
+            ${f.doc === 'facture' && f.statut === 'emise' && reste > 0.01 && f.echeance && f.echeance < U.today() ? `<button class="btn small warn" data-act="relanceFact" data-id="${f.id}" title="${(f.relances || []).length ? 'Relancée ' + f.relances.length + ' fois, dernière le ' + U.dfr(f.relances[f.relances.length - 1]) : 'Préparer un e-mail de relance'}">Relancer${(f.relances || []).length ? ' (' + f.relances.length + ')' : ''}</button>` : ''}
             ${f.doc === 'facture' && f.statut !== 'brouillon' ? `<button class="btn small ghost" data-act="avoirFact" data-id="${f.id}">Avoir</button>` : ''}
             ${f.doc !== 'devis' && f.statut !== 'brouillon' && f.numero ? `<button class="btn small ghost" data-act="einvoice" data-id="${f.id}" title="Facture électronique (format CII / Factur-X)">XML</button>` : ''}
             ${f.doc === 'devis' && f.statut !== 'brouillon' ? `<button class="btn small" data-act="devis2fact" data-id="${f.id}">→ Facture</button>` : ''}
@@ -697,3 +700,106 @@ Actions.newImmo = () => {
     } });
 };
 Actions.delImmo = el => UI.confirm('Supprimer ce bien ?', () => { Store.c.immos = Store.c.immos.filter(i => i.id !== el.dataset.id); Store.save(); UI.refresh(); });
+
+/* =================== RELANCES DE FACTURES IMPAYÉES =================== */
+const Relance = {
+  /* 3 niveaux : rappel courtois, relance ferme, mise en demeure */
+  texte(f, niveau) {
+    const i = Store.info; const t = Engine.factureTotaux(f);
+    const reste = U.r2(t.ttc - Engine.facturePaye(f));
+    const pro = !!(f.client.siren || f.client.tvaIntra); // indemnité de 40 € : clients professionnels seulement
+    const avant = (f.relances || []).slice(-1)[0];
+    const ref = `la facture n° ${f.numero} du ${U.dfr(f.date)}, d'un montant de ${U.eur(t.ttc)} TTC, échue le ${U.dfr(f.echeance)}`;
+    const paie = i.iban ? `\n\nRèglement par virement : IBAN ${i.iban}${i.bic ? ' — BIC ' + i.bic : ''} (référence ${f.numero}).` : '';
+    const sign = `\n\nCordialement,\n${i.nom}${i.tel ? '\n' + i.tel : ''}${i.email ? '\n' + i.email : ''}`;
+    const penal = pro ? `\n\nNous vous rappelons qu'en application de l'article L441-10 du Code de commerce, tout retard de paiement entraîne des pénalités de retard ainsi qu'une indemnité forfaitaire de 40 € pour frais de recouvrement.` : '';
+    if (niveau === 1) return {
+      objet: `Rappel — facture ${f.numero} en attente de règlement`,
+      corps: `Bonjour,\n\nSauf erreur de notre part, ${ref}, n'a pas encore été réglée. Le montant restant dû est de ${U.eur(reste)}.\n\nPourriez-vous procéder au règlement dans les meilleurs délais ? Si le paiement a été effectué entre-temps, merci de ne pas tenir compte de ce message.${paie}${sign}` };
+    if (niveau === 2) return {
+      objet: `Deuxième relance — facture ${f.numero} impayée`,
+      corps: `Bonjour,\n\nMalgré notre précédente relance${avant ? ' du ' + U.dfr(avant) : ''}, ${ref}, reste impayée. Le montant restant dû est de ${U.eur(reste)}.\n\nNous vous remercions de bien vouloir régulariser cette situation sous 8 jours.${penal}${paie}${sign}` };
+    return {
+      objet: `Mise en demeure de payer — facture ${f.numero}`,
+      corps: `${f.client.nom}\n\nObjet : mise en demeure de payer\n\nMadame, Monsieur,\n\nMalgré nos relances, ${ref}, reste impayée à ce jour pour un montant de ${U.eur(reste)}.\n\nPar la présente, nous vous mettons en demeure de régler cette somme dans un délai de 8 jours à compter de la réception de ce courrier. À défaut, nous engagerons sans autre avis une procédure de recouvrement (injonction de payer), dont les frais seront à votre charge.${penal}${paie}\n\nFait le ${U.dfr(U.today())}.${sign}` };
+  },
+  ouvrir(f, niveau) {
+    const n = niveau || Math.min(3, (f.relances || []).length + 1);
+    const tx = Relance.texte(f, n);
+    const noms = { 1: 'Rappel courtois', 2: 'Relance ferme', 3: 'Mise en demeure' };
+    UI.modal({ titre: `Relancer ${f.client.nom} — facture ${f.numero}`, large: true,
+      body: `<div class="seg">${[1, 2, 3].map(k => `<a href="#" data-act="relanceNiv" data-id="${f.id}" data-n="${k}" class="${k === n ? 'on' : ''}">${k}. ${noms[k]}</a>`).join('')}</div>
+        ${(f.relances || []).length ? `<p class="muted small">Déjà relancée ${f.relances.length} fois (dernière fois le ${U.dfr(f.relances[f.relances.length - 1])}).</p>` : ''}
+        <form id="relForm" class="form">
+          <label>Destinataire<input name="a" type="email" value="${U.esc(f.client.email || '')}" placeholder="adresse e-mail du client"></label>
+          <label>Objet<input name="objet" value="${U.esc(tx.objet)}"></label>
+          <label>Message<textarea name="corps" rows="14">${U.esc(tx.corps)}</textarea></label>
+        </form>
+        ${n === 3 ? '<p class="hint">Une mise en demeure s\'envoie de préférence par <b>lettre recommandée avec accusé de réception</b> : imprimez-la et joignez une copie de la facture. C\'est le préalable à une injonction de payer (formulaire Cerfa 12948 auprès du tribunal).</p>' : '<p class="hint">Le message est modifiable. Envoyez-le depuis votre messagerie, puis la relance est notée sur la facture.</p>'}`,
+      footer: `<button class="btn ghost" data-act="closeModal">Annuler</button><span class="spacer"></span><button class="btn ghost" id="relCopy">Copier le texte</button>${n === 3 ? '<button class="btn ghost" id="relPrint">Imprimer</button>' : ''}<button class="btn" id="relMail">Ouvrir ma messagerie</button>`,
+      onOpen: m => {
+        const lire = () => UI.formData(m.querySelector('#relForm'));
+        const noter = () => { f.relances = (f.relances || []).concat(U.today()); Store.save(); };
+        m.querySelector('#relCopy').onclick = () => { const d = lire(); navigator.clipboard.writeText(`${d.objet}\n\n${d.corps}`).then(() => { noter(); UI.toast('Texte copié : collez-le dans votre e-mail. Relance notée.'); UI.close(); UI.refresh(); }, () => UI.toast('Copie impossible ici : sélectionnez le texte à la main.', 'error')); };
+        m.querySelector('#relMail').onclick = () => { const d = lire(); location.href = `mailto:${encodeURIComponent(d.a || '')}?subject=${encodeURIComponent(d.objet)}&body=${encodeURIComponent(d.corps)}`; noter(); UI.toast('Relance notée sur la facture.'); UI.close(); UI.refresh(); };
+        const pr = m.querySelector('#relPrint');
+        if (pr) pr.onclick = () => { const d = lire(); const w = window.open('', '_blank'); if (!w) { UI.toast('Autorisez les fenêtres pour imprimer.', 'error'); return; } w.document.write(`<!doctype html><meta charset="utf-8"><title>${U.esc(d.objet)}</title><body style="font:14px/1.6 Georgia,serif;max-width:640px;margin:40px auto;white-space:pre-wrap">${U.esc(Store.info.nom)}\n${U.esc(Store.info.adresse || '')} ${U.esc(Store.info.cp || '')} ${U.esc(Store.info.ville || '')}\n\n${U.esc(d.corps)}</body>`); w.document.close(); w.print(); noter(); UI.close(); UI.refresh(); };
+      } });
+  },
+};
+Actions.relanceFact = el => Relance.ouvrir(Store.c.factures.find(x => x.id === el.dataset.id));
+Actions.relanceNiv = el => { UI.close(); Relance.ouvrir(Store.c.factures.find(x => x.id === el.dataset.id), Number(el.dataset.n)); };
+
+/* =================== FRAIS KILOMÉTRIQUES =================== */
+const FraisKm = {
+  /* Montant annuel du barème pour une distance totale */
+  bareme(km, cv, elec) {
+    const t = BAREME_KM.voiture[Math.min(7, Math.max(3, cv))].find(([max]) => km <= max);
+    return U.r2((km * t[1] + t[2]) * (elec ? BAREME_KM.electrique : 1));
+  },
+  /* Kilomètres déjà comptés dans l'année civile (même véhicule) */
+  dejaFaits(annee, cv, elec, sauf) {
+    return U.sum(Store.c.operations.filter(o => o.cat === 'ik' && o.km && o.id !== sauf && o.date.slice(0, 4) === annee && Number(o.cv) === cv && !!o.elec === elec), o => Number(o.km));
+  },
+  /* Le barème n'est pas linéaire : on calcule la différence entre le cumul avant et après le trajet */
+  montant(date, km, cv, elec) {
+    const avant = FraisKm.dejaFaits(date.slice(0, 4), cv, elec);
+    return { avant, montant: U.r2(FraisKm.bareme(avant + km, cv, elec) - FraisKm.bareme(avant, cv, elec)) };
+  },
+};
+Actions.fraisKm = () => {
+  const der = Store.c.operations.filter(o => o.cat === 'ik' && o.cv).sort((a, b) => b.date.localeCompare(a.date))[0];
+  UI.modal({ titre: 'Frais kilométriques', body: `<form id="ikForm" class="form">
+      <p class="muted">Vous utilisez votre voiture personnelle pour l'activité ? Les trajets professionnels se déduisent au <b>barème fiscal ${BAREME_KM.annee}</b>. Le calcul tient compte des kilomètres déjà saisis dans l'année.</p>
+      <div class="grid2">
+        <label>Date<input type="date" name="date" value="${U.today()}"></label>
+        <label>Kilomètres (aller-retour)<input name="km" inputmode="decimal" placeholder="ex. 84"></label>
+        <label class="span2">Trajet / motif<input name="libelle" placeholder="ex. Rendez-vous client Dupont, Lyon"></label>
+        <label>Puissance fiscale<select name="cv">${[3, 4, 5, 6, 7].map(c => `<option value="${c}" ${(der ? Number(der.cv) : 5) === c ? 'selected' : ''}>${c === 3 ? '3 CV et moins' : c === 7 ? '7 CV et plus' : c + ' CV'}</option>`).join('')}</select></label>
+        <label class="check"><input type="checkbox" name="elec" ${der && der.elec ? 'checked' : ''}> Voiture 100 % électrique (+20 %)</label>
+      </div>
+      <div class="ik-res"><span id="ikDetail" class="muted small">Indiquez la distance.</span><b id="ikMontant">0,00 €</b></div>
+      <p class="hint">Le barème couvre carburant, assurance, entretien et usure : ne déduisez pas en plus ces frais pour cette voiture. Gardez une trace des trajets (agenda, rendez-vous). Remboursez-vous ce montant par virement depuis le compte professionnel.</p>
+    </form>`,
+    footer: `<button class="btn ghost" data-act="closeModal">Annuler</button><button class="btn" id="ikOk">Enregistrer la dépense</button>`,
+    onOpen: m => {
+      const form = m.querySelector('#ikForm');
+      const calc = () => {
+        const d = UI.formData(form); const km = Math.max(0, U.num(d.km)); const cv = Number(d.cv); const elec = !!form.elec.checked;
+        if (!km || !d.date) { m.querySelector('#ikMontant').textContent = U.eur(0); return null; }
+        const r = FraisKm.montant(d.date, km, cv, elec);
+        m.querySelector('#ikMontant').textContent = U.eur(r.montant);
+        m.querySelector('#ikDetail').textContent = `${U.nb(km, 0)} km · déjà ${U.nb(r.avant, 0)} km en ${d.date.slice(0, 4)} avec ce véhicule`;
+        return { d, km, cv, elec, r };
+      };
+      form.addEventListener('input', calc); form.addEventListener('change', calc);
+      m.querySelector('#ikOk').onclick = () => {
+        const x = calc();
+        if (!x) { UI.toast('Indiquez la date et le nombre de kilomètres.', 'error'); return; }
+        if (x.km > 2000) { UI.toast('Plus de 2 000 km pour un seul trajet : vérifiez la distance.', 'error'); return; }
+        Store.upsertOp({ date: x.d.date, type: 'depense', libelle: 'Indemnités km — ' + (x.d.libelle || 'trajet professionnel') + ` (${U.nb(x.km, 0)} km)`, ttc: x.r.montant, cat: 'ik', tauxTva: 0, paiement: 'virement', km: x.km, cv: x.cv, elec: x.elec });
+        UI.close(); UI.toast(`Frais kilométriques enregistrés : ${U.eur(x.r.montant)}.`); UI.refresh();
+      };
+      setTimeout(() => form.km.focus(), 50);
+    } });
+};

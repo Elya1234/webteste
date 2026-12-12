@@ -249,6 +249,56 @@ const Engine = {
     return L;
   },
 
+  /* ---------- Déclaration 2035 (BNC, comptabilité de trésorerie) ----------
+     Montants hors TVA (option « comptabilité hors taxes »). Les recettes sont les sommes
+     réellement encaissées : on retire les factures pas encore payées en fin d'année et on
+     ajoute celles de l'année précédente encaissées cette année. */
+  d2035(exo = Store.exo()) {
+    const R = Engine.resultat(exo); const bal = R.bal;
+    const POSTES = [
+      ['achats', 'Achats', ['601', '602', '607', '6068']],
+      ['salaires', 'Salaires nets et avantages en nature', ['641', '644']],
+      ['chSalaires', 'Charges sociales sur salaires (parts patronale et salariale)', ['645', '647']],
+      ['impots', 'Impôts et taxes (CFE, autres impôts)', ['63']],
+      ['loyers', 'Loyers et charges locatives', ['6132', '614']],
+      ['location', 'Location de matériel et de mobilier', ['6135']],
+      ['entretien', 'Entretien et réparations', ['615']],
+      ['outillage', 'Petit outillage', ['6063']],
+      ['energie', 'Chauffage, eau, gaz, électricité', ['6061']],
+      ['honoraires', 'Honoraires ne constituant pas des rétrocessions', ['604', '622']],
+      ['assurances', 'Primes d\'assurance', ['616']],
+      ['vehicules', 'Frais de véhicules (dont indemnités kilométriques)', ['6062', '62511']],
+      ['deplacements', 'Autres frais de déplacement (voyages…)', ['6251']],
+      ['chPerso', 'Charges sociales personnelles (cotisations de l\'exploitant)', ['646']],
+      ['reception', 'Frais de réception, de représentation et de congrès', ['6257']],
+      ['bureau', 'Fournitures de bureau, frais de documentation, de correspondance et de téléphone', ['6064', '618', '626']],
+      ['syndicats', 'Cotisations syndicales et professionnelles', ['6281']],
+      ['divers', 'Autres frais divers de gestion', ['6']],
+      ['financiers', 'Frais financiers', ['66']],
+      ['pertes', 'Pertes diverses', ['67']],
+    ];
+    const prefixes = POSTES.flatMap(([k, , pref]) => pref.map(p => [p, k])).sort((a, b) => b[0].length - a[0].length);
+    const D = Object.fromEntries(POSTES.map(([k]) => [k, 0]));
+    bal.forEach(x => {
+      if (!/^6/.test(x.compte) || /^(681|695|603)/.test(x.compte)) return; // amortissements, IS et stocks : à part
+      const m = prefixes.find(([p]) => x.compte.startsWith(p));
+      D[m[1]] = U.r2(D[m[1]] + x.debit - x.credit);
+    });
+    // recettes encaissées = chiffre d'affaires facturé corrigé des factures non payées
+    const clientsFin = Engine.bilan(exo).A.clients;
+    const clientsDebut = Engine.bilan(Store.exo(exo.offset - 1)).A.clients;
+    const facts = Store.c.factures.filter(f => (f.doc || 'facture') === 'facture' && f.date >= U.addMonths(exo.debut, -12) && f.date <= exo.fin);
+    const tt = facts.reduce((a, f) => { const t = Engine.factureTotaux(f); return [a[0] + t.ht, a[1] + t.ttc]; }, [0, 0]);
+    const ratio = tt[1] > 0 ? tt[0] / tt[1] : 1; // part hors TVA des factures
+    const ajust = U.r2((clientsDebut - clientsFin) * ratio);
+    const recettes = U.r2(R.ca + ajust);
+    const gains = U.r2(R.subventions + R.prodExc);
+    const totalRecettes = U.r2(recettes + R.prodFin + gains);
+    const totalDepenses = U.r2(POSTES.reduce((a, [k]) => a + D[k], 0));
+    const resultat = U.r2(totalRecettes - totalDepenses - R.dotations);
+    return { POSTES, D, ca: R.ca, recettes, ajust, prodFin: R.prodFin, gains, totalRecettes, totalDepenses, dotations: R.dotations, resultat };
+  },
+
   /* ---------- Bilan ---------- */
   bilan(exo = Store.exo()) {
     const R = Engine.resultat(exo);
@@ -484,7 +534,12 @@ const Engine = {
       // Liasse fiscale et IS
       const fin = Store.exo(0).fin; const moisClot = Number(fin.slice(5, 7)) - 1;
       const finPrec = U.ymd(annee - 1, moisClot, Number(fin.slice(8, 10)));
-      if (!existaitAvant && finPrec < i.dateCreation) { /* premier exercice : pas encore de liasse */ } else if (moisClot === 11) {
+      const dLiasse = U.addDays(jourOuvre(U.addDays(U.ymd(annee, 4, 1), 1)), 15);
+      if (!existaitAvant && finPrec < i.dateCreation) { /* premier exercice : pas encore de liasse */ } else if (P.isBNC()) {
+        // BNC : exercice = année civile, déclaration 2035 (même date limite que la liasse)
+        add(dLiasse, 'Déclaration 2035 (BNC) ' + (annee - 1), 'Déclaration de résultat de votre activité libérale pour ' + (annee - 1) + ' (2035 + 2035-A et B), en ligne (délai supplémentaire de 15 jours inclus). Préparez-la dans « Bilan et résultat ».', 'impot', '#/etats',
+          { type: 'ech-' + slug('Liasse fiscale ' + (annee - 1) + ' (2031 + 2033)'), debut: dLiasse, fin: dLiasse });
+      } else if (moisClot === 11) {
         add(U.addDays(jourOuvre(U.addDays(U.ymd(annee, 4, 1), 1)), 15), 'Liasse fiscale ' + (annee - 1) + (P.isIS() ? ' (2065 + 2033)' : ' (2031 + 2033)'), 'Déclaration de résultat de l\'exercice clos le 31/12/' + (annee - 1) + ', en ligne (délai supplémentaire de 15 jours inclus). Préparez-la dans « Bilan et liasse ».', 'impot', '#/etats');
       } else {
         add(U.addDays(U.addMonths(finPrec, 3), 15), 'Liasse fiscale (exercice clos le ' + U.dfr(finPrec) + ')', 'Dans les 3 mois suivant la clôture (+15 jours en ligne).', 'impot', '#/etats');
@@ -495,7 +550,7 @@ const Engine = {
         if (existaitAvant) [[2, 15], [5, 15], [8, 15], [11, 15]].forEach(([m, d], k) => add(U.ymd(annee, m, d), `Acompte d\'IS n°${k + 1} (2571)`, 'Dû si l\'IS de l\'exercice précédent dépasse 3 000 €. Chaque acompte = 25 % de l\'IS de référence.', 'impot', '#/impots'));
         if (finPrec >= (i.dateCreation || '')) add(U.addMonths(finPrec, 6), 'Approbation des comptes (assemblée générale)', 'Dans les 6 mois suivant la clôture. Puis dépôt au greffe dans le mois (2 mois en ligne).', 'juridique', '#/etats');
       } else {
-        if (existaitAvant) add(U.ymd(annee, 4, 31), 'Déclaration de revenus (2042 + 2042-C-PRO)', 'Reportez le bénéfice de votre liasse 2031 dans votre déclaration personnelle.', 'impot', '#/impots');
+        if (existaitAvant) add(U.ymd(annee, 4, 31), 'Déclaration de revenus (2042 + 2042-C-PRO)', (P.isBNC() ? 'Reportez le bénéfice de votre 2035 (revenus non commerciaux professionnels) dans la 2042-C-PRO.' : 'Reportez le bénéfice de votre liasse 2031 dans votre déclaration personnelle.'), 'impot', '#/impots');
       }
     }
     // TVA
@@ -523,7 +578,7 @@ const Engine = {
     const ops = c.operations.filter(o => o.date >= exo.debut && o.date <= exo.fin);
     const aClasser = ops.filter(o => !o.cat || o.cat === 'a_classer').length;
     if (aClasser) out.push({ niv: 'warn', txt: `${aClasser} opération(s) à classer`, lien: '#/operations?filtre=a_classer', btn: 'Classer' });
-    const sansJustif = ops.filter(o => o.type === 'depense' && !o.justif && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind) && U.r2(o.ttc) >= 0).length;
+    const sansJustif = ops.filter(o => o.type === 'depense' && !o.justif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind) && U.r2(o.ttc) >= 0).length;
     if (sansJustif) out.push({ niv: 'info', txt: `${sansJustif} dépense(s) sans justificatif (conservez vos factures 10 ans)`, lien: '#/operations?filtre=sans_justif', btn: 'Voir' });
     const retard = c.factures.filter(f => f.statut === 'emise' && f.echeance && f.echeance < U.today());
     if (retard.length) out.push({ niv: 'warn', txt: `${retard.length} facture(s) client en retard de paiement (${U.eur(U.sum(retard, f => Engine.factureTotaux(f).ttc - Engine.facturePaye(f)))})`, lien: '#/factures', btn: 'Relancer' });

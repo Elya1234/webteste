@@ -83,25 +83,120 @@ function newCompany(info = {}) {
   };
 }
 
+/* ============ Coffre à justificatifs (IndexedDB) ============
+   Les fichiers (photos, PDF) sont rangés dans IndexedDB, qui offre bien plus de place que
+   localStorage. Les données comptables gardent seulement l'empreinte du fichier (sha-256,
+   la même que celle du serveur). Tant qu'un fichier n'est pas rangé, il reste dans les
+   données : rien n'est jamais retiré avant d'être bien enregistré ailleurs. */
+const Coffre = {
+  db: null, cache: new Map(), ok: new Set(), enCours: new Map(),
+  dispo() { return !!(window.indexedDB && window.crypto && crypto.subtle); },
+  ouvrir() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('compta-facile-fichiers', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('f');
+      r.onsuccess = () => { this.db = r.result; res(this.db); };
+      r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('bloqué'));
+    });
+  },
+  /* Lit tous les fichiers rangés (au démarrage), sans jamais bloquer plus de 3 s */
+  charger() {
+    if (!this.dispo()) return Promise.resolve();
+    const lire = this.ouvrir().then(db => new Promise(res => {
+      const t = db.transaction('f', 'readonly'); const st = t.objectStore('f');
+      const req = st.openCursor();
+      req.onsuccess = () => { const c = req.result; if (c) { this.cache.set(c.key, c.value); this.ok.add(c.key); c.continue(); } else res(); };
+      req.onerror = () => res();
+    })).catch(() => {});
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return Promise.race([lire, new Promise(r => setTimeout(r, 3000))]);
+  },
+  async empreinte(s) {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  },
+  /* Range un justificatif ; une fois sûr qu'il est écrit, réenregistre les données allégées */
+  ranger(j) {
+    if (!this.dispo() || this.enCours.has(j.data)) return;
+    const data = j.data;
+    const p = (async () => {
+      const h = j.h || await this.empreinte(data);
+      j.h = h;
+      if (!this.ok.has(h)) {
+        const db = await this.ouvrir();
+        await new Promise((res, rej) => { const t = db.transaction('f', 'readwrite'); t.objectStore('f').put(data, h); t.oncomplete = res; t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); });
+        this.ok.add(h);
+      }
+      this.cache.set(h, data);
+      Store.ecrire();
+    })().catch(() => {}).finally(() => this.enCours.delete(data));
+    this.enCours.set(data, p);
+  },
+  /* Remet le contenu des fichiers dans les données en mémoire */
+  hydrater(data) {
+    for (const c of Object.values(data.companies || {})) for (const o of (c.operations || [])) {
+      const j = o.justif;
+      if (j && !j.data && j.h && this.cache.has(j.h)) j.data = this.cache.get(j.h);
+    }
+  },
+  /* Efface tous les fichiers de l'appareil (déconnexion avec effacement, autre compte) */
+  vider() {
+    this.cache.clear(); this.ok.clear();
+    if (!this.dispo()) return;
+    this.ouvrir().then(db => { db.transaction('f', 'readwrite').objectStore('f').clear(); }).catch(() => {});
+  },
+  /* Espace occupé sur l'appareil */
+  async usage() {
+    let fichiers = 0; this.cache.forEach(v => { fichiers += v.length; });
+    const donnees = (localStorage.getItem(DB_KEY) || '').length;
+    let quota = null, utilise = null;
+    try { if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); quota = e.quota; utilise = e.usage; } } catch (e) { /* inconnu */ }
+    return { fichiers, nbFichiers: this.cache.size, donnees, quota, utilise, persistant: navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted().catch(() => false) : false };
+  },
+};
+
 const Store = {
   data: null,
   listeners: [],
 
   load() {
-    try { this.data = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) { this.data = null; }
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); } catch (e) { d = null; }
+    this.utiliser(d);
+  },
+
+  /* Installe un jeu de données (chargé, restauré ou reçu du serveur) */
+  utiliser(d) {
+    this.data = d;
     if (!this.data || typeof this.data !== 'object') this.data = { version: 1, currentId: null, companies: {}, rates: null, exoOffset: 0 };
     if (!this.data.companies) this.data.companies = {};
     this.data.rates = Object.assign(U.clone(DEFAULT_RATES), this.data.rates || {});
     this.data.rates.ir = (this.data.rates.ir || DEFAULT_RATES.ir).map(t => ({ jusqua: t.jusqua === null ? Infinity : t.jusqua, taux: t.taux }));
     if (this.data.currentId && !this.data.companies[this.data.currentId]) this.data.currentId = Object.keys(this.data.companies)[0] || null;
+    Coffre.hydrater(this.data);
+  },
+
+  /* Écrit sur l'appareil ; les fichiers déjà rangés dans le coffre n'y sont pas recopiés */
+  ecrire() {
+    const aRanger = [];
+    const json = JSON.stringify(this.data, (k, v) => {
+      if (v === Infinity) return null;
+      if (k === 'justif' && v && typeof v.data === 'string' && v.data.startsWith('data:')) {
+        if (v.h && Coffre.ok.has(v.h)) { const w = Object.assign({}, v); delete w.data; return w; }
+        aRanger.push(v);
+      }
+      return v;
+    });
+    let ok = true;
+    try { localStorage.setItem(DB_KEY, json); } catch (e) { ok = false; }
+    aRanger.forEach(j => Coffre.ranger(j));
+    // s'il reste des fichiers à ranger, l'écriture sera refaite automatiquement juste après
+    return ok || (aRanger.length > 0 && Coffre.dispo());
   },
 
   save() {
-    try {
-      localStorage.setItem(DB_KEY, JSON.stringify(this.data, (k, v) => v === Infinity ? null : v));
-    } catch (e) {
-      UI.toast('Espace de stockage plein : exportez une sauvegarde et retirez des justificatifs volumineux.', 'error', 8000);
-    }
+    if (!this.ecrire()) UI.toast('Espace de stockage de l\'appareil plein : exportez une sauvegarde (Outils › Export) et retirez des justificatifs volumineux.', 'error', 9000);
     this.listeners.forEach(f => f());
   },
 
@@ -153,6 +248,8 @@ const P = {
   isSociete: () => Store.info && FORMES[Store.info.forme] && FORMES[Store.info.forme].societe,
   isIS: () => { const i = Store.info; return !!i && i.forme !== 'micro' && (i.impot ? i.impot === 'is' : FORMES[i.forme].regime === 'is'); },
   hasTva: () => Store.info && Store.info.regimeTva !== 'franchise',
+  /* Profession libérale au réel, à l'impôt sur le revenu : déclaration 2035 (BNC) */
+  isBNC: () => { const i = Store.info; return !!i && i.forme !== 'micro' && !P.isIS() && i.activite === 'bnc'; },
   catsFor(type) {
     const soc = P.isSociete();
     return CATEGORIES.filter(c => c.type === type && (!c.pour || (c.pour === 'societe') === soc));

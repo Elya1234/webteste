@@ -185,7 +185,7 @@ Pages.impots = {
   titre: 'Impôts sur les bénéfices', menu: 'Impôts',
   aide: `<p>Estimation de l'impôt dû sur votre activité, recalculée en continu.</p>
     <ul><li><b>Société à l'IS</b> : 15 % jusqu'à 42 500 € de bénéfice, 25 % au-delà. Acomptes trimestriels si l'IS dépasse 3 000 €. Formulaires : liasse 2065 + 2033, relevés d'acompte 2571, solde 2572.</li>
-    <li><b>Entreprise à l'IR</b> : le bénéfice s'ajoute aux revenus de votre foyer (déclaration 2031 + 2042-C-PRO), imposé au barème progressif.</li>
+    <li><b>Entreprise à l'IR</b> : le bénéfice s'ajoute aux revenus de votre foyer (déclaration 2031 + 2042-C-PRO, ou <b>2035</b> + 2042-C-PRO pour une profession libérale), imposé au barème progressif.</li>
     <li><b>Micro</b> : impôt sur le CA après abattement, ou versement libératoire.</li></ul>
     <p>Les <b>réintégrations</b> sont des charges comptables non déductibles fiscalement (amendes, part personnelle d'une dépense, etc.) : ajoutez-les pour affiner.</p>`,
   render(params) {
@@ -194,10 +194,12 @@ Pages.impots = {
     const R = Engine.resultat(exo);
     const reint = U.num(params.reint ?? i.reintegrations ?? 0);
     const amendes = U.sum(Store.c.operations.filter(o => o.cat === 'charges_exc' && o.date >= exo.debut && o.date <= exo.fin), o => o.ttc);
-    const base = U.r2(R.resAvantIS + reint);
+    const bnc = P.isBNC() ? Engine.d2035(exo) : null; // libéral : résultat de la 2035 (recettes encaissées)
+    const avant = bnc ? bnc.resultat : R.resAvantIS;
+    const base = U.r2(avant + reint);
     let html = `<div class="card"><h3>Résultat fiscal ${exo.label}</h3>
       <table class="tbl decl"><tbody>
-        ${Decl.ligne('', 'Résultat comptable avant impôt', U.eur(R.resAvantIS))}
+        ${Decl.ligne('', bnc ? 'Résultat de la déclaration 2035' : 'Résultat comptable avant impôt', U.eur(avant))}
         <tr><td></td><td>Réintégrations / (déductions) ${UI.tip('Montants à ajouter (+) ou retirer (−) au résultat : amendes, quote-part personnelle, etc.')}${amendes ? ` <small class="warn-txt">Vous avez ${U.eur(amendes)} en « amendes/charges exceptionnelles » : les amendes sont à réintégrer.</small>` : ''}</td><td class="num"><form id="reintForm" class="inline-form"><input name="reint" inputmode="decimal" value="${U.nb(reint).replace(/\s/g, '')}" class="small-in"><button class="btn small ghost">OK</button></form></td></tr>
         ${Decl.ligne('', 'Résultat fiscal', U.eur(base), 'tot')}</tbody></table></div>`;
     if (P.isIS()) {

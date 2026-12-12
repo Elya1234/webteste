@@ -27,6 +27,9 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol) && !windo
 window.addEventListener('online', () => { document.body.classList.remove('offline'); if (typeof Sync !== 'undefined') Sync.planifier(500); });
 window.addEventListener('offline', () => { document.body.classList.add('offline'); UI.toast('Vous êtes hors connexion : tout continue de fonctionner, la synchronisation reprendra plus tard.', 'ok', 5000); });
 
-Store.load();
-UI.render();
-if (typeof Sync !== 'undefined') Sync.init();
+// on lit d'abord les justificatifs rangés sur l'appareil, puis on affiche
+Coffre.charger().then(() => {
+  Store.load();
+  UI.render();
+  if (typeof Sync !== 'undefined') Sync.init();
+});

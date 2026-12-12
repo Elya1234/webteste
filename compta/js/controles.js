@@ -111,7 +111,7 @@ const Controles = {
     // Opérations
     const aClasser = ops.filter(o => !o.cat || o.cat === 'a_classer').length;
     add(!aClasser, 'Opérations classées', 'Toutes les opérations de l\'exercice ont une catégorie.', `${aClasser} opération(s) « à classer » : elles faussent la TVA et le résultat.`, '#/operations?filtre=a_classer', 'Classer');
-    const sansJ = ops.filter(o => o.type === 'depense' && !o.justif && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind)).length;
+    const sansJ = ops.filter(o => o.type === 'depense' && !o.justif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind)).length;
     add(!sansJ, 'Justificatifs', 'Chaque dépense a son justificatif.', `${sansJ} dépense(s) sans justificatif. Sans facture, la TVA n'est pas récupérable en cas de contrôle.`, '#/operations?filtre=sans_justif', 'Voir', 'info');
     const dbl = Controles.doublons(ops);
     add(!dbl.length, 'Doublons', 'Aucune opération en double.', `${dbl.length} opération(s) probablement en double (même date, même montant, même libellé) : ${dbl.slice(0, 3).map(([a]) => U.esc(a.libelle) + ' du ' + U.dfr(a.date)).join(', ')}${dbl.length > 3 ? '…' : ''}`, '#/operations', 'Vérifier');
@@ -141,6 +141,10 @@ const Controles = {
       const D = U.sum(bal, x => x.debit), C = U.sum(bal, x => x.credit);
       add(Math.abs(D - C) < 0.01, 'Écritures équilibrées', `Débit = crédit (${U.eur(D)}).`, `Écart de ${U.eur(D - C)} entre débit et crédit.`, '#/balance', 'Voir', 'danger');
       const B = Engine.bilan(exo);
+      if (P.isBNC()) {
+        const civil = Store.info.exerciceDebut.slice(5) === '01-01' && Store.info.exerciceFin.slice(5) === '12-31';
+        add(civil, 'Exercice civil (BNC)', 'Votre exercice suit l\'année civile, comme l\'exige la déclaration 2035.', 'Pour une profession libérale (2035), l\'exercice doit aller du 1er janvier au 31 décembre. Corrigez les dates dans « Mon entreprise ».', '#/entreprise', 'Corriger', 'warn');
+      }
       add(Math.abs(B.ecart) < 0.01, 'Bilan équilibré', 'Actif = passif (' + U.eur(B.A.total) + ').', 'Écart de ' + U.eur(B.ecart) + ' entre l\'actif et le passif.', '#/etats', 'Voir', 'danger');
     }
 

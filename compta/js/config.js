@@ -79,7 +79,7 @@ const PCG = {
   '60622': 'Carburant', '6063': 'Petit équipement', '6064': 'Fournitures administratives', '607': 'Achats de marchandises',
   '6132': 'Locations immobilières', '6135': 'Locations mobilières', '615': 'Entretien et réparations', '616': 'Primes d\'assurance',
   '618': 'Documentation, formation', '6226': 'Honoraires', '623': 'Publicité, relations publiques', '624': 'Transports de biens',
-  '6251': 'Voyages et déplacements', '6257': 'Réceptions, repas d\'affaires', '626': 'Frais postaux et télécommunications',
+  '6251': 'Voyages et déplacements', '62511': 'Indemnités kilométriques', '6257': 'Réceptions, repas d\'affaires', '626': 'Frais postaux et télécommunications',
   '627': 'Services bancaires', '6281': 'Cotisations professionnelles', '635': 'Impôts et taxes',
   '641': 'Rémunérations du personnel', '644': 'Rémunération du travail de l\'exploitant', '645': 'Charges de sécurité sociale',
   '646': 'Cotisations sociales personnelles de l\'exploitant', '651': 'Redevances logiciels, licences, abonnements',
@@ -134,6 +134,8 @@ const CATEGORIES = [
   { id: 'transport', type: 'depense', label: 'Transport de marchandises, livraisons', compte: '624', tva: 20, kind: 'charge' },
   { id: 'deplacements', type: 'depense', label: 'Déplacements (train, avion, taxi, hôtel, péage)', compte: '6251', tva: 10, kind: 'charge',
     aide: 'Train, avion intérieur, taxi, hôtel : TVA 10 %. Péage, parking : 20 %. Hébergement du dirigeant : TVA non récupérable.' },
+  { id: 'ik', type: 'depense', label: 'Indemnités kilométriques (véhicule personnel)', compte: '62511', tva: 0, kind: 'charge',
+    aide: 'Trajets professionnels faits avec votre voiture personnelle, au barème fiscal. Utilisez l\'outil « Frais km » de la page Opérations.' },
   { id: 'repas', type: 'depense', label: 'Repas d\'affaires, réceptions', compte: '6257', tva: 10, kind: 'charge' },
   { id: 'telecom', type: 'depense', label: 'Téléphone, internet, frais postaux', compte: '626', tva: 20, kind: 'charge' },
   { id: 'banque', type: 'depense', label: 'Frais bancaires, commissions de paiement', compte: '627', tva: 0, kind: 'charge' },
@@ -165,6 +167,19 @@ const CATEGORIES = [
   { id: 'paiement_is', type: 'depense', label: 'Paiement de l\'impôt sur les sociétés', compte: '444', tva: 0, kind: 'tva' },
   { id: 'virement_out', type: 'depense', label: 'Virement interne (vers un autre compte de l\'entreprise)', compte: '580', tva: 0, kind: 'interne' },
 ];
+/* Barème kilométrique fiscal des voitures (publié en 2025, inchangé depuis 2024 ; à vérifier chaque année).
+   Pour d = distance annuelle : d × a + b. Véhicule 100 % électrique : +20 %. */
+const BAREME_KM = {
+  annee: 2025,
+  voiture: {
+    3: [[5000, 0.529, 0], [20000, 0.316, 1065], [Infinity, 0.370, 0]],
+    4: [[5000, 0.606, 0], [20000, 0.340, 1330], [Infinity, 0.407, 0]],
+    5: [[5000, 0.636, 0], [20000, 0.357, 1395], [Infinity, 0.427, 0]],
+    6: [[5000, 0.665, 0], [20000, 0.374, 1457], [Infinity, 0.447, 0]],
+    7: [[5000, 0.697, 0], [20000, 0.394, 1515], [Infinity, 0.470, 0]],
+  },
+  electrique: 1.2,
+};
 const CAT = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
 const GROUPES_CAT = {
@@ -229,6 +244,7 @@ const GLOSSAIRE = [
   ['Bilan', 'Photo du patrimoine de l\'entreprise à la clôture : ce qu\'elle possède (actif) et ce qu\'elle doit (passif).'],
   ['Compte de résultat', 'Film de l\'année : tous les produits et toutes les charges, et le bénéfice ou la perte.'],
   ['FEC', 'Fichier des écritures comptables. Obligatoire pour les entreprises au réel : à remettre à l\'administration en cas de contrôle.'],
+  ['2035', 'Déclaration de résultat des professions libérales au réel (bénéfices non commerciaux, BNC) : recettes encaissées moins dépenses payées.'],
   ['Liasse fiscale', 'Ensemble des formulaires (2033 ou 2050) qui résument vos comptes pour les impôts, envoyés chaque année.'],
   ['CA3 / CA12', 'Formulaires de déclaration de TVA : CA3 (mensuelle ou trimestrielle, réel normal), CA12 (annuelle, réel simplifié).'],
   ['Franchise en base de TVA', 'Régime où vous ne facturez pas de TVA (mention obligatoire : « TVA non applicable, art. 293 B du CGI ») et ne la récupérez pas.'],

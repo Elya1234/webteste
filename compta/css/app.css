@@ -347,3 +347,10 @@ ul.plain { list-style: none; padding: 0; margin: 0 0 .8rem; } ul.plain li { padd
 .banner-cloud { display: flex; align-items: center; gap: .9rem; background: linear-gradient(90deg, #e9f2fb, #f4f8fc); border: 1px solid #cfe0f1; border-radius: var(--r); padding: .8rem 1rem; margin-bottom: 1.1rem; }
 .banner-cloud > span { font-size: 1.5rem; } .banner-cloud > div { flex: 1; } .banner-cloud small { display: block; color: var(--muted); margin-top: .1rem; }
 @media (max-width: 860px) { .banner-cloud { flex-wrap: wrap; } .banner-cloud > div { flex-basis: calc(100% - 3rem); } }
+/* Déclaration 2035 */
+.tbl.d2035 td:first-child { width: 100%; }
+.tbl.d2035 td.num { white-space: nowrap; }
+.btn.warn { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.btn.warn:hover { background: #ffe9c2; }
+.ik-res { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: var(--pri-soft); border-radius: 10px; padding: .8rem 1rem; margin-top: .6rem; }
+.ik-res b { font-size: 1.35rem; }

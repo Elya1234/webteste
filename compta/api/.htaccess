@@ -1,5 +1,6 @@
 # Compta Facile — API
 Options -Indexes
+DirectoryIndex index.php
 <FilesMatch "^(config|config\.example)\.php$">
   Require all denied
 </FilesMatch>
