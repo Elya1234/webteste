@@ -67,6 +67,7 @@
     ZMANIM.forEach(function (d) { if (!c.zmanim.some(function (z) { return z.id === d[0]; })) c.zmanim.push({ id: d[0], method: d[2][0][0], visible: false }); });
     c.prayers = (c.prayers || []).map(function (p) { return Object.assign({}, p); });
     c.announcements = (c.announcements || []).slice();
+    c.dedicationsExtra = dedItems(c.dedicationsExtra);
     return c;
   }
   // ce que l'écran doit recevoir : uniquement les textes et réglages modifiables (jamais le code)
@@ -266,7 +267,18 @@
       }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; });
   }
 
-  function dedList(x) { return (typeof x === "string" ? x.split("\n") : Array.isArray(x) ? x : []).map(function (d) { return String(d).trim(); }).filter(Boolean).slice(0, 40); }
+  // dédicaces ajoutées : liste de { text, until } (until = dernier jour d'affichage, facultatif)
+  function dedItems(x) {
+    return (typeof x === "string" ? x.split("\n") : Array.isArray(x) ? x : []).map(function (d) {
+      return d && typeof d === "object" ? { text: String(d.text || ""), until: String(d.until || "") } : { text: String(d), until: "" };
+    });
+  }
+  function dedList(x) {
+    return dedItems(x).map(function (d) { return { text: d.text.trim(), until: /^\d{4}-\d{2}-\d{2}$/.test(d.until) ? d.until : "" }; })
+      .filter(function (d) { return d.text; }).slice(0, 40)
+      .map(function (d) { return d.until ? d : d.text; });
+  }
+  function frDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; }
 
   /* ───────── Connexion ───────── */
   function unlock() { $("sd-login").hidden = true; $("sd-panel").hidden = false; s = current(); render(); }
@@ -324,14 +336,32 @@
     });
     h += '<button type="button" class="sd-btn sd-ghost" data-act="addp">+ Ajouter un office</button><p class="sd-help">Format HH:MM, séparés par « / ». Une heure invalide n\'est pas affichée.</p></section>';
 
-    // la dédicace principale (bas de l'écran) est fixe : elle n'est plus modifiable ici
-    h += '<section class="sd-card"><h2>Dédicaces ajoutées (bas de l\'écran)</h2>' +
-      '<p class="sd-muted">Elles défilent au-dessus de la dédicace principale (qui reste fixe dans son cadre), en plus grand, pour que chacune passe à l\'écran.</p>' +
-      '<label class="sd-lab">Une dédicace par ligne<textarea class="sd-in" dir="auto" rows="5" data-k="dedicationsExtra" placeholder="לעילוי נשמת …">' + esc(dedList(s.dedicationsExtra).join("\n")) + "</textarea></label>" +
+    // la dédicace principale (cadre doré, bas de l'écran) est fixe : elle n'est pas modifiable ici
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var live = s.dedicationsExtra.filter(function (d) { return d.text.trim() && !(d.until && d.until < today); });
+    h += '<section class="sd-card sd-ded-admin"><h2>Dédicaces en bas de l\'écran</h2>' +
+      '<p class="sd-muted">La dédicace principale reste toujours affichée dans son <b>cadre doré</b>. ' +
+      'Chaque dédicace ajoutée ici apparaît dans une <b>case bleue</b> et les cases tournent (carrousel). ' +
+      '<b>Liste vide : seul le cadre doré est affiché.</b></p>' +
+      '<div class="sd-ded-prev" aria-hidden="true"><span class="sd-dp-gold">Principale</span>' +
+      (live.length ? live.slice(0, 3).map(function (d) { return '<span class="sd-dp-blue">' + esc(d.text.trim().slice(0, 28)) + (d.text.trim().length > 28 ? "…" : "") + "</span>"; }).join("") + (live.length > 3 ? '<span class="sd-dp-more">+' + (live.length - 3) + "</span>" : "") : '<span class="sd-dp-none">aucune dédicace ajoutée</span>') + "</div>";
+    s.dedicationsExtra.forEach(function (d, i) {
+      var old = d.until && d.until < today;
+      h += '<div class="sd-ded-item' + (old ? " is-old" : "") + '"><div class="sd-row2"><b class="sd-grow">Dédicace ' + (i + 1) + (old ? ' <span class="sd-tag">terminée, plus affichée</span>' : "") + "</b>" +
+        '<button type="button" class="sd-mini" data-act="dup" data-i="' + i + '" aria-label="Monter">↑</button>' +
+        '<button type="button" class="sd-mini" data-act="ddown" data-i="' + i + '" aria-label="Descendre">↓</button>' +
+        '<button type="button" class="sd-mini" data-act="ddel" data-i="' + i + '" aria-label="Supprimer">✕</button></div>' +
+        '<textarea class="sd-in" dir="auto" rows="2" data-d="' + i + '" data-f="text" placeholder="Ex. : Mazal Tov à … / לעילוי נשמת …">' + esc(d.text) + "</textarea>" +
+        '<label class="sd-lab">Afficher jusqu\'au (facultatif)<div class="sd-row2"><input class="sd-in" type="date" data-d="' + i + '" data-f="until" value="' + esc(d.until) + '">' +
+        (d.until ? '<button type="button" class="sd-mini" data-act="dnodate" data-i="' + i + '" aria-label="Sans date de fin">✕</button>' : "") + "</div>" +
+        '<span class="sd-help">' + (d.until ? "Elle disparaît toute seule après le " + frDate(d.until) + "." : "Sans date : elle reste jusqu'à ce que vous la supprimiez.") + "</span></label></div>";
+    });
+    h += '<button type="button" class="sd-btn sd-ghost sd-full" data-act="dadd">+ Ajouter une dédicace</button>' +
+      '<details class="sd-more"><summary>Réglages du défilement</summary>' +
       '<label class="sd-lab">Présentation<select class="sd-in" data-k="dedicationStyle">' +
-      [["carrousel", "Carrousel : celle du milieu passe à droite, la suivante arrive au milieu (la principale tourne aussi)"], ["glisse", "Une à la fois, qui glisse vers la droite"], ["defilant", "Bandeau qui défile en continu vers la droite"], ["fondu", "Une à la fois, en fondu"], ["trois", "Trois à la fois, en cases"]].map(function (o) {
+      [["carrousel", "Carrousel : celle du milieu passe à droite, la suivante arrive au milieu (recommandé)"], ["glisse", "Une à la fois, qui glisse vers la droite"], ["defilant", "Bandeau qui défile en continu vers la droite"], ["fondu", "Une à la fois, en fondu"], ["trois", "Trois à la fois, en cases"]].map(function (o) {
         return '<option value="' + o[0] + '"' + ((s.dedicationStyle || "carrousel") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
-      '<label class="sd-lab">Durée d\'affichage de chacune (secondes)<input class="sd-in" type="number" min="4" max="60" data-k="dedicationSeconds" value="' + esc(Number(s.dedicationSeconds) || 8) + '"></label></section>';
+      '<label class="sd-lab">Temps d\'affichage de chaque case (secondes)<input class="sd-in" type="number" min="4" max="60" data-k="dedicationSeconds" value="' + esc(Number(s.dedicationSeconds) || 8) + '"></label></details></section>';
 
     h += '<section class="sd-card"><h2>Case à dédier (parrainage)</h2>' +
       '<label class="sd-lab">Texte de la dédicace<textarea class="sd-in" rows="3" data-k="sponsor" placeholder="Ex. : Cette semaine, l\'écran est dédié à l\'anniversaire de…">' + esc(s.sponsor) + "</textarea>" +
@@ -375,7 +405,7 @@
     var t = e.target, k = t.dataset.k;
     if (t.dataset.p != null) s.prayers[+t.dataset.p][t.dataset.f] = t.value;
     else if (t.dataset.z != null) s.zmanim[+t.dataset.z][t.dataset.f] = t.type === "checkbox" ? t.checked : t.value;
-    else if (k === "dedicationsExtra") s.dedicationsExtra = t.value;
+    else if (t.dataset.d != null) { s.dedicationsExtra[+t.dataset.d][t.dataset.f] = t.value; if (t.dataset.f === "until") { render(); dirty(); return; } }
     else if (k === "announcements") s.announcements = t.value.split("\n").slice(0, 3);
     else if (k === "city") { if (t.value !== "other") s.geonameid = Number(t.value); else s.geonameid = ""; render(); }
     else if (k === "candleMinutes") s.candleMinutes = Math.max(0, Math.min(90, Number(t.value) || 0));
@@ -390,6 +420,11 @@
     var t = e.target.closest("[data-act]"); if (!t) return;
     var i = Number(t.dataset.i), act = t.dataset.act;
     if (act === "up" || act === "down") { var j = act === "up" ? i - 1 : i + 1; if (j < 0 || j >= s.zmanim.length) return; var x = s.zmanim[i]; s.zmanim[i] = s.zmanim[j]; s.zmanim[j] = x; render(); dirty(); }
+    var L = s.dedicationsExtra;
+    if (act === "dadd") { L.push({ text: "", until: "" }); render(); dirty(); var all = document.querySelectorAll('[data-f="text"][data-d]'); if (all.length) all[all.length - 1].focus(); }
+    if (act === "ddel") { if (!L[i].text.trim() || confirm("Supprimer cette dédicace ?")) { L.splice(i, 1); render(); dirty(); } }
+    if (act === "dnodate") { L[i].until = ""; render(); dirty(); }
+    if ((act === "dup" && i > 0) || (act === "ddown" && i < L.length - 1)) { var k2 = act === "dup" ? i - 1 : i + 1, y = L[i]; L[i] = L[k2]; L[k2] = y; render(); dirty(); }
     if (act === "delp") { s.prayers.splice(i, 1); render(); dirty(); }
     if (act === "addp") { s.prayers.push({ id: "p" + Date.now(), group: "weekday", label: "", labelHe: "", times: "" }); render(); dirty(); }
     if (act === "save") {

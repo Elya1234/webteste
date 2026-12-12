@@ -513,7 +513,12 @@
   function dedExtras() {
     var x = CFG.dedicationsExtra;
     if (typeof x === "string") x = x.split("\n");
-    return (Array.isArray(x) ? x : []).map(function (d) { return String(d).trim(); }).filter(Boolean).slice(0, 40);
+    // chaque dédicace : un texte, ou { text, until: "AAAA-MM-JJ" } (elle disparaît toute seule après cette date)
+    var today = todayIn("Europe/Paris");
+    return (Array.isArray(x) ? x : []).map(function (d) {
+      if (d && typeof d === "object") return d.until && String(d.until) < today ? "" : String(d.text || "").trim();
+      return String(d).trim();
+    }).filter(Boolean).slice(0, 40);
   }
   function dedStyle() {
     var q = (window.location.search.match(/[?&]dedx=(carrousel|glisse|fondu|trois|defilant)/) || [])[1];
