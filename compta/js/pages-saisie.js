@@ -146,7 +146,7 @@ const Ops = {
     if (params.cat) list = list.filter(o => o.cat === params.cat);
     if (params.mois) list = list.filter(o => o.date.slice(0, 7) === params.mois);
     if (params.filtre === 'a_classer') list = list.filter(o => !CAT[o.cat]);
-    if (params.filtre === 'sans_justif') list = list.filter(o => o.type === 'depense' && !o.justif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind));
+    if (params.filtre === 'sans_justif') list = list.filter(o => o.type === 'depense' && !o.justif && !o.pasDeJustif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind));
     if (params.filtre === 'non_pointe') list = list.filter(o => !o.pointe);
     if (q) list = list.filter(o => U.norm(o.libelle + ' ' + o.tiers + ' ' + o.ref + ' ' + (CAT[o.cat] ? CAT[o.cat].label : '') + ' ' + o.ttc).includes(q));
     return list.sort((a, b) => b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1));
@@ -176,6 +176,7 @@ Pages.operations = {
         <button class="btn" data-act="newOp" data-type="recette">+ Recette</button>
         <button class="btn alt" data-act="newOp" data-type="depense">+ Dépense</button>
         <a class="btn ghost" href="#/import">${icon('import')} Importer un relevé</a>
+        ${Assistant.aClasser().length ? `<a class="btn warn" href="#/classer">⚡ Trier ${Assistant.aClasser().length} opération(s)</a>` : ''}
         ${P.isMicro() ? '' : '<button class="btn ghost" data-act="fraisKm" title="Indemnités kilométriques au barème fiscal">🚗 Frais km</button>'}
         <span class="spacer"></span>
         <button class="btn ghost small" data-act="exportOps">Exporter (Excel/CSV)</button>
@@ -445,7 +446,7 @@ Actions.doImport = () => {
   Store.save();
   const rest = idx.filter(k => !CAT[Import.preview[k].cat]).length;
   UI.toast(`${idx.length} opération(s) importée(s).${rest ? ` ${rest} à classer.` : ''}`);
-  UI.go(rest ? '#/operations?filtre=a_classer' : '#/operations');
+  UI.go(rest ? '#/classer' : '#/operations');
 };
 
 /* =================== FACTURES, DEVIS, AVOIRS =================== */

@@ -311,6 +311,7 @@ Pages.accueil = {
           <a class="btn ghost" href="#/import">${icon('import')} Importer un relevé</a>
           <a class="btn ghost" href="#/factures?new=1">${icon('factures')} Facture</a>
         </div></div>
+      ${typeof Assistant !== 'undefined' ? Assistant.carte() : ''}
       <div class="kpis">${kpis}</div>
       <div class="grid-dash">
         <div class="card"><h3>À faire</h3>${typeof Controles !== 'undefined' ? (() => { const l = Controles.liste(); const ok = l.filter(x => x.niv === 'ok').length; const ko = l.filter(x => x.niv === 'danger').length; const w = l.filter(x => x.niv === 'warn').length; const sc = Math.round(100 * ok / Math.max(1, l.length)); return `<a class="health" href="#/verifications"><span class="verif-score ${ko ? 'neg' : w ? 'warn' : 'ok'}"><b>${sc} %</b></span><span><b>Santé de votre comptabilité</b><small class="muted" style="display:block">${ok}/${l.length} contrôles bons${ko ? ` · <b style="color:var(--neg)">${ko} à corriger</b>` : ''}${w ? ` · ${w} à vérifier` : ''} — voir le détail →</small></span></a><hr class="sep">`; })() : ''}${alertes.length ? `<ul class="alerts">${alertes.map(a => `<li class="${a.niv}"><span>${U.esc(a.txt)}</span>${a.lien ? `<a class="btn small ghost" href="${a.lien}">${a.btn}</a>` : ''}</li>`).join('')}</ul>` : '<p class="ok-msg">✓ Tout est à jour. Bravo !</p>'}</div>

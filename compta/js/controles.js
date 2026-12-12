@@ -110,8 +110,8 @@ const Controles = {
 
     // Opérations
     const aClasser = ops.filter(o => !o.cat || o.cat === 'a_classer').length;
-    add(!aClasser, 'Opérations classées', 'Toutes les opérations de l\'exercice ont une catégorie.', `${aClasser} opération(s) « à classer » : elles faussent la TVA et le résultat.`, '#/operations?filtre=a_classer', 'Classer');
-    const sansJ = ops.filter(o => o.type === 'depense' && !o.justif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind)).length;
+    add(!aClasser, 'Opérations classées', 'Toutes les opérations de l\'exercice ont une catégorie.', `${aClasser} opération(s) « à classer » : elles faussent la TVA et le résultat.`, '#/classer', 'Trier');
+    const sansJ = ops.filter(o => o.type === 'depense' && !o.justif && !o.pasDeJustif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind)).length;
     add(!sansJ, 'Justificatifs', 'Chaque dépense a son justificatif.', `${sansJ} dépense(s) sans justificatif. Sans facture, la TVA n'est pas récupérable en cas de contrôle.`, '#/operations?filtre=sans_justif', 'Voir', 'info');
     const dbl = Controles.doublons(ops);
     add(!dbl.length, 'Doublons', 'Aucune opération en double.', `${dbl.length} opération(s) probablement en double (même date, même montant, même libellé) : ${dbl.slice(0, 3).map(([a]) => U.esc(a.libelle) + ' du ' + U.dfr(a.date)).join(', ')}${dbl.length > 3 ? '…' : ''}`, '#/operations', 'Vérifier');

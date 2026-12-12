@@ -577,8 +577,8 @@ const Engine = {
     const c = Store.c; const i = c.info; const out = []; const exo = Store.exo();
     const ops = c.operations.filter(o => o.date >= exo.debut && o.date <= exo.fin);
     const aClasser = ops.filter(o => !o.cat || o.cat === 'a_classer').length;
-    if (aClasser) out.push({ niv: 'warn', txt: `${aClasser} opération(s) à classer`, lien: '#/operations?filtre=a_classer', btn: 'Classer' });
-    const sansJustif = ops.filter(o => o.type === 'depense' && !o.justif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind) && U.r2(o.ttc) >= 0).length;
+    if (aClasser) out.push({ niv: 'warn', txt: `${aClasser} opération(s) à classer`, lien: '#/classer', btn: 'Trier' });
+    const sansJustif = ops.filter(o => o.type === 'depense' && !o.justif && !o.pasDeJustif && o.cat !== 'ik' && CAT[o.cat] && ['charge', 'immo'].includes(CAT[o.cat].kind) && U.r2(o.ttc) >= 0).length;
     if (sansJustif) out.push({ niv: 'info', txt: `${sansJustif} dépense(s) sans justificatif (conservez vos factures 10 ans)`, lien: '#/operations?filtre=sans_justif', btn: 'Voir' });
     const retard = c.factures.filter(f => f.statut === 'emise' && f.echeance && f.echeance < U.today());
     if (retard.length) out.push({ niv: 'warn', txt: `${retard.length} facture(s) client en retard de paiement (${U.eur(U.sum(retard, f => Engine.factureTotaux(f).ttc - Engine.facturePaye(f)))})`, lien: '#/factures', btn: 'Relancer' });
