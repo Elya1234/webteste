@@ -35,7 +35,7 @@ Les horaires sont les mêmes que sur l'écran de la synagogue et se mettent à j
 
 - Type : **Application** · Catégorie : **Style de vie**
 - E-mail de contact : l'e-mail de la synagogue
-- Règles de confidentialité (adresse web) : la page Confidentialité de l'application, une fois en ligne
+- Règles de confidentialité (adresse web) : https://bethchalom.corpushovdjo.com/app/confidentialite.html
 
 ## Réponses aux questionnaires (Play Console › Contenu de l'application)
 

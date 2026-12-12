@@ -1,0 +1,21 @@
+# Fiche App Store remplie automatiquement (textes, captures, catégories, âge, prix, pays, build).
+# Lancement : onglet Actions › « Fiche App Store » › Run workflow. Mêmes secrets que « Application iPhone ».
+name: Fiche App Store
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fiche:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remplir la fiche
+        env:
+          P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY_ID: ${{ vars.APPLE_API_KEY_ID || 'DCY9G24UA7' }}
+        run: |
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/key.p8"
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 .github/scripts/asc_fiche.py "$RUNNER_TEMP/key.p8" "$KEY_ID" "$ISSUER" store/ios

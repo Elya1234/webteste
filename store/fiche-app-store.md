@@ -26,8 +26,8 @@ Les horaires sont les mêmes que sur l'écran de la synagogue et se mettent à j
 **Mots-clés** (100 caractères max, séparés par des virgules)
 synagogue,zmanim,siddour,chabbat,horaires,offices,calendrier juif,halakha,paracha,juif
 
-**URL d'assistance** : la page de l'application (une fois en ligne) ou le site de la synagogue
-**URL des règles de confidentialité** : la page Confidentialité de l'application, une fois en ligne
+**URL d'assistance** : https://bethchalom.corpushovdjo.com/app/
+**URL des règles de confidentialité** : https://bethchalom.corpushovdjo.com/app/confidentialite.html
 
 ## Images (dossier store/ios)
 
