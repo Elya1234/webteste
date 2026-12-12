@@ -1,6 +1,6 @@
 /* Compta Facile — fonctionnement hors connexion.
    Les fichiers du site sont gardés en cache ; les données, elles, sont dans le navigateur (localStorage). */
-const CACHE = 'compta-facile-v6';
+const CACHE = 'compta-facile-v7';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './css/app.css', './css/print.css',

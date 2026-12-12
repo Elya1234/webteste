@@ -190,7 +190,7 @@ const GROUPES_CAT = {
   ],
   depense: [
     ['Achats', ['achat_march', 'achat_mat', 'sous_traitance', 'fournitures', 'petit_equip', 'energie', 'carburant']],
-    ['Frais généraux', ['loyer', 'location', 'logiciels', 'entretien', 'assurance', 'documentation', 'honoraires', 'publicite', 'transport', 'deplacements', 'repas', 'telecom', 'banque', 'cotisations_pro', 'autre_charge']],
+    ['Frais généraux', ['loyer', 'location', 'logiciels', 'entretien', 'assurance', 'documentation', 'honoraires', 'publicite', 'transport', 'deplacements', 'ik', 'repas', 'telecom', 'banque', 'cotisations_pro', 'autre_charge']],
     ['Impôts, personnel, financier', ['impots_taxes', 'salaires', 'remu_dirigeant', 'charges_soc', 'cotis_exploitant', 'interets', 'charges_exc']],
     ['Investissements (amortis)', ['immo_info', 'immo_vehicule', 'immo_mobilier', 'immo_materiel', 'immo_logiciel']],
     ['Sans impact sur le bénéfice', ['prelevement', 'dividendes', 'remb_cca', 'remb_emprunt', 'paiement_tva', 'paiement_is', 'virement_out']],
