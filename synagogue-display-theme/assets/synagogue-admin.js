@@ -281,7 +281,16 @@
   function frDate(v) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; }
 
   /* ───────── Connexion ───────── */
-  function unlock() { $("sd-login").hidden = true; $("sd-panel").hidden = false; s = current(); render(); }
+  var schedEnd = "", dirtyFlag = false, advOpen = false;
+  function loadSchedEnd() {
+    var last = function (j) { var d = j && j.days; return d && d.length ? d.map(function (x) { return x.date; }).sort().pop() : ""; };
+    var a = fetch("synagogue-horaires.json?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(last, function () { return ""; });
+    var b = base && base.remoteUrl ? fetch(base.remoteUrl + (base.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "what=schedule&t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); }).then(function (j) { return last(j && j.schedule); }, function () { return ""; }) : Promise.resolve("");
+    Promise.all([a, b]).then(function (r) { schedEnd = [r[0], r[1]].sort().pop() || ""; if (!$("sd-panel").hidden) render(); });
+  }
+  function unlock() { $("sd-login").hidden = true; $("sd-panel").hidden = false; s = current(); dirtyFlag = false; render(); loadSchedEnd(); }
+  window.addEventListener("beforeunload", function (e) { if (dirtyFlag) { e.preventDefault(); e.returnValue = ""; } });
   store.del(K_OVERRIDE); store.del(K_AUTH); // anciens réglages « sur cet appareil »
   loadBase().then(function (b) {
     base = b;
@@ -398,9 +407,47 @@
 
     h += '<div class="sd-bar"><a class="sd-btn sd-ghost" href="' + home + '" target="_blank">Voir l\'écran</a><button type="button" class="sd-btn" data-act="save" id="sd-save">Enregistrer</button></div>';
     $("sd-panel").innerHTML = h;
+    arrange();
+  }
+  function daysTo(iso) { return Math.round((new Date(iso + "T12:00:00Z") - new Date(new Date().toISOString().slice(0, 10) + "T12:00:00Z")) / 864e5); }
+  function dashHtml() {
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var ded = s.dedicationsExtra.filter(function (d) { return d.text.trim() && !(d.until && d.until < today); }).length;
+    var left = schedEnd ? daysTo(schedEnd) : null;
+    var tile = function (cls, ico, title, val, go) {
+      return '<button type="button" class="sd-tile-a ' + cls + '" data-act="go" data-go="' + go + '"><span class="sd-ti">' + ico + '</span><span class="sd-tt">' + title + '</span><span class="sd-tv">' + val + "</span></button>"; };
+    return '<div class="sd-dash">' +
+      tile(left === null ? "" : left < 0 ? "is-bad" : left <= 14 ? "is-warn" : "is-ok", "📅", "Horaires (PDF)",
+        left === null ? "…" : left < 0 ? "Feuille terminée : déposez le nouveau PDF" : "Jusqu'au " + frDate(schedEnd) + (left <= 14 ? " · nouveau PDF à prévoir" : ""), "upload") +
+      tile(ded ? "is-ok" : "", "🕯️", "Dédicaces", ded ? ded + " affichée" + (ded > 1 ? "s" : "") + " en cases bleues" : "Cadre doré seul", "ded") +
+      tile(s.sponsor && s.sponsor.trim() ? "is-ok" : "is-free", "✡︎", "Case à dédier", s.sponsor && s.sponsor.trim() ? "Dédiée : " + esc(s.sponsor.trim().split("\n")[0].slice(0, 30)) : "Libre (« Contactez M. Zarka »)", "spon") +
+      tile("", "📢", "Annonces", s.announcements.filter(function (a) { return a.trim(); }).length + " / 3", "ann") + "</div>";
+  }
+  function arrange() {
+    var panel = $("sd-panel"), secs = {};
+    panel.querySelectorAll("section.sd-card").forEach(function (el) {
+      var t = (el.querySelector("h2") || {}).textContent || "";
+      var id = el.classList.contains("sd-upload") ? "upload" : /^Dédicaces/.test(t) ? "ded" : /^Case à dédier/.test(t) ? "spon" : /^Annonces/.test(t) ? "ann" : "adv";
+      el.dataset.sec = id; (secs[id] = secs[id] || []).push(el);
+    });
+    var anchor = panel.querySelector(":scope > .sd-muted");
+    var dash = document.createElement("div"); dash.innerHTML = dashHtml(); anchor.after(dash.firstChild);
+    var after = panel.querySelector(".sd-dash");
+    ["ded", "spon", "ann", "upload"].forEach(function (id) { (secs[id] || []).forEach(function (el) { after.after(el); after = el; }); });
+    var det = document.createElement("details"); det.className = "sd-adv"; det.open = advOpen;
+    det.innerHTML = '<summary><b>Réglages avancés</b><span>Synagogue, ville, horaires types, fond, rafraîchissement, zmanim : rarement à modifier</span></summary>';
+    det.addEventListener("toggle", function () { advOpen = det.open; });
+    (secs.adv || []).forEach(function (el) { det.appendChild(el); });
+    after.after(det);
+    var b = $("sd-save"); if (b && dirtyFlag) { b.textContent = "Enregistrer les modifications"; b.classList.add("is-dirty"); }
   }
 
-  function dirty() { var b = $("sd-save"); if (b) b.textContent = "Enregistrer"; }
+  function dirty() {
+    dirtyFlag = true;
+    var b = $("sd-save"); if (b) { b.textContent = "Enregistrer les modifications"; b.classList.add("is-dirty"); }
+    var tip = $("sd-dirty"); if (!tip) { tip = document.createElement("p"); tip.id = "sd-dirty"; tip.className = "sd-dirty"; document.body.appendChild(tip); }
+    tip.textContent = "● Modifications non enregistrées"; tip.hidden = false;
+  }
   $("sd-panel").addEventListener("input", function (e) {
     var t = e.target, k = t.dataset.k;
     if (t.dataset.p != null) s.prayers[+t.dataset.p][t.dataset.f] = t.value;
@@ -434,9 +481,11 @@
       api({ action: "save", code: code, settings: data }).then(function (j) {
         t.disabled = false;
         if (!j.ok) { t.textContent = "Erreur : " + (j.error || "non enregistré"); return; }
-        remote = data; t.textContent = "Enregistré ✓ (télés à jour dans 1 min)";
+        remote = data; dirtyFlag = false; if ($("sd-dirty")) $("sd-dirty").hidden = true;
+        document.querySelectorAll('[data-act="save"]').forEach(function (x) { x.classList.remove("is-dirty"); x.textContent = "Enregistré ✓ (télés à jour dans 1 min)"; });
       }).catch(function () { t.disabled = false; t.textContent = "Pas de connexion, réessayez"; });
     }
+    if (act === "go") { var el = document.querySelector('[data-sec="' + t.dataset.go + '"]'); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("sd-flash"); setTimeout(function () { el.classList.remove("sd-flash"); }, 1400); } }
     if (act === "pubsched") publishSheet(t);
     if (act === "logout") { code = ""; window.location.href = home; }
   });
