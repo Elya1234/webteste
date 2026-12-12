@@ -166,21 +166,20 @@ def _():
     return ", ".join(l["attributes"]["locale"] for l in locs)
 
 
-@step("Captures d'écran iPhone")
-def _():
-    files = sorted(f for f in os.listdir(SHOTS) if f.endswith(".png"))
+def upload_shots(folder, dtype):
+    files = sorted(f for f in os.listdir(folder) if f.endswith(".png"))
     n = 0
     for l in call("GET", "/v1/appStoreVersions/%s/appStoreVersionLocalizations" % VER)["data"]:
         sets = call("GET", "/v1/appStoreVersionLocalizations/%s/appScreenshotSets" % l["id"])["data"]
-        s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == "APP_IPHONE_67"), None)
+        s = next((x for x in sets if x["attributes"]["screenshotDisplayType"] == dtype), None)
         if not s:
             s = call("POST", "/v1/appScreenshotSets", {"data": {"type": "appScreenshotSets",
-                     "attributes": {"screenshotDisplayType": "APP_IPHONE_67"},
+                     "attributes": {"screenshotDisplayType": dtype},
                      "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": l["id"]}}}}})["data"]
         for old in call("GET", "/v1/appScreenshotSets/%s/appScreenshots" % s["id"])["data"]:
             call("DELETE", "/v1/appScreenshots/" + old["id"])
         for f in files:
-            blob = open(os.path.join(SHOTS, f), "rb").read()
+            blob = open(os.path.join(folder, f), "rb").read()
             r = call("POST", "/v1/appScreenshots", {"data": {"type": "appScreenshots",
                      "attributes": {"fileName": f, "fileSize": len(blob)},
                      "relationships": {"appScreenshotSet": {"data": {"type": "appScreenshotSets", "id": s["id"]}}}}})["data"]
@@ -193,6 +192,16 @@ def _():
                  "attributes": {"uploaded": True, "sourceFileChecksum": hashlib.md5(blob).hexdigest()}}})
             n += 1
     return "%d image(s)" % n
+
+
+@step("Captures d'écran iPhone")
+def _():
+    return upload_shots(SHOTS, "APP_IPHONE_67")
+
+
+@step("Captures d'écran iPad 13 pouces")
+def _():
+    return upload_shots(os.path.join(os.path.dirname(SHOTS.rstrip("/")), "ipad"), "APP_IPAD_PRO_3GEN_129")
 
 
 @step("Build rattaché à la version")
