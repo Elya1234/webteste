@@ -13,15 +13,15 @@ const Ops = {
         const catCell = compact || o.factureId ? `<span class="tag ${cat ? '' : 'warn'}">${U.esc(cat ? cat.label : 'À classer')}</span>`
           : `<select class="inline-cat ${cat ? '' : 'warn'}" data-change="opCat" data-id="${o.id}" aria-label="Catégorie">${UI.catOptions(o.type, o.cat)}</select>`;
         return `<tr class="${o.type}">
-          ${selectable ? `<td><input type="checkbox" class="opSel" value="${o.id}" aria-label="Sélectionner"></td>` : ''}
-          <td class="nowrap">${U.dfr(o.date)}</td>
-          <td><a href="#" data-act="editOp" data-id="${o.id}" class="op-lib">${U.esc(o.libelle || '(sans libellé)')}</a>${o.tiers ? `<small>${U.esc(o.tiers)}</small>` : ''}${o.factureId ? '<small class="tag">facture</small>' : ''}</td>
-          <td>${catCell}</td>
-          ${P.hasTva() && !compact ? `<td class="num muted">${s.tva ? U.eur(o.type === 'depense' ? s.tvaRec : s.tva) : '—'}</td>` : ''}
-          <td class="num amount ${o.type}">${o.type === 'depense' ? '−' : '+'}${U.eur(o.ttc)}</td>
-          ${compact ? '' : `<td>${o.justif ? `<a href="#" data-act="voirJustif" data-id="${o.id}" title="${U.esc(o.justif.name)}">📎</a>` : `<a href="#" data-act="editOp" data-id="${o.id}" class="muted" title="Ajouter un justificatif">＋</a>`}</td>
-          <td><input type="checkbox" data-change="opPointe" data-id="${o.id}" ${o.pointe ? 'checked' : ''} aria-label="Pointé"></td>
-          <td><button class="icon-btn" data-act="delOp" data-id="${o.id}" title="Supprimer" aria-label="Supprimer">🗑</button></td>`}
+          ${selectable ? `<td class="c-sel"><input type="checkbox" class="opSel" value="${o.id}" aria-label="Sélectionner"></td>` : ''}
+          <td class="nowrap c-date">${U.dfr(o.date)}</td>
+          <td class="c-lib"><a href="#" data-act="editOp" data-id="${o.id}" class="op-lib">${U.esc(o.libelle || '(sans libellé)')}</a>${o.tiers ? `<small>${U.esc(o.tiers)}</small>` : ''}${o.factureId ? '<small class="tag">facture</small>' : ''}</td>
+          <td class="c-cat">${catCell}</td>
+          ${P.hasTva() && !compact ? `<td class="num muted c-tva">${s.tva ? U.eur(o.type === 'depense' ? s.tvaRec : s.tva) : '—'}</td>` : ''}
+          <td class="num amount c-mt ${o.type}">${o.type === 'depense' ? '−' : '+'}${U.eur(o.ttc)}</td>
+          ${compact ? '' : `<td class="c-j">${o.justif ? `<a href="#" data-act="voirJustif" data-id="${o.id}" title="${U.esc(o.justif.name)}">📎</a>` : `<a href="#" data-act="editOp" data-id="${o.id}" class="muted" title="Ajouter un justificatif">＋</a>`}</td>
+          <td class="c-p"><input type="checkbox" data-change="opPointe" data-id="${o.id}" ${o.pointe ? 'checked' : ''} aria-label="Pointé"></td>
+          <td class="c-d"><button class="icon-btn" data-act="delOp" data-id="${o.id}" title="Supprimer" aria-label="Supprimer">🗑</button></td>`}
         </tr>`;
       }).join('')}</tbody></table></div>`;
   },
@@ -227,14 +227,28 @@ Actions.saveOp = el => {
   const f = document.getElementById('opForm');
   const op = Ops.lire(f);
   if (!op.date || !op.libelle || !op.ttc) { UI.toast('Date, libellé et montant sont obligatoires.', 'error'); return; }
-  const d = UI.formData(f);
-  if (d.repeter && !op.id) {
-    const n = Math.min(60, Math.max(1, U.num(d.nbMois)));
-    for (let k = 0; k < n; k++) Store.c.operations.push(Object.assign(U.clone(op), { id: U.uid(), date: U.addMonths(op.date, k), justif: k === 0 ? op.justif : null }));
-    Store.save(); UI.toast(`${n} opérations créées.`);
-  } else { Store.upsertOp(op); UI.toast('Opération enregistrée.'); }
-  if (el.dataset.again) { UI.refresh(); Ops.form({ type: op.type, date: op.date, paiement: op.paiement }); }
-  else { UI.close(); UI.refresh(); }
+  if (!(Number(op.ttc) > 0)) { UI.toast('Le montant doit être positif (choisissez « Dépense » pour une sortie d\'argent).', 'error'); return; }
+  const d = UI.formData(f); const encore = !!el.dataset.again;
+  const finir = () => {
+    if (d.repeter && !op.id) {
+      const n = Math.min(60, Math.max(1, U.num(d.nbMois)));
+      for (let k = 0; k < n; k++) Store.c.operations.push(Object.assign(U.clone(op), { id: U.uid(), date: U.addMonths(op.date, k), justif: k === 0 ? op.justif : null }));
+      Store.save(); UI.toast(`${n} opérations créées.`);
+    } else { Store.upsertOp(op); UI.toast('Opération enregistrée.'); }
+    UI.close(); UI.refresh();
+    if (encore) Ops.form({ type: op.type, date: op.date, paiement: op.paiement });
+  };
+  // contrôles avant enregistrement
+  const pb = [];
+  const doublon = Store.c.operations.find(o => o.id !== op.id && o.type === op.type && o.date === op.date && U.r2(o.ttc) === U.r2(op.ttc));
+  if (doublon) pb.push(`Une opération identique existe déjà : « ${U.esc(doublon.libelle)} » du ${U.dfr(doublon.date)} (${U.eur(doublon.ttc)}).`);
+  if (op.date > U.addDays(U.today(), 1)) pb.push(`La date (${U.dfr(op.date)}) est dans le futur.`);
+  if (op.date < U.addMonths(U.today(), -36)) pb.push(`La date (${U.dfr(op.date)}) a plus de 3 ans : vérifiez l'année.`);
+  if (Number(op.ttc) >= 100000) pb.push(`Le montant (${U.eur(op.ttc)}) est très élevé : vérifiez qu'il n'y a pas un zéro de trop.`);
+  if (!pb.length) { finir(); return; }
+  const exo = Store.exo();
+  if (op.date < exo.debut || op.date > exo.fin) pb.push(`Elle sera comptée dans un autre exercice que ${exo.label}.`);
+  UI.confirm('<b>Vérifiez avant d\'enregistrer :</b><br>' + pb.join('<br>'), finir, { oui: 'Enregistrer quand même', danger: false });
 };
 Actions.delOp = el => {
   const op = Store.c.operations.find(o => o.id === el.dataset.id); if (!op) return;
@@ -572,10 +586,10 @@ Pages.factures = {
     return `<div class="toolbar"><button class="btn" data-act="newFact" data-doc="facture">+ Facture</button><button class="btn ghost" data-act="newFact" data-doc="devis">+ Devis</button></div>
       <div class="kpis">${UI.kpi('Facturé sur l\'exercice', U.eur(U.sum(factExo, f => Engine.factureTotaux(f).ht), 0), 'HT')}${UI.kpi('Reste à encaisser', U.eur(du, 0), 'TTC')}${UI.kpi('Dont en retard', U.eur(retard, 0), 'à relancer', retard > 0 ? 'neg' : '')}</div>
       <div class="tabs">${Object.entries({ facture: 'Factures', devis: 'Devis', avoir: 'Avoirs' }).map(([k, v]) => `<a href="#/factures?doc=${k}" class="${tab === k ? 'on' : ''}">${v}</a>`).join('')}</div>
-      <div class="card flush">${list.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="num">HT</th><th class="num">TTC</th><th>Statut</th><th></th></tr></thead><tbody>
+      <div class="card flush">${list.length ? `<div class="table-wrap"><table class="tbl facts"><thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="num">HT</th><th class="num">TTC</th><th>Statut</th><th></th></tr></thead><tbody>
         ${list.map(f => { f.doc = f.doc || 'facture'; const t = Engine.factureTotaux(f); const [st, cl] = Fact.statutLabel(f); const reste = U.r2(t.ttc - Engine.facturePaye(f));
-          return `<tr><td><a href="#" data-act="editFact" data-id="${f.id}">${U.esc(f.numero || 'Brouillon')}</a></td><td>${U.dfr(f.date)}</td><td>${U.esc(f.client.nom)}</td><td class="num">${U.eur(t.ht)}</td><td class="num">${U.eur(t.ttc)}</td><td><span class="tag ${cl}">${st}</span></td>
-          <td class="nowrap right">
+          return `<tr><td class="f-num"><a href="#" data-act="editFact" data-id="${f.id}">${U.esc(f.numero || 'Brouillon')}</a></td><td class="f-date">${U.dfr(f.date)}</td><td class="f-cli">${U.esc(f.client.nom)}</td><td class="num f-ht">${U.eur(t.ht)}</td><td class="num f-ttc">${U.eur(t.ttc)}</td><td class="f-st"><span class="tag ${cl}">${st}</span></td>
+          <td class="nowrap right f-act">
             <button class="btn small ghost" data-act="printFact" data-id="${f.id}">Imprimer / PDF</button>
             ${f.doc === 'facture' && f.statut === 'emise' && Math.abs(reste) > 0.01 ? `<button class="btn small" data-act="payFact" data-id="${f.id}">Encaisser</button>` : ''}
             ${f.doc === 'facture' && f.statut !== 'brouillon' ? `<button class="btn small ghost" data-act="avoirFact" data-id="${f.id}">Avoir</button>` : ''}

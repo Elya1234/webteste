@@ -7,7 +7,7 @@ const Pages = {};      // pages enregistrées : { titre, groupe, icone, visible(
 const Actions = {};    // actions des boutons : data-act="nom"
 
 const NAV = [
-  ['Pilotage', ['accueil', 'calendrier', 'cloture']],
+  ['Pilotage', ['accueil', 'verifications', 'calendrier', 'cloture']],
   ['Saisie', ['operations', 'import', 'factures', 'immos']],
   ['Déclarations', ['declarations', 'tva', 'urssaf', 'impots']],
   ['Comptabilité', ['livres', 'journal', 'grandlivre', 'balance', 'etats']],
@@ -15,6 +15,7 @@ const NAV = [
 ];
 
 const ICONS = {
+  verifications: '<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   declarations: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
   donnees: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   compte: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
@@ -108,7 +109,7 @@ const UI = {
       <h1>${U.esc(p.titre)}</h1>
       <div class="top-right">
         <label class="exo-sel"><span>Exercice</span>
-          <select data-change="setExo">${list.map(e => `<option value="${e.offset}" ${e.offset === exo.offset ? 'selected' : ''}>${e.label} (${U.dfr(e.debut)} → ${U.dfr(e.fin)})</option>`).join('')}</select>
+          <select data-change="setExo">${list.map(e => `<option value="${e.offset}" ${e.offset === exo.offset ? 'selected' : ''}>${e.label}${window.innerWidth > 860 ? ` (${U.dfr(e.debut)} → ${U.dfr(e.fin)})` : ''}</option>`).join('')}</select>
         </label>
         <button class="btn ghost small" data-act="toggleAide">${icon('aide')} <span class="hide-sm">Aide</span></button>
       </div>`;

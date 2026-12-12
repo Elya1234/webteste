@@ -140,9 +140,36 @@ const Onboarding = {
     Store.save(); UI.close();
     UI.toast('Votre espace est prêt !');
     UI.go('#/accueil');
+    if (typeof Sync !== 'undefined' && !Sync.user) setTimeout(Onboarding.proposerCompte, 400);
+  },
+  /* Dernière étape : enregistrer tout en ligne dès le départ */
+  proposerCompte() {
+    UI.modal({
+      titre: 'Dernière étape : tout enregistrer en ligne',
+      body: `<p>Créez votre compte pour que <b>toutes vos données soient enregistrées dans votre base de données en ligne</b>, avec un historique de chaque version. Vous les retrouvez sur tous vos appareils, et rien n'est perdu si ce téléphone ou cet ordinateur est perdu.</p>
+        <form id="obCompte" class="form"><label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
+        <div class="grid2"><label>Mot de passe (8 caractères minimum)<input type="password" name="pwd" minlength="8" autocomplete="new-password" required></label><label>Confirmer<input type="password" name="pwd2" minlength="8" autocomplete="new-password" required></label></div>
+        <p class="hint">Déjà un compte ? <a href="#/compte" data-act="closeModal">Connectez-vous</a> : les données seront réunies.</p></form>`,
+      footer: '<button class="btn ghost" data-act="closeModal">Plus tard</button><span class="spacer"></span><button class="btn" id="obCompteOk">Créer mon compte</button>',
+      onOpen: m => {
+        const f = m.querySelector('#obCompte'); const btn = m.querySelector('#obCompteOk');
+        const go = async e => {
+          if (e) e.preventDefault();
+          const d = UI.formData(f);
+          if (Valid.email(d.email) !== '') { UI.toast('Indiquez une adresse e-mail correcte.', 'error'); return; }
+          if ((d.pwd || '').length < 8) { UI.toast('Mot de passe trop court (8 caractères minimum).', 'error'); return; }
+          if (d.pwd !== d.pwd2) { UI.toast('Les deux mots de passe ne sont pas identiques.', 'error'); return; }
+          btn.disabled = true;
+          try { const s = await Sync.appel('inscription', { email: d.email, mot_de_passe: d.pwd, appareil: Sync.appareil() }); UI.close(); await Sync.connecte(s, 'Compte créé : tout est enregistré en ligne.'); }
+          catch (err) { UI.toast(err.message, 'error', 6000); btn.disabled = false; }
+        };
+        f.addEventListener('submit', go); btn.onclick = go;
+      },
+    });
   },
 };
 Actions.obNext = () => { if (Onboarding.step < 4) { if (Onboarding.step === 1 && !document.querySelector('#obForm [name=nom]').value.trim()) { UI.toast('Indiquez le nom de l\'entreprise.', 'error'); return; } Onboarding.step++; Onboarding.showStep(); } else Onboarding.finish(); };
+Actions.proposerCompte = () => Onboarding.proposerCompte();
 Actions.obPrev = () => { if (Onboarding.step > 1) { Onboarding.step--; Onboarding.showStep(); } };
 Actions.obCancel = () => { UI.close(); UI.render(); };
 Actions.obDemo = () => { Demo.creer(); UI.close(); UI.toast('Exemple chargé : explorez librement, vous pourrez le supprimer.'); UI.go('#/accueil'); };
@@ -151,7 +178,7 @@ Actions.obDemo = () => { Demo.creer(); UI.close(); UI.toast('Exemple chargé : e
 const Demo = {
   creer() {
     const y = new Date().getFullYear();
-    const c = Store.addCompany({ nom: 'Studio Exemple (démo)', forme: 'eurl', activite: 'services_bic', regimeTva: 'rn', periodiciteTva: 'mensuelle', siren: '123456789', adresse: '12 rue de la Paix', cp: '75002', ville: 'Paris', email: 'contact@exemple.fr', iban: 'FR76 3000 1007 9412 3456 7890 185', capital: 1000, exerciceDebut: `${y}-01-01`, exerciceFin: `${y}-12-31`, dateCreation: `${y - 1}-06-01` });
+    const c = Store.addCompany({ nom: 'Studio Exemple (démo)', forme: 'eurl', activite: 'services_bic', regimeTva: 'rn', periodiciteTva: 'mensuelle', siren: '123456782', tvaIntra: 'FR11123456782', adresse: '12 rue de la Paix', cp: '75002', ville: 'Paris', email: 'contact@exemple.fr', iban: 'FR76 3000 1007 9412 3456 7890 185', capital: 1000, exerciceDebut: `${y}-01-01`, exerciceFin: `${y}-12-31`, dateCreation: `${y - 1}-06-01` });
     c.ouverture = { banque: 8500, caisse: 0, date: `${y}-01-01` };
     const ops = [];
     const add = (m, d, type, libelle, ttc, cat, extra = {}) => ops.push(Object.assign({ id: U.uid(), date: U.ymd(y, m, d), type, libelle, tiers: '', ttc, cat, tauxTva: CAT[cat] ? CAT[cat].tva : 20, paiement: 'virement' }, extra));
@@ -185,7 +212,7 @@ const Demo = {
       lignes: [{ desc: 'Création boutique en ligne', qte: 1, pu: 3200, tva: 20, cat: 'prest_serv' }, { desc: 'Formation à l\'outil (demi-journée)', qte: 1, pu: 350, tva: 20, cat: 'prest_serv' }], notes: '' }];
     // exemple réaliste : les déclarations passées (sauf la dernière) sont déjà faites
     if (typeof Echeances !== 'undefined') {
-      const passees = Echeances.liste(y).filter(e => e.date < U.today());
+      const passees = Echeances.liste(y - 1).concat(Echeances.liste(y)).filter(e => e.date < U.today());
       passees.slice(0, -1).forEach(e => c.declarations.push({ type: e.cle.type, debut: e.cle.debut, fin: e.cle.fin, titre: e.titre, le: e.date }));
     }
     Store.save();
@@ -276,6 +303,7 @@ Pages.accueil = {
     const cal = Engine.calendrier(new Date().getFullYear()).concat(Engine.calendrier(new Date().getFullYear() + 1)).filter(e => e.date >= U.today()).slice(0, 5);
     const derniers = c.operations.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
     return `
+      ${typeof Sync !== 'undefined' && !Sync.user ? `<div class="banner-cloud"><span>☁️</span><div><b>Vos données ne sont enregistrées que sur cet appareil.</b><small>Créez votre compte gratuit : tout sera enregistré dans votre base de données en ligne, avec l'historique de chaque version.</small></div><button class="btn small" data-act="proposerCompte">Créer mon compte</button><a class="link" href="#/compte">J'ai un compte</a></div>` : ''}
       <div class="hello"><div><h2>Bonjour 👋</h2><p class="muted">${U.esc(i.nom)} · ${U.esc(FORMES[i.forme].label)} · ${U.esc(REGIMES_TVA[i.regimeTva].split(' (')[0])}</p></div>
         <div class="quick">
           <button class="btn" data-act="newOp" data-type="recette">+ Recette</button>
@@ -285,7 +313,7 @@ Pages.accueil = {
         </div></div>
       <div class="kpis">${kpis}</div>
       <div class="grid-dash">
-        <div class="card"><h3>À faire</h3>${alertes.length ? `<ul class="alerts">${alertes.map(a => `<li class="${a.niv}"><span>${U.esc(a.txt)}</span>${a.lien ? `<a class="btn small ghost" href="${a.lien}">${a.btn}</a>` : ''}</li>`).join('')}</ul>` : '<p class="ok-msg">✓ Tout est à jour. Bravo !</p>'}</div>
+        <div class="card"><h3>À faire</h3>${typeof Controles !== 'undefined' ? (() => { const l = Controles.liste(); const ok = l.filter(x => x.niv === 'ok').length; const ko = l.filter(x => x.niv === 'danger').length; const w = l.filter(x => x.niv === 'warn').length; const sc = Math.round(100 * ok / Math.max(1, l.length)); return `<a class="health" href="#/verifications"><span class="verif-score ${ko ? 'neg' : w ? 'warn' : 'ok'}"><b>${sc} %</b></span><span><b>Santé de votre comptabilité</b><small class="muted" style="display:block">${ok}/${l.length} contrôles bons${ko ? ` · <b style="color:var(--neg)">${ko} à corriger</b>` : ''}${w ? ` · ${w} à vérifier` : ''} — voir le détail →</small></span></a><hr class="sep">`; })() : ''}${alertes.length ? `<ul class="alerts">${alertes.map(a => `<li class="${a.niv}"><span>${U.esc(a.txt)}</span>${a.lien ? `<a class="btn small ghost" href="${a.lien}">${a.btn}</a>` : ''}</li>`).join('')}</ul>` : '<p class="ok-msg">✓ Tout est à jour. Bravo !</p>'}</div>
         <div class="card"><h3>Prochaines échéances</h3>${cal.length ? `<ul class="timeline">${cal.map(e => `<li><b>${U.dfr(e.date)}</b><span>${U.esc(e.titre)}</span><small>${U.daysBetween(U.today(), e.date)} j</small></li>`).join('')}</ul>` : '<p class="muted">Aucune.</p>'}<a href="#/calendrier" class="link">Tout le calendrier →</a></div>
         <div class="card span2"><h3>Recettes et dépenses par mois</h3>${chart}</div>
         <div class="card span2"><h3>Dernières opérations</h3>${derniers.length ? Ops.table(derniers, { compact: true }) : UI.empty('Aucune opération', 'Commencez par ajouter une recette ou importer votre relevé bancaire.')}<a href="#/operations" class="link">Toutes les opérations →</a></div>

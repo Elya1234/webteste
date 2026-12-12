@@ -1,11 +1,11 @@
 /* Compta Facile — fonctionnement hors connexion.
    Les fichiers du site sont gardés en cache ; les données, elles, sont dans le navigateur (localStorage). */
-const CACHE = 'compta-facile-v4';
+const CACHE = 'compta-facile-v5';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png',
   './css/app.css', './css/print.css',
   './js/config.js', './js/store.js', './js/engine.js', './js/ui.js', './js/cloud-config.js', './js/sync.js', './js/einvoice.js',
-  './js/pages-base.js', './js/pages-saisie.js', './js/pages-decl.js', './js/pages-compta.js', './js/app.js',
+  './js/pages-base.js', './js/pages-saisie.js', './js/pages-decl.js', './js/pages-compta.js', './js/controles.js', './js/app.js',
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

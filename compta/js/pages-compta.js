@@ -85,11 +85,11 @@ Pages.etats = {
     <p>Avant de déposer : passez par la page <a href="#/cloture">Clôture</a> (stock, factures non payées, justificatifs).</p>`,
   render() {
     const exo = Store.exo(); const B = Engine.bilan(exo); const R = B.R; const A = B.A; const Pa = B.P;
-    const l = (code, lib, v, cls = '') => `<tr class="${cls}"><td>${lib}</td><td class="code">${code}</td><td class="num">${U.eur(v)}</td></tr>`;
+    const l = (code, lib, v, cls = '') => `<tr class="${cls}"><td class="code">${code}</td><td>${lib}</td><td class="num">${U.eur(v)}</td></tr>`;
     return `<div class="toolbar">${printBtn}</div>
       <div class="kpis">${UI.kpi('Chiffre d\'affaires', U.eur(R.ca, 0))}${UI.kpi('Résultat d\'exploitation', U.eur(R.resExpl, 0))}${UI.kpi(R.resultat >= 0 ? 'Bénéfice net' : 'Perte nette', U.eur(R.resultat, 0), '', R.resultat >= 0 ? 'accent' : 'neg')}${UI.kpi('Total du bilan', U.eur(A.total, 0), Math.abs(B.ecart) < 0.01 ? '✓ actif = passif' : 'écart ' + U.eur(B.ecart))}</div>
       <div class="grid2 cols">
-      <div class="card"><h3>Compte de résultat ${exo.label}</h3><table class="tbl decl"><thead><tr><th></th><th>Case 2033-B</th><th class="num">Montant</th></tr></thead><tbody>
+      <div class="card"><h3>Compte de résultat ${exo.label}</h3><table class="tbl decl"><thead><tr><th title="Case du formulaire 2033-B">Case</th><th>Poste (formulaire 2033-B)</th><th class="num">Montant</th></tr></thead><tbody>
         <tr class="sec"><td colspan="3">Produits d'exploitation</td></tr>
         ${l('210', 'Ventes de marchandises', R.ventesMarch)}${l('218', 'Production vendue (services)', U.r2(R.prodServices + R.prodAnnexes))}${l('226', 'Subventions d\'exploitation', R.subventions)}
         ${l('232', 'Total produits d\'exploitation', R.produitsExpl, 'tot')}
@@ -103,12 +103,12 @@ Pages.etats = {
         ${l('310', R.resultat >= 0 ? 'Bénéfice' : 'Perte', R.resultat, 'grand')}
       </tbody></table></div>
       <div class="card"><h3>Bilan au ${U.dfr(exo.fin)}</h3>
-        <table class="tbl decl"><thead><tr><th>Actif</th><th></th><th class="num">Net</th></tr></thead><tbody>
+        <table class="tbl decl"><thead><tr><th></th><th>Actif</th><th class="num">Net</th></tr></thead><tbody>
           ${l('', `Immobilisations (brut ${U.eur(A.immosBrut, 0)} − amort. ${U.eur(A.amort, 0)})`, A.immosNet)}
           ${l('', 'Créances clients', A.clients)}${l('', 'Créance de TVA', A.tvaCreance)}${A.autresCreances ? l('', 'Autres créances / attente', A.autresCreances) : ''}
           ${l('', 'Disponibilités (banque, caisse)', A.tresorerie)}${l('', 'Total actif', A.total, 'grand')}
         </tbody></table>
-        <table class="tbl decl"><thead><tr><th>Passif</th><th></th><th class="num">Montant</th></tr></thead><tbody>
+        <table class="tbl decl"><thead><tr><th></th><th>Passif</th><th class="num">Montant</th></tr></thead><tbody>
           ${P.isSociete() ? l('', 'Capital social', Pa.capital) : l('', 'Compte de l\'exploitant', Pa.exploitant)}
           ${Pa.report ? l('', 'Report à nouveau / ouverture', Pa.report) : ''}${P.isSociete() && Pa.exploitant ? l('', 'Autres capitaux', Pa.exploitant) : ''}
           ${l('', 'Résultat de l\'exercice', Pa.resultat)}${l('', 'Capitaux propres', Pa.capitauxPropres, 'tot')}
@@ -273,7 +273,9 @@ Pages.aide = {
       ['Un client m\'a payé une facture : je saisis quoi ?', 'Dans « Factures », cliquez « Encaisser » : la recette est créée. Si vous importez votre relevé, supprimez la ligne importée correspondante pour éviter un doublon (ou classez-la en « Paiement d\'une facture client »).'],
       ['Mon solde calculé ne correspond pas à ma banque.', 'Vérifiez le solde d\'ouverture (Mon entreprise), les doublons et les opérations oubliées. Utilisez le rapprochement bancaire en bas de la page Opérations.'],
       ['Le site déclare-t-il à ma place ?', 'Non : la loi exige que vous (ou un professionnel mandaté) déposiez les déclarations sur impots.gouv.fr et urssaf.fr. Le site prépare tous les montants, case par case : il ne reste qu\'à les recopier.'],
-      ['Mes données sont-elles en sécurité ?', 'Elles restent dans votre navigateur, sur votre appareil. Personne d\'autre n\'y a accès. En contrepartie, faites des sauvegardes régulières (page Export).'],
+      ['Mes données sont-elles en sécurité ?', 'Avec un compte (menu « Mon compte »), tout est enregistré dans votre base de données en ligne : chaque modification quelques secondes après, avec l\'historique de chaque version (page « Base de données »), justificatifs compris. Votre mot de passe est chiffré et chaque compte ne voit que ses propres données. Sans compte, les données restent seulement dans cet appareil : pensez alors aux sauvegardes (page Export).'],
+      ['Comment vérifier que ma comptabilité est juste ?', 'La page « Vérifications » contrôle tout automatiquement : numéros SIREN, TVA et IBAN, opérations à classer ou en double, numérotation des factures, équilibre du bilan, déclarations oubliées, sauvegarde en ligne. Corrigez d\'abord les points en rouge.'],
+      ['Comment savoir ce que je dois déclarer ?', 'La page « Mes déclarations » liste toutes vos obligations de l\'année avec leur date limite. « Préparer » calcule les montants, « Où déclarer » ouvre le site officiel, « C\'est fait » enregistre la date, le montant et le numéro de dépôt.'],
       ['Combien de temps conserver mes justificatifs ?', '10 ans pour les pièces comptables (Code de commerce), 6 ans minimum pour le contrôle fiscal.'],
       ['Que se passe-t-il si je dépasse les seuils de la micro ?', 'Le tableau de bord vous alerte. Seuil de TVA dépassé : vous devez facturer la TVA. Plafond de CA dépassé deux années de suite : passage au réel. Changez votre profil dans « Mon entreprise ».'],
     ];
