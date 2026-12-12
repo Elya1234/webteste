@@ -234,3 +234,104 @@ Pages.impots = {
     if (g) g.addEventListener('submit', e => { e.preventDefault(); UI.go('#/impots?rev=' + U.num(g.rev.value)); });
   },
 };
+
+/* =================== MES DÉCLARATIONS (menu de toutes les obligations) =================== */
+const OU_DECLARER = {
+  tva: ['impots.gouv.fr → Espace professionnel → Déclarer la TVA', 'https://cfspro.impots.gouv.fr/'],
+  urssaf: ['autoentrepreneur.urssaf.fr → Déclarer et payer', 'https://www.autoentrepreneur.urssaf.fr/'],
+  impot: ['impots.gouv.fr → Espace professionnel', 'https://cfspro.impots.gouv.fr/'],
+  ir: ['impots.gouv.fr → Espace particulier → Déclarer mes revenus', 'https://cfspart.impots.gouv.fr/'],
+  juridique: ['Guichet unique des formalités d\'entreprises', 'https://formalites.entreprises.gouv.fr/'],
+  compta: ['Dans ce site : page Clôture', '#/cloture'],
+};
+const Echeances = {
+  /* Toutes les obligations d'une année, avec leur état */
+  liste(annee) {
+    const decl = Store.c.declarations || [];
+    return Engine.calendrier(annee).filter(e => !/^Avis de CFE/.test(e.titre)).map(e => {
+      const fait = decl.find(d => d.type === e.cle.type && d.debut === e.cle.debut && d.fin === e.cle.fin);
+      const j = U.daysBetween(U.today(), e.date);
+      const etat = fait ? 'fait' : j < 0 ? 'retard' : j <= 21 ? 'bientot' : 'avenir';
+      const ou = e.type === 'social' ? OU_DECLARER.urssaf : /2042/.test(e.titre) ? OU_DECLARER.ir : OU_DECLARER[e.type] || OU_DECLARER.impot;
+      return Object.assign({}, e, { fait, etat, jours: j, ou });
+    });
+  },
+  categorie(e) {
+    if (e.type === 'tva' || e.cle.type === 'tva') return ['paiement_tva', 'DGFIP'];
+    if (e.type === 'social') return ['cotis_exploitant', 'URSSAF'];
+    if (/impôt sur les sociétés|Acompte d'IS|2571|2572/i.test(e.titre)) return ['paiement_is', 'DGFIP'];
+    if (/CFE/.test(e.titre)) return ['impots_taxes', 'DGFIP'];
+    return null;
+  },
+};
+
+Pages.declarations = {
+  titre: 'Mes déclarations', menu: 'Mes déclarations',
+  badge: () => { if (!Store.c) return ''; const n = Echeances.liste(new Date().getFullYear()).filter(e => e.etat === 'retard' || (e.etat === 'bientot' && e.jours <= 7)).length; return n ? `<em class="badge">${n}</em>` : ''; },
+  aide: `<p>Cette page est le <b>menu de toutes vos déclarations</b> de l'année, adapté à votre entreprise (forme, régime de TVA, impôt).</p>
+    <ol><li>Cliquez sur <b>Préparer</b> : le site calcule les montants et vous montre quoi recopier, case par case.</li>
+    <li>Déclarez sur le site officiel indiqué (le lien « Où déclarer ») : <b>vous seul pouvez déposer</b> la déclaration.</li>
+    <li>Revenez et cliquez sur <b>C'est fait</b> : indiquez la date, le montant payé et le numéro de dépôt. Tout est enregistré (et en ligne si vous êtes connecté).</li></ol>
+    <p>Couleurs : <span class="tag neg">en retard</span> <span class="tag warn">bientôt</span> <span class="tag">à venir</span> <span class="tag ok">fait</span>.</p>
+    <p class="muted">Les dates indiquées sont les dates habituelles : vérifiez la date exacte dans votre espace professionnel.</p>`,
+  render(params) {
+    const annee = Number(params.annee) || new Date().getFullYear();
+    const filtre = params.f || 'tout';
+    const tout = Echeances.liste(annee);
+    const n = k => tout.filter(e => e.etat === k).length;
+    const lst = tout.filter(e => filtre === 'tout' || (filtre === 'afaire' ? e.etat !== 'fait' : e.etat === 'fait'));
+    const etiq = { fait: ['Fait', 'ok'], retard: ['En retard', 'neg'], bientot: ['Bientôt', 'warn'], avenir: ['À venir', ''] };
+    const typeLib = { tva: 'TVA', social: 'URSSAF', impot: 'Impôts', juridique: 'Juridique', compta: 'Comptabilité' };
+    let mois = '';
+    const lignes = lst.map(e => {
+      const m = U.mois(Number(e.date.slice(5, 7)) - 1) + ' ' + e.date.slice(0, 4);
+      const sep = m !== mois ? `<h4 class="decl-mois">${m.charAt(0).toUpperCase() + m.slice(1)}</h4>` : ''; mois = m;
+      const [lib, cls] = etiq[e.etat];
+      const f = e.fait;
+      return `${sep}<div class="decl-item ${e.etat}">
+        <div class="decl-date"><b>${e.date.slice(8, 10)}</b><small>${['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][Number(e.date.slice(5, 7)) - 1]}</small></div>
+        <div class="decl-main"><div><b>${U.esc(e.titre)}</b> <span class="tag ${cls}">${lib}</span> <span class="tag">${typeLib[e.type] || ''}</span></div>
+          <small class="muted">${U.esc(e.detail)}</small>
+          ${f ? `<div class="decl-fait">✓ Déclarée le ${U.dfr(f.le)}${f.montant || f.aPayer ? ' · payé ' + U.eur(f.montant || f.aPayer) : f.credit ? ' · crédit ' + U.eur(f.credit) : ''}${f.reference ? ' · n° ' + U.esc(f.reference) : ''}${f.note ? ' · ' + U.esc(f.note) : ''}</div>`
+            : `<small>Où déclarer : ${/^#/.test(e.ou[1]) ? `<a href="${e.ou[1]}">${U.esc(e.ou[0])}</a>` : `<a href="${e.ou[1]}" target="_blank" rel="noopener">${U.esc(e.ou[0])} ↗</a>`}${e.etat !== 'fait' && e.jours >= 0 && e.jours <= 21 ? ` · <b>dans ${e.jours} jour(s)</b>` : e.etat === 'retard' ? ` · <b>${-e.jours} jour(s) de retard</b>` : ''}</small>`}
+        </div>
+        <div class="decl-act"><a class="btn ghost small" href="${e.lien}">Préparer</a>${f ? `<button class="btn ghost small" data-act="echAnnuler" data-t="${U.esc(e.cle.type)}" data-d="${e.cle.debut}" data-f="${e.cle.fin}">Annuler</button>` : `<button class="btn small" data-act="echFait" data-annee="${annee}" data-t="${U.esc(e.cle.type)}" data-d="${e.cle.debut}" data-f="${e.cle.fin}">C'est fait</button>`}</div>
+      </div>`;
+    }).join('');
+    const lien = (a, f) => `#/declarations?annee=${a}&f=${f}`;
+    return `<div class="toolbar"><div class="seg">${[annee - 1, annee, annee + 1].map(a => `<a href="${lien(a, filtre)}" class="${a === annee ? 'on' : ''}">${a}</a>`).join('')}</div>
+        <div class="seg">${[['tout', 'Toutes'], ['afaire', 'À faire'], ['fait', 'Faites']].map(([k, l]) => `<a href="${lien(annee, k)}" class="${k === filtre ? 'on' : ''}">${l}</a>`).join('')}</div>
+        <span class="spacer"></span><button class="btn ghost small" data-act="icsExport" data-y="${annee}">Ajouter à mon agenda (.ics)</button></div>
+      <div class="kpis">
+        <div class="kpi ${n('retard') ? 'neg' : ''}"><small>En retard</small><b>${n('retard')}</b></div>
+        <div class="kpi"><small>Dans les 3 semaines</small><b>${n('bientot')}</b></div>
+        <div class="kpi"><small>À venir</small><b>${n('avenir')}</b></div>
+        <div class="kpi accent"><small>Faites</small><b>${n('fait')} / ${tout.length}</b></div>
+      </div>
+      <div class="card decl-list">${lignes || '<p class="empty">Rien dans cette liste.</p>'}</div>
+      <p class="hint">Liste établie à partir de votre fiche <a href="#/entreprise">Entreprise</a> (forme, régime de TVA, impôt, périodicité). Modifiez-la si une obligation manque ou ne vous concerne pas.</p>`;
+  },
+};
+Actions.echFait = el => {
+  const e = Echeances.liste(Number(el.dataset.annee)).find(x => x.cle.type === el.dataset.t && x.cle.debut === el.dataset.d && x.cle.fin === el.dataset.f);
+  if (!e) return;
+  const cat = Echeances.categorie(e);
+  UI.modal({
+    titre: 'Déclaration faite', body: `<p><b>${U.esc(e.titre)}</b></p>
+      <div class="form"><div class="grid2"><label>Date de la déclaration<input type="date" id="efDate" value="${U.today()}"></label><label>Montant payé (€) <small class="muted">facultatif</small><input type="number" step="0.01" min="0" id="efMontant" placeholder="0,00"></label></div>
+      <label>Numéro de dépôt / référence <small class="muted">facultatif, indiqué sur l'accusé de réception</small><input id="efRef" maxlength="100"></label>
+      <label>Note <small class="muted">facultatif</small><input id="efNote" maxlength="300"></label>
+      ${cat ? `<label class="check"><input type="checkbox" id="efPay" checked> Enregistrer aussi le paiement dans mes dépenses (si un montant est indiqué)</label>` : ''}</div>
+      <p class="hint">Gardez l'accusé de réception (PDF) : vous pouvez l'ajouter comme justificatif de la dépense.</p>`,
+    footer: '<button class="btn ghost" data-act="closeModal">Annuler</button><button class="btn" id="efOk">Enregistrer</button>',
+    onOpen: m => m.querySelector('#efOk').onclick = () => {
+      const montant = U.num(m.querySelector('#efMontant').value);
+      const data = { titre: e.titre, le: m.querySelector('#efDate').value || U.today(), reference: m.querySelector('#efRef').value.trim(), note: m.querySelector('#efNote').value.trim() };
+      if (montant) { data.montant = montant; if (e.cle.type === 'tva') data.aPayer = montant; }
+      Decl.marquer(e.cle.type, e.cle.debut, e.cle.fin, data);
+      if (cat && montant && m.querySelector('#efPay') && m.querySelector('#efPay').checked) Store.upsertOp({ id: U.uid(), date: data.le, type: 'depense', libelle: e.titre, tiers: cat[1], ttc: montant, cat: cat[0], tauxTva: 0, paiement: 'prelevement', ref: data.reference });
+      UI.close(); UI.toast('Déclaration enregistrée.'); UI.refresh();
+    },
+  });
+};
+Actions.echAnnuler = el => UI.confirm('Annuler l\'enregistrement de cette déclaration ? (le paiement éventuel reste dans vos dépenses)', () => { Decl.annuler(el.dataset.t, el.dataset.d, el.dataset.f); UI.refresh(); }, { oui: 'Oui, annuler' });

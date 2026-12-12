@@ -247,3 +247,36 @@ body.offline #topbar { box-shadow: inset 0 -3px 0 #e8a33d; }
 .auth-box { max-width: 460px; }
 .xml-view { max-height: 50vh; overflow: auto; background: #0f1b2a; color: #d7e2ee; padding: 1rem; border-radius: 8px; font-size: .78rem; white-space: pre; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Mes déclarations ---------- */
+.seg a { flex: 1; text-align: center; padding: .45rem .8rem; border-radius: 8px; font-weight: 600; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.seg a.on { background: #fff; color: var(--ink); box-shadow: var(--sh); }
+.toolbar .seg { margin-bottom: 0; }
+.decl-list { padding-top: .4rem; }
+.decl-mois { margin: 1.1rem 0 .4rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.decl-mois:first-child { margin-top: .3rem; }
+.decl-item { display: grid; grid-template-columns: 52px 1fr auto; gap: .9rem; align-items: center; padding: .75rem .4rem; border-top: 1px solid var(--line); }
+.decl-item .decl-date { text-align: center; background: var(--bg); border-radius: 10px; padding: .35rem 0; line-height: 1.1; }
+.decl-item .decl-date b { display: block; font-size: 1.2rem; } .decl-item .decl-date small { color: var(--muted); font-size: .72rem; }
+.decl-item.retard .decl-date { background: var(--neg-soft); color: var(--neg); }
+.decl-item.bientot .decl-date { background: var(--warn-soft); color: var(--warn); }
+.decl-item.fait .decl-date { background: var(--ok-soft); color: var(--ok); }
+.decl-item.fait .decl-main > div:first-child b { color: var(--muted); }
+.decl-main small { display: block; margin-top: .15rem; }
+.decl-fait { color: var(--ok); font-weight: 600; font-size: .88rem; margin-top: .25rem; }
+.decl-act { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 860px) { .decl-item { grid-template-columns: 46px 1fr; } .decl-act { grid-column: 1 / -1; justify-content: flex-start; } }
+
+/* ---------- Compte et base de données ---------- */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .7rem; margin: .4rem 0 1rem; }
+.stat { background: var(--bg); border-radius: 10px; padding: .8rem; }
+.stat b { display: block; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: .82rem; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.ok-line { color: var(--ok); font-weight: 600; }
+.danger-zone { border: 1px solid var(--neg-soft); }
+.btn.danger.ghost, .btn.ghost.danger { color: var(--neg); }
+ul.checks { list-style: none; padding: 0; } ul.checks li { padding: .25rem 0 .25rem 1.6rem; position: relative; } ul.checks li::before { content: '✓'; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+ul.plain { list-style: none; padding: 0; margin: 0 0 .8rem; } ul.plain li { padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.tbl.histo tr.group td { background: var(--bg); font-weight: 600; font-size: .82rem; text-transform: capitalize; }
+.actions-cell { text-align: right; white-space: nowrap; } .actions-cell .btn { margin-left: .3rem; }

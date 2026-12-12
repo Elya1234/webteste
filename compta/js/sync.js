@@ -1,60 +1,89 @@
 /* =====================================================================
-   Compta Facile — comptes utilisateurs et synchronisation (Supabase).
+   Compta Facile — comptes utilisateurs et base de données en ligne
+   (serveur PHP + MySQL sur l'hébergement Hostinger, dossier api/).
    - Les données restent d'abord dans l'appareil (fonctionne hors connexion).
-   - Connecté, chaque modification est envoyée en ligne quelques secondes après.
+   - Connecté, chaque modification est enregistrée en ligne quelques secondes après.
+   - Chaque version est gardée dans l'historique : on peut revenir en arrière.
    - Ouvert sur un autre appareil, le site récupère la dernière version.
-   - Si deux appareils ont modifié en même temps, l'utilisateur choisit.
+   - Si deux appareils ont modifié en même temps, l'utilisateur choisit (ou fusionne).
    ===================================================================== */
 'use strict';
 
+const SESSION_KEY = 'compta-facile-session';
+
 const Sync = {
-  client: null, user: null, etat: 'off', // off | ok | busy | err | local
-  message: '', timer: null, applying: false,
+  user: null, jeton: null, etat: 'off', // off | ok | busy | err
+  message: '', timer: null, applying: false, hashes: new Map(), enCours: null,
 
-  cfg() {
+  /* Adresse du serveur : même site en ligne, adresse complète dans l'application mobile */
+  get api() {
     const c = window.COMPTA_CLOUD || {};
-    let local = {}; try { local = JSON.parse(localStorage.getItem('compta-cloud') || '{}'); } catch (e) { /* rien */ }
-    return { url: local.url || c.url || '', anonKey: local.anonKey || c.anonKey || '' };
+    if (c.api) return c.api.replace(/\/?$/, '/');
+    if (/^https?:$/.test(location.protocol) && !U.native() && !/^(localhost|127\.)/.test(location.hostname)) return new URL('api/', location.href).href;
+    return 'https://compta.corpushovdjo.com/api/';
   },
-  get configure() { const c = Sync.cfg(); return !!(c.url && c.anonKey); },
-  get meta() { Store.data.sync = Store.data.sync || { version: 0, dirty: false, last: null, userId: null }; return Store.data.sync; },
-  appareil() { return (navigator.userAgentData && navigator.userAgentData.platform) || (/iphone|ipad/i.test(navigator.userAgent) ? 'iPhone/iPad' : /android/i.test(navigator.userAgent) ? 'Android' : /mac/i.test(navigator.userAgent) ? 'Mac' : /win/i.test(navigator.userAgent) ? 'Windows' : 'Navigateur'); },
+  get configure() { return true; },
+  get meta() { Store.data.sync = Store.data.sync || { version: 0, dirty: false, last: null, userId: null, justifs: [] }; return Store.data.sync; },
+  appareil() { const ua = navigator.userAgent; return (U.native() ? 'Application ' : '') + (/iphone|ipad/i.test(ua) ? 'iPhone/iPad' : /android/i.test(ua) ? 'Android' : /mac/i.test(ua) ? 'Mac' : /win/i.test(ua) ? 'Windows' : /linux/i.test(ua) ? 'Linux' : 'Navigateur'); },
 
-  async lib() {
-    if (window.supabase && window.supabase.createClient) return window.supabase;
-    await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'vendor/supabase-2.120.0.js'; s.onload = ok; s.onerror = () => ko(new Error('Bibliothèque de connexion introuvable')); document.head.appendChild(s); });
-    return window.supabase;
+  /* Appel au serveur */
+  async appel(r, corps, opts = {}) {
+    const h = { 'Content-Type': 'application/json' };
+    if (Sync.jeton) h['X-Compta-Token'] = Sync.jeton;
+    let res;
+    try {
+      res = await fetch(Sync.api + '?r=' + r + (opts.qs || ''), { method: corps === undefined ? 'GET' : 'POST', headers: h, body: corps === undefined ? undefined : JSON.stringify(corps), cache: 'no-store' });
+    } catch (e) { throw Object.assign(new Error('Connexion au serveur impossible : vérifiez votre réseau.'), { reseau: true }); }
+    let d = {}; try { d = await res.json(); } catch (e) { d = { erreur: 'Réponse du serveur illisible (' + res.status + ').' }; }
+    if (res.status === 401 && Sync.jeton && !opts.sansDeconnexion) { Sync.oublierSession(); UI.toast('Votre connexion a expiré : reconnectez-vous.', 'error', 6000); Sync.maj(); }
+    if (!res.ok && !(res.status === 409 && d.justificatifs_manquants)) throw Object.assign(new Error(d.erreur || ('Erreur ' + res.status)), { status: res.status, d });
+    return d;
   },
+
+  garderSession(s) { Sync.jeton = s.jeton; Sync.user = s.utilisateur; localStorage.setItem(SESSION_KEY, JSON.stringify({ jeton: s.jeton, utilisateur: s.utilisateur })); },
+  oublierSession() { Sync.jeton = null; Sync.user = null; localStorage.removeItem(SESSION_KEY); Sync.etat = 'off'; },
 
   async init() {
-    Store.listeners.push(() => { if (!Sync.applying && Sync.user) { Sync.meta.dirty = true; Sync.planifier(); } });
-    if (!Sync.configure) { Sync.etat = 'local'; return; }
-    try {
-      const sb = await Sync.lib();
-      const c = Sync.cfg();
-      Sync.client = sb.createClient(c.url, c.anonKey, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'compta-facile-auth' } });
-      const { data } = await Sync.client.auth.getSession();
-      Sync.user = data.session ? data.session.user : null;
-      Sync.client.auth.onAuthStateChange((ev, session) => {
-        const avant = Sync.user && Sync.user.id;
-        Sync.user = session ? session.user : null;
-        if (ev === 'PASSWORD_RECOVERY') UI.go('#/compte?reset=1');
-        if (Sync.user && Sync.user.id !== avant) Sync.tirer(true);
-        Sync.maj();
-      });
-      if (Sync.user) await Sync.tirer(true); else { Sync.etat = 'off'; Sync.maj(); }
-    } catch (e) { Sync.etat = 'err'; Sync.message = e.message; Sync.maj(); }
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.user) Sync.tirer(false); });
+    if (!Sync._ecoute) {
+      Sync._ecoute = true;
+      Store.listeners.push(() => { if (!Sync.applying && Sync.user) { Sync.meta.dirty = true; Sync.planifier(); } });
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.user) Sync.tirer(false); });
+      window.addEventListener('online', () => { if (Sync.user) Sync.tirer(false); });
+    }
+    let s = null; try { s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { /* rien */ }
+    if (s && s.jeton) { Sync.jeton = s.jeton; Sync.user = s.utilisateur; await Sync.tirer(true); }
+    else { Sync.etat = 'off'; Sync.maj(); }
   },
 
-  maj() { if (Store.c) { UI.renderNav(); if (UI.route.page === 'compte') UI.refresh(); } },
+  maj() { if (Store.c) { UI.renderNav(); if (['compte', 'donnees'].includes(UI.route.page) && !document.querySelector('.view form input:focus')) UI.refresh(); } },
   planifier(ms = 2500) { clearTimeout(Sync.timer); Sync.timer = setTimeout(() => Sync.pousser(), ms); },
 
   donnees() { const d = Object.assign({}, Store.data); delete d.sync; return JSON.parse(JSON.stringify(d, (k, v) => v === Infinity ? null : v)); },
+
+  /* Les justificatifs déjà enregistrés en ligne ne sont pas renvoyés à chaque fois */
+  async empreinte(s) {
+    if (Sync.hashes.has(s)) return Sync.hashes.get(s);
+    if (!(window.crypto && crypto.subtle)) return null;
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+    Sync.hashes.set(s, h); return h;
+  },
+  async alleger(data) {
+    const connus = new Set(Sync.meta.justifs || []);
+    for (const c of Object.values(data.companies || {})) for (const o of (c.operations || [])) {
+      if (o.justif && typeof o.justif.data === 'string' && o.justif.data.startsWith('data:')) {
+        const h = await Sync.empreinte(o.justif.data);
+        if (h && connus.has(h)) o.justif.data = 'ref:' + h;
+      }
+    }
+    return data;
+  },
+
   appliquer(data, version) {
     Sync.applying = true;
     const meta = Object.assign({}, Sync.meta, { version, dirty: false, last: new Date().toISOString(), userId: Sync.user.id });
-    localStorage.setItem(DB_KEY, JSON.stringify(Object.assign({}, data, { sync: meta })));
+    try { localStorage.setItem(DB_KEY, JSON.stringify(Object.assign({}, data, { sync: meta }))); }
+    catch (e) { UI.toast('Espace de stockage de l\'appareil plein : certaines données n\'ont pas pu être copiées ici (elles restent en ligne).', 'error', 9000); }
     Store.load();
     Store.save();
     Sync.applying = false;
@@ -63,54 +92,72 @@ const Sync = {
 
   /* Récupère la version en ligne si elle est plus récente */
   async tirer(premier) {
-    if (!Sync.client || !Sync.user || !navigator.onLine) return;
-    Sync.etat = 'busy'; Sync.maj();
-    try {
-      const { data, error } = await Sync.client.from('compta_espaces').select('data, version, updated_at, appareil').eq('user_id', Sync.user.id).maybeSingle();
-      if (error) throw error;
-      const m = Sync.meta;
-      const autreCompte = m.userId && m.userId !== Sync.user.id;
-      if (!data) {
-        // premier envoi : les données de cet appareil deviennent celles du compte
-        m.version = 0; m.userId = Sync.user.id; m.dirty = true;
-        await Sync.pousser();
-        return;
-      }
-      if (premier && (autreCompte || (!m.userId && Store.companies().length))) {
-        // appareil déjà utilisé sans compte (ou avec un autre compte) : demander
-        Sync.etat = 'ok'; Sync.maj();
-        return Sync.choisir(data, autreCompte ? 'Ces données appartiennent à un autre compte.' : 'Cet appareil contient déjà des données qui ne sont pas encore liées à votre compte.');
-      }
-      if (data.version > m.version) {
-        if (m.dirty) return Sync.choisir(data, 'Vos données ont été modifiées sur cet appareil ET sur un autre appareil.');
-        Sync.appliquer(data.data, data.version);
-        UI.toast('Données mises à jour depuis votre compte.');
-      } else if (m.dirty) await Sync.pousser();
-      Sync.etat = 'ok'; Sync.message = ''; Sync.maj();
-    } catch (e) { Sync.etat = 'err'; Sync.message = e.message || String(e); Sync.maj(); }
-  },
-
-  /* Envoie les modifications locales */
-  async pousser() {
-    if (!Sync.client || !Sync.user || !Sync.meta.dirty) return;
+    if (!Sync.user) return;
     if (!navigator.onLine) { Sync.etat = 'err'; Sync.message = 'Hors connexion : envoi dès le retour du réseau.'; Sync.maj(); return; }
     Sync.etat = 'busy'; Sync.maj();
     try {
       const m = Sync.meta;
-      const { data: v, error } = await Sync.client.rpc('compta_enregistrer', { p_data: Sync.donnees(), p_version: m.version || 0, p_appareil: Sync.appareil() });
-      if (error) throw error;
-      if (v === -1) { Sync.etat = 'ok'; Sync.maj(); return Sync.tirer(false); } // conflit : on récupère et on demande
-      Sync.applying = true;
-      Object.assign(m, { version: v, dirty: false, last: new Date().toISOString(), userId: Sync.user.id });
-      Store.save();
-      Sync.applying = false;
+      const v = await Sync.appel('version');
+      const autreCompte = m.userId && m.userId !== Sync.user.id;
+      if (!v.version) {
+        // premier envoi : les données de cet appareil deviennent celles du compte
+        if (autreCompte) { localStorage.removeItem(DB_KEY); Store.load(); UI.render(); }
+        Object.assign(Sync.meta, { version: 0, userId: Sync.user.id, dirty: true, justifs: [] });
+        await Sync.pousser();
+        return;
+      }
+      if (premier && (autreCompte || (!m.userId && Store.companies().length))) {
+        const { espace } = await Sync.appel('donnees');
+        Sync.etat = 'ok'; Sync.maj();
+        if (autreCompte) { Sync.appliquer(espace.data, espace.version); UI.toast('Données de votre compte chargées.'); return; }
+        return Sync.choisir(espace, 'Cet appareil contient déjà des données qui ne sont pas encore liées à votre compte.');
+      }
+      if (v.version > m.version) {
+        const { espace } = await Sync.appel('donnees');
+        if (m.dirty) { Sync.etat = 'ok'; Sync.maj(); return Sync.choisir(espace, 'Vos données ont été modifiées sur cet appareil ET sur un autre appareil.'); }
+        Sync.appliquer(espace.data, espace.version);
+        if (!premier) UI.toast('Données mises à jour depuis votre compte.');
+      } else if (m.dirty) { await Sync.pousser(); return; }
       Sync.etat = 'ok'; Sync.message = ''; Sync.maj();
-    } catch (e) {
+    } catch (e) { Sync.etat = Sync.user ? 'err' : 'off'; Sync.message = e.message || String(e); Sync.maj(); }
+  },
+
+  /* Envoie les modifications locales */
+  async pousser() {
+    if (!Sync.user || !Sync.meta.dirty) return;
+    if (Sync.enCours) { Sync.planifier(1500); return; }
+    if (!navigator.onLine) { Sync.etat = 'err'; Sync.message = 'Hors connexion : envoi dès le retour du réseau.'; Sync.maj(); return; }
+    Sync.etat = 'busy'; Sync.maj();
+    let conflit = false;
+    Sync._envoye = Sync.donnees();
+    Sync.enCours = (async () => {
+      const m = Sync.meta;
+      for (let essai = 0; essai < 2; essai++) {
+        const data = await Sync.alleger(Sync.donnees());
+        const r = await Sync.appel('enregistrer', { data, version: m.version || 0, appareil: Sync.appareil() });
+        if (r.justificatifs_manquants) { m.justifs = []; continue; } // on renvoie les justificatifs en entier
+        if (r.conflit) { conflit = true; return; }
+        Sync.applying = true;
+        Object.assign(m, { version: r.version, last: new Date().toISOString(), userId: Sync.user.id, justifs: r.justificatifs || [] });
+        // si rien n'a changé pendant l'envoi, tout est enregistré
+        if (JSON.stringify(Sync.donnees()) === JSON.stringify(Sync._envoye)) m.dirty = false;
+        Store.save();
+        Sync.applying = false;
+        Sync.etat = 'ok'; Sync.message = '';
+        return;
+      }
+      throw new Error('Justificatifs non enregistrés : réessayez.');
+    })();
+    try { await Sync.enCours; }
+    catch (e) {
       Sync.applying = false;
-      Sync.etat = 'err';
-      Sync.message = /payload|too large|413/i.test(e.message || '') ? 'Données trop volumineuses : retirez des justificatifs anciens (après les avoir archivés).' : (e.message || String(e));
-      Sync.maj();
+      Sync.etat = Sync.user ? 'err' : 'off';
+      Sync.message = e.status === 413 ? 'Données trop volumineuses : retirez des justificatifs anciens (après les avoir téléchargés).' : (e.message || String(e));
     }
+    Sync.enCours = null;
+    if (conflit) return Sync.tirer(false);
+    if (Sync.meta.dirty && Sync.etat === 'ok') Sync.planifier(500);
+    Sync.maj();
   },
 
   choisir(distant, raison) {
@@ -121,15 +168,15 @@ const Sync = {
       body: `<p>${U.esc(raison)}</p>
         <div class="cards-choice">
           <label class="choice"><input type="radio" name="garder" value="fusion" checked><span><b>Fusionner les deux (conseillé)</b><small>Garde toutes les opérations, factures et entreprises des deux côtés</small></span></label>
-          <label class="choice"><input type="radio" name="garder" value="distant"><span><b>Celles de mon compte en ligne</b><small>Modifiées le ${new Date(distant.updated_at).toLocaleString('fr-FR')}${distant.appareil ? ' (' + U.esc(distant.appareil) + ')' : ''} · ${nbDist} opération(s)</small></span></label>
-          <label class="choice"><input type="radio" name="garder" value="local"><span><b>Celles de cet appareil</b><small>${nbLocal} opération(s) · elles remplaceront celles du compte</small></span></label>
-        </div><p class="hint">Conseil : faites d'abord une sauvegarde (page Export) si vous avez un doute.</p>`,
+          <label class="choice"><input type="radio" name="garder" value="distant"><span><b>Celles de mon compte en ligne</b><small>Modifiées le ${new Date(distant.modifie_le).toLocaleString('fr-FR')}${distant.appareil ? ' (' + U.esc(distant.appareil) + ')' : ''} · ${nbDist} opération(s)</small></span></label>
+          <label class="choice"><input type="radio" name="garder" value="local"><span><b>Celles de cet appareil</b><small>${nbLocal} opération(s) · elles deviendront la nouvelle version du compte</small></span></label>
+        </div><p class="hint">Quel que soit votre choix, l'ancienne version reste dans l'historique en ligne (page « Base de données ») : rien n'est perdu.</p>`,
       footer: '<button class="btn ghost" data-act="backup">Sauvegarder cet appareil</button><span class="spacer"></span><button class="btn" id="syncOk">Valider</button>',
       onOpen: m => m.querySelector('#syncOk').onclick = async () => {
         const g = m.querySelector('[name=garder]:checked').value; UI.close();
-        if (g === 'fusion') { const fus = Sync.fusion(Sync.donnees(), distant.data); Sync.appliquer(fus, distant.version); Object.assign(Sync.meta, { dirty: true }); await Sync.pousser(); UI.toast('Données fusionnées et synchronisées.'); return; }
+        if (g === 'fusion') { const fus = Sync.fusion(Sync.donnees(), distant.data); Sync.appliquer(fus, distant.version); Object.assign(Sync.meta, { dirty: true }); await Sync.pousser(); UI.toast('Données fusionnées et enregistrées.'); return; }
         if (g === 'distant') { Sync.appliquer(distant.data, distant.version); UI.toast('Données du compte chargées.'); }
-        else { Object.assign(Sync.meta, { version: distant.version, dirty: true, userId: Sync.user.id }); await Sync.pousser(); UI.toast('Données de cet appareil envoyées sur votre compte.'); }
+        else { Object.assign(Sync.meta, { version: distant.version, dirty: true, userId: Sync.user.id }); await Sync.pousser(); UI.toast('Données de cet appareil enregistrées sur votre compte.'); }
       },
     });
   },
@@ -155,92 +202,165 @@ const Sync = {
   },
 
   badge() {
-    if (!Sync.configure) return '<small>Données enregistrées dans cet appareil.<br><a href="#/export">Faire une sauvegarde</a></small>';
-    if (!Sync.user) return '<a class="sync-badge" href="#/compte"><i></i>Se connecter pour synchroniser</a>';
-    const t = { ok: 'Synchronisé', busy: 'Synchronisation…', err: 'À synchroniser', off: 'Hors ligne' }[Sync.etat] || '';
-    return `<a class="sync-badge ${Sync.etat === 'ok' ? 'on' : Sync.etat}" href="#/compte" title="${U.esc(Sync.message)}"><i></i>${t} · ${U.esc(Sync.user.email)}</a>`;
+    if (!Sync.user) return '<a class="sync-badge" href="#/compte"><i></i>Se connecter pour tout sauvegarder en ligne</a>';
+    const t = { ok: 'Enregistré en ligne', busy: 'Enregistrement…', err: 'À enregistrer', off: 'Hors ligne' }[Sync.etat] || '';
+    return `<a class="sync-badge ${Sync.etat === 'ok' ? 'on' : Sync.etat}" href="#/donnees" title="${U.esc(Sync.message)}"><i></i>${t} · ${U.esc(Sync.user.email)}</a>`;
+  },
+
+  async connecte(s, message) {
+    Sync.garderSession(s);
+    UI.toast(message || 'Connecté.');
+    await Sync.tirer(true);
+    setTimeout(() => UI.go('#/accueil'), 200);
   },
 };
 
+const octets = n => n > 1048576 ? U.nb(n / 1048576, 1) + ' Mo' : n > 1024 ? U.nb(n / 1024, 0) + ' Ko' : n + ' o';
+
 /* ---------- Page « Mon compte » ---------- */
 Pages.compte = {
-  titre: 'Compte et synchronisation', menu: 'Compte en ligne',
-  aide: `<p>Avec un compte, vos données sont <b>sauvegardées en ligne automatiquement</b> et vous les retrouvez sur tous vos appareils (ordinateur, téléphone, application).</p>
-    <ul><li>Le site continue de fonctionner <b>hors connexion</b> : les modifications sont envoyées au retour du réseau.</li>
-    <li>Chaque compte ne voit que ses propres données.</li>
-    <li>Si deux appareils modifient en même temps, le site vous demande lesquelles garder.</li></ul>`,
+  titre: 'Mon compte', menu: 'Mon compte',
+  aide: `<p>Avec un compte, <b>toutes vos données sont enregistrées dans votre base de données en ligne</b> et vous les retrouvez sur tous vos appareils (ordinateur, téléphone, application).</p>
+    <ul><li>Chaque modification est enregistrée automatiquement quelques secondes après.</li>
+    <li><b>Chaque version est gardée</b> : vous pouvez revenir en arrière à tout moment (page « Base de données »).</li>
+    <li>Le site continue de fonctionner <b>hors connexion</b> : les modifications sont envoyées au retour du réseau.</li>
+    <li>Votre mot de passe est chiffré : personne ne peut le lire, et chaque compte ne voit que ses propres données.</li></ul>`,
   render(params) {
-    if (!Sync.configure) {
-      return `<div class="card"><h3>Comptes en ligne non activés</h3>
-        <p>Pour l'instant, vos données sont enregistrées uniquement dans cet appareil. Le propriétaire du site peut activer les comptes en ligne en quelques minutes :</p>
-        <ol class="steps"><li>Créer un projet gratuit sur <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>.</li>
-        <li>Dans <b>SQL Editor</b>, exécuter le fichier <code>compta/supabase/schema.sql</code>.</li>
-        <li>Dans <b>Authentication → URL Configuration</b>, mettre l'adresse du site en « Site URL ».</li>
-        <li>Coller l'URL du projet et la clé publique (<b>Project Settings → API</b>) dans <code>compta/js/cloud-config.js</code>, ou ci-dessous pour cet appareil.</li></ol>
-        <form id="cloudForm" class="form"><div class="grid2"><label>URL du projet<input name="url" placeholder="https://xxxx.supabase.co"></label><label>Clé publique (anon / publishable)<input name="anonKey"></label></div><div class="actions"><button class="btn">Activer sur cet appareil</button></div></form></div>`;
+    if (params.reset && params.reset.length === 64) {
+      return `<div class="card auth-box"><h3>Choisir un nouveau mot de passe</h3><form id="resetForm" class="form"><label>Nouveau mot de passe (8 caractères minimum)<input type="password" name="pwd" minlength="8" autocomplete="new-password" required></label><label>Confirmer<input type="password" name="pwd2" minlength="8" autocomplete="new-password" required></label><div class="actions"><button class="btn">Enregistrer et me connecter</button></div></form></div>`;
     }
-    if (!Sync.user || params.reset) {
-      if (params.reset && Sync.user) return `<div class="card auth-box"><h3>Nouveau mot de passe</h3><form id="pwdForm" class="form"><label>Nouveau mot de passe<input type="password" name="pwd" minlength="8" autocomplete="new-password" required></label><div class="actions"><button class="btn">Enregistrer</button></div></form></div>`;
+    if (!Sync.user) {
       const mode = params.mode || 'login';
       return `<div class="card auth-box"><div class="tabs"><a href="#/compte" class="${mode === 'login' ? 'on' : ''}">Se connecter</a><a href="#/compte?mode=signup" class="${mode === 'signup' ? 'on' : ''}">Créer un compte</a></div>
         <form id="authForm" class="form" data-mode="${mode}">
           <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
           ${mode !== 'forgot' ? `<label>Mot de passe${mode === 'signup' ? ' (8 caractères minimum)' : ''}<input type="password" name="pwd" minlength="${mode === 'signup' ? 8 : 1}" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" required></label>` : ''}
-          <div class="actions"><button class="btn">${mode === 'signup' ? 'Créer mon compte' : mode === 'forgot' ? 'Recevoir un lien' : 'Se connecter'}</button>${mode === 'login' ? '<a href="#/compte?mode=forgot" class="link">Mot de passe oublié ?</a>' : ''}</div>
-          ${mode === 'signup' && Store.companies().length ? '<p class="hint">Les données déjà présentes sur cet appareil seront envoyées sur votre nouveau compte.</p>' : ''}
-        </form></div>`;
+          ${mode === 'signup' ? '<label>Confirmer le mot de passe<input type="password" name="pwd2" minlength="8" autocomplete="new-password" required></label>' : ''}
+          <div class="actions"><button class="btn">${mode === 'signup' ? 'Créer mon compte' : mode === 'forgot' ? 'Recevoir un lien par e-mail' : 'Se connecter'}</button>${mode === 'login' ? '<a href="#/compte?mode=forgot" class="link">Mot de passe oublié ?</a>' : mode === 'forgot' ? '<a href="#/compte" class="link">Retour</a>' : ''}</div>
+          ${mode === 'signup' && Store.companies().length ? '<p class="hint">Les données déjà présentes sur cet appareil seront enregistrées sur votre nouveau compte.</p>' : ''}
+          ${mode === 'signup' ? '<p class="hint">Notez bien votre mot de passe : il est chiffré, personne ne peut le retrouver (seulement le remplacer par e-mail).</p>' : ''}
+        </form></div>
+        <div class="card"><h3>Pourquoi créer un compte ?</h3><ul class="checks"><li>Toutes vos données dans une vraie base de données en ligne</li><li>Chaque version gardée : rien n'est jamais perdu</li><li>Les mêmes données sur l'ordinateur, le téléphone et l'application</li><li>Vos justificatifs (photos, PDF) sauvegardés aussi</li></ul></div>`;
     }
     const m = Sync.meta;
     return `<div class="card"><h3>Connecté : ${U.esc(Sync.user.email)}</h3>
-      <p>État : <b>${{ ok: '✓ Synchronisé', busy: 'Synchronisation en cours…', err: 'Problème : ' + U.esc(Sync.message), off: 'Hors ligne' }[Sync.etat] || ''}</b></p>
-      <p class="muted">Dernière synchronisation : ${m.last ? new Date(m.last).toLocaleString('fr-FR') : 'jamais'} · version ${m.version}${m.dirty ? ' · modifications en attente d\'envoi' : ''}</p>
-      <div class="actions"><button class="btn" data-act="syncNow">Synchroniser maintenant</button><button class="btn ghost" data-act="logout">Se déconnecter</button></div></div>
-      <div class="card"><h3>Sécurité</h3><p>Vos données sont protégées par votre mot de passe : personne d'autre ne peut les lire (règles de sécurité au niveau de la base de données).</p><a href="#/compte?reset=1" class="btn ghost small">Changer de mot de passe</a></div>`;
+      <p>État : <b>${{ ok: '✓ Tout est enregistré en ligne', busy: 'Enregistrement en cours…', err: 'Problème : ' + U.esc(Sync.message), off: 'Hors ligne' }[Sync.etat] || ''}</b></p>
+      <p class="muted">Dernier enregistrement : ${m.last ? new Date(m.last).toLocaleString('fr-FR') : 'jamais'} · version ${m.version}${m.dirty ? ' · modifications en attente d\'envoi' : ''}</p>
+      <div class="actions"><button class="btn" data-act="syncNow">Enregistrer maintenant</button><a class="btn ghost" href="#/donnees">Voir ma base de données</a><button class="btn ghost" data-act="logout">Se déconnecter</button></div></div>
+      <div class="grid2">
+        <div class="card"><h3>Changer de mot de passe</h3><form id="pwdForm" class="form"><label>Mot de passe actuel<input type="password" name="actuel" autocomplete="current-password" required></label><label>Nouveau mot de passe<input type="password" name="nouveau" minlength="8" autocomplete="new-password" required></label><div class="actions"><button class="btn ghost">Modifier</button></div></form><p class="hint">Les autres appareils seront déconnectés.</p></div>
+        <div class="card"><h3>Appareils connectés</h3><div id="sessList" class="muted">Chargement…</div><div class="actions"><button class="btn ghost small" data-act="logoutOthers">Déconnecter les autres appareils</button></div></div>
+      </div>
+      <div class="card danger-zone"><h3>Supprimer mon compte</h3><p>Efface définitivement votre compte et toutes les données enregistrées en ligne (historique et justificatifs compris). Téléchargez d'abord une sauvegarde.</p><button class="btn ghost small danger" data-act="deleteAccount">Supprimer mon compte…</button></div>`;
   },
-  after() {
-    const cf = document.getElementById('cloudForm');
-    if (cf) cf.addEventListener('submit', e => { e.preventDefault(); const d = UI.formData(cf); if (!/^https:\/\//.test(d.url) || !d.anonKey) { UI.toast('URL (https://…) et clé obligatoires.', 'error'); return; } localStorage.setItem('compta-cloud', JSON.stringify({ url: d.url.trim(), anonKey: d.anonKey.trim() })); UI.toast('Comptes activés.'); Sync.init().then(() => UI.refresh()); });
+  after(params) {
+    const sl = document.getElementById('sessList');
+    if (sl) Sync.appel('sessions').then(r => { sl.classList.remove('muted'); sl.innerHTML = `<ul class="plain">${r.sessions.map(s => `<li><b>${U.esc(s.appareil || 'Appareil')}</b>${s.celle_ci ? ' <span class="tag ok">cet appareil</span>' : ''}<br><small class="muted">dernière activité ${new Date(s.vu_le).toLocaleString('fr-FR')}</small></li>`).join('')}</ul>`; }).catch(e => { sl.textContent = e.message; });
     const pf = document.getElementById('pwdForm');
-    if (pf) pf.addEventListener('submit', async e => { e.preventDefault(); const { error } = await Sync.client.auth.updateUser({ password: pf.pwd.value }); if (error) UI.toast(Pages.compte.err(error), 'error', 6000); else { UI.toast('Mot de passe modifié.'); UI.go('#/compte'); } });
+    if (pf) pf.addEventListener('submit', async e => { e.preventDefault(); const d = UI.formData(pf); try { await Sync.appel('mot_de_passe', { actuel: d.actuel, nouveau: d.nouveau }); UI.toast('Mot de passe modifié.'); pf.reset(); UI.refresh(); } catch (err) { UI.toast(err.message, 'error', 6000); } });
+    const rf = document.getElementById('resetForm');
+    if (rf) rf.addEventListener('submit', async e => {
+      e.preventDefault(); const d = UI.formData(rf);
+      if (d.pwd !== d.pwd2) { UI.toast('Les deux mots de passe ne sont pas identiques.', 'error'); return; }
+      try { const s = await Sync.appel('reinitialiser', { jeton: params.reset, mot_de_passe: d.pwd, appareil: Sync.appareil() }); await Sync.connecte(s, 'Mot de passe enregistré, vous êtes connecté.'); }
+      catch (err) { UI.toast(err.message, 'error', 7000); }
+    });
     const f = document.getElementById('authForm');
     if (!f) return;
     f.addEventListener('submit', async e => {
       e.preventDefault();
-      const d = UI.formData(f); const mode = f.dataset.mode; const btn = f.querySelector('button'); btn.disabled = true;
+      const d = UI.formData(f); const mode = f.dataset.mode; const btn = f.querySelector('button');
+      if (mode === 'signup' && d.pwd !== d.pwd2) { UI.toast('Les deux mots de passe ne sont pas identiques.', 'error'); return; }
+      btn.disabled = true;
       try {
-        const base = location.href.replace(/#.*$/, '');
-        let r;
-        if (mode === 'signup') r = await Sync.client.auth.signUp({ email: d.email, password: d.pwd, options: { emailRedirectTo: base } });
-        else if (mode === 'forgot') r = await Sync.client.auth.resetPasswordForEmail(d.email, { redirectTo: base + '#/compte?reset=1' });
-        else r = await Sync.client.auth.signInWithPassword({ email: d.email, password: d.pwd });
-        if (r.error) throw r.error;
-        if (mode === 'forgot') UI.toast('Si un compte existe, un e-mail avec un lien vous a été envoyé.', 'ok', 7000);
-        else if (mode === 'signup' && !r.data.session) UI.toast('Compte créé : confirmez votre adresse en cliquant sur le lien reçu par e-mail.', 'ok', 8000);
-        else { UI.toast('Connecté.'); setTimeout(() => UI.go('#/accueil'), 300); }
-      } catch (err) { UI.toast(Pages.compte.err(err), 'error', 6000); }
+        if (mode === 'forgot') { await Sync.appel('oubli', { email: d.email }); UI.toast('Si un compte existe avec cette adresse, un e-mail avec un lien vous a été envoyé (pensez à regarder dans les indésirables).', 'ok', 9000); }
+        else {
+          const s = await Sync.appel(mode === 'signup' ? 'inscription' : 'connexion', { email: d.email, mot_de_passe: d.pwd, appareil: Sync.appareil() });
+          await Sync.connecte(s, mode === 'signup' ? 'Compte créé : vos données sont enregistrées en ligne.' : 'Connecté.');
+        }
+      } catch (err) { UI.toast(err.message, 'error', 6000); }
       btn.disabled = false;
     });
   },
-  err(e) {
-    const m = (e && e.message) || String(e);
-    if (/invalid login/i.test(m)) return 'E-mail ou mot de passe incorrect.';
-    if (/already registered/i.test(m)) return 'Un compte existe déjà avec cet e-mail : connectez-vous.';
-    if (/email not confirmed/i.test(m)) return 'Confirmez d\'abord votre adresse (lien reçu par e-mail).';
-    if (/password/i.test(m)) return 'Mot de passe trop faible (8 caractères minimum).';
-    if (/fetch|network/i.test(m)) return 'Connexion impossible : vérifiez votre réseau.';
-    return m;
+};
+
+/* ---------- Page « Base de données » ---------- */
+Pages.donnees = {
+  titre: 'Ma base de données', menu: 'Base de données',
+  aide: `<p>Cette page montre <b>tout ce qui est enregistré dans votre base de données en ligne</b>.</p>
+    <ul><li><b>Contenu</b> : nombre d'entreprises, d'opérations, de factures, de déclarations, de justificatifs.</li>
+    <li><b>Historique</b> : chaque enregistrement crée une version. Les 60 dernières sont toutes gardées, puis une par jour pendant 2 ans.</li>
+    <li><b>Restaurer</b> une ancienne version la remet en place sans effacer la version actuelle (elle reste dans l'historique).</li>
+    <li><b>Télécharger</b> une version donne un fichier de sauvegarde à garder sur votre ordinateur ou une clé USB (il se recharge dans la page Export).</li></ul>
+    <p>Le propriétaire du site peut aussi voir les tables directement dans hPanel → Bases de données → phpMyAdmin.</p>`,
+  render() {
+    if (!Sync.user) return `<div class="card"><h3>Pas encore de base de données en ligne</h3><p>Pour l'instant, vos données sont enregistrées uniquement dans cet appareil. Créez un compte (gratuit) pour qu'elles soient enregistrées en ligne, avec un historique de toutes les versions.</p><div class="actions"><a class="btn" href="#/compte?mode=signup">Créer un compte</a><a class="btn ghost" href="#/compte">J'ai déjà un compte</a><a class="btn ghost" href="#/export">Faire une sauvegarde sur cet appareil</a></div></div>`;
+    return `<div class="card"><div class="row-between"><h3>Contenu enregistré en ligne</h3><span class="muted">${U.esc(Sync.user.email)}</span></div><div id="dbStats" class="muted">Chargement…</div></div>
+      <div class="card"><div class="row-between"><h3>Historique des versions</h3><button class="btn ghost small" data-act="syncNow">Enregistrer maintenant</button></div><div id="dbHisto" class="muted">Chargement…</div></div>`;
+  },
+  async after() {
+    const st = document.getElementById('dbStats'); if (!st) return;
+    try {
+      const s = await Sync.appel('statistiques');
+      const t = s.tables;
+      const tuile = (n, l) => `<div class="stat"><b>${U.nb(n, 0)}</b><span>${l}</span></div>`;
+      st.classList.remove('muted');
+      st.innerHTML = `<div class="stats-grid">${tuile(t.entreprises, 'entreprise(s)')}${tuile(t.operations, 'opérations')}${tuile(t.factures, 'factures / devis')}${tuile(t.immobilisations, 'immobilisations')}${tuile(t.declarations, 'déclarations faites')}${tuile(s.justificatifs.nombre, 'justificatifs (' + octets(s.justificatifs.taille) + ')')}${tuile(s.historique.versions, 'versions gardées')}</div>
+        <p class="muted">Version actuelle : <b>${s.version}</b> · ${octets(s.taille)} · enregistrée le ${s.modifie_le ? new Date(s.modifie_le.replace(' ', 'T')).toLocaleString('fr-FR') : '—'}${s.appareil ? ' depuis ' + U.esc(s.appareil) : ''}${s.historique.depuis ? ' · historique depuis le ' + new Date(s.historique.depuis.replace(' ', 'T')).toLocaleDateString('fr-FR') : ''}</p>
+        ${s.entreprises.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Entreprise</th><th>Forme</th><th class="num">Opérations</th><th class="num">Factures</th><th class="num">Immos</th><th class="num">Déclarations</th><th class="num">Justificatifs</th></tr></thead><tbody>${s.entreprises.map(e => `<tr><td><b>${U.esc(e.nom || 'Sans nom')}</b></td><td>${U.esc((FORMES[e.forme] && FORMES[e.forme].label) || e.forme || '')}</td><td class="num">${e.nb_operations}</td><td class="num">${e.nb_factures}</td><td class="num">${e.nb_immos}</td><td class="num">${e.nb_declarations}</td><td class="num">${e.nb_justifs}</td></tr>`).join('')}</tbody></table></div>` : ''}
+        ${Sync.meta.dirty ? '<p class="hint">Des modifications de cet appareil sont en attente d\'envoi.</p>' : '<p class="ok-line">✓ Les données de cet appareil sont identiques à celles enregistrées en ligne.</p>'}`;
+    } catch (e) { st.textContent = e.message; }
+    const hi = document.getElementById('dbHisto');
+    try {
+      const { versions } = await Sync.appel('historique');
+      hi.classList.remove('muted');
+      if (!versions.length) { hi.innerHTML = '<p class="muted">Aucune version pour l\'instant.</p>'; return; }
+      const dte = s => new Date(s.replace(' ', 'T'));
+      const jour = d => dte(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      let dernierJour = '';
+      hi.innerHTML = `<div class="table-wrap"><table class="tbl histo"><tbody>${versions.map((v, k) => {
+        const j = jour(v.le); const sep = j !== dernierJour ? `<tr class="group"><td colspan="4">${U.esc(j)}</td></tr>` : ''; dernierJour = j;
+        return `${sep}<tr><td class="nowrap">${dte(v.le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</td><td><b>Version ${v.version}</b>${k === 0 ? ' <span class="tag ok">actuelle</span>' : ''}<br><small class="muted">${U.esc(v.resume || '')}</small></td><td class="muted"><small>${U.esc(v.appareil || '')}</small></td>
+          <td class="actions-cell"><button class="btn ghost small" data-act="histoDl" data-id="${v.id}">Télécharger</button>${k ? `<button class="btn small" data-act="histoRestore" data-id="${v.id}" data-v="${v.version}">Restaurer</button>` : ''}</td></tr>`;
+      }).join('')}</tbody></table></div>`;
+    } catch (e) { hi.textContent = e.message; }
   },
 };
-Actions.syncNow = async () => { Sync.meta.dirty = true; await Sync.pousser(); await Sync.tirer(false); UI.toast(Sync.etat === 'ok' ? 'Synchronisé.' : Sync.message, Sync.etat === 'ok' ? 'ok' : 'error'); };
+
+Actions.histoDl = async el => {
+  try { const r = await Sync.appel('historique_version', undefined, { qs: '&id=' + el.dataset.id }); U.download(`compta-facile-version-${r.version}-${r.le.slice(0, 10)}.json`, new Blob([JSON.stringify(r.data, null, 1)], { type: 'application/json' })); }
+  catch (e) { UI.toast(e.message, 'error'); }
+};
+Actions.histoRestore = el => UI.confirm(`Remettre en place la version ${el.dataset.v} ? La version actuelle reste dans l'historique : vous pourrez y revenir.`, async () => {
+  try {
+    const r = await Sync.appel('historique_version', undefined, { qs: '&id=' + el.dataset.id });
+    const v = await Sync.appel('version');
+    Sync.appliquer(r.data, v.version);
+    Object.assign(Sync.meta, { dirty: true }); await Sync.pousser();
+    UI.toast(`Version ${el.dataset.v} restaurée.`); UI.go('#/donnees');
+  } catch (e) { UI.toast(e.message, 'error', 6000); }
+}, { oui: 'Restaurer', danger: false });
+Actions.syncNow = async () => { if (!Sync.user) { UI.go('#/compte'); return; } Sync.meta.dirty = true; await Sync.pousser(); await Sync.tirer(false); UI.toast(Sync.etat === 'ok' ? 'Tout est enregistré en ligne.' : Sync.message, Sync.etat === 'ok' ? 'ok' : 'error'); };
+Actions.logoutOthers = async () => { try { await Sync.appel('deconnecter_tout', {}); UI.toast('Les autres appareils sont déconnectés.'); UI.refresh(); } catch (e) { UI.toast(e.message, 'error'); } };
+Actions.deleteAccount = () => UI.modal({
+  titre: 'Supprimer mon compte', body: '<p><b>Attention :</b> toutes les données enregistrées en ligne seront effacées définitivement (historique et justificatifs compris).</p><label>Votre mot de passe pour confirmer<input type="password" id="delPwd" autocomplete="current-password"></label>',
+  footer: '<button class="btn ghost" data-act="backup">Télécharger une sauvegarde</button><span class="spacer"></span><button class="btn ghost" data-act="closeModal">Annuler</button><button class="btn danger" id="delOk">Supprimer définitivement</button>',
+  onOpen: m => m.querySelector('#delOk').onclick = async () => {
+    try { await Sync.appel('supprimer_compte', { mot_de_passe: m.querySelector('#delPwd').value }); UI.close(); Sync.oublierSession(); Sync.meta.userId = null; Store.save(); UI.toast('Compte supprimé. Les données de cet appareil sont conservées.'); UI.go('#/accueil'); UI.render(); }
+    catch (e) { UI.toast(e.message, 'error', 6000); }
+  },
+});
 Actions.logout = () => UI.modal({
-  titre: 'Se déconnecter', body: '<p>Vos données restent sauvegardées sur votre compte.</p><label class="check"><input type="checkbox" id="wipe" checked> Effacer aussi les données de cet appareil (conseillé sur un ordinateur partagé)</label>',
+  titre: 'Se déconnecter', body: '<p>Vos données restent enregistrées sur votre compte en ligne.</p><label class="check"><input type="checkbox" id="wipe" checked> Effacer aussi les données de cet appareil (conseillé sur un ordinateur partagé)</label>',
   footer: '<button class="btn ghost" data-act="closeModal">Annuler</button><button class="btn" id="loOk">Se déconnecter</button>',
   onOpen: m => m.querySelector('#loOk').onclick = async () => {
     const wipe = m.querySelector('#wipe').checked; UI.close();
     if (Sync.meta.dirty) await Sync.pousser();
-    await Sync.client.auth.signOut();
+    if (wipe && Sync.meta.dirty) { UI.toast('Des modifications n\'ont pas pu être envoyées : données de l\'appareil conservées.', 'error', 8000); return; }
+    try { await Sync.appel('deconnexion', {}, { sansDeconnexion: true }); } catch (e) { /* déjà déconnecté */ }
+    Sync.oublierSession();
     if (wipe) { localStorage.removeItem(DB_KEY); Store.load(); }
     else { Sync.meta.userId = null; Store.save(); }
-    Sync.user = null; UI.go('#/accueil'); UI.render();
+    UI.go('#/accueil'); UI.render();
   },
 });

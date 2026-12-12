@@ -183,6 +183,11 @@ const Demo = {
     c.factures = [{ id: U.uid(), doc: 'facture', numero: `F${y}-001`, date: U.ymd(y, moisMax, 2), echeance: U.addDays(U.ymd(y, moisMax, 2), 30), statut: 'emise',
       client: { nom: 'Fleuriste Rose & Lys', adresse: '4 avenue Foch\n69006 Lyon', siren: '', email: '' },
       lignes: [{ desc: 'Création boutique en ligne', qte: 1, pu: 3200, tva: 20, cat: 'prest_serv' }, { desc: 'Formation à l\'outil (demi-journée)', qte: 1, pu: 350, tva: 20, cat: 'prest_serv' }], notes: '' }];
+    // exemple réaliste : les déclarations passées (sauf la dernière) sont déjà faites
+    if (typeof Echeances !== 'undefined') {
+      const passees = Echeances.liste(y).filter(e => e.date < U.today());
+      passees.slice(0, -1).forEach(e => c.declarations.push({ type: e.cle.type, debut: e.cle.debut, fin: e.cle.fin, titre: e.titre, le: e.date }));
+    }
     Store.save();
   },
 };

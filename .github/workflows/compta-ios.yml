@@ -4,7 +4,7 @@
 #   APPLE_API_KEY_P8      contenu complet du fichier AuthKey_XXXXXXXXXX.p8
 #   (Key ID : pas secret, écrit ci-dessous dans le fichier ; variable APPLE_API_KEY_ID pour le changer)
 #   APPLE_API_ISSUER_ID   Issuer ID (en haut de la page des clés)
-# Variable (onglet Variables) : APPLE_TEAM_ID (Team ID, 10 caractères). Comptes en ligne (facultatif) : COMPTA_SUPABASE_URL, COMPTA_SUPABASE_ANON_KEY.
+# Variable (onglet Variables) : APPLE_TEAM_ID (Team ID, 10 caractères). Facultatif : COMPTA_API_URL (serveur de données).
 # Avant le premier envoi : créer l'app « Compta Facile » (identifiant com.corpushovdjo.compta) dans App Store Connect.
 name: Compta Facile - iPhone (App Store)
 
@@ -29,8 +29,7 @@ jobs:
       - name: Site intégré à l'application
         working-directory: compta-app
         env:
-          COMPTA_SUPABASE_URL: ${{ vars.COMPTA_SUPABASE_URL }}
-          COMPTA_SUPABASE_ANON_KEY: ${{ vars.COMPTA_SUPABASE_ANON_KEY }}
+          COMPTA_API_URL: ${{ vars.COMPTA_API_URL }}
         run: |
           npm ci
           node copy-web.mjs

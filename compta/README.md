@@ -37,4 +37,27 @@ Les taux et seuils (cotisations micro, franchise de TVA, barème IR…) changent
 Le site est une aide à la tenue de comptabilité ; les situations particulières (international, autoliquidation, stocks, salariés…)
 peuvent demander des saisies complémentaires ou un conseil professionnel.
 
-Étape suivante possible : transformer le site en application (Capacitor, comme le dossier `app/`), et ajouter une synchronisation en ligne.
+## En ligne
+
+- Site : https://compta.corpushovdjo.com (hébergement Hostinger, dossier `public_html/compta` de corpushovdjo.com).
+- Application mobile : dossier `compta-app/` (Capacitor), même site embarqué.
+
+## Base de données (comptes et sauvegarde en ligne)
+
+Serveur `api/index.php` (PHP + MySQL), sur le même hébergement :
+
+| Table | Contenu |
+|---|---|
+| `compta_utilisateurs`, `compta_sessions` | comptes (mots de passe chiffrés), appareils connectés |
+| `compta_espaces` | toutes les données de chaque compte (dernière version) |
+| `compta_historique` | chaque version précédente, compressée (60 dernières + 1 par jour pendant 2 ans) |
+| `compta_justificatifs` | photos et PDF, rangés à part, jamais effacés |
+| `compta_entreprises`, `compta_operations`, `compta_factures`, `compta_immobilisations`, `compta_declarations` | tables lisibles, mises à jour à chaque enregistrement (pour consulter dans phpMyAdmin) |
+
+Les tables se créent toutes seules au premier appel. Configuration : copier `api/config.example.php` en `api/config.php` **sur le serveur uniquement** (ce fichier n'est jamais dans Git) avec le nom, l'utilisateur et le mot de passe de la base créée dans hPanel.
+
+Dans le site : page **Mon compte** (connexion, mot de passe, appareils) et page **Base de données** (contenu, historique, restaurer, télécharger une version). La page **Mes déclarations** liste toutes les obligations de l'année avec leur état.
+
+## Mettre à jour le site en ligne
+
+Envoyer les fichiers modifiés dans `public_html/compta`, puis augmenter le numéro `?v=` dans `index.html` (et `CACHE` dans `sw.js`) pour que tous les appareils reçoivent la nouvelle version.

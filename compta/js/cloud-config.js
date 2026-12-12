@@ -1,9 +1,6 @@
-/* Connexion au service de comptes en ligne (Supabase).
-   Laissez vide pour un site 100 % local (sans comptes).
-   Pour activer : créez un projet sur supabase.com, exécutez supabase/schema.sql,
-   puis collez ici l'URL du projet et la clé « anon / publishable » (Project Settings → API).
-   Cette clé est faite pour être publique : la sécurité est assurée par les règles du fichier schema.sql. */
+/* Adresse du serveur de données (dossier api/ : PHP + MySQL).
+   Laisser vide pour le site en ligne : il utilise automatiquement « api/ » à côté de lui.
+   L'application mobile utilise https://compta.corpushovdjo.com/api/ par défaut. */
 window.COMPTA_CLOUD = {
-  url: '',
-  anonKey: '',
+  api: '',
 };

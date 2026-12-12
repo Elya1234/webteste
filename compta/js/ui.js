@@ -9,12 +9,14 @@ const Actions = {};    // actions des boutons : data-act="nom"
 const NAV = [
   ['Pilotage', ['accueil', 'calendrier', 'cloture']],
   ['Saisie', ['operations', 'import', 'factures', 'immos']],
-  ['Déclarations', ['tva', 'urssaf', 'impots']],
+  ['Déclarations', ['declarations', 'tva', 'urssaf', 'impots']],
   ['Comptabilité', ['livres', 'journal', 'grandlivre', 'balance', 'etats']],
-  ['Outils', ['export', 'compte', 'entreprise', 'parametres', 'aide']],
+  ['Outils', ['compte', 'donnees', 'export', 'entreprise', 'parametres', 'aide']],
 ];
 
 const ICONS = {
+  declarations: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
+  donnees: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   compte: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   accueil: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   calendrier: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',

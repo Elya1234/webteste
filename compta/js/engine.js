@@ -472,43 +472,46 @@ const Engine = {
   /* ---------- Calendrier fiscal et social ---------- */
   calendrier(annee) {
     const i = Store.info; const ev = [];
-    const add = (date, titre, detail, type, lien) => ev.push({ date, titre, detail, type, lien });
+    const slug = t => U.norm(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+    const add = (date, titre, detail, type, lien, cle) => ev.push({ date, titre, detail, type, lien, cle: cle || { type: 'ech-' + slug(titre), debut: date, fin: date } });
     const jourOuvre = (d) => { let x = d; for (;;) { const w = new Date(x + 'T12:00:00').getDay(); if (w !== 0 && w !== 6) return x; x = U.addDays(x, 1); } };
+    const existaitAvant = !i.dateCreation || i.dateCreation < U.ymd(annee, 0, 1); // une année précédente à déclarer
     if (P.isMicro()) {
       Engine.periodesMicro(annee).concat(Engine.periodesMicro(annee - 1)).filter(p => p.echeance.startsWith(String(annee))).forEach(p =>
-        add(p.echeance, 'Déclaration URSSAF du chiffre d\'affaires', `Période : ${p.label}. Déclarez et payez sur autoentrepreneur.urssaf.fr (même si le CA est nul).`, 'social', '#/urssaf'));
-      add(U.ymd(annee, 4, 31), 'Déclaration de revenus (2042-C-PRO)', 'Reportez votre chiffre d\'affaires de l\'année précédente dans la déclaration de revenus (case selon activité). Date limite variable selon département (fin mai / début juin).', 'impot', '#/impots');
+        add(p.echeance, 'Déclaration URSSAF du chiffre d\'affaires', `Période : ${p.label}. Déclarez et payez sur autoentrepreneur.urssaf.fr (même si le CA est nul).`, 'social', '#/urssaf', { type: 'urssaf', debut: p.debut, fin: p.fin }));
+      if (existaitAvant) add(U.ymd(annee, 4, 31), 'Déclaration de revenus (2042-C-PRO)', 'Reportez votre chiffre d\'affaires de l\'année précédente dans la déclaration de revenus (case selon activité). Date limite variable selon département (fin mai / début juin).', 'impot', '#/impots');
     } else {
       // Liasse fiscale et IS
       const fin = Store.exo(0).fin; const moisClot = Number(fin.slice(5, 7)) - 1;
       const finPrec = U.ymd(annee - 1, moisClot, Number(fin.slice(8, 10)));
-      if (moisClot === 11) {
+      if (!existaitAvant && finPrec < i.dateCreation) { /* premier exercice : pas encore de liasse */ } else if (moisClot === 11) {
         add(U.addDays(jourOuvre(U.addDays(U.ymd(annee, 4, 1), 1)), 15), 'Liasse fiscale ' + (annee - 1) + (P.isIS() ? ' (2065 + 2033)' : ' (2031 + 2033)'), 'Déclaration de résultat de l\'exercice clos le 31/12/' + (annee - 1) + ', en ligne (délai supplémentaire de 15 jours inclus). Préparez-la dans « Bilan et liasse ».', 'impot', '#/etats');
       } else {
         add(U.addDays(U.addMonths(finPrec, 3), 15), 'Liasse fiscale (exercice clos le ' + U.dfr(finPrec) + ')', 'Dans les 3 mois suivant la clôture (+15 jours en ligne).', 'impot', '#/etats');
       }
       if (P.isIS()) {
         const base = moisClot === 11 ? annee : annee; // échéances classiques pour clôture au 31/12
-        add(U.ymd(base, 4, 15), 'Solde de l\'impôt sur les sociétés (2572)', 'Relevé de solde de l\'IS de l\'exercice précédent.', 'impot', '#/impots');
-        [[2, 15], [5, 15], [8, 15], [11, 15]].forEach(([m, d], k) => add(U.ymd(annee, m, d), `Acompte d\'IS n°${k + 1} (2571)`, 'Dû si l\'IS de l\'exercice précédent dépasse 3 000 €. Chaque acompte = 25 % de l\'IS de référence.', 'impot', '#/impots'));
-        add(U.addMonths(finPrec, 6), 'Approbation des comptes (assemblée générale)', 'Dans les 6 mois suivant la clôture. Puis dépôt au greffe dans le mois (2 mois en ligne).', 'juridique', '#/etats');
+        if (existaitAvant) add(U.ymd(base, 4, 15), 'Solde de l\'impôt sur les sociétés (2572)', 'Relevé de solde de l\'IS de l\'exercice précédent.', 'impot', '#/impots');
+        if (existaitAvant) [[2, 15], [5, 15], [8, 15], [11, 15]].forEach(([m, d], k) => add(U.ymd(annee, m, d), `Acompte d\'IS n°${k + 1} (2571)`, 'Dû si l\'IS de l\'exercice précédent dépasse 3 000 €. Chaque acompte = 25 % de l\'IS de référence.', 'impot', '#/impots'));
+        if (finPrec >= (i.dateCreation || '')) add(U.addMonths(finPrec, 6), 'Approbation des comptes (assemblée générale)', 'Dans les 6 mois suivant la clôture. Puis dépôt au greffe dans le mois (2 mois en ligne).', 'juridique', '#/etats');
       } else {
-        add(U.ymd(annee, 4, 31), 'Déclaration de revenus (2042 + 2042-C-PRO)', 'Reportez le bénéfice de votre liasse 2031 dans votre déclaration personnelle.', 'impot', '#/impots');
+        if (existaitAvant) add(U.ymd(annee, 4, 31), 'Déclaration de revenus (2042 + 2042-C-PRO)', 'Reportez le bénéfice de votre liasse 2031 dans votre déclaration personnelle.', 'impot', '#/impots');
       }
     }
     // TVA
     if (i.regimeTva === 'rn') {
-      if (i.periodiciteTva === 'trimestrielle') [[0, 'T4 ' + (annee - 1)], [3, 'T1'], [6, 'T2'], [9, 'T3']].forEach(([m, l]) => add(U.ymd(annee, m, 19), 'Déclaration de TVA CA3 - ' + l, 'À déposer et payer en ligne (date exacte entre le 15 et le 24 selon votre entreprise, voir votre espace professionnel).', 'tva', '#/tva'));
-      else for (let m = 0; m < 12; m++) add(U.ymd(annee, m, 19), 'Déclaration de TVA CA3 - ' + U.mois((m + 11) % 12), 'TVA du mois précédent (date exacte entre le 15 et le 24 selon votre entreprise).', 'tva', '#/tva');
+      if (i.periodiciteTva === 'trimestrielle') [[0, 'T4 ' + (annee - 1)], [3, 'T1'], [6, 'T2'], [9, 'T3']].forEach(([m, l]) => { const d = U.addMonths(U.ymd(annee, m, 1), -3); add(U.ymd(annee, m, 19), 'Déclaration de TVA CA3 - ' + l, 'À déposer et payer en ligne (date exacte entre le 15 et le 24 selon votre entreprise, voir votre espace professionnel).', 'tva', '#/tva?p=' + d, { type: 'tva', debut: d, fin: U.addDays(U.ymd(annee, m, 1), -1) }); });
+      else for (let m = 0; m < 12; m++) { const d = U.addMonths(U.ymd(annee, m, 1), -1); add(U.ymd(annee, m, 19), 'Déclaration de TVA CA3 - ' + U.mois((m + 11) % 12) + ' ' + d.slice(0, 4), 'TVA du mois précédent (date exacte entre le 15 et le 24 selon votre entreprise).', 'tva', '#/tva?p=' + d, { type: 'tva', debut: d, fin: U.addDays(U.ymd(annee, m, 1), -1) }); }
     }
     if (i.regimeTva === 'rs') {
-      add(jourOuvre(U.addDays(U.ymd(annee, 4, 1), 1)), 'Déclaration annuelle de TVA CA12 (' + (annee - 1) + ')', 'Déclaration et paiement du solde de TVA de l\'année précédente.', 'tva', '#/tva');
+      if (existaitAvant) add(jourOuvre(U.addDays(U.ymd(annee, 4, 1), 1)), 'Déclaration annuelle de TVA CA12 (' + (annee - 1) + ')', 'Déclaration et paiement du solde de TVA de l\'année précédente.', 'tva', '#/tva', { type: 'tva', debut: U.ymd(annee - 1, 0, 1), fin: U.ymd(annee - 1, 11, 31) });
       add(U.ymd(annee, 6, 24), 'Acompte de TVA de juillet (55 %)', '55 % de la TVA due l\'année précédente (si elle dépasse 1 000 €).', 'tva', '#/tva');
       add(U.ymd(annee, 11, 24), 'Acompte de TVA de décembre (40 %)', '40 % de la TVA due l\'année précédente.', 'tva', '#/tva');
     }
+    if (i.dateCreation) for (let k = ev.length - 1; k >= 0; k--) if (ev[k].cle.type === 'tva' && ev[k].cle.fin < i.dateCreation) ev.splice(k, 1);
     // CFE et autres
     add(U.ymd(annee, 10, 15), 'Avis de CFE disponible', 'Consultez votre avis de cotisation foncière des entreprises dans votre espace professionnel impots.gouv.fr.', 'impot', '#/calendrier');
-    add(U.ymd(annee, 11, 15), 'Paiement de la CFE', 'Cotisation foncière des entreprises (exonérée l\'année de création).', 'impot', '#/calendrier');
+    if (existaitAvant) add(U.ymd(annee, 11, 15), 'Paiement de la CFE', 'Cotisation foncière des entreprises (exonérée l\'année de création).', 'impot', '#/calendrier');
     if (i.dateCreation && i.dateCreation.startsWith(String(annee))) add(U.ymd(annee, 11, 31), 'Déclaration initiale de CFE (1447-C-SD)', 'À déposer l\'année de création, avant le 31 décembre.', 'impot', '#/calendrier');
     if (!P.isMicro()) add(U.ymd(annee, 11, 31), 'Préparer la clôture', 'Inventaire du stock, factures non payées, justificatifs manquants, rapprochement bancaire.', 'compta', '#/cloture');
     return ev.sort((a, b) => a.date.localeCompare(b.date));
@@ -538,7 +541,7 @@ const Engine = {
     }
     if (!P.isMicro() && Engine.soldeTresorerie() < 0) out.push({ niv: 'danger', txt: 'Le solde bancaire calculé est négatif : vérifiez vos opérations ou le solde d\'ouverture.', lien: '#/operations', btn: 'Vérifier' });
     if (!i.siren) out.push({ niv: 'info', txt: 'Renseignez votre numéro SIREN (obligatoire sur les factures et le FEC).', lien: '#/entreprise', btn: 'Compléter' });
-    const prochaines = Engine.calendrier(new Date().getFullYear()).concat(Engine.calendrier(new Date().getFullYear() + 1)).filter(e => e.date >= U.today() && U.daysBetween(U.today(), e.date) <= 21);
+    const prochaines = Engine.calendrier(new Date().getFullYear()).concat(Engine.calendrier(new Date().getFullYear() + 1)).filter(e => e.date >= U.today() && U.daysBetween(U.today(), e.date) <= 21 && !(c.declarations || []).some(d => d.type === e.cle.type && d.debut === e.cle.debut && d.fin === e.cle.fin));
     prochaines.forEach(e => out.push({ niv: U.daysBetween(U.today(), e.date) <= 7 ? 'danger' : 'warn', txt: `Échéance le ${U.dfr(e.date)} : ${e.titre}`, lien: e.lien, btn: 'Préparer' }));
     return out;
   },

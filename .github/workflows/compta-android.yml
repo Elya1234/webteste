@@ -2,7 +2,7 @@
 # Lancement : onglet Actions › « Compta Facile - Android » › Run workflow.
 # Secrets (les mêmes que l'application Beth Chalom) : ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD ;
 #   GOOGLE_PLAY_JSON pour l'envoi automatique au Play Store (test interne).
-# Variables (facultatives, comptes en ligne) : COMPTA_SUPABASE_URL, COMPTA_SUPABASE_ANON_KEY.
+# Variable (facultative) : COMPTA_API_URL (adresse du serveur de données, par défaut https://compta.corpushovdjo.com/api/).
 # Sans clé : APK de test signé avec une clé jetable (installable sur un téléphone, pas envoyable au Play Store).
 # La toute première version doit être envoyée à la main dans Play Console (règle de Google).
 name: Compta Facile - Android
@@ -32,8 +32,7 @@ jobs:
       - name: Site intégré à l'application
         working-directory: compta-app
         env:
-          COMPTA_SUPABASE_URL: ${{ vars.COMPTA_SUPABASE_URL }}
-          COMPTA_SUPABASE_ANON_KEY: ${{ vars.COMPTA_SUPABASE_ANON_KEY }}
+          COMPTA_API_URL: ${{ vars.COMPTA_API_URL }}
         run: |
           npm ci
           node copy-web.mjs
