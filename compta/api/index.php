@@ -15,7 +15,7 @@
 declare(strict_types=1);
 
 const COMPTA = true;
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const TAILLE_MAX = 80 * 1024 * 1024;      // 80 Mo de données par envoi
 const SESSION_JOURS = 180;                // durée d'une connexion
 const HISTO_RECENT = 60;                  // versions récentes gardées en entier
@@ -24,6 +24,7 @@ const HISTO_JOURS = 730;                  // puis une version par jour pendant 2
 $cfgFile = __DIR__ . '/config.php';
 if (!is_file($cfgFile)) repondre(['erreur' => 'Serveur non configuré (fichier api/config.php manquant).'], 503);
 require $cfgFile;
+require __DIR__ . '/banque.php';
 
 /* ---------------- En-têtes, CORS (application mobile) ---------------- */
 header('Content-Type: application/json; charset=utf-8');
@@ -207,6 +208,30 @@ function migrer(PDO $pdo): void {
             PRIMARY KEY (utilisateur_id, entreprise_id, type, debut, fin),
             FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
         ) $T COMMENT='Déclarations faites (TVA, URSSAF, impôts…)'",
+        // Connexion bancaire (version 2)
+        "CREATE TABLE IF NOT EXISTS compta_banque_cles (
+            utilisateur_id INT UNSIGNED NOT NULL PRIMARY KEY,
+            app_id VARCHAR(64) NOT NULL, cle_chiffree TEXT NOT NULL, app_nom VARCHAR(190) NULL, cree_le DATETIME NOT NULL,
+            FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
+        ) $T COMMENT='Application Enable Banking de chaque compte (clé chiffrée)'",
+        "CREATE TABLE IF NOT EXISTS compta_banque_liens (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            utilisateur_id INT UNSIGNED NOT NULL,
+            session_id VARCHAR(100) NOT NULL, banque VARCHAR(190) NOT NULL, pays CHAR(2) NOT NULL, type_psu VARCHAR(10) NOT NULL,
+            comptes TEXT NOT NULL, valide_jusqua DATETIME NOT NULL, derniere_synchro DATETIME NULL, cree_le DATETIME NOT NULL,
+            INDEX (utilisateur_id),
+            FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
+        ) $T COMMENT='Banques reliées (autorisation de lecture des comptes)'",
+        "CREATE TABLE IF NOT EXISTS compta_banque_attentes (
+            etat_hash CHAR(64) NOT NULL PRIMARY KEY,
+            utilisateur_id INT UNSIGNED NOT NULL, banque VARCHAR(190) NOT NULL, pays CHAR(2) NOT NULL, type_psu VARCHAR(10) NOT NULL, cree_le DATETIME NOT NULL,
+            FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
+        ) $T COMMENT='Autorisations bancaires en cours'",
+        "CREATE TABLE IF NOT EXISTS compta_codes_appareil (
+            code_hash CHAR(64) NOT NULL PRIMARY KEY,
+            utilisateur_id INT UNSIGNED NOT NULL, expire_le DATETIME NOT NULL,
+            FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
+        ) $T COMMENT='Codes de connexion d\'un nouvel appareil (10 minutes)'",
     ];
     foreach ($sql as $s) $pdo->exec($s);
     $pdo->prepare("REPLACE INTO compta_meta (cle, valeur) VALUES ('schema', ?)")->execute([(string)SCHEMA_VERSION]);
@@ -393,7 +418,8 @@ function nettoyerHistorique(int $uid): void {
    ===================================================================== */
 $r = $_GET['r'] ?? '';
 $methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$ecriture = ['inscription', 'connexion', 'deconnexion', 'oubli', 'reinitialiser', 'mot_de_passe', 'enregistrer', 'supprimer_compte', 'deconnecter_tout'];
+$ecriture = ['inscription', 'connexion', 'deconnexion', 'oubli', 'reinitialiser', 'mot_de_passe', 'enregistrer', 'supprimer_compte', 'deconnecter_tout',
+    'banque_config', 'banque_oublier_config', 'banque_lier', 'banque_synchro', 'banque_delier', 'code_appareil', 'connexion_code'];
 if (in_array($r, $ecriture, true) && $methode !== 'POST') erreur('Méthode non autorisée.', 405);
 
 try {
@@ -565,7 +591,7 @@ try {
     }
 
     default:
-        erreur('Action inconnue.', 404);
+        actionsBanque($r); // connexion bancaire et connexion par code (api/banque.php)
     }
 } catch (Throwable $e) {
     if (db()->inTransaction()) db()->rollBack();

@@ -30,6 +30,7 @@ window.addEventListener('offline', () => { document.body.classList.add('offline'
 // on lit d'abord les justificatifs rangés sur l'appareil, puis on affiche
 Coffre.charger().then(() => {
   Store.load();
+  if (typeof Sync !== 'undefined') Sync.lireSession();
   UI.render();
-  if (typeof Sync !== 'undefined') Sync.init();
+  if (typeof Sync !== 'undefined') Sync.init().then(() => { if (typeof Banque !== 'undefined') Banque.auto(); });
 });

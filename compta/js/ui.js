@@ -8,13 +8,18 @@ const Actions = {};    // actions des boutons : data-act="nom"
 
 const NAV = [
   ['Pilotage', ['accueil', 'verifications', 'calendrier', 'cloture']],
-  ['Saisie', ['operations', 'classer', 'import', 'factures', 'immos']],
+  ['Saisie', ['banque', 'operations', 'classer', 'import', 'factures', 'immos']],
   ['Déclarations', ['declarations', 'tva', 'urssaf', 'impots']],
   ['Comptabilité', ['livres', 'journal', 'grandlivre', 'balance', 'etats']],
   ['Outils', ['compte', 'donnees', 'export', 'entreprise', 'parametres', 'aide']],
 ];
 
+/* Pages réservées au mode expert (le menu simple ne garde que l'essentiel) */
+const EXPERT = ['calendrier', 'livres', 'journal', 'grandlivre', 'balance', 'immos'];
+const expert = () => !!(Store.data && Store.data.prefs && Store.data.prefs.expert);
+
 const ICONS = {
+  banque: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
   classer: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   verifications: '<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   declarations: '<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/>',
@@ -91,13 +96,14 @@ const UI = {
     html += `<div class="company"><label for="companySel" class="sr">Entreprise</label><select id="companySel" data-change="switchCompany">${comps.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${U.esc(x.info.nom || 'Sans nom')}</option>`).join('')}<option value="__new">+ Ajouter une entreprise</option></select><small>${U.esc(FORMES[c.info.forme].label)}</small></div>`;
     html += '<nav>';
     NAV.forEach(([g, items]) => {
-      const vis = items.filter(k => Pages[k] && (!Pages[k].visible || Pages[k].visible()));
+      const vis = items.filter(k => Pages[k] && (!Pages[k].visible || Pages[k].visible()) && (expert() || !EXPERT.includes(k) || UI.route.page === k || (k === 'immos' && (c.immos || []).length)));
       if (!vis.length) return;
       html += `<div class="nav-group"><span>${g}</span>`;
       vis.forEach(k => { html += `<a href="#/${k}" class="${UI.route.page === k ? 'active' : ''}">${icon(k)}<span>${Pages[k].menu || Pages[k].titre}</span>${Pages[k].badge ? Pages[k].badge() : ''}</a>`; });
       html += '</div>';
     });
     html += '</nav>';
+    html += `<label class="mode-switch" title="Le mode expert affiche aussi les livres comptables, le journal, le grand livre, la balance, le calendrier et les immobilisations."><input type="checkbox" data-change="modeExpert" ${expert() ? 'checked' : ''}><i></i><span>Mode expert</span></label>`;
     html += `<div class="side-foot">${typeof AppInstall !== 'undefined' ? AppInstall.html() : ''}${typeof Sync !== 'undefined' ? Sync.badge() : '<small>Données enregistrées uniquement dans ce navigateur.<br><a href="#/export">Faire une sauvegarde</a></small>'}</div>`;
     document.getElementById('sidebar').innerHTML = html;
   },
@@ -191,6 +197,7 @@ Actions.toggleAide = () => document.body.classList.toggle('aide-open');
 Actions.closeModal = () => UI.close();
 
 const Changes = {
+  modeExpert: el => { Store.data.prefs = Object.assign({}, Store.data.prefs, { expert: el.checked }); Store.save(); UI.renderNav(); UI.toast(el.checked ? 'Mode expert : tous les livres comptables sont dans le menu.' : 'Mode simple : le menu ne garde que l\'essentiel.'); },
   switchCompany(el) {
     if (el.value === '__new') { Onboarding.show(true); return; }
     Store.switchCompany(el.value); UI.go('#/accueil');

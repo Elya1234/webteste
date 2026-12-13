@@ -23,6 +23,7 @@ const Assistant = {
     const ech = typeof Echeances !== 'undefined' ? Echeances.liste(y - 1).concat(Echeances.liste(y)) : [];
     ech.filter(e => e.etat === 'retard').sort((a, b) => a.date.localeCompare(b.date)).forEach(e =>
       t.push({ niv: 'danger', ico: '⏰', titre: `Déclarer : ${e.titre}`, texte: `En retard depuis le ${U.dfr(e.date)}. Le site a préparé les montants : il ne reste qu'à les recopier sur le site officiel, puis cliquer « C'est fait ».`, bouton: 'Préparer la déclaration', lien: e.lien || '#/declarations' }));
+    if (typeof Banque !== 'undefined') Banque.taches().forEach(x => t.push(x));
     const ac = Assistant.aClasser().length;
     if (ac) t.push({ niv: 'warn', ico: '🗂️', titre: `Trier ${ac} opération${ac > 1 ? 's' : ''}`, texte: 'Une à la fois, un clic par opération. Le site retient vos choix pour classer tout seul les suivantes.', bouton: 'Commencer le tri', lien: '#/classer' });
     ech.filter(e => e.etat === 'bientot' && e.jours <= 10).sort((a, b) => a.date.localeCompare(b.date)).forEach(e =>
@@ -31,6 +32,7 @@ const Assistant = {
     if (retard.length) t.push({ niv: 'warn', ico: '💶', titre: `${retard.length} client${retard.length > 1 ? 's' : ''} en retard de paiement`, texte: `${U.eur(U.sum(retard, f => Engine.factureTotaux(f).ttc - Engine.facturePaye(f)))} à encaisser. Le message de relance est déjà rédigé.`, bouton: 'Relancer', lien: '#/factures' });
     const sj = Assistant.sansJustif().length;
     if (sj) t.push({ niv: 'info', ico: '📎', titre: `Joindre ${sj} justificatif${sj > 1 ? 's' : ''}`, texte: 'Une photo du ticket ou la facture PDF, dépense par dépense. Indispensable en cas de contrôle.', bouton: 'Ajouter les justificatifs', lien: '#/classer?mode=justif' });
+    const bq = typeof Banque !== 'undefined' && Banque.tacheConnexion(); if (bq) t.push(bq);
     if (typeof Sync !== 'undefined' && !Sync.user) t.push({ niv: 'info', ico: '☁️', titre: 'Mettre vos données à l\'abri', texte: 'Créez votre compte gratuit : tout est enregistré dans la base de données en ligne, avec l\'historique.', bouton: 'Créer mon compte', lien: '#/compte?mode=signup' });
     return t;
   },

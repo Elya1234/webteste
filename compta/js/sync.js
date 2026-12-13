@@ -41,8 +41,14 @@ const Sync = {
   },
 
   garderSession(s) { Sync.jeton = s.jeton; Sync.user = s.utilisateur; localStorage.setItem(SESSION_KEY, JSON.stringify({ jeton: s.jeton, utilisateur: s.utilisateur })); },
-  oublierSession() { Sync.jeton = null; Sync.user = null; localStorage.removeItem(SESSION_KEY); Sync.etat = 'off'; },
+  oublierSession() { Sync.jeton = null; Sync.user = null; localStorage.removeItem(SESSION_KEY); Sync.etat = 'off'; if (typeof Banque !== 'undefined') { Banque.etat = null; Banque.liste = null; localStorage.removeItem(BANQUE_CACHE); } },
 
+  /* Relit la session gardée sur l'appareil (avant le premier affichage) */
+  lireSession() {
+    let s = null; try { s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { /* rien */ }
+    if (s && s.jeton) { Sync.jeton = s.jeton; Sync.user = s.utilisateur; return true; }
+    return false;
+  },
   async init() {
     if (!Sync._ecoute) {
       Sync._ecoute = true;
@@ -50,8 +56,7 @@ const Sync = {
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Sync.user) Sync.tirer(false); });
       window.addEventListener('online', () => { if (Sync.user) Sync.tirer(false); });
     }
-    let s = null; try { s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { /* rien */ }
-    if (s && s.jeton) { Sync.jeton = s.jeton; Sync.user = s.utilisateur; await Sync.tirer(true); }
+    if (Sync.lireSession()) await Sync.tirer(true);
     else { Sync.etat = 'off'; Sync.maj(); }
   },
 
@@ -212,6 +217,7 @@ const Sync = {
     UI.toast(message || 'Connecté.');
     await Sync.tirer(true);
     setTimeout(() => UI.go('#/accueil'), 200);
+    if (typeof Banque !== 'undefined') Banque.auto();
   },
 };
 
@@ -229,6 +235,12 @@ Pages.compte = {
     if (params.reset && params.reset.length === 64) {
       return `<div class="card auth-box"><h3>Choisir un nouveau mot de passe</h3><form id="resetForm" class="form"><label>Nouveau mot de passe (8 caractères minimum)<input type="password" name="pwd" minlength="8" autocomplete="new-password" required></label><label>Confirmer<input type="password" name="pwd2" minlength="8" autocomplete="new-password" required></label><div class="actions"><button class="btn">Enregistrer et me connecter</button></div></form></div>`;
     }
+    if (!Sync.user && params.mode === 'code') {
+      return `<div class="card auth-box"><h3>Se connecter avec un code</h3>
+        <p>Sur l'appareil déjà connecté, ouvrez <b>Mon compte</b> › <b>Connecter un autre appareil</b> : un code de 8 caractères s'affiche.</p>
+        <form id="codeForm" class="form"><label>Code de connexion<input name="code" class="code-input" placeholder="ABCD-EFGH" maxlength="9" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required></label>
+        <div class="actions"><button class="btn">Se connecter</button><a href="#/compte" class="link">Retour</a></div></form></div>`;
+    }
     if (!Sync.user) {
       const mode = params.mode || 'login';
       return `<div class="card auth-box"><div class="tabs"><a href="#/compte" class="${mode === 'login' ? 'on' : ''}">Se connecter</a><a href="#/compte?mode=signup" class="${mode === 'signup' ? 'on' : ''}">Créer un compte</a></div>
@@ -236,7 +248,7 @@ Pages.compte = {
           <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
           ${mode !== 'forgot' ? `<label>Mot de passe${mode === 'signup' ? ' (8 caractères minimum)' : ''}<input type="password" name="pwd" minlength="${mode === 'signup' ? 8 : 1}" autocomplete="${mode === 'signup' ? 'new-password' : 'current-password'}" required></label>` : ''}
           ${mode === 'signup' ? '<label>Confirmer le mot de passe<input type="password" name="pwd2" minlength="8" autocomplete="new-password" required></label>' : ''}
-          <div class="actions"><button class="btn">${mode === 'signup' ? 'Créer mon compte' : mode === 'forgot' ? 'Recevoir un lien par e-mail' : 'Se connecter'}</button>${mode === 'login' ? '<a href="#/compte?mode=forgot" class="link">Mot de passe oublié ?</a>' : mode === 'forgot' ? '<a href="#/compte" class="link">Retour</a>' : ''}</div>
+          <div class="actions"><button class="btn">${mode === 'signup' ? 'Créer mon compte' : mode === 'forgot' ? 'Recevoir un lien par e-mail' : 'Se connecter'}</button>${mode === 'login' ? '<a href="#/compte?mode=forgot" class="link">Mot de passe oublié ?</a><a href="#/compte?mode=code" class="link">J\'ai un code de connexion</a>' : mode === 'forgot' ? '<a href="#/compte" class="link">Retour</a>' : ''}</div>
           ${mode === 'signup' && Store.companies().length ? '<p class="hint">Les données déjà présentes sur cet appareil seront enregistrées sur votre nouveau compte.</p>' : ''}
           ${mode === 'signup' ? '<p class="hint">Notez bien votre mot de passe : il est chiffré, personne ne peut le retrouver (seulement le remplacer par e-mail).</p>' : ''}
         </form></div>
@@ -251,6 +263,8 @@ Pages.compte = {
         <div class="card"><h3>Changer de mot de passe</h3><form id="pwdForm" class="form"><label>Mot de passe actuel<input type="password" name="actuel" autocomplete="current-password" required></label><label>Nouveau mot de passe<input type="password" name="nouveau" minlength="8" autocomplete="new-password" required></label><div class="actions"><button class="btn ghost">Modifier</button></div></form><p class="hint">Les autres appareils seront déconnectés.</p></div>
         <div class="card"><h3>Appareils connectés</h3><div id="sessList" class="muted">Chargement…</div><div class="actions"><button class="btn ghost small" data-act="logoutOthers">Déconnecter les autres appareils</button></div></div>
       </div>
+      <div class="card device-card"><div class="dc-ico">📱</div><div><h3>Connecter un autre appareil</h3><p>Téléphone, tablette, autre ordinateur : affichez un code ici, puis tapez-le sur l'autre appareil (Mon compte › « J'ai un code de connexion »). Pas besoin de retaper l'e-mail ni le mot de passe.</p>
+        <div class="actions"><button class="btn" data-act="codeAppareil">Afficher un code</button></div></div></div>
       <div class="card danger-zone"><h3>Supprimer mon compte</h3><p>Efface définitivement votre compte et toutes les données enregistrées en ligne (historique et justificatifs compris). Téléchargez d'abord une sauvegarde.</p><button class="btn ghost small danger" data-act="deleteAccount">Supprimer mon compte…</button></div>`;
   },
   after(params) {
@@ -258,6 +272,17 @@ Pages.compte = {
     if (sl) Sync.appel('sessions').then(r => { sl.classList.remove('muted'); sl.innerHTML = `<ul class="plain">${r.sessions.map(s => `<li><b>${U.esc(s.appareil || 'Appareil')}</b>${s.celle_ci ? ' <span class="tag ok">cet appareil</span>' : ''}<br><small class="muted">dernière activité ${new Date(s.vu_le).toLocaleString('fr-FR')}</small></li>`).join('')}</ul>`; }).catch(e => { sl.textContent = e.message; });
     const pf = document.getElementById('pwdForm');
     if (pf) pf.addEventListener('submit', async e => { e.preventDefault(); const d = UI.formData(pf); try { await Sync.appel('mot_de_passe', { actuel: d.actuel, nouveau: d.nouveau }); UI.toast('Mot de passe modifié.'); pf.reset(); UI.refresh(); } catch (err) { UI.toast(err.message, 'error', 6000); } });
+    const cf = document.getElementById('codeForm');
+    if (cf) {
+      const inp = cf.querySelector('[name=code]');
+      inp.addEventListener('input', () => { const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); inp.value = v.length > 4 ? v.slice(0, 4) + '-' + v.slice(4) : v; });
+      setTimeout(() => inp.focus(), 50);
+      cf.addEventListener('submit', async e => {
+        e.preventDefault(); const b = cf.querySelector('button'); b.disabled = true;
+        try { const s = await Sync.appel('connexion_code', { code: inp.value, appareil: Sync.appareil() }); await Sync.connecte(s, 'Connecté : vos données arrivent sur cet appareil.'); }
+        catch (err) { UI.toast(err.message, 'error', 7000); b.disabled = false; }
+      });
+    }
     const rf = document.getElementById('resetForm');
     if (rf) rf.addEventListener('submit', async e => {
       e.preventDefault(); const d = UI.formData(rf);
@@ -341,6 +366,29 @@ Actions.histoRestore = el => UI.confirm(`Remettre en place la version ${el.datas
   } catch (e) { UI.toast(e.message, 'error', 6000); }
 }, { oui: 'Restaurer', danger: false });
 Actions.syncNow = async () => { if (!Sync.user) { UI.go('#/compte'); return; } Sync.meta.dirty = true; await Sync.pousser(); await Sync.tirer(false); UI.toast(Sync.etat === 'ok' ? 'Tout est enregistré en ligne.' : Sync.message, Sync.etat === 'ok' ? 'ok' : 'error'); };
+Actions.codeAppareil = async () => {
+  let r; try { r = await Sync.appel('code_appareil', {}); } catch (e) { UI.toast(e.message, 'error', 6000); return; }
+  const fin = new Date(r.expire_le).getTime();
+  const lien = location.origin + location.pathname + '#/compte?mode=code';
+  UI.modal({
+    titre: 'Code de connexion',
+    body: `<p>Sur l'autre appareil, ouvrez <b>${U.esc(lien.replace(/^https?:\/\//, '').replace(/#.*$/, ''))}</b> (ou l'application) › <b>Mon compte</b> › <b>J'ai un code de connexion</b>, puis tapez :</p>
+      <div class="big-code" aria-live="polite">${U.esc(r.code)}</div>
+      <p class="muted center">Valable <span id="codeReste">10:00</span> · une seule utilisation</p>
+      <p class="hint">Ne donnez ce code à personne : il ouvre votre compte.</p>`,
+    footer: '<button class="btn ghost" data-act="codeAppareil">Nouveau code</button><span class="spacer"></span><button class="btn" data-act="closeModal">Terminé</button>',
+    onOpen: m => {
+      const z = m.querySelector('#codeReste');
+      const tic = () => {
+        if (!document.body.contains(z)) { clearInterval(t); return; }
+        const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+        z.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'expiré';
+        if (!s) { clearInterval(t); m.querySelector('.big-code').classList.add('expire'); }
+      };
+      const t = setInterval(tic, 1000); tic();
+    },
+  });
+};
 Actions.logoutOthers = async () => { try { await Sync.appel('deconnecter_tout', {}); UI.toast('Les autres appareils sont déconnectés.'); UI.refresh(); } catch (e) { UI.toast(e.message, 'error'); } };
 Actions.deleteAccount = () => UI.modal({
   titre: 'Supprimer mon compte', body: '<p><b>Attention :</b> toutes les données enregistrées en ligne seront effacées définitivement (historique et justificatifs compris).</p><label>Votre mot de passe pour confirmer<input type="password" id="delPwd" autocomplete="current-password"></label>',
