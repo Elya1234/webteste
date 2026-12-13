@@ -1,7 +1,7 @@
 # Compta Facile — API
 Options -Indexes
 DirectoryIndex index.php
-<FilesMatch "^(config|config\.example)\.php$">
+<FilesMatch "^(config|config\.example|cron|banque|rappels)\.php$">
   Require all denied
 </FilesMatch>
 <IfModule mod_headers.c>

@@ -15,7 +15,7 @@
 declare(strict_types=1);
 
 const COMPTA = true;
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 const TAILLE_MAX = 80 * 1024 * 1024;      // 80 Mo de données par envoi
 const SESSION_JOURS = 180;                // durée d'une connexion
 const HISTO_RECENT = 60;                  // versions récentes gardées en entier
@@ -25,6 +25,7 @@ $cfgFile = __DIR__ . '/config.php';
 if (!is_file($cfgFile)) repondre(['erreur' => 'Serveur non configuré (fichier api/config.php manquant).'], 503);
 require $cfgFile;
 require __DIR__ . '/banque.php';
+require __DIR__ . '/rappels.php';
 
 /* ---------------- En-têtes, CORS (application mobile) ---------------- */
 header('Content-Type: application/json; charset=utf-8');
@@ -232,6 +233,12 @@ function migrer(PDO $pdo): void {
             utilisateur_id INT UNSIGNED NOT NULL, expire_le DATETIME NOT NULL,
             FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
         ) $T COMMENT='Codes de connexion d\'un nouvel appareil (10 minutes)'",
+        "CREATE TABLE IF NOT EXISTS compta_rappels_envoyes (
+            utilisateur_id INT UNSIGNED NOT NULL,
+            cle VARCHAR(190) NOT NULL, etape VARCHAR(20) NOT NULL, envoye_le DATETIME NOT NULL,
+            PRIMARY KEY (utilisateur_id, cle, etape), INDEX (envoye_le),
+            FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
+        ) $T COMMENT='Rappels par e-mail déjà envoyés (un seul par étape)'",
     ];
     foreach ($sql as $s) $pdo->exec($s);
     $pdo->prepare("REPLACE INTO compta_meta (cle, valeur) VALUES ('schema', ?)")->execute([(string)SCHEMA_VERSION]);
@@ -419,7 +426,7 @@ function nettoyerHistorique(int $uid): void {
 $r = $_GET['r'] ?? '';
 $methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $ecriture = ['inscription', 'connexion', 'deconnexion', 'oubli', 'reinitialiser', 'mot_de_passe', 'enregistrer', 'supprimer_compte', 'deconnecter_tout',
-    'banque_config', 'banque_oublier_config', 'banque_lier', 'banque_synchro', 'banque_delier', 'code_appareil', 'connexion_code'];
+    'banque_config', 'banque_oublier_config', 'banque_lier', 'banque_synchro', 'banque_delier', 'code_appareil', 'connexion_code', 'rappels_test'];
 if (in_array($r, $ecriture, true) && $methode !== 'POST') erreur('Méthode non autorisée.', 405);
 
 try {
@@ -591,6 +598,7 @@ try {
     }
 
     default:
+        if (str_starts_with($r, 'rappels_')) actionsRappels($r);
         actionsBanque($r); // connexion bancaire et connexion par code (api/banque.php)
     }
 } catch (Throwable $e) {

@@ -445,3 +445,5 @@ ul.plain { list-style: none; padding: 0; margin: 0 0 .8rem; } ul.plain li { padd
 .mode-switch input:checked + i { background: #4cc38a; }
 .mode-switch input:checked + i::after { transform: translateX(13px); }
 .mode-switch input:focus-visible + i { outline: 2px solid #6fb1f0; outline-offset: 2px; }
+.device-card .dc-ico.mail { background: var(--info-soft); }
+.big-check { font-weight: 600; margin: .4rem 0; }

@@ -63,7 +63,7 @@ const Sync = {
   maj() { if (Store.c) { UI.renderNav(); if (['compte', 'donnees'].includes(UI.route.page) && !document.querySelector('.view form input:focus')) UI.refresh(); } },
   planifier(ms = 2500) { clearTimeout(Sync.timer); Sync.timer = setTimeout(() => Sync.pousser(), ms); },
 
-  donnees() { const d = Object.assign({}, Store.data); delete d.sync; return JSON.parse(JSON.stringify(d, (k, v) => v === Infinity ? null : v)); },
+  donnees() { const d = Object.assign({}, Store.data); delete d.sync; if (typeof Rappels !== 'undefined') d.rappels = Rappels.calculer(); return JSON.parse(JSON.stringify(d, (k, v) => v === Infinity ? null : v)); },
 
   /* Les justificatifs déjà enregistrés en ligne ne sont pas renvoyés à chaque fois */
   async empreinte(s) {
@@ -265,6 +265,10 @@ Pages.compte = {
       </div>
       <div class="card device-card"><div class="dc-ico">📱</div><div><h3>Connecter un autre appareil</h3><p>Téléphone, tablette, autre ordinateur : affichez un code ici, puis tapez-le sur l'autre appareil (Mon compte › « J'ai un code de connexion »). Pas besoin de retaper l'e-mail ni le mot de passe.</p>
         <div class="actions"><button class="btn" data-act="codeAppareil">Afficher un code</button></div></div></div>
+      <div class="card device-card"><div class="dc-ico mail">📧</div><div><h3>Rappels par e-mail</h3>
+        <p>Chaque matin, le site vérifie vos échéances et vous écrit à <b>${U.esc(Sync.user.email)}</b> : <b>7 jours avant</b> chaque déclaration, <b>la veille</b>, puis <b>en cas de retard</b>. Aussi : clients en retard de paiement et accord bancaire à renouveler. Un seul e-mail récapitulatif, jamais deux fois le même rappel.</p>
+        <label class="check big-check"><input type="checkbox" data-change="rappelsActifs" ${Rappels.actifs() ? 'checked' : ''}> Recevoir les rappels par e-mail</label>
+        <div class="actions"><button class="btn ghost small" data-act="rappelsTest">M'envoyer un e-mail de test</button></div></div></div>
       <div class="card danger-zone"><h3>Supprimer mon compte</h3><p>Efface définitivement votre compte et toutes les données enregistrées en ligne (historique et justificatifs compris). Téléchargez d'abord une sauvegarde.</p><button class="btn ghost small danger" data-act="deleteAccount">Supprimer mon compte…</button></div>`;
   },
   after(params) {
@@ -366,6 +370,16 @@ Actions.histoRestore = el => UI.confirm(`Remettre en place la version ${el.datas
   } catch (e) { UI.toast(e.message, 'error', 6000); }
 }, { oui: 'Restaurer', danger: false });
 Actions.syncNow = async () => { if (!Sync.user) { UI.go('#/compte'); return; } Sync.meta.dirty = true; await Sync.pousser(); await Sync.tirer(false); UI.toast(Sync.etat === 'ok' ? 'Tout est enregistré en ligne.' : Sync.message, Sync.etat === 'ok' ? 'ok' : 'error'); };
+Changes.rappelsActifs = el => { Store.data.prefs = Object.assign({}, Store.data.prefs, { rappels: el.checked }); Store.save(); UI.toast(el.checked ? 'Rappels par e-mail activés.' : 'Rappels par e-mail désactivés.'); };
+Actions.rappelsTest = async el => {
+  el.disabled = true;
+  try {
+    if (Sync.meta.dirty) await Sync.pousser();
+    const r = await Sync.appel('rappels_test', {});
+    UI.toast(`E-mail envoyé à ${r.email} (${r.rappels} rappel${r.rappels > 1 ? 's' : ''} à venir). Regardez aussi dans les indésirables.`, 'ok', 8000);
+  } catch (e) { UI.toast(e.message, 'error', 7000); }
+  el.disabled = false;
+};
 Actions.codeAppareil = async () => {
   let r; try { r = await Sync.appel('code_appareil', {}); } catch (e) { UI.toast(e.message, 'error', 6000); return; }
   const fin = new Date(r.expire_le).getTime();

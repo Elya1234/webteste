@@ -267,6 +267,30 @@ const Echeances = {
   },
 };
 
+/* Rappels envoyés par e-mail : le serveur les lit chaque matin (tâche planifiée) */
+const Rappels = {
+  actifs: () => !(Store.data.prefs && Store.data.prefs.rappels === false),
+  /* Échéances à surveiller, pour toutes les entreprises */
+  calculer() {
+    const out = [];
+    const courant = Store.data.currentId;
+    const y = new Date().getFullYear();
+    try {
+      for (const id of Object.keys(Store.data.companies)) {
+        Store.data.currentId = id;
+        const c = Store.c; const nom = c.info.nom || 'Mon entreprise';
+        Echeances.liste(y - 1).concat(Echeances.liste(y), Echeances.liste(y + 1))
+          .filter(e => e.etat !== 'fait' && e.jours >= -45) // tout l'avenir : le serveur choisit le bon jour même si l'application n'est pas ouverte
+          .forEach(e => out.push({ id: [id, e.cle.type, e.cle.debut, e.cle.fin].join('|'), entreprise: nom, date: e.date, titre: e.titre, detail: e.detail || '', ou: e.ou ? e.ou[0] : '', lien: e.lien || '#/declarations' }));
+        const retard = c.factures.filter(f => (f.doc || 'facture') === 'facture' && f.statut === 'emise' && f.echeance && f.echeance < U.today() && Engine.factureTotaux(f).ttc - Engine.facturePaye(f) > 0.01);
+        if (retard.length) out.push({ id: [id, 'factures', retard.map(f => f.numero).sort().join(',')].join('|'), type: 'factures', entreprise: nom, date: U.today(), titre: `${retard.length} facture${retard.length > 1 ? 's' : ''} client en retard de paiement`, detail: `${U.eur(U.sum(retard, f => Engine.factureTotaux(f).ttc - Engine.facturePaye(f)))} à encaisser : ${retard.slice(0, 5).map(f => `${f.numero} (${(f.client && f.client.nom) || 'client'})`).join(', ')}${retard.length > 5 ? '…' : ''}. Le message de relance est prêt.`, lien: '#/factures' });
+      }
+    } catch (e) { console.warn('Rappels', e); }
+    finally { Store.data.currentId = courant; }
+    return out;
+  },
+};
+
 Pages.declarations = {
   titre: 'Mes déclarations', menu: 'Mes déclarations',
   badge: () => { if (!Store.c) return ''; const n = Echeances.liste(new Date().getFullYear()).filter(e => e.etat === 'retard' || (e.etat === 'bientot' && e.jours <= 7)).length; return n ? `<em class="badge">${n}</em>` : ''; },
@@ -275,6 +299,7 @@ Pages.declarations = {
     <li>Déclarez sur le site officiel indiqué (le lien « Où déclarer ») : <b>vous seul pouvez déposer</b> la déclaration.</li>
     <li>Revenez et cliquez sur <b>C'est fait</b> : indiquez la date, le montant payé et le numéro de dépôt. Tout est enregistré (et en ligne si vous êtes connecté).</li></ol>
     <p>Couleurs : <span class="tag neg">en retard</span> <span class="tag warn">bientôt</span> <span class="tag">à venir</span> <span class="tag ok">fait</span>.</p>
+    <p>📧 Connecté à votre compte, vous recevez aussi un <b>rappel par e-mail</b> 7 jours avant, la veille et en cas de retard (réglage dans Mon compte).</p>
     <p class="muted">Les dates indiquées sont les dates habituelles : vérifiez la date exacte dans votre espace professionnel.</p>`,
   render(params) {
     const annee = Number(params.annee) || new Date().getFullYear();
