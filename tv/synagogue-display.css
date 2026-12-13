@@ -431,3 +431,6 @@ input[type="date"].sd-in { color-scheme: dark; }
 .sd-dirty { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; margin: 0; padding: 6px 14px; border-radius: 999px; background: #e7b54a; color: #1b1405; font-size: 13px; font-weight: 600; z-index: 5; }
 .sd-card.sd-flash { box-shadow: 0 0 0 3px var(--gold); transition: box-shadow .3s; }
 .sd-card[data-sec] { scroll-margin-top: 12px; }
+/* Annonces automatiques (calendrier juif) */
+.sd-ann li.sd-ann-auto b { color: var(--accent, #b22234); font-weight: 600; }
+.sd-ann .sd-ann-d { display: block; font-size: .85em; opacity: .85; margin-top: 2px; }

@@ -175,6 +175,45 @@
     });
   }
 
+  /* Annonces automatiques du calendrier juif (Hebcal) : ce qui arrive dans les prochains jours.
+   * Jeûnes : 10 jours avant, avec l'heure de début et de fin (celles de la feuille des horaires si elle les donne).
+   * Fêtes : 3 semaines avant. Fêtes mineures et Chabbatot spéciaux : 10 jours. Roch Hodech : 7 jours. */
+  var FAST_FR = [[/assarah|10\s*t[ée]vet/i, "Jeûne du 10 Tévet"], [/esther/i, "Jeûne d'Esther"], [/guedal|gedal/i, "Jeûne de Guedalia"],
+    [/tamm?ou?z|17/i, "Jeûne du 17 Tamouz"], [/b[eé]'?\s*av|tich/i, "Jeûne du 9 Av (Ticha Be'Av)"], [/bekhor|bechor|premiers/i, "Jeûne des premiers-nés"]];
+  function autoAnnouncements(b, today, tz) {
+    if (!b || !b.calendar) return [];
+    var out = [], seen = {}, dayN = function (d) { return Math.round((new Date(d + "T12:00:00Z") - new Date(today + "T12:00:00Z")) / 864e5); };
+    var fastT = {};
+    b.calendar.forEach(function (i) {
+      if (i.category !== "zmanim" || i.subcat !== "fast" || i.date.length <= 10) return;
+      var d = i.date.slice(0, 10), k = /fin|end/i.test(i.title) ? "end" : "start";
+      (fastT[d] = fastT[d] || {})[k] = hm(i.date, tz);
+      // jeûne qui commence la veille au soir (9 Av) : on le range au jour du jeûne
+      if (k === "start" && /T(1[5-9]|2)/.test(i.date)) { var n = addDays(d, 1); (fastT[n] = fastT[n] || {}).start = hm(i.date, tz) + " (la veille)"; }
+    });
+    b.calendar.forEach(function (i) {
+      var d = i.date.slice(0, 10), n = dayN(d), t = clean(i.title), sub = i.subcat || "";
+      if (n < 1 || (i.category !== "holiday" && i.category !== "roshchodesh") || sub === "modern" || /bougie|hanouk|chouchan|shushan/i.test(t)) return;
+      var lim = i.category === "roshchodesh" ? 7 : sub === "fast" ? 10 : sub === "major" ? 21 : 10;
+      if (n > lim) return;
+      var name = t, detail = "";
+      if (sub === "fast") {
+        FAST_FR.some(function (f) { if (f[0].test(t)) { name = f[1]; return true; } return false; });
+        var sd = schedule && schedule.byDate && schedule.byDate[d], st = sd ? [sd.title, sd.event].join(" ") : "";
+        var m = st.match(/d[ée]but[^0-9]*(\d{1,2})\s*h\s*(\d{2})[\s\S]*?fin[^0-9]*(\d{1,2})\s*h\s*(\d{2})/i);
+        var ft = m ? { start: pad(+m[1]) + ":" + m[2], end: pad(+m[3]) + ":" + m[4] } : fastT[d];
+        if (ft && (ft.start || ft.end)) detail = (ft.start ? "Début " + ft.start : "") + (ft.start && ft.end ? " · " : "") + (ft.end ? "fin " + ft.end : "");
+      }
+      var key = name.replace(/\s+[IVX]+(\s*\(.*\))?$/, "").replace(/^Roch H\S*odech/i, "Roch Hodech");
+      if (seen[key]) return; seen[key] = 1;
+      if (/^Erev/i.test(name) && out.some(function (o) { return o.d === d; })) return; // veille déjà annoncée (ex. jeûne d'Esther)
+      if (/^Roch H/i.test(name)) name = key;
+      var when = n === 1 ? "Demain" : new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(d + "T12:00:00Z"));
+      out.push({ d: d, when: when.charAt(0).toUpperCase() + when.slice(1), name: name, detail: detail, fast: sub === "fast" });
+    });
+    return out.sort(function (a, c) { return a.d.localeCompare(c.d); });
+  }
+
   var state = { bundle: read(cacheKey), offline: false };
   function refresh() {
     return buildBundle().then(function (b) { state.bundle = b; state.offline = false; write(cacheKey, b); render(true); })
@@ -431,6 +470,8 @@
       return '<div class="sd-evl"><span class="gold">' + esc(e.t) + "</span><span>" + esc(e.d === today ? "ce soir" : shortDate(e.d)) + "</span></div>";
     }).join("") + "</div></section>";
 
+    // Annonces automatiques : jeûnes (avec début et fin), fêtes, Roch Hodech, Chabbatot spéciaux à venir
+    var autoAnn = autoAnnouncements(b, today, tz);
     // Annonces (pendant Hanouka : la hanoukia allumée du soir, puis les annonces)
     if (hanMode) {
       var hn = hanTonight ? hanTonight.n : 8;
@@ -441,7 +482,9 @@
         (CFG.announcements.length ? "<ul>" + CFG.announcements.slice(0, 3).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>" : "") + "</section>";
     } else
     h += '<section class="glass sd-col sd-ann"><h2 class="serif gold-text">Annonces <span class="hebrew">הודעות</span></h2><div class="hair"></div>' +
-      (evText || hanAnn || CFG.announcements.length ? "<ul>" + (hanAnn ? '<li class="sd-ann-ev">' + esc(hanAnn) + "</li>" : "") + (evText ? '<li class="sd-ann-ev">' + esc(evText) + "</li>" : "") +
+      (evText || hanAnn || autoAnn.length || CFG.announcements.length ? "<ul>" + (hanAnn ? '<li class="sd-ann-ev">' + esc(hanAnn) + "</li>" : "") + (evText ? '<li class="sd-ann-ev">' + esc(evText) + "</li>" : "") +
+        autoAnn.slice(0, Math.max(1, 4 - CFG.announcements.length - (evText ? 1 : 0) - (hanAnn ? 1 : 0))).map(function (a) {
+          return '<li class="sd-ann-auto"><b>' + esc(a.when) + "</b> : " + esc(a.name) + (a.detail ? '<span class="sd-ann-d">' + esc(a.detail) + "</span>" : "") + "</li>"; }).join("") +
         CFG.announcements.slice(0, 5).map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>"
                                 : '<div class="sd-empty">Aucune annonce pour le moment</div>') + "</section>";
 
