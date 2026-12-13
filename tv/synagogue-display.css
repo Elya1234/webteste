@@ -263,7 +263,8 @@ input[type="date"].sd-in { color-scheme: dark; }
 .sd-stage.bg-clair { --ink: #0f2a5c; --ivory: #141414; --gold: var(--accent); --gold-hi: var(--accent-hi); color: #141414;
   background: #e9e9ec url("synagogue-marbre.jpg") center / cover no-repeat; }
 /* Teintes : rouge (comme l'application), et trois teintes « luxe » très claires */
-.sd-stage[data-bg="ohel"] { --accent: #b3202a; --accent-hi: #c8303a; --accent-rgb: 179,32,42; --accent-soft: #fdf0f1; }
+/* « ohel » : le bleu et or de Hanouka, gardé toute l'année (à la demande de la synagogue) */
+.sd-stage[data-bg="ohel"] { --accent: #1e4f9c; --accent-hi: #2a64bf; --accent-rgb: 30,79,160; --accent-soft: #eef3fb; }
 .sd-stage[data-bg="luxe-or"] { --accent: #9a7428; --accent-hi: #b8912f; --accent-rgb: 154,116,40; --accent-soft: #fbf6ea; }
 .sd-stage[data-bg="luxe-marine"] { --accent: #1d3a72; --accent-hi: #2b4f93; --accent-rgb: 29,58,114; --accent-soft: #eef2fa; }
 .sd-stage[data-bg="luxe-bordeaux"] { --accent: #7a1d3a; --accent-hi: #96284b; --accent-rgb: 122,29,58; --accent-soft: #f9eef2; }
@@ -314,7 +315,7 @@ input[type="date"].sd-in { color-scheme: dark; }
 .sd-han ul { font-size: 18px; margin-top: 6px; }
 .sd-fl { animation: sd-flicker 1.6s ease-in-out infinite alternate; }
 @keyframes sd-flicker { 0% { transform: scale(1, 1); } 50% { transform: scale(.94, 1.06); } 100% { transform: scale(1.04, .96); } }
-.sd-stage.is-hanouka[data-bg]:not([data-bg="photo"])::before { background-image:
+.sd-stage.is-hanouka[data-bg]:not([data-bg="photo"])::before, .sd-stage[data-bg="ohel"]::before { background-image:
     radial-gradient(circle at 8% 14%, rgba(255,200,90,.35) 0 6px, transparent 22px),
     radial-gradient(circle at 23% 6%, rgba(255,215,120,.3) 0 4px, transparent 16px),
     radial-gradient(circle at 47% 3%, rgba(255,200,90,.28) 0 5px, transparent 18px),
