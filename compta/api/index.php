@@ -15,7 +15,7 @@
 declare(strict_types=1);
 
 const COMPTA = true;
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 const TAILLE_MAX = 80 * 1024 * 1024;      // 80 Mo de données par envoi
 const SESSION_JOURS = 180;                // durée d'une connexion
 const HISTO_RECENT = 60;                  // versions récentes gardées en entier
@@ -26,6 +26,7 @@ if (!is_file($cfgFile)) repondre(['erreur' => 'Serveur non configuré (fichier a
 require $cfgFile;
 require __DIR__ . '/banque.php';
 require __DIR__ . '/rappels.php';
+require __DIR__ . '/securite.php';
 
 /* ---------------- En-têtes, CORS (application mobile) ---------------- */
 header('Content-Type: application/json; charset=utf-8');
@@ -239,6 +240,13 @@ function migrer(PDO $pdo): void {
             PRIMARY KEY (utilisateur_id, cle, etape), INDEX (envoye_le),
             FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
         ) $T COMMENT='Rappels par e-mail déjà envoyés (un seul par étape)'",
+        "CREATE TABLE IF NOT EXISTS compta_double_auth (
+            utilisateur_id INT UNSIGNED NOT NULL PRIMARY KEY,
+            secret_chiffre TEXT NOT NULL, attente_chiffre TEXT NULL,
+            actif TINYINT(1) NOT NULL DEFAULT 0, dernier_pas BIGINT NOT NULL DEFAULT 0,
+            codes_secours TEXT NOT NULL, active_le DATETIME NULL,
+            FOREIGN KEY (utilisateur_id) REFERENCES compta_utilisateurs(id) ON DELETE CASCADE
+        ) $T COMMENT='Double authentification (secret chiffré, codes de secours hachés)'",
     ];
     foreach ($sql as $s) $pdo->exec($s);
     $pdo->prepare("REPLACE INTO compta_meta (cle, valeur) VALUES ('schema', ?)")->execute([(string)SCHEMA_VERSION]);
@@ -426,7 +434,7 @@ function nettoyerHistorique(int $uid): void {
 $r = $_GET['r'] ?? '';
 $methode = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $ecriture = ['inscription', 'connexion', 'deconnexion', 'oubli', 'reinitialiser', 'mot_de_passe', 'enregistrer', 'supprimer_compte', 'deconnecter_tout',
-    'banque_config', 'banque_oublier_config', 'banque_lier', 'banque_synchro', 'banque_delier', 'code_appareil', 'connexion_code', 'rappels_test'];
+    'banque_config', 'banque_oublier_config', 'banque_lier', 'banque_synchro', 'banque_delier', 'code_appareil', 'connexion_code', 'rappels_test', 'securite_preparer', 'securite_activer', 'securite_desactiver'];
 if (in_array($r, $ecriture, true) && $methode !== 'POST') erreur('Méthode non autorisée.', 405);
 
 try {
@@ -450,6 +458,7 @@ try {
         limiter('connexion-ip:' . ip(), 40, 15);
         $u = q('SELECT id, mot_de_passe FROM compta_utilisateurs WHERE email = ?', [$email])->fetch();
         if (!$u || !password_verify($pwd, $u['mot_de_passe'])) { noterEssai('connexion:' . $email); noterEssai('connexion-ip:' . ip()); erreur('E-mail ou mot de passe incorrect.', 401); }
+        exigerDeuxiemeFacteur((int)$u['id'], $d);
         if (password_needs_rehash($u['mot_de_passe'], PASSWORD_DEFAULT)) q('UPDATE compta_utilisateurs SET mot_de_passe = ? WHERE id = ?', [password_hash($pwd, PASSWORD_DEFAULT), $u['id']]);
         repondre(ouvrirSession((int)$u['id'], (string)($d['appareil'] ?? '')));
     }
@@ -510,6 +519,7 @@ try {
         $l = preg_match('/^[a-f0-9]{64}$/', $j) ? q('SELECT utilisateur_id FROM compta_reinitialisations WHERE jeton_hash = ? AND expire_le > ?', [hash('sha256', $j), maintenant()])->fetch() : null;
         if (!$l) { noterEssai('reinit:' . ip()); erreur('Lien expiré ou déjà utilisé : demandez-en un nouveau.', 400); }
         $uid = (int)$l['utilisateur_id'];
+        exigerDeuxiemeFacteur($uid, $d);
         q('UPDATE compta_utilisateurs SET mot_de_passe = ? WHERE id = ?', [password_hash(motDePasseValide((string)($d['mot_de_passe'] ?? '')), PASSWORD_DEFAULT), $uid]);
         q('DELETE FROM compta_reinitialisations WHERE utilisateur_id = ?', [$uid]);
         q('DELETE FROM compta_sessions WHERE utilisateur_id = ?', [$uid]);
@@ -599,6 +609,7 @@ try {
 
     default:
         if (str_starts_with($r, 'rappels_')) actionsRappels($r);
+        if (str_starts_with($r, 'securite_')) actionsSecurite($r);
         actionsBanque($r); // connexion bancaire et connexion par code (api/banque.php)
     }
 } catch (Throwable $e) {

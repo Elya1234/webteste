@@ -318,7 +318,20 @@ Pages.aide = {
       ['À la clôture', 'Suivez la page « Clôture », puis « Bilan et liasse » pour la déclaration de résultat. Exportez le FEC.'],
       [P.isIS() ? 'IS' : 'Impôt sur le revenu', P.isIS() ? 'Acomptes trimestriels et solde en mai : montants dans la page Impôts.' : 'Reportez le bénéfice dans votre déclaration de revenus en mai.'],
     ];
+    const limites = [
+      ['Déposer les déclarations', 'vous', 'La loi exige votre identifiant impots.gouv / URSSAF (ou un expert-comptable mandaté). Le site prépare chaque case : vous recopiez et validez.'],
+      ['Factures électroniques : réception obligatoire depuis le 01/09/2026, émission au 01/09/2027 (PME, micro)', 'vous', 'Choisissez une plateforme agréée (PA) gratuite ou payante. Le site crée les factures Factur-X et lit celles reçues : il suffit de les déposer / récupérer sur la PA.'],
+      ['Photo d\'un ticket → lecture automatique (OCR)', 'bientot', 'Aujourd\'hui : photo jointe + montant tapé (10 secondes). Les factures électroniques reçues, elles, sont lues automatiquement.'],
+      ['Salariés : fiches de paie et DSN', 'non', 'Hors du site : utilisez net-entreprises / le TESE (URSSAF) ou un logiciel de paie. Le site enregistre les salaires et charges payés.'],
+      ['Signature d\'un expert-comptable / commissaire aux comptes', 'non', 'Non obligatoire pour une micro, une EI ou une petite SARL/SAS. Obligatoire seulement au-delà des seuils légaux ou si une banque l\'exige.'],
+      ['Déclaration de revenus personnelle (2042)', 'vous', 'Le site donne les montants pro à reporter (2042-C-PRO, rémunération du gérant).'],
+      ['Assemblée générale, dépôt des comptes au greffe (sociétés)', 'vous', 'Le site produit bilan et compte de résultat ; le dépôt se fait sur formalites.entreprises.gouv.fr.'],
+      ['Situations rares (holding, intégration fiscale, TVA sur marge, international complexe)', 'non', 'Calculs courants seulement : faites-vous conseiller pour ces cas.'],
+    ];
+    const tagL = { vous: '<span class="tag warn">À faire par vous</span>', bientot: '<span class="tag info">Partiel</span>', non: '<span class="tag">Hors du site</span>' };
     return `<div class="card"><h3>Votre routine comptable</h3><ol class="steps big">${etapes.map(([t, d]) => `<li><b>${t}</b><br>${d}</li>`).join('')}</ol></div>
+      <div class="card"><h3>Ce que le site ne fait pas (encore) à votre place</h3><p class="muted">Tout le reste est automatique : saisie depuis la banque, TVA, URSSAF, impôts, bilan, rappels, trésorerie…</p>
+        <table class="tbl"><thead><tr><th>Sujet</th><th>Statut</th><th>Comment faire</th></tr></thead><tbody>${limites.map(([a, t, c]) => `<tr><td><b>${a}</b></td><td>${tagL[t]}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
       <div class="card"><h3>Questions fréquentes</h3>${faq.map(([q, r]) => `<details><summary>${q}</summary><p>${r}</p></details>`).join('')}</div>
       <div class="card"><h3>Glossaire</h3><dl class="gloss">${GLOSSAIRE.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div>
       <div class="card"><h3>Liens officiels</h3><ul>

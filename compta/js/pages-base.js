@@ -293,7 +293,8 @@ Pages.accueil = {
         UI.kpi(R.resultat >= 0 ? 'Bénéfice' : 'Perte', U.eur(R.resultat, 0), P.isIS() ? 'après IS estimé ' + U.eur(R.is, 0) : 'avant impôt sur le revenu', R.resultat >= 0 ? 'accent' : 'neg') +
         (t ? UI.kpi('TVA ' + (t.aPayer ? 'à payer' : 'crédit'), U.eur(t.aPayer || t.credit, 0), per.label) : UI.kpi('TVA', 'Non', 'franchise en base'));
     }
-    kpis += UI.kpi('Trésorerie (banque)', U.eur(tre, 0), 'au ' + U.dfr(exo.fin < U.today() ? exo.fin : U.today()), tre < 0 ? 'neg' : '');
+    if (typeof Tresor !== 'undefined' && exo.fin >= U.today()) { const d = Tresor.disponible(); kpis += `<a class="kpi-link" href="#/tresorerie">${UI.kpi('Vraiment disponible', U.eur(d.dispo, 0), `sur le compte ${U.eur(d.solde, 0)} − à mettre de côté ${U.eur(d.aCote, 0)}`, d.dispo < 0 ? 'neg' : '')}</a>`; }
+    else kpis += UI.kpi('Trésorerie (banque)', U.eur(tre, 0), 'au ' + U.dfr(exo.fin < U.today() ? exo.fin : U.today()), tre < 0 ? 'neg' : '');
     const mens = Engine.mensuel(exo);
     const max = Math.max(1, ...mens.map(m => Math.max(m.recettes, m.depenses)));
     const chart = `<div class="chart" role="img" aria-label="Recettes et dépenses par mois">

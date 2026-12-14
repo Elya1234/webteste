@@ -40,6 +40,39 @@ const Sync = {
     return d;
   },
 
+  /* Connexion avec double authentification : le serveur peut demander le code à 6 chiffres */
+  async appelAvecCode(r, corps) {
+    let res = await Sync.appel(r, corps);
+    while (res && res.deuxieme_facteur) {
+      const code = await Sync.demanderCode(res.erreur2fa);
+      if (!code) throw new Error('Connexion annulée : le code de l\'application est demandé.');
+      try { res = await Sync.appel(r, Object.assign({}, corps, { code })); }
+      catch (e) { if (e.d && e.d.deuxieme_facteur) res = { deuxieme_facteur: true, erreur2fa: e.message }; else throw e; }
+    }
+    return res;
+  },
+  demanderCode(erreur) {
+    return new Promise(fini => {
+      let rendu = false;
+      const fin = v => { if (!rendu) { rendu = true; fini(v); } };
+      UI.modal({
+        titre: 'Code de sécurité',
+        body: `<p>Ouvrez votre application d'authentification (Google Authenticator, Microsoft Authenticator…) et tapez le code à <b>6 chiffres</b> affiché pour « Compta Facile ».</p>
+          ${erreur ? `<p class="tag neg">${U.esc(erreur)}</p>` : ''}
+          <form id="tfaForm" class="form"><label>Code<input name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" placeholder="123 456" maxlength="9" spellcheck="false" required></label></form>
+          <p class="hint">Téléphone perdu ? Tapez un de vos <b>codes de secours</b> (format ABCD-1234) : chacun ne sert qu'une fois.</p>`,
+        footer: '<button class="btn ghost" data-act="closeModal">Annuler</button><span class="spacer"></span><button class="btn" id="tfaOk">Valider</button>',
+        onOpen: m => {
+          const f = m.querySelector('#tfaForm'); const inp = f.querySelector('input');
+          const ok = e => { if (e) e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } fin(v); UI.close(); };
+          f.addEventListener('submit', ok); m.querySelector('#tfaOk').addEventListener('click', ok);
+          setTimeout(() => inp.focus(), 50);
+          const t = setInterval(() => { if (!document.body.contains(m)) { clearInterval(t); fin(null); } }, 300);
+        },
+      });
+    });
+  },
+
   garderSession(s) { Sync.jeton = s.jeton; Sync.user = s.utilisateur; localStorage.setItem(SESSION_KEY, JSON.stringify({ jeton: s.jeton, utilisateur: s.utilisateur })); },
   oublierSession() { Sync.jeton = null; Sync.user = null; localStorage.removeItem(SESSION_KEY); Sync.etat = 'off'; if (typeof Banque !== 'undefined') { Banque.etat = null; Banque.liste = null; localStorage.removeItem(BANQUE_CACHE); } },
 
@@ -265,6 +298,9 @@ Pages.compte = {
       </div>
       <div class="card device-card"><div class="dc-ico">📱</div><div><h3>Connecter un autre appareil</h3><p>Téléphone, tablette, autre ordinateur : affichez un code ici, puis tapez-le sur l'autre appareil (Mon compte › « J'ai un code de connexion »). Pas besoin de retaper l'e-mail ni le mot de passe.</p>
         <div class="actions"><button class="btn" data-act="codeAppareil">Afficher un code</button></div></div></div>
+      <div class="card device-card"><div class="dc-ico">🔐</div><div><h3>Double authentification</h3>
+        <p>En plus du mot de passe, un code à 6 chiffres donné par une application sur votre téléphone (Google Authenticator, Microsoft Authenticator, 1Password…). Même si quelqu'un vole votre mot de passe, il ne peut pas ouvrir votre compta ni votre banque.</p>
+        <div id="tfaEtat" class="muted">Chargement…</div></div></div>
       <div class="card device-card"><div class="dc-ico mail">📧</div><div><h3>Rappels par e-mail</h3>
         <p>Chaque matin, le site vérifie vos échéances et vous écrit à <b>${U.esc(Sync.user.email)}</b> : <b>7 jours avant</b> chaque déclaration, <b>la veille</b>, puis <b>en cas de retard</b>. Aussi : clients en retard de paiement et accord bancaire à renouveler. Un seul e-mail récapitulatif, jamais deux fois le même rappel.</p>
         <label class="check big-check"><input type="checkbox" data-change="rappelsActifs" ${Rappels.actifs() ? 'checked' : ''}> Recevoir les rappels par e-mail</label>
@@ -274,6 +310,13 @@ Pages.compte = {
   after(params) {
     const sl = document.getElementById('sessList');
     if (sl) Sync.appel('sessions').then(r => { sl.classList.remove('muted'); sl.innerHTML = `<ul class="plain">${r.sessions.map(s => `<li><b>${U.esc(s.appareil || 'Appareil')}</b>${s.celle_ci ? ' <span class="tag ok">cet appareil</span>' : ''}<br><small class="muted">dernière activité ${new Date(s.vu_le).toLocaleString('fr-FR')}</small></li>`).join('')}</ul>`; }).catch(e => { sl.textContent = e.message; });
+    const te = document.getElementById('tfaEtat');
+    if (te) Sync.appel('securite_etat').then(r => {
+      te.classList.remove('muted');
+      te.innerHTML = r.actif
+        ? `<p><span class="tag ok">✓ Activée</span> depuis le ${new Date(r.depuis).toLocaleDateString('fr-FR')} · ${r.codes_restants} code${r.codes_restants > 1 ? 's' : ''} de secours restant${r.codes_restants > 1 ? 's' : ''}</p>${r.codes_restants < 3 ? '<p class="hint">Il vous reste peu de codes de secours : régénérez-les (bouton « Changer de téléphone »).</p>' : ''}<div class="actions"><button class="btn ghost small" data-act="tfaActiver">Changer de téléphone / nouveaux codes</button><button class="btn ghost small danger" data-act="tfaDesactiver">Désactiver</button></div>`
+        : `<p><span class="tag">Non activée</span> — recommandé, surtout si la banque est connectée.</p><div class="actions"><button class="btn" data-act="tfaActiver">Activer (2 minutes)</button></div>`;
+    }).catch(e => { te.textContent = e.message; });
     const pf = document.getElementById('pwdForm');
     if (pf) pf.addEventListener('submit', async e => { e.preventDefault(); const d = UI.formData(pf); try { await Sync.appel('mot_de_passe', { actuel: d.actuel, nouveau: d.nouveau }); UI.toast('Mot de passe modifié.'); pf.reset(); UI.refresh(); } catch (err) { UI.toast(err.message, 'error', 6000); } });
     const cf = document.getElementById('codeForm');
@@ -291,7 +334,7 @@ Pages.compte = {
     if (rf) rf.addEventListener('submit', async e => {
       e.preventDefault(); const d = UI.formData(rf);
       if (d.pwd !== d.pwd2) { UI.toast('Les deux mots de passe ne sont pas identiques.', 'error'); return; }
-      try { const s = await Sync.appel('reinitialiser', { jeton: params.reset, mot_de_passe: d.pwd, appareil: Sync.appareil() }); await Sync.connecte(s, 'Mot de passe enregistré, vous êtes connecté.'); }
+      try { const s = await Sync.appelAvecCode('reinitialiser', { jeton: params.reset, mot_de_passe: d.pwd, appareil: Sync.appareil() }); await Sync.connecte(s, 'Mot de passe enregistré, vous êtes connecté.'); }
       catch (err) { UI.toast(err.message, 'error', 7000); }
     });
     const f = document.getElementById('authForm');
@@ -304,7 +347,7 @@ Pages.compte = {
       try {
         if (mode === 'forgot') { await Sync.appel('oubli', { email: d.email }); UI.toast('Si un compte existe avec cette adresse, un e-mail avec un lien vous a été envoyé (pensez à regarder dans les indésirables).', 'ok', 9000); }
         else {
-          const s = await Sync.appel(mode === 'signup' ? 'inscription' : 'connexion', { email: d.email, mot_de_passe: d.pwd, appareil: Sync.appareil() });
+          const s = await Sync.appelAvecCode(mode === 'signup' ? 'inscription' : 'connexion', { email: d.email, mot_de_passe: d.pwd, appareil: Sync.appareil() });
           await Sync.connecte(s, mode === 'signup' ? 'Compte créé : vos données sont enregistrées en ligne.' : 'Connecté.');
         }
       } catch (err) { UI.toast(err.message, 'error', 6000); }
@@ -403,6 +446,58 @@ Actions.codeAppareil = async () => {
     },
   });
 };
+Sync.chargerQr = () => window.qrcode ? Promise.resolve() : new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'js/vendor/qrcode.js'; sc.onload = ok; sc.onerror = () => ko(new Error('QR code indisponible')); document.head.appendChild(sc); });
+Actions.tfaActiver = async () => {
+  let r; try { r = await Sync.appel('securite_preparer', {}); } catch (e) { UI.toast(e.message, 'error', 6000); return; }
+  let qr = '';
+  try { await Sync.chargerQr(); const q = qrcode(0, 'M'); q.addData(r.uri); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { qr = ''; }
+  UI.modal({
+    titre: 'Activer la double authentification',
+    body: `<ol class="steps">
+        <li>Installez sur votre téléphone une application d'authentification : <b>Google Authenticator</b>, <b>Microsoft Authenticator</b> ou celle de votre gestionnaire de mots de passe.</li>
+        <li>Dans l'application, touchez <b>+</b> puis <b>Scanner un QR code</b> :</li></ol>
+      ${qr ? `<div class="tfa-qr">${qr}</div>` : ''}
+      <p class="muted center">Pas d'appareil photo ? Choisissez « Saisir une clé » et tapez :<br><code class="tfa-cle">${U.esc(r.cle)}</code></p>
+      <ol class="steps" start="3"><li>Tapez le code à 6 chiffres que l'application affiche :</li></ol>
+      <form id="tfaAct" class="form"><label>Code<input name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" placeholder="123 456" maxlength="7" required></label></form>`,
+    footer: '<button class="btn ghost" data-act="closeModal">Annuler</button><span class="spacer"></span><button class="btn" id="tfaGo">Activer</button>',
+    onOpen: m => {
+      const f = m.querySelector('#tfaAct'); const b = m.querySelector('#tfaGo');
+      const go = async e => {
+        if (e) e.preventDefault(); b.disabled = true;
+        try { const x = await Sync.appel('securite_activer', { code: f.code.value }); Actions.tfaCodes(x.codes_secours); }
+        catch (err) { UI.toast(err.message, 'error', 7000); b.disabled = false; f.code.select(); }
+      };
+      f.addEventListener('submit', go); b.addEventListener('click', go);
+    },
+  });
+};
+Actions.tfaCodes = codes => {
+  const texte = 'Compta Facile — codes de secours (chacun ne sert qu\'une fois)\n\n' + codes.join('\n');
+  UI.modal({
+    titre: '✓ Double authentification activée',
+    body: `<p>À chaque nouvelle connexion, le site vous demandera le code de l'application. Les autres appareils ont été déconnectés.</p>
+      <p><b>Gardez ces codes de secours</b> en lieu sûr (imprimés, ou dans votre gestionnaire de mots de passe). Si vous perdez votre téléphone, chacun permet de vous connecter <b>une fois</b>. Ils ne seront plus jamais affichés.</p>
+      <div class="tfa-codes">${codes.map(c => `<code>${U.esc(c)}</code>`).join('')}</div>`,
+    footer: `<button class="btn ghost" id="tfaCopy">Copier</button><button class="btn ghost" id="tfaDl">Télécharger</button><span class="spacer"></span><button class="btn" data-act="closeModal">J'ai noté mes codes</button>`,
+    onOpen: m => {
+      m.querySelector('#tfaCopy').onclick = () => navigator.clipboard.writeText(texte).then(() => UI.toast('Codes copiés.'), () => UI.toast('Copie impossible : notez-les.', 'error'));
+      m.querySelector('#tfaDl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([texte], { type: 'text/plain' })); a.download = 'compta-facile-codes-de-secours.txt'; a.click(); };
+    },
+  });
+  const after = () => { if (!document.getElementById('modal')) { UI.refresh(); } else setTimeout(after, 400); };
+  setTimeout(after, 400);
+};
+Actions.tfaDesactiver = () => UI.modal({
+  titre: 'Désactiver la double authentification',
+  body: '<p>Votre compte ne sera plus protégé que par le mot de passe. Confirmez avec votre mot de passe :</p><form id="tfaOff" class="form"><label>Mot de passe<input type="password" name="pwd" autocomplete="current-password" required></label></form>',
+  footer: '<button class="btn ghost" data-act="closeModal">Annuler</button><span class="spacer"></span><button class="btn danger" id="tfaOffGo">Désactiver</button>',
+  onOpen: m => {
+    const f = m.querySelector('#tfaOff');
+    const go = async e => { if (e) e.preventDefault(); try { await Sync.appel('securite_desactiver', { mot_de_passe: f.pwd.value }); UI.close(); UI.toast('Double authentification désactivée.'); UI.refresh(); } catch (err) { UI.toast(err.message, 'error', 6000); } };
+    f.addEventListener('submit', go); m.querySelector('#tfaOffGo').addEventListener('click', go);
+  },
+});
 Actions.logoutOthers = async () => { try { await Sync.appel('deconnecter_tout', {}); UI.toast('Les autres appareils sont déconnectés.'); UI.refresh(); } catch (e) { UI.toast(e.message, 'error'); } };
 Actions.deleteAccount = () => UI.modal({
   titre: 'Supprimer mon compte', body: '<p><b>Attention :</b> toutes les données enregistrées en ligne seront effacées définitivement (historique et justificatifs compris).</p><label>Votre mot de passe pour confirmer<input type="password" id="delPwd" autocomplete="current-password"></label>',

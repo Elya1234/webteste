@@ -7,7 +7,7 @@ const Pages = {};      // pages enregistrées : { titre, groupe, icone, visible(
 const Actions = {};    // actions des boutons : data-act="nom"
 
 const NAV = [
-  ['Pilotage', ['accueil', 'verifications', 'calendrier', 'cloture']],
+  ['Pilotage', ['accueil', 'tresorerie', 'verifications', 'calendrier', 'cloture']],
   ['Saisie', ['banque', 'operations', 'classer', 'import', 'factures', 'immos']],
   ['Déclarations', ['declarations', 'tva', 'urssaf', 'impots']],
   ['Comptabilité', ['livres', 'journal', 'grandlivre', 'balance', 'etats']],
@@ -19,6 +19,7 @@ const EXPERT = ['calendrier', 'livres', 'journal', 'grandlivre', 'balance', 'imm
 const expert = () => !!(Store.data && Store.data.prefs && Store.data.prefs.expert);
 
 const ICONS = {
+  tresorerie: '<path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/>',
   banque: '<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
   classer: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   verifications: '<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',

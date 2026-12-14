@@ -15,7 +15,7 @@ const Ops = {
         return `<tr class="${o.type}">
           ${selectable ? `<td class="c-sel"><input type="checkbox" class="opSel" value="${o.id}" aria-label="Sélectionner"></td>` : ''}
           <td class="nowrap c-date">${U.dfr(o.date)}</td>
-          <td class="c-lib"><a href="#" data-act="editOp" data-id="${o.id}" class="op-lib">${U.esc(o.libelle || '(sans libellé)')}</a>${o.tiers ? `<small>${U.esc(o.tiers)}</small>` : ''}${o.factureId ? '<small class="tag">facture</small>' : ''}</td>
+          <td class="c-lib"><a href="#" data-act="editOp" data-id="${o.id}" class="op-lib">${U.esc(o.libelle || '(sans libellé)')}</a>${o.tiers ? `<small>${U.esc(o.tiers)}</small>` : ''}${o.factureId ? '<small class="tag">facture</small>' : ''}${o.aPayer ? `<small class="tag warn" title="Facture fournisseur pas encore payée">à payer${typeof o.aPayer === 'string' ? ' avant le ' + U.dfr(o.aPayer) : ''}</small>` : ''}</td>
           <td class="c-cat">${catCell}</td>
           ${P.hasTva() && !compact ? `<td class="num muted c-tva">${s.tva ? U.eur(o.type === 'depense' ? s.tvaRec : s.tva) : '—'}</td>` : ''}
           <td class="num amount c-mt ${o.type}">${o.type === 'depense' ? '−' : '+'}${U.eur(o.ttc)}</td>
@@ -110,6 +110,8 @@ const Ops = {
       type: d.type, date: d.date, libelle: d.libelle.trim(), tiers: d.tiers.trim(), ttc: U.r2(Math.abs(U.num(d.ttc))), cat: d.cat,
       tauxTva: Number(d.tauxTva || 0), paiement: d.paiement, ref: d.ref, note: d.note, justif: f._justif || null,
     });
+    // le montant exact de TVA d'une facture électronique ne vaut que si le montant et le taux ne changent pas
+    if (f._op && f._op.tvaMontant != null && (op.ttc !== U.r2(f._op.ttc) || op.tauxTva !== Number(f._op.tauxTva || 0) || op.type !== 'depense')) delete op.tvaMontant;
     op.ded = d.dedPct !== '' && d.dedPct != null ? Math.min(100, Math.max(0, U.num(d.dedPct))) / 100 : null;
     if (CAT[d.cat] && CAT[d.cat].kind === 'immo') { op.duree = U.num(d.duree) || CAT[d.cat].duree; op.dateService = d.dateService || ''; } else { delete op.duree; delete op.dateService; }
     return op;
@@ -178,6 +180,7 @@ Pages.operations = {
         <a class="btn ghost" href="#/import">${icon('import')} Importer un relevé</a>
         ${Assistant.aClasser().length ? `<a class="btn warn" href="#/classer">⚡ Trier ${Assistant.aClasser().length} opération(s)</a>` : ''}
         ${P.isMicro() ? '' : '<button class="btn ghost" data-act="fraisKm" title="Indemnités kilométriques au barème fiscal">🚗 Frais km</button>'}
+        <button class="btn ghost" data-act="facturesRecues" title="Factures électroniques reçues de vos fournisseurs (Factur-X, CII, UBL)">📥 Factures reçues</button>
         <span class="spacer"></span>
         <button class="btn ghost small" data-act="exportOps">Exporter (Excel/CSV)</button>
       </div>
@@ -586,7 +589,7 @@ Pages.factures = {
     const du = U.sum(factures, f => Engine.factureTotaux(f).ttc - Engine.facturePaye(f));
     const retard = U.sum(factures.filter(f => f.echeance < U.today()), f => Engine.factureTotaux(f).ttc - Engine.facturePaye(f));
     const factExo = factures.filter(f => f.date >= exo.debut && f.date <= exo.fin);
-    return `<div class="toolbar"><button class="btn" data-act="newFact" data-doc="facture">+ Facture</button><button class="btn ghost" data-act="newFact" data-doc="devis">+ Devis</button></div>
+    return `<div class="toolbar"><button class="btn" data-act="newFact" data-doc="facture">+ Facture</button><button class="btn ghost" data-act="newFact" data-doc="devis">+ Devis</button><span class="spacer"></span><button class="btn ghost" data-act="facturesRecues">📥 Factures fournisseurs reçues</button></div>
       <div class="kpis">${UI.kpi('Facturé sur l\'exercice', U.eur(U.sum(factExo, f => Engine.factureTotaux(f).ht), 0), 'HT')}${UI.kpi('Reste à encaisser', U.eur(du, 0), 'TTC')}${UI.kpi('Dont en retard', U.eur(retard, 0), 'à relancer', retard > 0 ? 'neg' : '')}</div>
       <div class="tabs">${Object.entries({ facture: 'Factures', devis: 'Devis', avoir: 'Avoirs' }).map(([k, v]) => `<a href="#/factures?doc=${k}" class="${tab === k ? 'on' : ''}">${v}</a>`).join('')}</div>
       <div class="card flush">${list.length ? `<div class="table-wrap"><table class="tbl facts"><thead><tr><th>N°</th><th>Date</th><th>Client</th><th class="num">HT</th><th class="num">TTC</th><th>Statut</th><th></th></tr></thead><tbody>

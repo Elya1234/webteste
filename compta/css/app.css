@@ -447,3 +447,22 @@ ul.plain { list-style: none; padding: 0; margin: 0 0 .8rem; } ul.plain li { padd
 .mode-switch input:focus-visible + i { outline: 2px solid #6fb1f0; outline-offset: 2px; }
 .device-card .dc-ico.mail { background: var(--info-soft); }
 .big-check { font-weight: 600; margin: .4rem 0; }
+/* ---------- Trésorerie ---------- */
+.tr-chart { width: 100%; height: auto; display: block; }
+.tr-chart text { font-size: 11px; fill: var(--muted); }
+.tr-chart .grid { stroke: var(--line, #e3e8ef); stroke-dasharray: 3 4; }
+.tr-chart .zero { stroke: var(--neg); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.tr-chart .line { fill: none; stroke: var(--info, #1f6feb); stroke-width: 2.5; stroke-linejoin: round; }
+.tr-chart .area { fill: var(--info-soft, #e6f0fb); opacity: .7; }
+.tr-chart .line.neg { stroke: var(--neg); } .tr-chart .area.neg { fill: var(--neg-soft); }
+.tr-chart .min { fill: #fff; stroke: var(--info); stroke-width: 2.5; } .tr-chart .min.neg { stroke: var(--neg); }
+.kpi-link { text-decoration: none; color: inherit; display: block; } .kpi-link .kpi { height: 100%; transition: box-shadow .15s; } .kpi-link:hover .kpi { box-shadow: 0 4px 16px rgba(20,48,79,.14); }
+.card.flush h3.pad, .card .pad { padding: 1rem 1.2rem 0; }
+.tbl tr.total td { font-weight: 700; border-top: 2px solid var(--line, #e3e8ef); }
+.file-drop.over { border-color: var(--info); background: var(--info-soft); }
+
+/* Double authentification */
+.tfa-qr{display:flex;justify-content:center;margin:.5rem auto}.tfa-qr svg{width:200px;height:200px;background:#fff;border-radius:8px}
+.tfa-cle{font-size:1.05rem;letter-spacing:.05em;user-select:all;word-break:break-all}
+.tfa-codes{display:grid;grid-template-columns:repeat(2,1fr);gap:.4rem;margin:.6rem 0}.tfa-codes code{font-size:1.1rem;text-align:center;padding:.4rem;background:var(--bg);border-radius:6px;letter-spacing:.08em}
+ol.steps{padding-left:1.3rem;margin:.4rem 0}ol.steps li{margin:.25rem 0}

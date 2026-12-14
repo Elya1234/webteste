@@ -12,13 +12,17 @@ const Engine = {
     const ttc = U.r2(op.ttc);
     const cat = CAT[op.cat] || {};
     const tvaActive = P.hasTva() && ['produit', 'charge', 'immo'].includes(cat.kind);
-    const rate = tvaActive ? Number(op.tauxTva ?? cat.tva ?? 0) : 0;
-    const tva = U.r2(ttc - ttc / (1 + rate / 100));
+    let rate = tvaActive ? Number(op.tauxTva ?? cat.tva ?? 0) : 0;
+    let tva = U.r2(ttc - ttc / (1 + rate / 100));
+    // facture fournisseur à plusieurs taux : montant de TVA exact repris de la facture électronique
+    // avoir d'un fournisseur : remboursement d'une dépense, la TVA déductible diminue
+    const achat = op.type === 'depense' || (op.avoirFournisseur && ['charge', 'immo'].includes(cat.kind));
+    if (tvaActive && achat && op.tvaMontant != null && op.tvaMontant !== '') { tva = Math.min(ttc, U.r2(Math.abs(Number(op.tvaMontant)))); rate = ttc - tva > 0 ? U.r2(tva / (ttc - tva) * 100) : 0; }
     const ht = U.r2(ttc - tva);
     let ded = op.ded != null && op.ded !== '' ? Number(op.ded) : (cat.ded != null ? cat.ded : 1);
-    if (op.type === 'recette') ded = 0;
-    const tvaRec = op.type === 'depense' ? U.r2(tva * ded) : 0;
-    const cout = op.type === 'depense' ? U.r2(ttc - tvaRec) : ht; // coût réel pour l'entreprise
+    if (!achat) ded = 0;
+    const tvaRec = achat ? U.r2(tva * ded) : 0;
+    const cout = achat ? U.r2(ttc - tvaRec) : ht; // coût réel pour l'entreprise
     return { ttc, rate, tva, ht, tvaRec, cout };
   },
 
@@ -110,6 +114,7 @@ const Engine = {
       const e = { journal: tr === '530' ? 'CA' : 'BQ', date: o.date, lib: (o.tiers ? o.tiers + ' - ' : '') + o.libelle, piece: o.ref, src: o.id };
       if (o.type === 'recette') {
         if (cat.kind === 'produit') push(e, [[tr, s.ttc], [cat.compte, -s.ht], ['44571', -s.tva]]);
+        else if (o.avoirFournisseur && ['charge', 'immo'].includes(cat.kind)) push(e, [[tr, s.ttc], [cat.compte, -s.cout], [cat.kind === 'immo' ? '44562' : '44566', -s.tvaRec]]);
         else push(e, [[tr, s.ttc], [cat.compte, -s.ttc]]);
       } else {
         if (cat.kind === 'charge') push(e, [[cat.compte, s.cout], ['44566', s.tvaRec], [tr, -s.ttc]]);
@@ -344,6 +349,10 @@ const Engine = {
       if (o.type === 'recette' && cat.kind === 'produit') {
         if (s.rate > 0) addC(s.rate, s.ht, s.tva); else horsChamp = U.r2(horsChamp + s.ht);
         detail.push({ sens: 'collectée', date: o.date, lib: o.libelle, base: s.ht, tva: s.tva, rate: s.rate });
+      }
+      if (o.type === 'recette' && o.avoirFournisseur && s.tvaRec > 0) {
+        if (cat.kind === 'immo') dedImmo = U.r2(dedImmo - s.tvaRec); else dedBS = U.r2(dedBS - s.tvaRec);
+        detail.push({ sens: 'déductible (avoir)', date: o.date, lib: o.libelle, base: -s.ht, tva: -s.tvaRec, rate: s.rate });
       }
       if (o.type === 'depense' && s.tvaRec > 0) {
         if (cat.kind === 'immo') dedImmo = U.r2(dedImmo + s.tvaRec); else dedBS = U.r2(dedBS + s.tvaRec);

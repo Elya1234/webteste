@@ -91,7 +91,10 @@ const Banque = {
           // 1) opération déjà saisie à la main ou importée d'un relevé : on la relie
           const proche = c.operations.filter(o => !o.bankId && o.type === type && Math.abs(U.num(o.ttc) - ttc) < 0.01 && Math.abs((new Date(o.date) - new Date(t.date)) / 86400000) <= 4)
             .sort((a, b) => Math.abs(new Date(a.date) - new Date(t.date)) - Math.abs(new Date(b.date) - new Date(t.date)))[0];
-          if (proche) { proche.bankId = t.id; proche.pointe = true; res.rapprochees++; return; }
+          if (proche) { proche.bankId = t.id; proche.pointe = true; if (proche.aPayer) { proche.date = t.date; delete proche.aPayer; proche.paiement = Banque.paiement(t); } res.rapprochees++; return; }
+          // 1 bis) paiement d'une facture fournisseur reçue, enregistrée « à payer »
+          const due = c.operations.find(o => o.aPayer && !o.bankId && o.type === type && Math.abs(U.num(o.ttc) - ttc) < 0.01 && t.date >= U.addDays(o.date, -5) && t.date <= U.addDays(typeof o.aPayer === 'string' ? o.aPayer : o.date, 45));
+          if (due) { due.bankId = t.id; due.pointe = true; due.date = t.date; due.paiement = Banque.paiement(t); delete due.aPayer; res.rapprochees++; return; }
           // 2) paiement d'une facture client : montant identique au reste à payer d'une seule facture
           if (type === 'recette') {
             const ouvertes = c.factures.filter(f => (f.doc || 'facture') === 'facture' && !f.avoir && f.statut === 'emise' && f.date <= t.date && Math.abs(U.r2(Engine.factureTotaux(f).ttc - Engine.facturePaye(f)) - ttc) < 0.01);

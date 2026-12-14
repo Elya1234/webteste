@@ -24,6 +24,9 @@ const Assistant = {
     ech.filter(e => e.etat === 'retard').sort((a, b) => a.date.localeCompare(b.date)).forEach(e =>
       t.push({ niv: 'danger', ico: '⏰', titre: `Déclarer : ${e.titre}`, texte: `En retard depuis le ${U.dfr(e.date)}. Le site a préparé les montants : il ne reste qu'à les recopier sur le site officiel, puis cliquer « C'est fait ».`, bouton: 'Préparer la déclaration', lien: e.lien || '#/declarations' }));
     if (typeof Banque !== 'undefined') Banque.taches().forEach(x => t.push(x));
+    const tr = typeof Tresor !== 'undefined' && Tresor.tache(); if (tr) t.push(tr);
+    const fp = Store.c.operations.filter(o => o.aPayer && typeof o.aPayer === 'string' && o.aPayer <= U.addDays(U.today(), 5));
+    if (fp.length) t.push({ niv: fp.some(o => o.aPayer < U.today()) ? 'warn' : 'info', ico: '🧾', titre: `Payer ${fp.length} facture${fp.length > 1 ? 's' : ''} fournisseur`, texte: `${U.eur(U.sum(fp, o => o.ttc))} à régler${fp.length === 1 ? ' à ' + U.esc(fp[0].tiers || '') + ' avant le ' + U.dfr(fp[0].aPayer) : ''}. Le paiement sera reconnu tout seul quand il passera à la banque.`, bouton: 'Voir les factures à payer', lien: '#/operations?q=' + encodeURIComponent('Facture') });
     const ac = Assistant.aClasser().length;
     if (ac) t.push({ niv: 'warn', ico: '🗂️', titre: `Trier ${ac} opération${ac > 1 ? 's' : ''}`, texte: 'Une à la fois, un clic par opération. Le site retient vos choix pour classer tout seul les suivantes.', bouton: 'Commencer le tri', lien: '#/classer' });
     ech.filter(e => e.etat === 'bientot' && e.jours <= 10).sort((a, b) => a.date.localeCompare(b.date)).forEach(e =>
