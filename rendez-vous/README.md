@@ -199,3 +199,8 @@ L'écran a été refait de zéro, en très simple (`index.html`, `simple.js`, `s
 - Un rond à droite de chaque ligne = c'est fait (avec « Annuler »). Toucher une ligne = la modifier ou la supprimer.
 - Une alarme par chose : message en gros, sonnerie, notification, lecture à voix haute ; « OK » ou « Encore dans 10 min ». Pas d'alarme en retard quand l'appli était fermée.
 - L'ancienne version complète reste accessible à l'adresse `complet.html`.
+
+## Version 32 — Simple, avec les icônes
+
+- Chaque ligne a une image qui dit de quoi il s'agit (🦷 dentiste, 📞 appeler, 🛒 commande…), choisie d'après les mots (`icons.js`).
+- Le type est écrit avec son icône : 🔔 Rappel, ✅ Tâche, 📅 Rendez-vous ; mêmes icônes dans la fenêtre « + » (✏️ Quoi ?, 🕐 Quand ?, 📍 Où ?, ⏰ Alarme, 📝 Notes).

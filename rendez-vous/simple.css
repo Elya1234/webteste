@@ -127,3 +127,15 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--b
   display: flex; gap: 14px; align-items: center; font-size: .95rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
 }
 .toast button { border: none; background: none; color: #93c5fd; font-weight: 700; padding: 0; }
+
+/* v32 : une icône par ligne */
+.row .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.45rem; background: #eff6ff; }
+.row.rappel .ic { background: #fff7ed; }
+.row.tache .ic { background: #f0fdf4; }
+.row .t { min-width: 46px; }
+.list.done .row .ic { opacity: .5; }
+.kinds .ki { display: block; font-size: 1.3rem; margin-bottom: 2px; }
+.tabs .ti { filter: none; opacity: .55; }
+@media (prefers-color-scheme: dark) {
+  .row .ic { background: #172554; } .row.rappel .ic { background: #431407; } .row.tache .ic { background: #052e16; }
+}

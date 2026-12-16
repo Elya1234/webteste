@@ -57,8 +57,16 @@
   const TITLES = { today: 'Aujourd’hui', agenda: 'Agenda', tasks: 'Tâches' };
 
   const CHECK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  function line({ time, title, sub, kind, done, id, past }) {
+  // Une image pour chaque ligne : on comprend sans lire
+  const KIC = { rdv: '📅', rappel: '🔔', tache: '✅' };
+  function iconOf(kind, x) {
+    if (kind === 'rappel') return window.iconFor ? window.iconFor(x.title, '🔔') : '🔔';
+    if (kind === 'tache' && x.ic) return (window.cleanIcon && window.cleanIcon(x.ic)) || x.ic;
+    return window.iconFor ? window.iconFor(x.title + ' ' + (x.place || ''), KIC[kind]) : KIC[kind];
+  }
+  function line({ time, title, sub, kind, done, id, past, ic }) {
     return `<li class="row ${kind}${past ? ' past' : ''}" data-open="${kind}:${id}">
+      <span class="ic" aria-hidden="true">${ic || KIC[kind]}</span>
       <span class="t">${time || ''}</span>
       <span class="x"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>
       ${done !== undefined ? `<button class="ok" data-done="${kind}:${id}" aria-label="C’est fait">${CHECK}</button>` : ''}
@@ -71,12 +79,12 @@
     for (const it of items) {
       if (it.done || !it.start || it.start.slice(0, 10) !== k) continue;
       const d = itemAt(it), kind = isRappel(it) ? 'rappel' : 'rdv';
-      rows.push({ at: d, time: hm(d), title: it.title, sub: KIND[kind] + (it.place ? ' · ' + it.place : ''), kind, id: it.id, done: withDone ? false : undefined, past: d < now && kind === 'rappel' });
+      rows.push({ at: d, ic: iconOf(kind, it), time: hm(d), title: it.title, sub: KIC[kind] + ' ' + KIND[kind] + (it.place ? ' · ' + it.place : ''), kind, id: it.id, done: withDone ? false : undefined, past: d < now && kind === 'rappel' });
     }
     for (const m of memos) {
       if (m.done || m.planDay !== k) continue;
       const d = taskAt(m), nx = m.steps.find(s => !s.ok);
-      rows.push({ at: d, time: hm(d), title: m.title, sub: 'Tâche' + (nx ? ' · ' + nx.t : ''), kind: 'tache', id: m.id, done: withDone ? false : undefined });
+      rows.push({ at: d, ic: iconOf('tache', m), time: hm(d), title: m.title, sub: '✅ Tâche' + (nx ? ' · ' + nx.t : ''), kind: 'tache', id: m.id, done: withDone ? false : undefined });
     }
     return rows.sort((a, b) => a.at - b.at);
   }
@@ -99,7 +107,7 @@
     for (const it of l) (days[it.start.slice(0, 10)] ||= []).push(it);
     return Object.entries(days).map(([k, l]) => `<h3 class="sec">${dayName(k)}</h3><ul class="list">${l.map(it => {
       const kind = isRappel(it) ? 'rappel' : 'rdv';
-      return line({ time: hm(itemAt(it)), title: it.title, sub: KIND[kind] + (it.place ? ' · ' + it.place : ''), kind, id: it.id, done: false });
+      return line({ ic: iconOf(kind, it), time: hm(itemAt(it)), title: it.title, sub: KIC[kind] + ' ' + KIND[kind] + (it.place ? ' · ' + it.place : ''), kind, id: it.id, done: false });
     }).join('')}</ul>`).join('');
   }
 
@@ -115,7 +123,7 @@
     let h = open.length ? `<ul class="list">${open.map(m => {
       const d = when(m), tot = m.steps.length, ok = m.steps.filter(s => s.ok).length;
       const w = d ? `🔔 ${dayName(m.planDay).toLowerCase()} à ${hm(d)}` : 'À faire';
-      return line({ time: '', title: m.title, sub: w + (tot ? ` · ${ok}/${tot} étapes` : ''), kind: 'tache', id: m.id, done: false });
+      return line({ ic: iconOf('tache', m), time: '', title: m.title, sub: w + (tot ? ` · ${ok}/${tot} étapes` : ''), kind: 'tache', id: m.id, done: false });
     }).join('')}</ul>` : `<div class="empty"><p class="big">Aucune tâche en cours</p><p>Touchez <b>+</b> puis « Tâche ».</p></div>`;
     if (done.length) {
       h += `<button class="done-toggle" data-toggle-done>${showDone ? '▾' : '▸'} Terminées (${done.length})</button>`;
@@ -234,7 +242,7 @@
     }
     $('#kinds').hidden = !!editing;
     $('#sheet-title').hidden = !editing;
-    $('#sheet-title').textContent = editing ? KIND[k] : '';
+    $('#sheet-title').textContent = editing ? KIC[k] + ' ' + KIND[k] : '';
     $('#del').hidden = !editing;
     dlg.showModal();
     if (!editing) setTimeout(() => $('#what').focus(), 50);
