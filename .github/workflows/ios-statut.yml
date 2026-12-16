@@ -1,0 +1,21 @@
+# État de la vérification Apple (lecture seule).
+# Lancement : onglet Actions › « Statut App Store » › Run workflow.
+name: Statut App Store
+
+on:
+  workflow_dispatch:
+
+jobs:
+  statut:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lire l'état
+        env:
+          P8: ${{ secrets.APPLE_API_KEY_P8 }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          KEY_ID: ${{ vars.APPLE_API_KEY_ID || 'DCY9G24UA7' }}
+        run: |
+          printf '%s\n' "$P8" > "$RUNNER_TEMP/key.p8"
+          python3 -m pip install --quiet pyjwt cryptography
+          python3 .github/scripts/asc_statut.py "$RUNNER_TEMP/key.p8" "$KEY_ID" "$ISSUER"
