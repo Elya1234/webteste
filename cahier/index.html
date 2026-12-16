@@ -121,6 +121,15 @@
   .ring { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:12px; right:12px; z-index:30; background:var(--late); color:#fff; border-radius:16px; padding:14px 16px;
     display:none; font-weight:600; box-shadow:0 8px 24px #0004; }
   .ring button { margin-top:8px; border:0; border-radius:10px; padding:8px 14px; font-weight:700; background:#fff; color:var(--late); }
+  .wakes { margin:12px 0 0; background:var(--card); border-radius:18px; padding:14px 14px 6px; box-shadow:var(--shadow); border:2px solid var(--late); }
+  .wakes .h { font-weight:700; font-size:17px; display:flex; gap:8px; align-items:center; }
+  .wakes .r { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .wakes .r:first-of-type { border-top:0; }
+  .wakes .r .tm { font-weight:800; font-size:20px; font-variant-numeric:tabular-nums; width:64px; flex:none; }
+  .wakes .r .tx { flex:1; min-width:0; font-size:15px; }
+  .wakes .r .tx small { display:block; color:var(--mut); }
+  .wakes .go { border:0; background:var(--late); color:#fff; font-weight:700; border-radius:12px; padding:10px 14px; flex:none; text-decoration:none; font-size:15px; }
+  .code { font-family:ui-monospace,Menlo,monospace; background:var(--acc-soft); color:var(--acc); padding:1px 6px; border-radius:6px; font-weight:700; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 </style>
 </head>
@@ -133,6 +142,7 @@
   </header>
 
   <section id="next" class="next" aria-live="polite"></section>
+  <section id="wakes"></section>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tabRdv" class="on">📅 Rendez-vous</button>
@@ -203,6 +213,7 @@ function render() {
   const todo = tasks.filter(i => !i.done).sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.created - b.created);
   const done = tasks.filter(i => i.done).sort((a, b) => b.doneAt - a.doneAt);
 
+  renderWakes();
   // prochain rendez-vous
   const nx = future[0];
   if (nx) {
@@ -255,7 +266,10 @@ function render() {
 }
 function rdvRow(it, past) {
   const alarm = it.alarms && it.alarms.length
-    ? (it.alarmSet ? '<span class="pill ok">🔔 Alarme mise</span>' : '<span class="pill warn">🔕 Alarme à mettre</span>') : '';
+    ? (db.wakeOn
+        ? ((it.wakeSet || []).length >= (it.alarms || []).length ? '<span class="pill ok">⏰ Réveil mis</span>'
+           : pendingWakes().some(w => w.it === it) ? '<span class="pill warn">⏰ Réveil à mettre</span>' : '<span class="pill ok">⏰ Réveil la veille</span>')
+        : (it.alarmSet ? '<span class="pill ok">🔔 Rappel mis</span>' : '<span class="pill warn">🔕 Rappel à mettre</span>')) : '';
   return `<button class="item" data-open="${it.id}" style="${past ? 'opacity:.6' : ''}">
     <div class="time">${it.time ? hhmm(it.time) : '–'}${past ? `<small>${esc(dayName(it.date))}</small>` : ''}</div>
     <div class="body"><div class="t">${esc(it.title)}</div><div class="s">${it.place ? `<span>📍 ${esc(it.place)}</span>` : ''}${past ? '' : alarm}</div></div></button>`;
@@ -356,7 +370,8 @@ function openForm(type, id) {
     let target;
     if (it) {
       const moved = isRdv && (it.date !== date || it.time !== time || it.title !== title || it.place !== data.place || String(it.alarms) !== String(data.alarms));
-      Object.assign(it, data); if (moved) it.alarmSet = false; target = it;
+      const hadWake = (it.wakeSet || []).length;
+      Object.assign(it, data); if (moved) { it.alarmSet = false; it.wakeSet = []; if (hadWake) alert('Pense à supprimer l\'ancien réveil dans l\'app Horloge : le cahier va t\'en proposer un nouveau.'); } target = it;
     } else {
       target = {id: uid(), type, created: Date.now(), done: false, alarmSet: false, ...data};
       db.items.push(target);
@@ -367,6 +382,71 @@ function openForm(type, id) {
   };
 }
 
+/* ---------------- vrai réveil (app Horloge, via un Raccourci) ----------------
+   Une alarme de l'Horloge sonne à une heure de la journée (pas à une date) :
+   on ne la propose donc que dans les 24 h qui précèdent. */
+const SHORTCUT = 'Reveil cahier';
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function wakeUrl(time, label) {
+  const text = `${time}|${String(label).replace(/[|\n\r]/g, ' ').slice(0, 60)}`;
+  return `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}&input=text&text=${encodeURIComponent(text)}`;
+}
+function pendingWakes() {
+  const now = Date.now(), out = [];
+  for (const it of db.items) {
+    if (it.type !== 'rdv' || !it.alarms || !it.alarms.length) continue;
+    for (const m of it.alarms) {
+      const t = when(it).getTime() - m * 60000;
+      if (t > now + 60000 && t - now <= 24 * 3600e3 && !(it.wakeSet || []).includes(m)) out.push({it, m, at: new Date(t)});
+    }
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+function laterWakes(it) { // réveils trop lointains pour être mis maintenant
+  return (it.alarms || []).map(m => new Date(when(it).getTime() - m * 60000)).filter(d => d - Date.now() > 24 * 3600e3);
+}
+function setWake(it, m) { it.wakeSet = [...new Set([...(it.wakeSet || []), m])]; save(); }
+function renderWakes() {
+  const box = $('wakes');
+  if (!db.wakeOn) { box.innerHTML = ''; return; }
+  const list = pendingWakes();
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="wakes"><div class="h">⏰ ${list.length > 1 ? list.length + ' réveils à mettre' : 'Un réveil à mettre'}</div>
+    ${list.map((w, i) => `<div class="r"><div class="tm">${hhmm(hm(w.at))}</div>
+      <div class="tx">${esc(w.it.title)}<small>${w.m ? alarmTxt(w.m).toLowerCase() : 'à l\'heure du rendez-vous'} · ${esc(dayName(ymd(w.at)))}</small></div>
+      <a class="go" data-w="${i}" href="${esc(wakeUrl(hm(w.at), w.it.title))}">Mettre</a></div>`).join('')}
+    <p class="hint" style="margin:4px 0 8px">Touche « Mettre » : le réveil s'ajoute dans l'app Horloge, puis reviens ici avec ◀ en haut à gauche.</p></div>`;
+  box.querySelectorAll('[data-w]').forEach(a => a.onclick = () => {
+    const w = list[+a.dataset.w]; setWake(w.it, w.m);
+    setTimeout(() => { render(); toast('⏰ Réveil envoyé à l\'Horloge'); }, 800);
+  });
+}
+
+/* guide : créer le raccourci une seule fois */
+function openWakeSetup() {
+  const test = new Date(Date.now() + 3 * 60000);
+  openSheet(`
+    <h3>Activer les vrais réveils<button class="x" id="wx" aria-label="Fermer">✕</button></h3>
+    <p class="hint" style="margin-top:0">Une seule fois, environ 3 minutes. Ensuite, ton cahier mettra tes réveils dans l'app <b>Horloge</b> : ils sonnent fort, même en mode silencieux, jusqu'à ce que tu les arrêtes.</p>
+    <ol class="steps">
+      <li><span>Ouvre l'app <b>Raccourcis</b> (icône violette, déjà sur ton iPhone). Touche <b>+</b> en haut à droite.</span></li>
+      <li><span>En haut, touche le nom du raccourci et appelle-le exactement : <span class="code">${SHORTCUT}</span></span></li>
+      <li><span>Touche <b>Ajouter une action</b>, cherche <b>Diviser le texte</b> et touche-la. Dans l'action, remplace le texte par <b>Entrée du raccourci</b>, puis touche « Nouvelles lignes » et choisis <b>Personnalisé</b>, et tape <span class="code">|</span> (la barre verticale, touches 123 puis #+=).</span></li>
+      <li><span>Ajoute l'action <b>Obtenir un élément de la liste</b> : laisse <b>Premier élément</b>.</span></li>
+      <li><span>Ajoute encore <b>Obtenir un élément de la liste</b> : touche <b>Élément de liste</b> pour choisir <b>Texte divisé</b>, puis choisis <b>Dernier élément</b>.</span></li>
+      <li><span>Ajoute l'action <b>Créer une alarme</b> (app Horloge). Pour l'heure, choisis <b>Élément de la liste</b> (le premier). Touche la flèche ▸ de l'action : dans <b>Libellé</b>, choisis le 2ᵉ <b>Élément de la liste</b>.</span></li>
+      <li><span>Touche <b>OK</b> en haut. C'est enregistré.</span></li>
+    </ol>
+    <label class="f">Teste maintenant</label>
+    <p class="hint" style="margin-top:0">Le bouton crée un réveil « Test du cahier » à <b>${hhmm(hm(test))}</b>. La 1ʳᵉ fois, l'iPhone demande l'autorisation : touche <b>Toujours autoriser</b>.</p>
+    <a class="btn p" id="wTest" href="${esc(wakeUrl(hm(test), 'Test du cahier'))}">⏰ Tester le réveil</a>
+    <button class="btn s" id="wOk">✓ Le réveil est bien dans mon Horloge</button>
+    <p class="hint">Si l'iPhone dit « raccourci introuvable », vérifie le nom : <span class="code">${SHORTCUT}</span>, sans accent.</p>
+  `);
+  $('wx').onclick = closeSheet;
+  $('wOk').onclick = () => { db.wakeOn = true; save(); closeSheet(); render(); toast('⏰ Vrais réveils activés'); };
+}
+
 /* alarme : on l'ajoute au calendrier de l'iPhone, qui sonne même app fermée */
 const utc = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
 function icsUrl(it) {
@@ -375,23 +455,37 @@ function icsUrl(it) {
   if (it.note) q.set('n', it.note);
   return 'ics.php?' + q.toString();
 }
+function wakeBlock(it) {
+  if (!db.wakeOn) return `<div class="wakes" style="border-color:var(--acc);padding-bottom:12px"><div class="h">⏰ Tu veux une vraie sonnerie de réveil ?</div>
+    <p class="hint" style="margin:6px 0 0">Active-la une seule fois (3 minutes) : ensuite tes rendez-vous sonnent comme un réveil.</p>
+    <button class="btn p" id="aSetup" style="margin-top:10px">Activer les vrais réveils</button></div>`;
+  const now = pendingWakes().filter(w => w.it === it), later = laterWakes(it);
+  return `<div class="wakes" style="padding-bottom:10px"><div class="h">⏰ Vrai réveil</div>
+    ${now.map(w => `<div class="r"><div class="tm">${hhmm(hm(w.at))}</div><div class="tx">${w.m ? alarmTxt(w.m) : 'À l\'heure'}<small>${esc(dayName(ymd(w.at)))}</small></div>
+      <a class="go" data-m="${w.m}" href="${esc(wakeUrl(hm(w.at), it.title))}">Mettre</a></div>`).join('')}
+    ${later.length ? `<p class="hint" style="margin:6px 0 0">📌 ${now.length ? 'Les autres réveils' : 'Le réveil'} : c'est trop tôt pour l'Horloge (elle ne prend que les 24 h à venir). <b>La veille</b>, ouvre ton cahier : un bouton « Mettre » t'attendra tout en haut.</p>` : ''}
+    ${!now.length && !later.length ? '<p class="hint" style="margin:6px 0 0">✓ Réveils déjà mis.</p>' : ''}</div>`;
+}
 function openAlarm(id, justSaved) {
   const it = db.items.find(i => i.id === id); if (!it) return;
   openSheet(`
     <h3>${justSaved ? 'Rendez-vous noté ✓' : 'Mettre l\'alarme'}<button class="x" id="ax" aria-label="Fermer">✕</button></h3>
-    <div class="big-emoji">🔔</div>
-    <p style="margin:0 0 4px;font-size:18px;text-align:center"><b>Dernière étape : l'alarme</b></p>
-    <p class="hint" style="text-align:center;margin-top:0">Pour que ton téléphone sonne même quand l'app est fermée, on ajoute ce rendez-vous à ton calendrier.</p>
+    ${wakeBlock(it)}
+    <label class="f">${db.wakeOn ? 'En plus : rappel dans le calendrier' : 'Rappel dans le calendrier'}</label>
+    <p style="display:none"></p>
     <ol class="steps">
-      <li><span>Touche le bouton bleu ci-dessous.</span></li>
-      <li><span>Ton téléphone affiche le rendez-vous : touche <b>« Ajouter au calendrier »</b> (ou « Ajouter tout »).</span></li>
-      <li><span>C'est tout. Alarme : <b>${it.alarms.map(alarmTxt).join(', ').toLowerCase()}</b>.</span></li>
+      <li><span>Touche le bouton ci-dessous, puis <b>« Ajouter au calendrier »</b> sur l'iPhone.</span></li>
+      <li><span>Tu recevras une notification : <b>${it.alarms.map(alarmTxt).join(', ').toLowerCase()}</b>.</span></li>
     </ol>
-    <a class="btn p" id="aGo" href="${esc(icsUrl(it))}">🔔 Ajouter à mon calendrier</a>
-    <button class="btn s" id="aLater">Plus tard</button>
+    <a class="btn ${db.wakeOn ? 's' : 'p'}" id="aGo" href="${esc(icsUrl(it))}">📅 Ajouter à mon calendrier${it.alarmSet ? ' (déjà fait)' : ''}</a>
+    <button class="btn s" id="aLater">${justSaved ? 'Terminé' : 'Fermer'}</button>
   `);
   $('ax').onclick = $('aLater').onclick = () => { closeSheet(); render(); };
-  $('aGo').onclick = () => { it.alarmSet = true; save(); setTimeout(() => { closeSheet(); render(); toast('🔔 Alarme envoyée au calendrier'); }, 600); };
+  $('aGo').onclick = () => { it.alarmSet = true; save(); setTimeout(() => { closeSheet(); render(); toast('📅 Envoyé au calendrier'); }, 600); };
+  if ($('aSetup')) $('aSetup').onclick = openWakeSetup;
+  $('sheetBody').querySelectorAll('.go[data-m]').forEach(a => a.onclick = () => {
+    setWake(it, +a.dataset.m); setTimeout(() => { render(); openAlarm(it.id); toast('⏰ Réveil envoyé à l\'Horloge'); }, 800);
+  });
 }
 
 /* fiche d'un élément */
@@ -402,7 +496,7 @@ function openDetail(id) {
     it.date ? ['Jour', dayName(it.date)] : null,
     it.time ? ['Heure', hhmm(it.time)] : null,
     it.place ? ['Lieu', it.place] : null,
-    isRdv ? ['Alarme', it.alarms && it.alarms.length ? it.alarms.map(alarmTxt).join(', ') + (it.alarmSet ? ' · ✓ mise' : ' · pas encore mise') : 'aucune'] : null,
+    isRdv ? ['Alarme', it.alarms && it.alarms.length ? it.alarms.map(alarmTxt).join(', ') : 'aucune'] : null,
     it.note ? ['Note', it.note] : null,
     !isRdv ? ['État', it.done ? '✓ Fait' : 'À faire'] : null,
   ].filter(Boolean);
@@ -410,7 +504,7 @@ function openDetail(id) {
   openSheet(`
     <h3><span style="overflow-wrap:anywhere">${esc(it.title)}</span><button class="x" id="dx" aria-label="Fermer">✕</button></h3>
     <div class="detail">${rows.map(([k, v]) => `<div><b>${k}</b><span style="overflow-wrap:anywhere;white-space:pre-wrap">${esc(v)}</span></div>`).join('')}</div>
-    ${isRdv && it.alarms && it.alarms.length ? `<button class="btn p" id="dAl">🔔 ${it.alarmSet ? 'Remettre l\'alarme' : 'Mettre l\'alarme'}</button>` : ''}
+    ${isRdv && it.alarms && it.alarms.length ? `<button class="btn p" id="dAl">⏰ Réveil et rappel</button>` : ''}
     ${!isRdv ? `<button class="btn p" id="dDone">${it.done ? 'Remettre à faire' : '✓ C\'est fait'}</button>` : ''}
     ${maps ? `<a class="btn s" href="${esc(maps)}" target="_blank" rel="noopener">🗺 Itinéraire</a>` : ''}
     <button class="btn s" id="dEdit">✏️ Modifier</button>
@@ -437,6 +531,10 @@ function openSettings() {
       <ol class="steps"><li><span>Dans Safari, touche le bouton <b>Partager</b> (carré avec une flèche).</span></li>
       <li><span>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</span></li>
       <li><span>Ensuite, ouvre toujours le cahier depuis l'écran d'accueil.</span></li></ol></div>`}
+    <label class="f">Vrais réveils</label>
+    <p class="hint" style="margin-top:0">${db.wakeOn ? '✓ Activés : tes rendez-vous sonnent dans l\'app Horloge.' : 'Pas encore activés.'}</p>
+    <button class="btn ${db.wakeOn ? 's' : 'p'}" id="sWake">⏰ ${db.wakeOn ? 'Revoir le guide / tester' : 'Activer les vrais réveils'}</button>
+    ${db.wakeOn ? '<button class="btn d" id="sWakeOff">Désactiver les vrais réveils</button>' : ''}
     <label class="f">Sauvegarde</label>
     <p class="hint" style="margin-top:0">Ton cahier est enregistré <b>uniquement sur ce téléphone</b>, personne d'autre ne le voit. Fais une sauvegarde de temps en temps : elle te permet de tout retrouver si tu changes de téléphone.</p>
     <button class="btn s" id="sExp">💾 Sauvegarder mon cahier (fichier)</button>
@@ -445,6 +543,8 @@ function openSettings() {
     <p class="hint">${db.items.filter(i => i.type === 'rdv').length} rendez-vous et ${db.items.filter(i => i.type === 'task').length} tâches enregistrés.</p>
   `);
   $('sx').onclick = closeSheet;
+  $('sWake').onclick = openWakeSetup;
+  if ($('sWakeOff')) $('sWakeOff').onclick = () => { db.wakeOn = false; save(); closeSheet(); render(); };
   $('sExp').onclick = async () => {
     const name = `mon-cahier-${ymd(new Date())}.json`, blob = new Blob([JSON.stringify(db, null, 1)], {type: 'application/json'});
     const file = new File([blob], name, {type: 'application/json'});
@@ -471,7 +571,7 @@ function welcome() {
     <h3 style="justify-content:center">Bienvenue dans ton cahier</h3>
     <ol class="steps">
       <li><span><b>📅 Rendez-vous</b> : note le jour, l'heure et le lieu. Ils sont rangés jour par jour, le prochain est toujours en haut.</span></li>
-      <li><span><b>🔔 Alarme</b> : après avoir noté un rendez-vous, touche « Ajouter à mon calendrier ». Ton téléphone sonnera à l'heure choisie.</span></li>
+      <li><span><b>⏰ Réveil</b> : ton téléphone sonne comme un réveil avant tes rendez-vous. Active-le une fois dans ⚙️ Réglages.</span></li>
       <li><span><b>✅ À faire</b> : coche une tâche quand elle est faite, elle disparaît de la liste. Tu peux toujours annuler.</span></li>
     </ol>
     <button class="btn p" id="wGo">C'est parti</button>

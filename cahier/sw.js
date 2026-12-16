@@ -1,5 +1,5 @@
 // Rend le cahier installable et utilisable sans réseau. Les fichiers d'alarme (ics.php) passent toujours par le réseau.
-const CACHE = 'cahier-v1';
+const CACHE = 'cahier-v2';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
