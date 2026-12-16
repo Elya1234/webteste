@@ -22,6 +22,12 @@ export function t(fr: string, vars?: Record<string, string | number>): string {
 }
 
 const EN: Record<string, string> = {
+  // écran TV / accueil
+  "Permis de {a} à {b}": "Allowed from {a} to {b}", "Écran de la synagogue": "Synagogue screen", "ou tournez le téléphone": "or rotate your phone",
+  "Autres jours ›": "Other days ›", "Calendrier des fêtes": "Holiday calendar", "Espace à dédier": "Space available for dedication", "Dédicace": "Dedication",
+  "Anniversaire, Azkara, Bar Mitsva, mariage… Dédiez cet écran à un proche.": "Birthday, Azkara, Bar Mitzvah, wedding… Dedicate this screen to a loved one.",
+  "Contactez M. Zarka, responsable de la synagogue": "Contact Mr Zarka, synagogue manager", "Aucune annonce pour le moment": "No announcements at the moment",
+  "Demain": "Tomorrow", "Début": "Start", "fin": "end", "Heure": "Time",
   // navigation
   "Accueil": "Home", "Horaires": "Times", "Boutique": "Shop", "Compte": "Account", "Menu": "Menu", "Fermer": "Close", "Dons": "Donate",
   "‹ Menu": "‹ Menu", "Panier": "Cart", "Rechercher": "Search", "Rechercher une rubrique": "Search a section", "Aucune rubrique trouvée.": "No section found.",

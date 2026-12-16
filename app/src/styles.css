@@ -666,3 +666,25 @@ body::after { background:
 .card, .sheet.card { background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(236,242,252,.58)); backdrop-filter: blur(3px) saturate(1.15); -webkit-backdrop-filter: blur(3px) saturate(1.15); }
 .tv-prayers { background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(232,239,251,.66)) !important; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .tv-head { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(236,242,252,.4)); }
+
+/* ───────── Finition : boutons nets, retour visible, barre du bas opaque ───────── */
+html { -webkit-tap-highlight-color: transparent; }
+.nav { background: linear-gradient(180deg, #ffffff, #eef3fb); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.nav a { font-weight: 600; letter-spacing: .01em; -webkit-user-select: none; user-select: none; }
+.nav a.on { color: var(--accent); background: linear-gradient(180deg, #e8f0fd, #dbe6f8); box-shadow: inset 0 0 0 1px rgba(30,79,160,.25); }
+.back-bar { margin: 0 0 12px; }
+.back-bar .crumbs { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(234,240,250,.95)); border: 1px solid rgba(30,79,160,.3);
+  box-shadow: 0 2px 8px rgba(15,42,92,.1); font-weight: 600; font-size: .95rem; width: fit-content; justify-self: start; }
+.back-bar .crumbs .gold { color: var(--accent); }
+.btn, .tv-open, .chip, .seg button, .day-chip, .tile-sq, .menu-list a, .pager-btn, .back-bar .crumbs, .nav a, .menu-btn, .cart-btn {
+  -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+.btn:active, .tv-open:active, .chip:active, .seg button:active, .day-chip:active, .tile-sq:active, .menu-list a:active,
+.pager-btn:active, .back-bar .crumbs:active, .menu-btn:active, .cart-btn:active { transform: scale(.97); filter: brightness(.97); }
+.nav a:active { transform: scale(.94); }
+.btn:focus-visible, .tv-open:focus-visible, .chip:focus-visible, .seg button:focus-visible, .nav a:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seg { background: rgba(255,255,255,.7); border-color: rgba(30,79,160,.2); }
+.seg button { font-weight: 600; color: var(--ink); }
+.seg button.on { background: linear-gradient(180deg, var(--accent-hi), var(--accent)); color: #fff; border: 0; box-shadow: 0 3px 10px rgba(30,79,160,.3); }
+.tv-open { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
