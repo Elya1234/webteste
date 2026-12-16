@@ -113,17 +113,29 @@ if ((Read-Host "  Installer et relier maintenant ? (O/n)") -notmatch '^[nN]') {
         exit 1
     }
     if (-not (Get-Command tailscale -ErrorAction SilentlyContinue)) {
-        if (-not (Test-Path "$env:ProgramFiles\Tailscale\tailscale.exe")) { winget install -e --id tailscale.tailscale --accept-package-agreements --accept-source-agreements }
-        Recharger-Path
         $ts = "$env:ProgramFiles\Tailscale\tailscale.exe"
+        if (-not (Test-Path $ts)) {
+            Info "Installation de Tailscale (Windows peut demander une autorisation : clique sur Oui)..."
+            winget install -e --id Tailscale.Tailscale --accept-package-agreements --accept-source-agreements
+            for ($i = 0; $i -lt 30 -and -not (Test-Path $ts); $i++) { Start-Sleep -Seconds 2 }
+        }
+        Recharger-Path
         if (Test-Path $ts) { Set-Alias tailscale $ts -Scope Script }
+        else {
+            Attention "Tailscale ne s'est pas installé tout seul. Installe-le depuis la page qui s'ouvre,"
+            Attention "connecte-toi dedans, puis double-clique à nouveau sur INSTALLER.bat."
+            Start-Process "https://tailscale.com/download/windows"
+            Start-ScheduledTask -TaskName 'TradeBots'
+            Info "Les bots tournent déjà sur ce PC (http://localhost:8000)."
+            exit 1
+        }
     }
     Info "Une page de connexion Tailscale va s'ouvrir : crée ton compte (Google, Microsoft...) et connecte-toi."
     tailscale up
     Info "Ouverture de l'accès https vers les bots (port 8000)..."
     Info "Si Tailscale affiche un lien pour activer « Funnel », ouvre-le, active-le, puis reviens ici."
     tailscale funnel --bg 8000
-    $dns = ((tailscale status --json | ConvertFrom-Json).Self.DNSName).TrimEnd('.')
+    $dns = "$((tailscale status --json | ConvertFrom-Json).Self.DNSName)".TrimEnd('.')
     if ($dns) {
         $url = "https://$dns"
         $lien = "https://tradebots.corpushovdjo.com/?bots=$url"
