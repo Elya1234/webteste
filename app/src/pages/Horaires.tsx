@@ -1,8 +1,8 @@
 import { loc, t } from "../lib/i18n";
 import { useState } from "react";
-import { useSynagogue } from "../lib/synagogue";
-import { CATALOG, addDays, hebrewDate, hm, officeView, resolveZman, schedDayGroup, todayIn, weekdayIn } from "../lib/zmanim";
-import { OfficeList } from "./Home";
+import { useNow, useSynagogue } from "../lib/synagogue";
+import { addDays, hebrewDate, officeView, schedDayGroup, todayIn, weekdayIn } from "../lib/zmanim";
+import { OfficeList, ZmanimList } from "./Home";
 
 export function DayStrip({ day, setDay, days = 8 }: { day: string; setDay: (d: string) => void; days?: number }) {
   const { tz } = useSynagogue();
@@ -31,7 +31,7 @@ export default function Horaires() {
   return (
     <div className="page narrow">
       <DayStrip day={day} setDay={setDay} days={15} />
-      <section className="card">
+      <section className="card tv-prayers">
         <h2 className="serif gold-text">{t("Offices")} <span className="hebrew">תפילות</span></h2>
         {groups.length ? <OfficeList groups={groups.map((g) => ({ ...g, isToday: true }))} /> : <div className="muted">{t("Pas d'horaires pour ce jour.")}</div>}
       </section>
@@ -43,21 +43,16 @@ export default function Horaires() {
 export function Zmanim() {
   const { config, bundle, tz } = useSynagogue();
   const [day, setDay] = useState(() => todayIn(tz));
-  const times = bundle?.days[day];
+  const now = useNow(30000);
   const hd = hebrewDate("UTC", new Date(day + "T12:00:00Z"), null);
   return (
     <div className="page narrow">
       <DayStrip day={day} setDay={setDay} days={30} />
-      <section className="card">
+      <section className="card tv-zmanim">
         <h2 className="serif gold-text">{t("Zmanim")} <span className="hebrew">זמני היום</span></h2>
         <div className="small muted cap">{new Intl.DateTimeFormat(loc(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(day + "T12:00:00Z"))} · {hd.fr} · <span className="hebrew">{hd.he}</span>{bundle && <> · {config.cityLabel || bundle.location.city}</>}</div>
-        {!times && <div className="muted">{t("Horaires indisponibles : en attente de Hebcal…")}</div>}
-        <ul className="zmanim">
-          {config.zmanim.map((z) => {
-            const def = CATALOG[z.id]; if (!def) return null;
-            return <li key={z.id}><span>{def.short || def.fr} <span className="hebrew muted">{def.he}</span></span><span className="num gold-text">{hm(resolveZman(times, z.id, z.method), tz)}</span></li>;
-          })}
-        </ul>
+        <div className="hair" />
+        <ZmanimList day={day} now={day === todayIn(tz) ? now : undefined} />
         {!config.validatedByRav && <div className="small muted">{t("Méthodes de calcul à faire valider par le Rav.")}</div>}
       </section>
     </div>

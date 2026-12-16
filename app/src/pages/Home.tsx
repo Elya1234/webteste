@@ -1,31 +1,69 @@
+/* Accueil : la même présentation que l'écran TV de la synagogue (en-tête, Offices, Zmanim, Chabbat, Annonces, dédicace),
+ * mise en colonne sur téléphone et en trois colonnes sur grand écran. */
 import { loc, t } from "../lib/i18n";
 import { useNow, useSynagogue } from "../lib/synagogue";
-import { clean, frenchDate, hebrewDate, hm, nextOffice, nowParts, officeView, parashaName, resolveZman, todayIn, upcoming, wdName, weekdayIn, type OfficeGroup } from "../lib/zmanim";
+import { CATALOG, clean, frenchDate, hebrewDate, hm, nextOffice, nowParts, officeView, parashaName, prayerWindow, resolveZman, todayIn, upcoming, wdName, weekdayIn, type OfficeGroup } from "../lib/zmanim";
 import { go } from "../lib/router";
 import { LITE } from "../lib/backend";
 
-
 const pad = (n: number) => String(n).padStart(2, "0");
+const longDay = (iso: string, tz: string) =>
+  new Intl.DateTimeFormat(loc(), { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date(iso.slice(0, 10) + "T12:00:00Z"));
 
-export function OfficeList({ groups, nextId }: { groups: OfficeGroup[]; nextId?: string }) {
+/** Liste des offices, lignes comme sur l'écran TV : nom, nom hébreu et temps de l'office (début → fin), heures à droite. */
+export function OfficeList({ groups, nextId, nextT }: { groups: OfficeGroup[]; nextId?: string; nextT?: string }) {
+  const { bundle, tz } = useSynagogue();
   return (
-    <>
+    <div className="tv-groups">
       {groups.map((g) => (
-        <div key={g.title} className={"office-group" + (g.isToday ? "" : " dim")}>
-          <div className="og-title"><span>{g.title}</span><span className="hebrew">{g.he}</span></div>
-          {g.sub && <div className="og-sub">{g.sub}</div>}
-          {g.rows.map((p) => (
-            <div key={p.id} className={"office-row" + (g.isToday && nextId === p.id ? " is-next" : "")}>
-              <div>
-                <div className="serif or-label">{p.label} {p.labelHe && <span className="hebrew or-he">{p.labelHe}</span>}</div>
-                {p.note && <div className="or-note">{p.note}</div>}
+        <div key={g.title} className={"tv-group" + (g.isToday ? "" : " dim")}>
+          <div className="tv-gtitle"><span>{g.title}</span><span className="hebrew">{g.he}</span></div>
+          {g.sub && <div className="tv-gsub">{g.sub}</div>}
+          {g.rows.map((p) => {
+            const isNext = g.isToday && nextId === p.id;
+            const w = prayerWindow(p, g.date, bundle?.days);
+            return (
+              <div key={p.id} className={"tv-row" + (isNext ? " next-glow" : "")}>
+                <div className="serif tv-plabel">{p.label}</div>
+                <div className="num tv-ptimes">
+                  {p.times.map((x) => <span key={x} className={isNext && nextT === x ? "gold-text" : ""}>{x}</span>)}
+                  {p.text && <span className="tv-ptext">{p.text}</span>}
+                </div>
+                {(p.labelHe || w) && (
+                  <div className="tv-psub">
+                    {p.labelHe && <span className="hebrew tv-phe">{p.labelHe}</span>}
+                    {w && <span className="tv-pwin">{t("De")} <b>{hm(w[0], tz)}</b> {t("à")} <b>{hm(w[1], tz)}</b></span>}
+                  </div>
+                )}
+                {p.note && <div className="tv-pnote">{p.note}</div>}
               </div>
-              <div className="num or-times">{p.times.map((t) => <span key={t}>{t}</span>)}{p.text && <span className="or-text">{p.text}</span>}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ))}
-    </>
+    </div>
+  );
+}
+
+/** Zmanim du jour, liste complète comme sur l'écran TV ; aujourd'hui : zmanim passés atténués, prochain zman encadré. */
+export function ZmanimList({ day, now }: { day: string; now?: Date }) {
+  const { config, bundle, tz } = useSynagogue();
+  const times = bundle?.days[day];
+  const rows = config.zmanim.map((z) => ({ z, def: CATALOG[z.id], iso: resolveZman(times, z.id, z.method) })).filter((r) => r.def);
+  const nextIso = now ? rows.map((r) => r.iso).filter((x): x is string => !!x && new Date(x) > now).sort()[0] : undefined;
+  if (!times) return <div className="muted">{t("Horaires indisponibles : en attente de Hebcal…")}</div>;
+  return (
+    <ul className="tv-zlist">
+      {rows.map(({ z, def, iso }) => {
+        const past = !!now && !!iso && new Date(iso) <= now;
+        return (
+          <li key={z.id} className={iso && iso === nextIso ? "next-glow" : past ? "past" : ""}>
+            <span className="tv-zl"><span className="tv-zfr">{def.short || def.fr}</span><span className="hebrew tv-zhe">{def.he}</span></span>
+            <span className="num gold-text tv-zt">{hm(iso, tz)}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -46,58 +84,77 @@ export default function Home() {
   const todayEvents = Array.from(new Set((bundle?.calendar || [])
     .filter((i) => i.date.slice(0, 10) === today && !["candles", "havdalah", "parashat", "zmanim", "mevarchim"].includes(i.category))
     .map((i) => clean(i.title))));
-  const ZM: [string, string, string, string][] = [["sunrise", "", "Hanetz", "הנץ"], ["shemaGRA", "gra", "Fin du Chema", "ק״ש"], ["sunset", "", "Chkia", "שקיעה"], ["tzeit", "deg8.5", "Tsét", "צאה״כ"]];
-  const zmMethod = (id: string, def: string) => config.zmanim.find((z) => z.id === id)?.method || def;
+  const city = bundle ? (config.cityLabel || bundle.location.city) + (bundle.location.country ? " · " + bundle.location.country : "") : "";
+  const dedNames = String(config.dedicationNames || "").split("\n").map((x) => x.trim()).filter(Boolean);
 
   return (
-    <div className="page">
-      <section className="hero card">
-        <div className="hero-date">
-          <div className="serif hero-greg">{frenchDate(tz, now)}</div>
-          <div className="hero-heb"><span className="gold">{hd.fr}</span> <span className="hebrew">{hd.he}</span></div>
-        </div>
-        {todayEvents.length > 0 && <div className="today-band">{todayEvents.map((t) => <span key={t}>{t}</span>)}</div>}
-        <div className="num gold-text hero-clock">{pad(np.h)}:{pad(np.m)}</div>
-        {next && (
-          <div className="next-box">
-            <div>{t("Prochain office")}<br /><b className="serif">{next.label} · {next.t}</b></div>
-            <div className="num gold-text next-cd">{pad(Math.floor(remain / 3600))}:{pad(Math.floor((remain % 3600) / 60))}:{pad(remain % 60)}</div>
-          </div>
+    <div className="page tv-page">
+      {/* En-tête : date grégorienne et hébraïque, horloge avec secondes, paracha de la semaine */}
+      <section className="card tv-head">
+        {city && <div className="tv-city">{city}</div>}
+        <div className="serif tv-greg">{frenchDate(tz, now)}</div>
+        <div className="tv-hdate"><span className="gold">{hd.fr}</span><span className="hebrew">{hd.he}</span></div>
+        {todayEvents.length > 0 && <div className="today-band">{todayEvents.map((x) => <span key={x}>{x}</span>)}</div>}
+        <div className="num gold-text tv-clock" aria-label={t("Heure")}>{pad(np.h)}:{pad(np.m)}{config.showSeconds !== false && <span className="tv-sec">:{pad(np.s)}</span>}</div>
+        {up?.parasha && (
+          <div className="tv-par"><span>{t("Paracha")}</span><span className="serif">{parashaName(up.parasha)}</span><span className="hebrew">{up.parasha.hebrew}</span></div>
         )}
         {offline && <div className="muted small">{t("Hors connexion : dernières données enregistrées.")}</div>}
       </section>
 
-      <div className="grid-2">
-        <section className="card">
-          <h2 className="serif gold-text">{t("Offices")} <span className="hebrew">תפילות</span></h2>
-          <OfficeList groups={view} nextId={next?.id} />
+      <div className="tv-grid">
+        {/* Offices : cadre doré, prochain office et compte à rebours */}
+        <section className="card tv-prayers">
+          <div className="tv-phead">
+            <h2 className="serif gold-text">{t("Offices")} <span className="hebrew">תפילות</span></h2>
+          </div>
+          {config.showCountdown !== false && next && (
+            <div className="next-glow tv-next">
+              <div className="tv-nlabel">{t("Prochain office")}<br /><b className="serif">{next.label} · {next.t}</b></div>
+              <div className="num gold-text tv-cd">{pad(Math.floor(remain / 3600))}:{pad(Math.floor((remain % 3600) / 60))}:{pad(remain % 60)}</div>
+            </div>
+          )}
+          <div className="hair" />
+          <OfficeList groups={view} nextId={next?.id} nextT={next?.t} />
           <button className="btn ghost full" onClick={() => go("horaires")}>{t("Les offices des jours suivants")}</button>
         </section>
 
-        <div className="stack">
-          <section className="card">
+        {/* Zmanim du jour : liste complète */}
+        <section className="card tv-zmanim">
+          <div className="card-head"><h2 className="serif gold-text">{t("Zmanim")} <span className="hebrew">זמני היום</span></h2><a className="gold small" href="#/zmanim">{t("Autres jours ›")}</a></div>
+          <div className="hair" />
+          <ZmanimList day={today} now={now} />
+          {!config.validatedByRav && <div className="small muted tv-rav">{t("Méthodes de calcul à faire valider par le Rav.")}</div>}
+        </section>
+
+        <div className="tv-side">
+          {/* Chabbat : paracha, entrée et sortie, Roch Hodech et prochaine fête */}
+          <section className="card tv-shabbat">
             <h2 className="serif gold-text">{t("Chabbat")} <span className="hebrew">שבת</span></h2>
-            {up?.parasha && <div className="parasha"><span className="serif">{parashaName(up.parasha)}</span> <span className="hebrew gold">{up.parasha.hebrew}</span></div>}
-            <div className="tiles">
-              <div className="tile"><div className="muted small">Entrée · הדלקת נרות</div><div className="num gold-text tile-v">{hm(up?.candles?.date, tz)}</div><div className="small">{up?.candles ? wdName(up.candles.date, tz) : ""}</div></div>
-              <div className="tile"><div className="muted small">Sortie · הבדלה</div><div className="num gold-text tile-v">{hm(up?.havdalah?.date, tz)}</div><div className="small">{up?.havdalah ? wdName(up.havdalah.date, tz) : ""}</div></div>
+            <div className="hair" />
+            {up?.parasha && <div className="tv-pbig"><div className="serif">{parashaName(up.parasha)}</div><div className="hebrew gold">{up.parasha.hebrew}</div></div>}
+            <div className="tv-tiles">
+              {([["Entrée", "הדלקת נרות", up?.candles], ["Sortie", "הבדלה", up?.havdalah]] as const).map(([fr, he, it]) => (
+                <div key={fr} className="tv-tile">
+                  <div className="tv-tl">{t(fr)}</div>
+                  <div className="num gold-text tv-tv">{hm(it?.date, tz)}</div>
+                  <div className="tv-ts"><span>{it ? wdName(it.date, tz) : ""}</span><span className="hebrew">{he}</span></div>
+                </div>
+              ))}
             </div>
-            {up?.roshChodesh && <div className="small"><span className="gold">{clean(up.roshChodesh.title)}</span> · {new Intl.DateTimeFormat(loc(), { timeZone: tz, weekday: "long", day: "numeric", month: "long" }).format(new Date(up.roshChodesh.date.slice(0, 10) + "T12:00:00Z"))}</div>}
-            {up?.holidays[0] && <div className="small muted">{clean(up.holidays[0].title)}</div>}
+            <div className="tv-cal">
+              {up?.roshChodesh && <><div className="gold tv-rc">{clean(up.roshChodesh.title)}</div><div className="tv-rcd">{longDay(up.roshChodesh.date, tz)}</div></>}
+              {up?.holidays[0] && <><div className="tv-hol">{clean(up.holidays[0].title)}</div><div className="tv-rcd">{longDay(up.holidays[0].date, tz)}</div></>}
+            </div>
+            <a className="btn ghost full" href="#/calendrier">{t("Calendrier des fêtes")}</a>
           </section>
 
-          <section className="card">
-            <div className="card-head"><h2 className="serif gold-text">{t("Zmanim")} <span className="hebrew">זמנים</span></h2><a href="#/zmanim">{t("Tous ›")}</a></div>
-            <div className="zm-mini">
-              {ZM.map(([id, m, fr, he]) => <div key={id}><span className="small muted">{t(fr)} · <span className="hebrew">{he}</span></span><b className="num gold-text">{hm(resolveZman(times, id, zmMethod(id, m)), tz)}</b></div>)}
-            </div>
-          </section>
-
-          <section className="card">
+          <section className="card tv-ann">
             <h2 className="serif gold-text">{t("Annonces")} <span className="hebrew">הודעות</span></h2>
+            <div className="hair" />
             {config.announcements.length
-              ? <ul className="ann">{config.announcements.map((a, i) => <li key={i}>{a}</li>)}</ul>
-              : <div className="muted">{t("Aucune annonce pour le moment.")}</div>}
+              ? <ul className="tv-annl">{config.announcements.map((a, i) => <li key={i}>{a}</li>)}</ul>
+              : <div className="tv-empty">{t("Aucune annonce pour le moment")}</div>}
           </section>
 
           {!LITE && <section className="card cta">
@@ -107,11 +164,12 @@ export default function Home() {
         </div>
       </div>
 
-      {(config.dedication || config.dedicationNames) && (
+      {(config.dedication || dedNames.length > 0) && (
         <section className="dedication">
-          {config.dedication && <div className="hebrew gold-text">{config.dedication}</div>}
-          {config.dedication && config.dedicationNames && <div className="ded-sep" aria-hidden="true"><i /><span>✦</span><i /></div>}
-          {config.dedicationNames && <div className="hebrew gold-text">{config.dedicationNames.split("\n").join(" ")}</div>}
+          <div className="hair" />
+          {config.dedication && <div className="hebrew gold-text tv-ded">{config.dedication}</div>}
+          {config.dedication && dedNames.length > 0 && <div className="ded-sep" aria-hidden="true"><i /><span>✦</span><i /></div>}
+          {dedNames.length > 0 && <div className="hebrew gold-text tv-ded">{dedNames.join(" ")}</div>}
         </section>
       )}
       <footer className="site-foot">

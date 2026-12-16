@@ -204,7 +204,17 @@ export function officeView(c: SynaConfig, schedule: Schedule | null, today: stri
       return g;
     });
   }
+  // date de chaque groupe (pour le temps de l'office) : aujourd'hui, sinon le prochain jour du groupe
+  const nextDate = (key: string) => {
+    if (key === group) return today;
+    for (let i = 1; i < 8; i++) {
+      const d = addDays(today, i), w = new Date(d + "T12:00:00Z").getUTCDay();
+      if ((key === "friday" && w === 5) || (key === "shabbat" && w === 6) || (key === "weekday" && w < 5)) return d;
+    }
+    return today;
+  };
   return GROUPS.map((g) => ({
+    date: nextDate(g.key),
     title: t(g.title) + (g.key === group ? t(" · aujourd'hui") : ""), he: g.he, sub: "", isToday: g.key === group,
     rows: (c.prayers || []).filter((p) => p.group === g.key).map((p) => ({
       id: p.id, label: p.label, labelHe: p.labelHe, counts: true,
@@ -218,4 +228,15 @@ export function nextOffice(view: OfficeGroup[], nowSec: number) {
   view.filter((g) => g.isToday).forEach((g) => g.rows.forEach((p) => { if (p.counts) p.times.forEach((t) => all.push({ id: p.id, label: p.label, t, min: toMin(t) })); }));
   all.sort((a, b) => a.min - b.min);
   return all.find((x) => x.min * 60 > nowSec - 1) || null;
+}
+
+/* Temps de l'office, de son début à sa fin (comme l'écran TV) :
+   Chaharit : Hanetz → Sof Zman Tefila (GR"A) ; Minha : Minha Guedola → Chkia ; Arvit : Tsét → Hatsot Laila.
+   Méthodes à faire valider par le Rav, comme les autres zmanim. */
+export function prayerWindow(p: OfficeRow, date: string | undefined, days: Record<string, Times> | undefined): [string, string] | null {
+  if (!days || !date || !p.counts) return null;
+  const d = days[date] || {}, nx = days[addDays(date, 1)] || {};
+  const k = p.id + " " + p.label;
+  const w = /chah/i.test(k) ? [d.sunrise, d.sofZmanTfilla] : /minha/i.test(k) ? [d.minchaGedola, d.sunset] : /arvit/i.test(k) ? [d.tzeit85deg, nx.chatzotNight] : null;
+  return w && w[0] && w[1] ? [w[0], w[1]] : null;
 }

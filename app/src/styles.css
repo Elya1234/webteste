@@ -434,3 +434,90 @@ textarea.input { resize: vertical; }
 .legal-links { display: flex; justify-content: center; gap: 18px; } .legal-links a { color: var(--muted); text-decoration: underline; padding: 6px; }
 .course-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; text-align: right; }
 .reg-list { margin: 0 0 12px; padding-left: 1.4rem; display: grid; gap: 6px; }
+
+/* ───────── Accueil façon écran TV (mêmes cadres, mêmes tailles relatives que synagogue-display.css) ───────── */
+.hair { height: 1px; background: linear-gradient(90deg, transparent, rgba(217,191,140,.55), transparent); margin: 4px 0 10px; }
+.next-glow { box-shadow: 0 0 0 1.5px var(--gold), 0 0 26px rgba(217,191,140,.3); background: linear-gradient(180deg, rgba(217,191,140,.16), rgba(217,191,140,.05)); }
+.tv-page { gap: 14px; }
+.tv-page h2 { margin: 0 0 4px; }
+.tv-page h2 .hebrew, .tv-prayers h2 .hebrew, .tv-zmanim h2 .hebrew { color: var(--gold); -webkit-text-fill-color: var(--gold); margin-inline-start: 6px; font-size: .85em; }
+
+.tv-head { text-align: center; display: grid; gap: 4px; padding: 16px 16px 14px; }
+.tv-city { font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); opacity: .85; }
+.tv-greg { font-size: 1.55rem; line-height: 1.15; text-transform: capitalize; }
+.tv-hdate { display: flex; justify-content: center; align-items: baseline; gap: 14px; font-size: 1.05rem; }
+.tv-hdate .hebrew { font-size: 1.15rem; opacity: .9; }
+.tv-clock { font-size: clamp(3.6rem, 19vw, 5.6rem); line-height: 1; margin: 4px 0 2px; filter: drop-shadow(0 2px 0 rgba(90,64,20,.8)) drop-shadow(0 6px 18px rgba(0,0,0,.5)); }
+.tv-sec { font-size: .48em; opacity: .75; }
+.tv-par { display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; color: var(--gold); font-size: .95rem; }
+.tv-par .serif { font-size: 1.35rem; color: var(--ivory); }
+.tv-par .hebrew { font-size: 1.2rem; color: var(--ivory); opacity: .9; }
+
+.tv-grid { display: grid; gap: 14px; align-items: start; }
+.tv-side { display: grid; gap: 14px; }
+.tv-prayers { border: 2px solid rgba(217,191,140,.75) !important; padding: 16px 14px;
+  background: linear-gradient(180deg, rgba(40,34,26,.62), rgba(8,16,40,.68) 40%, rgba(16,32,80,.68)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(217,191,140,.12), 0 0 50px rgba(217,191,140,.2), 0 18px 44px rgba(0,0,0,.45) !important; }
+.tv-prayers h2 { font-size: 2.1rem; line-height: 1.05; }
+.tv-phead { display: flex; align-items: center; justify-content: space-between; }
+.tv-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-radius: 14px; padding: 10px 14px; margin: 8px 0 10px; }
+.tv-nlabel { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); line-height: 1.35; }
+.tv-nlabel b { font-size: 1.15rem; letter-spacing: .02em; text-transform: none; color: var(--ivory); font-weight: 600; }
+.tv-cd { font-size: 2rem; line-height: 1; }
+.tv-groups { display: grid; gap: 12px; }
+.tv-gtitle { display: flex; align-items: center; justify-content: space-between; font-size: .78rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin: 2px 4px 6px; }
+.tv-gtitle .hebrew { letter-spacing: normal; font-size: 1.05rem; text-transform: none; }
+.tv-gsub { font-size: .85rem; color: var(--gold-hi); opacity: .9; margin: -2px 4px 6px; }
+.tv-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label times" "sub sub" "note note"; align-items: center; column-gap: 10px;
+  border-radius: 14px; padding: 8px 12px; margin-bottom: 6px; border: 1px solid rgba(255,255,255,.06); background: rgba(255,255,255,.035); }
+.tv-row.next-glow { border-color: transparent; }
+.tv-plabel { grid-area: label; font-size: 1.6rem; font-weight: 600; line-height: 1.05; overflow-wrap: anywhere; }
+.tv-ptimes { grid-area: times; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 2px 10px; font-size: 1.35rem; line-height: 1.15; }
+.tv-ptext { font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
+.tv-psub { grid-area: sub; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; margin-top: 2px; }
+.tv-phe { font-size: 1.05rem; opacity: .85; }
+.tv-pwin { font-size: .84rem; color: var(--gold-hi); opacity: .92; white-space: nowrap; }
+.tv-pwin b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tv-pnote { grid-area: note; font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+.tv-zmanim h2, .tv-shabbat h2, .tv-ann h2 { font-size: 1.65rem; }
+.tv-zlist { list-style: none; margin: 0; padding: 0; }
+.tv-zlist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 4px 8px; border-bottom: 1px solid rgba(255,255,255,.07); border-radius: 0; }
+.tv-zlist li:last-child { border-bottom: 0; }
+.tv-zlist li.next-glow { border-radius: 12px; border-bottom-color: transparent; margin: 2px 0; }
+.tv-zlist li.past { opacity: .5; }
+.tv-zl { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; min-width: 0; }
+.tv-zfr { font-size: 1.02rem; }
+.tv-zhe { font-size: .92rem; color: var(--gold); opacity: .95; }
+.tv-zt { font-size: 1.35rem; flex: none; }
+.tv-rav { margin-top: 8px; }
+
+.tv-pbig { text-align: center; margin: 4px 0 12px; }
+.tv-pbig .serif { font-size: 1.9rem; line-height: 1.05; }
+.tv-pbig .hebrew { font-size: 1.35rem; margin-top: 2px; }
+.tv-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tv-tile { border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.06); padding: 10px 12px; text-align: center;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.35), 0 3px 8px rgba(0,0,0,.25); }
+.tv-tl { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.tv-tv { font-size: 2.2rem; line-height: 1.1; margin: 2px 0; }
+.tv-ts { display: flex; justify-content: space-between; gap: 6px; font-size: .8rem; opacity: .8; }
+.tv-ts span:first-child { text-transform: capitalize; }
+.tv-cal { text-align: center; line-height: 1.3; margin-top: 14px; display: grid; gap: 2px; }
+.tv-rc, .tv-hol { font-size: 1.1rem; color: var(--gold); }
+.tv-rcd { font-size: .92rem; opacity: .9; text-transform: capitalize; }
+.tv-hol { margin-top: 6px; }
+.tv-annl { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; font-size: 1.05rem; line-height: 1.4; }
+.tv-empty { text-align: center; color: var(--muted); padding: 12px 0 6px; }
+.tv-ded { font-size: 1.25rem; line-height: 1.6; }
+.dedication .hair { margin-bottom: 6px; }
+
+@media (min-width: 900px) {
+  .tv-head { padding: 20px; }
+  .tv-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .tv-side { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 1280px) {
+  .tv-page { max-width: 1500px; }
+  .tv-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .85fr); }
+  .tv-side { grid-column: auto; grid-template-columns: 1fr; }
+}
