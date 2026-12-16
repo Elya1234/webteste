@@ -5,6 +5,8 @@ import { useNow, useSynagogue } from "../lib/synagogue";
 import { CATALOG, clean, frenchDate, hebrewDate, hm, nextOffice, nowParts, officeView, parashaName, prayerWindow, resolveZman, todayIn, upcoming, wdName, weekdayIn, type OfficeGroup } from "../lib/zmanim";
 import { go } from "../lib/router";
 import { LITE } from "../lib/backend";
+import { useEffect, useState } from "react";
+import { Ecran, useLandscape } from "../components-ecran";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const longDay = (iso: string, tz: string) =>
@@ -86,9 +88,16 @@ export default function Home() {
     .map((i) => clean(i.title))));
   const city = bundle ? (config.cityLabel || bundle.location.city) + (bundle.location.country ? " · " + bundle.location.country : "") : "";
   const dedNames = String(config.dedicationNames || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  // écran de la synagogue : téléphone tourné en paysage, ou bouton ; « Fermer » le cache jusqu'au prochain changement d'orientation
+  const landscape = useLandscape();
+  const [ecran, setEcran] = useState(false);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => { setClosed(false); }, [landscape]);
+  const showEcran = ecran || (landscape && !closed);
 
   return (
     <div className="page tv-page">
+      {showEcran && <Ecran onClose={() => { setEcran(false); setClosed(true); }} />}
       {/* En-tête : date grégorienne et hébraïque, horloge avec secondes, paracha de la semaine */}
       <section className="card tv-head">
         {city && <div className="tv-city">{city}</div>}
@@ -100,6 +109,10 @@ export default function Home() {
           <div className="tv-par"><span>{t("Paracha")}</span><span className="serif">{parashaName(up.parasha)}</span><span className="hebrew">{up.parasha.hebrew}</span></div>
         )}
         {offline && <div className="muted small">{t("Hors connexion : dernières données enregistrées.")}</div>}
+        <button type="button" className="tv-open" onClick={() => setEcran(true)}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 5h18v12H3zM8 21h8M12 17v4" /></svg>
+          {t("Écran de la synagogue")}<span className="muted small">{t("ou tournez le téléphone")}</span>
+        </button>
       </section>
 
       <div className="tv-grid">

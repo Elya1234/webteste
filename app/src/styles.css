@@ -521,3 +521,12 @@ textarea.input { resize: vertical; }
   .tv-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, .85fr); }
   .tv-side { grid-column: auto; grid-template-columns: 1fr; }
 }
+
+/* Écran de la synagogue en plein écran (identique aux télés) */
+.ecran { position: fixed; inset: 0; z-index: 100; background: #02050f; }
+.ecran iframe { width: 100%; height: 100%; border: 0; display: block; }
+.ecran-close { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 10px); width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(217,191,140,.45); background: rgba(5,11,31,.7); color: var(--gold-hi); font-size: 18px; cursor: pointer; opacity: .75; }
+.tv-open { justify-self: center; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin-top: 8px; min-height: 40px; padding: 6px 16px;
+  border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(28,48,96,.5), rgba(5,11,31,.5)); color: var(--gold-hi); cursor: pointer; font-size: .9rem;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 4px 10px rgba(0,0,0,.3); }
