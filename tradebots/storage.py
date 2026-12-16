@@ -42,7 +42,11 @@ class Storage:
 
     # --- écriture -----------------------------------------------------
     def log(self, bot, message, level="info"):
-        print(f"[{time.strftime('%H:%M:%S')}] [{bot}] {message}", flush=True)
+        line = f"[{time.strftime('%H:%M:%S')}] [{bot}] {message}"
+        try:
+            print(line, flush=True)
+        except UnicodeEncodeError:  # console Windows sans UTF-8 : on remplace les caractères spéciaux
+            print(line.encode("ascii", "replace").decode(), flush=True)
         self._exec("INSERT INTO events(ts,bot,level,message) VALUES(?,?,?,?)",
                    (time.time(), bot, level, message))
 

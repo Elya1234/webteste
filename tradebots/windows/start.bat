@@ -1,4 +1,6 @@
 @echo off
+set PYTHONUTF8=1
+set PYTHONIOENCODING=utf-8
 rem Lance les bots et les relance automatiquement s'ils s'arretent (lance par Windows a l'ouverture de session).
 cd /d "%~dp0.."
 :boucle
