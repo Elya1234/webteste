@@ -627,3 +627,42 @@ body::after { background:
 .tv-sp-head .hebrew { color: var(--accent); font-size: 1.05rem; }
 .tv-sp-text { font-size: 1rem; line-height: 1.4; color: #222; }
 .tv-sp-contact { display: block; color: var(--accent); font-weight: 700; margin-top: 4px; font-size: 1.05rem; }
+
+/* ───────── Moins blanc : le marbre se voit à travers les cases, touches de bleu et d'or ───────── */
+body { background: #d9dce3; }
+body::before { background: #d9dce3 url("./assets/synagogue-marbre.jpg") center / cover no-repeat; filter: saturate(1.1) contrast(1.08); }
+body::after { background:
+  radial-gradient(circle at 8% 4%, rgba(255,200,90,.35) 0 5px, transparent 18px),
+  radial-gradient(circle at 50% 2%, rgba(255,210,110,.3) 0 4px, transparent 16px),
+  radial-gradient(circle at 92% 5%, rgba(255,200,90,.35) 0 5px, transparent 18px),
+  radial-gradient(120% 60% at 50% 0%, rgba(30,79,160,.22), transparent 60%),
+  radial-gradient(120% 50% at 50% 100%, rgba(30,79,160,.2), transparent 60%),
+  linear-gradient(160deg, rgba(201,162,74,.08), rgba(30,79,160,.1)); }
+.card, .sheet.card {
+  background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(244,247,253,.72));
+  border: 1px solid rgba(255,255,255,.85);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(30,79,160,.10), 0 10px 28px rgba(15,42,92,.14);
+  backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
+/* titre de chaque case sur un léger bandeau bleu, filet doré dessous */
+.card > h2:first-child, .card > .card-head:first-child, .tv-phead { margin: -18px -18px 10px; padding: 14px 18px 10px; border-radius: 18px 18px 0 0;
+  background: linear-gradient(180deg, rgba(30,79,160,.10), rgba(30,79,160,0)); }
+.tv-prayers > .tv-phead { margin: -16px -14px 6px; padding: 14px 16px 8px; }
+.hair { background: linear-gradient(90deg, transparent, rgba(201,162,74,.75), transparent); }
+.tv-prayers { background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(238,243,251,.8)) !important;
+  border: 2px solid var(--accent) !important; box-shadow: 0 0 0 4px rgba(201,162,74,.25), 0 14px 34px rgba(15,42,92,.2) !important;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.tv-row, .tv-tile { background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(240,244,251,.85)); border-color: rgba(30,79,160,.14); }
+.tv-row.next-glow { background: linear-gradient(180deg, #f1f6ff, #e3ecfb); box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(30,79,160,.2); }
+.tv-zlist li.next-glow { background: linear-gradient(180deg, #f1f6ff, #e3ecfb); }
+.tv-sponsor:not(.is-on) { background: linear-gradient(180deg, rgba(238,243,251,.92), rgba(222,233,250,.88)); }
+.dedication { background: linear-gradient(180deg, rgba(255,251,238,.92), rgba(244,233,204,.9)); box-shadow: 0 10px 26px rgba(120,90,30,.18); }
+.topbar { background: linear-gradient(180deg, rgba(18,34,74,.96), rgba(30,58,120,.94)); border-bottom: 2px solid #c9a24a; box-shadow: 0 4px 16px rgba(15,42,92,.3); }
+.topbar .brand-he { color: #e6edf9; }
+.topbar .logo { background: #0b1736 !important; border-color: #c9a24a; }
+.menu-btn, .cart-btn { background: rgba(255,255,255,.12) !important; border-color: rgba(201,162,74,.6) !important; color: #f0dcae !important; }
+.nav { background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(238,243,251,.95)); border-top: 2px solid rgba(201,162,74,.7); }
+.btn.ghost, .tv-open { background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(234,240,250,.9)); }
+/* veines du marbre visibles à travers les cases (texte toujours sur fond clair) */
+.card, .sheet.card { background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(236,242,252,.58)); backdrop-filter: blur(3px) saturate(1.15); -webkit-backdrop-filter: blur(3px) saturate(1.15); }
+.tv-prayers { background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(232,239,251,.66)) !important; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.tv-head { background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(236,242,252,.4)); }
