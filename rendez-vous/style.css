@@ -837,3 +837,28 @@ body[data-mode=rdv] #dash, body[data-mode=rdv] #coach, body[data-mode=memo] #coa
 .tr-undo { flex: none; border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .78rem; font-weight: 700; cursor: pointer; }
 .tk-donelink { display: flex; align-items: center; gap: 6px; width: 100%; margin: 4px 0; padding: 8px 4px; border: none; background: none; color: #15803d; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .tk-donelink .i { width: 16px; height: 16px; }
+
+/* ===== v29 : plus simple ===== */
+/* Accueil : seulement « Ma journée » et « Ensuite » */
+#coach, #plan-week, #plan-day, .br-kpis, .br-late { display: none !important; }
+/* Agenda et Tâches : sans le gros résumé en haut */
+#summary, #dash, #memo-summary { display: none !important; }
+.br-done { flex: none; display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #86efac; background: #f0fdf4; color: #15803d; border-radius: 999px; padding: 6px 11px; font: inherit; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.br-done svg { width: 15px; height: 15px; }
+.br-list li.leaving { opacity: 0; transform: translateX(30px); transition: .3s; }
+.tg-clear { margin-left: auto; margin-right: 8px; border: none; background: none; color: #b91c1c; font: inherit; font-size: .76rem; font-weight: 700; text-transform: none; letter-spacing: 0; cursor: pointer; padding: 2px 4px; }
+.tgroup.tdone-h { align-items: center; }
+.tr-acts { flex: none; display: flex; align-items: center; gap: 6px; }
+.tr-del { border: 1px solid var(--border); background: var(--card); color: #b91c1c; border-radius: 999px; width: 34px; height: 34px; display: inline-grid; place-items: center; cursor: pointer; }
+.tr-del svg { width: 16px; height: 16px; }
+.alarm-row label { font-weight: 700; }
+#plan-tasks .tk-more { margin-top: 10px; }
+@media (prefers-color-scheme: dark) {
+  .br-done { background: #052e16; border-color: #166534; color: #86efac; }
+  .tg-clear, .tr-del { color: #fca5a5; }
+}
+/* lignes de « Ma journée » : plus d'air, la couleur dit RDV ou tâche */
+.br-tag { display: none; }
+.br-list li { border-left: 4px solid var(--primary); border-radius: 0 10px 10px 0; padding-left: 10px; margin-top: 6px; }
+.br-list li.rdv { border-left-color: #0ea5e9; }
+.br-x small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }

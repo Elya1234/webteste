@@ -25,7 +25,7 @@
       <p id="today-label" class="muted"></p>
       <span id="save-chip" class="save-chip" hidden></span>
     </div>
-    <button id="btn-notif" class="chip" title="Activer les rappels">🔔 Activer les rappels</button>
+    <button id="btn-notif" class="chip" title="Activer les alarmes">🔔 Activer les alarmes</button>
   </header>
 
   <!-- Deux espaces -->
@@ -42,7 +42,7 @@
   <div id="mode-plan" hidden>
     <section id="brief" class="brief" aria-live="polite"></section>
     <section id="plan-tasks" class="plan-tasks" hidden></section>
-    <h2 class="sec-title">Semaine</h2>
+    <h2 class="sec-title" hidden>Semaine</h2>
     <nav id="plan-week" class="plan-week" aria-label="Jours"></nav>
     <main id="plan-day" class="plan-day"></main>
   </div>
@@ -93,7 +93,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 28 — Les tâches finies vont en bas</small>
+    <br><small class="muted">Version 29 — Plus simple, une seule alarme par chose</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -151,9 +151,9 @@
       <label>Catégorie
         <div class="cats" id="cats"></div>
       </label>
-      <label>Me rappeler
+      <label>🔔 Alarme
         <select name="remind">
-          <option value="-1">Pas de rappel</option>
+          <option value="-1">Pas d’alarme</option>
           <option value="0">À l'heure du rendez-vous</option>
           <option value="10">10 minutes avant</option>
           <option value="30" selected>30 minutes avant</option>
@@ -316,15 +316,19 @@
           <button type="button" id="memo-sort" class="btn small">↕️ Le plus simple d'abord</button>
         </div>
       </div>
-      <div class="row">
-        <label>Date limite
-          <input name="deadline" type="date">
+      <div class="row alarm-row">
+        <label class="grow">🔔 Alarme le
+          <input name="plan" type="date">
         </label>
-        <label>Rappel chaque jour à
-          <input name="time" type="time" value="09:00">
+        <label>à
+          <input name="time" type="time" value="10:00">
         </label>
       </div>
-      <label class="inline"><input name="daily" type="checkbox" checked> Me rappeler <b>chaque jour</b> ce qu'il reste à faire</label>
+      <p class="muted small-txt">Laissez vide si vous ne voulez pas d'alarme.</p>
+      <label>Date limite <span class="muted">(facultatif)</span>
+        <input name="deadline" type="date">
+      </label>
+      <input name="daily" type="checkbox" hidden>
       <div class="row end">
         <button type="button" id="memo-cancel" class="btn">Annuler</button>
         <button type="submit" class="btn primary grow">Enregistrer</button>

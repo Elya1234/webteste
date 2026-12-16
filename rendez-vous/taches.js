@@ -177,15 +177,14 @@
         : `<p class="tk-guide">Plus rien à faire. Bravo !</p>`) + `<button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
       renderPage(); return;
     }
-    const sum = list.reduce((n, m) => n + left(m), 0);
-    const first = list[0], unplanned = list.filter(m => !m.planDay).length;
-    box.innerHTML = `<div class="pt-head"><strong>Mes tâches</strong><span class="pt-count">${list.length} en cours · ≈ ${fmtMin(sum)}</span><button class="speak" data-tspeak aria-label="Écouter">${R.ic('speaker')}</button></div>
-      <div class="tk-guide"><span class="tk-guide-k">À faire en premier</span> <b>${esc(first.title)}</b><span class="tk-guide-why">${why(first).t.charAt(0).toUpperCase() + why(first).t.slice(1)}</span>
-        ${unplanned ? `<button class="btn tk-org" data-torg>${R.ic('cal')} Organiser ma semaine <small>(${unplanned} sans jour)</small></button>` : ''}</div>
-      <ol class="path">${list.slice(0, HOME_MAX).map((m, i) => node(m, i, i === 0)).join('')}</ol>
-      ${list.length > HOME_MAX ? `<button class="tk-more" data-tall>Voir les ${list.length - HOME_MAX} autres tâches <span>›</span></button>` : ''}
-      ${R.doneCount && R.doneCount() ? `<button class="tk-donelink" data-tdonelist>${R.ic('done')} ${R.doneCount()} tâche${R.doneCount() > 1 ? 's' : ''} terminée${R.doneCount() > 1 ? 's' : ''} — voir</button>` : ''}
-      <button class="tk-new" data-tnew>＋ Ajouter une tâche</button>`;
+    // Accueil simple : celles d'aujourd'hui sont déjà dans « Ma journée » ; ici, les 3 suivantes.
+    const today = dayKey(new Date());
+    const nextL = list.filter(m => m.planDay !== today).slice(0, 3);
+    const dc = R.doneCount ? R.doneCount() : 0;
+    box.innerHTML = `<div class="pt-head"><strong>Ensuite</strong><span class="pt-count">${list.length} tâche${list.length > 1 ? 's' : ''} en cours</span></div>
+      ${nextL.length ? `<ul class="tlist">${nextL.map(row).join('')}</ul>` : '<p class="tk-guide">Tout le reste est fait. Bravo !</p>'}
+      <button class="tk-more" data-tall>Toutes mes tâches (${list.length}) <span>›</span></button>
+      ${dc ? `<button class="tk-donelink" data-tdonelist>${R.ic('done')} ${dc} terminée${dc > 1 ? 's' : ''} — voir</button>` : ''}`;
     renderPage();
   }
   R.renderTaches = render;
@@ -203,7 +202,7 @@
   function row(m) {
     const tot = m.steps.length, done = m.steps.filter(s => s.ok).length, nx = m.steps.find(s => !s.ok), pd = planDate(m);
     if (m.done) return `<li class="trow done" data-topen="${m.id}"><span class="n-ic">${icTask(m)}</span>
-      <div class="tr-body"><b>${esc(m.title)}</b><small>${R.ic('check')} Terminée${m.doneAt ? ' ' + fmtStart(m.doneAt) : ''}</small></div><button class="tr-undo" data-rundo="${m.id}">Remettre</button></li>`;
+      <div class="tr-body"><b>${esc(m.title)}</b><small>${R.ic('check')} Terminée${m.doneAt ? ' ' + fmtStart(m.doneAt) : ''}</small></div><span class="tr-acts"><button class="tr-undo" data-rundo="${m.id}">Remettre</button><button class="tr-del" data-rdel="${m.id}" aria-label="Effacer">${R.ic('trash')}</button></span></li>`;
     const meta = [pd ? `${R.ic('cal')}${dayLabel(m.planDay).replace(/ \d+ \S+$/, '')} ${hm(m.planTime || '10:00')}` : '', `${R.ic('clock')}${fmtMin(left(m))}`, tot ? `${done}/${tot}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
     return `<li class="trow${m.startedAt ? ' started' : ''}" data-topen="${m.id}"><span class="n-ic">${icTask(m)}</span>
       <div class="tr-body"><b>${esc(m.title)}</b>
@@ -233,7 +232,7 @@
     const d = all.filter(m => m.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
     if (!d.length) return '';
     const shown = showAllDone ? d : d.slice(0, 5);
-    return `<h3 class="tgroup tdone-h" id="done-sec">${R.ic('done')}Terminées<span>${d.length}</span></h3><ul class="tlist tdone">${shown.map(row).join('')}</ul>`
+    return `<h3 class="tgroup tdone-h" id="done-sec">${R.ic('done')}Terminées<span>${d.length}</span><button class="tg-clear" data-clear-memos>Tout effacer</button></h3><ul class="tlist tdone">${shown.map(row).join('')}</ul>`
       + (d.length > shown.length ? `<button class="tk-more" data-alldone>Voir les ${d.length - shown.length} autres terminées <span>›</span></button>` : '');
   }
   R.doneCount = () => (R.getMemos() || []).filter(m => m.done).length;
@@ -251,6 +250,9 @@
       m.done = false; m.doneAt = null; if (m.steps.length && m.steps.every(x => x.ok)) m.steps[m.steps.length - 1].ok = false;
       R.saveMemos(); return toast('Tâche remise dans la liste');
     }
+    const del = e.target.closest('[data-rdel]');
+    if (del) { e.stopPropagation(); e.preventDefault(); return R.deleteMemo(del.dataset.rdel); }
+    if (e.target.closest('[data-clear-memos]')) { e.stopPropagation(); e.preventDefault(); return R.clearDoneMemos(); }
     if (e.target.closest('[data-alldone]')) { e.stopPropagation(); showAllDone = true; return R.renderMemos(); }
     const op = e.target.closest('.trow.done[data-topen]');
     if (op) { e.stopPropagation(); return; } // une tâche terminée ne s'ouvre pas : « Remettre » pour la reprendre
@@ -488,7 +490,6 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
     missed.forEach(m => { m.planDay = ''; m.planTime = ''; });
     const n = fill(missed);
     R.saveMemos();
-    toast(`🗓️ ${n} tâche${n > 1 ? 's' : ''} pas encore faite${n > 1 ? 's' : ''} : reportée${n > 1 ? 's' : ''} au prochain créneau libre`);
     return n;
   }
 
@@ -670,7 +671,7 @@ Réponds en JSON : {"reponse": "ta réponse"}`;
         list.map(m => { const nx = m.steps.find(s => !s.ok); return m.title + (m.planDay ? `, prévue ${dayLabel(m.planDay).toLowerCase()} à ${hm(m.planTime || '10:00').replace('h', ' heures ')}` : '') + (nx ? ' : ' + nx.t : '') + '.'; }).join(' '));
     }
   }
-  box.addEventListener('click', onClick);
+  box.addEventListener('click', onList, true);
   const ml = $('#memo-list'); if (ml) ml.addEventListener('click', onList, true);
   page.addEventListener('click', onClick);
   page.addEventListener('input', e => { if (e.target.id === 'tp-mod' && pageId) modDrafts[pageId] = e.target.value; });

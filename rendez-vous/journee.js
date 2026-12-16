@@ -36,7 +36,6 @@
     const h = new Date().getHours();
     const lines = [`${h < 18 ? 'Bonjour' : 'Bonsoir'}. Voici votre journée : ${d.nRdv ? d.nRdv + ' rendez-vous' : 'aucun rendez-vous'}${d.nTask ? ' et ' + d.nTask + ' tâche' + (d.nTask > 1 ? 's' : '') + ' prévue' + (d.nTask > 1 ? 's' : '') : ''}.`];
     for (const r of d.rows) lines.push(r.speech);
-    if (d.late.length) lines.push(`En retard : ${d.late.map(m => m.title).join(', ')}.`);
     if (!d.rows.length && d.next) lines.push(`Rien de prévu aujourd'hui. Vous pouvez avancer sur : ${d.next.title}.`);
     lines.push('Bon courage !');
     return lines;
@@ -52,19 +51,19 @@
         <button class="br-play${reading >= 0 ? ' on' : ''}" data-bplay>${reading >= 0 ? R.ic('stop') + 'Arrêter' : R.ic('play') + 'Écouter ma journée'}</button>
         <button class="br-proj" data-bproj>${R.ic('mic')}Enregistrer un projet</button>
       </div>
-      <div class="br-kpis">
-        <div><b>${d.nRdv}</b><span>rendez-vous</span></div>
-        <div><b>${d.nTask}</b><span>tâche${d.nTask > 1 ? 's' : ''} prévue${d.nTask > 1 ? 's' : ''}</span></div>
-        <div><b>${d.mins ? fmtMin(d.mins) : '—'}</b><span>de travail</span></div>
-      </div>
       ${d.rows.length ? `<ol class="br-list">${d.rows.map((r, i) => `<li class="${r.kind}${reading === i + 1 ? ' reading' : ''}${r.t && r.t < nowHm ? ' past' : ''}" data-b${r.kind}="${r.id}">
           <span class="br-t">${r.t || '—'}</span><span class="br-tag">${r.kind === 'rdv' ? 'RDV' : 'Tâche'}</span>
-          <span class="br-x"><b>${esc(r.title)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></li>`).join('')}</ol>`
+          <span class="br-x"><b>${esc(r.title)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span><button class="br-done" data-bdone="${r.kind}:${r.id}" aria-label="C’est fait">${R.ic('check')}<span>Fait</span></button></li>`).join('')}</ol>`
         : `<p class="br-empty">Rien de prévu aujourd’hui.${d.next ? ` Conseil : avancez sur <b>${esc(d.next.title)}</b>.` : ''}</p>`}
-      ${d.late.length ? `<p class="br-late">En retard : ${d.late.map(m => esc(m.title)).join(', ')}</p>` : ''}`;
+`;
   }
 
   box.addEventListener('click', e => {
+    const dn = e.target.closest('[data-bdone]');
+    if (dn) {
+      const [k, id] = dn.dataset.bdone.split(':'); const li = dn.closest('li'); if (li) li.classList.add('leaving'); R.fx.pop(dn);
+      return setTimeout(() => k === 'task' ? R.completeMemo(id) : R.doneItem(id), 300);
+    }
     if (e.target.closest('[data-bproj]')) return R.newProject && R.newProject();
     if (e.target.closest('[data-bplay]')) {
       if (reading >= 0) { reading = -1; R.stopSpeak(); return render(); }

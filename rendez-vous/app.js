@@ -207,8 +207,8 @@
     $('#today-label').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     const on = 'Notification' in window && Notification.permission === 'granted';
     const b = $('#btn-notif');
-    b.innerHTML = on ? ic('bell') : ic('belloff') + '<span>Activer les rappels</span>';
-    b.title = on ? 'Rappels activés' : 'Activer les rappels';
+    b.innerHTML = on ? ic('bell') : ic('belloff') + '<span>Activer les alarmes</span>';
+    b.title = on ? 'Alarmes activées' : 'Activer les alarmes';
     b.classList.toggle('on', on);
   }
 
@@ -297,7 +297,7 @@
     // Les rendez-vous marqués « fait » quittent la liste et passent en bas
     const doneL = view === 'past' ? [] : list.filter(it => it.done);
     if (view !== 'past') list = list.filter(it => !it.done);
-    const doneHtml = doneL.length ? `<h3 class="tgroup tdone-h">${ic('done')}Faits<span>${doneL.length}</span></h3><ul class="tlist alist tdone">${doneL.slice().reverse().map(card).join('')}</ul>` : '';
+    const doneHtml = doneL.length ? `<h3 class="tgroup tdone-h">${ic('done')}Faits<span>${doneL.length}</span><button class="tg-clear" data-clear-done>Tout effacer</button></h3><ul class="tlist alist tdone">${doneL.slice().reverse().map(card).join('')}</ul>` : '';
     const groups = [];
     for (const it of list) {
       const k = it.start.slice(0, 10);
@@ -313,6 +313,7 @@
   }
 
   $('#list').addEventListener('click', e => {
+    if (e.target.closest('[data-clear-done]')) return RDV.clearDoneItems();
     const d = e.target.closest('[data-done]');
     if (d) { const it = items.find(x => x.id === d.dataset.done); it.done = !it.done; save(); return; }
     const c = e.target.closest('[data-id]'); if (c) openForm(c.dataset.id);
@@ -644,6 +645,8 @@
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
     openItem: id => openForm(id),
+    doneItem: id => { const it = items.find(x => x.id === id); if (!it) return; it.done = true; save(); toast('Bravo, « ' + it.title + ' » est fait ✅', () => { it.done = false; save(); }, 'Annuler'); },
+    clearDoneItems: () => { const gone = items.filter(x => x.done); if (!gone.length) return; items = items.filter(x => !x.done); save(); toast(`🗑️ ${gone.length} rendez-vous fait${gone.length > 1 ? 's' : ''} effacé${gone.length > 1 ? 's' : ''}`, () => { items = items.concat(gone); save(); }, 'Annuler'); },
     newItem: draft => openForm(null, draft || {}),
     catOf,
     replaceItems: list => { items = list; try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} render(); } });

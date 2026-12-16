@@ -192,8 +192,8 @@
     f.title.value = m?.title ?? draft.title ?? '';
     f.notes.value = m?.notes ?? '';
     f.deadline.value = m?.deadline ?? draft.deadline ?? '';
-    f.time.value = m?.time ?? '09:00';
-    f.daily.checked = m ? m.daily : true;
+    f.plan.value = m?.planDay ?? draft.planDay ?? '';
+    f.time.value = m?.planTime ?? draft.planTime ?? '10:00';
     const box = $('#memo-steps'); box.innerHTML = '';
     (m?.steps.length ? m.steps : [{ t: '' }, { t: '' }]).forEach(s => box.append(stepRow(s.t, s.ok, s.lvl, s.min, s.ic)));
     formIcon = m?.ic || '';
@@ -220,10 +220,11 @@
         return st;
       })
       .filter(s => s.t);
-    const data = { title: f.title.value.trim(), notes: f.notes.value.trim(), deadline: f.deadline.value, time: f.time.value || '09:00', daily: f.daily.checked, steps, advice: formAdvice, ic: formIcon };
+    const planDay = f.plan.value, planTime = planDay ? (f.time.value || '10:00') : '';
+    const data = { title: f.title.value.trim(), notes: f.notes.value.trim(), deadline: f.deadline.value, time: '09:00', daily: false, planDay, planTime, steps, advice: formAdvice, ic: formIcon };
     if (editingId) {
       const m = memos.find(x => x.id === editingId);
-      if (m.time !== data.time) m.lastDay = alreadyPassedToday(data.time) ? dayKey(new Date()) : '';
+      if (m.planDay !== planDay || m.planTime !== planTime) data.planFired = '';
       Object.assign(m, data);
       if (steps.length && !remaining(m).length) { m.done = true; m.doneAt = m.doneAt || Date.now(); }
       else if (remaining(m).length) m.done = false;
@@ -231,7 +232,7 @@
       // Le premier rappel : aujourd'hui si l'heure n'est pas encore passée, sinon demain.
       memos.push({ id: uid(), created: Date.now(), done: false, snooze: null, lastDay: alreadyPassedToday(data.time) ? dayKey(new Date()) : '', ...data });
     }
-    dlg.close(); mview = 'open'; save(); toast('Tâche enregistrée ✔'); R.askNotifOnce();
+    dlg.close(); mview = 'open'; save(); toast(planDay ? `Tâche enregistrée — alarme ${planDay === dayKey(new Date()) ? 'aujourd’hui' : 'le ' + new Date(planDay + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })} à ${planTime.replace(':', 'h')} 🔔` : 'Tâche enregistrée ✔'); R.askNotifOnce();
   });
   // Le plus simple d'abord (les étapes faites restent en haut, l'ordre est gardé à niveau égal)
   $('#memo-sort').addEventListener('click', () => {
@@ -436,8 +437,10 @@ Réponds uniquement avec ce JSON :
       if (m.done) continue;
       if (m.snooze && now.getTime() >= m.snooze) { m.snooze = null; changed = true; due.push(m); continue; }
       if (m.snooze || m.lastDay === today) continue;
+      // Un seul système de rappel : la tâche sonne à l'heure prévue (taches.js).
+      // Ici, seulement la date limite (la veille et le jour J) pour une tâche sans jour prévu.
       const d = daysLeft(m);
-      const wanted = m.daily || (d !== null && d <= 1); // sans rappel quotidien : la veille et le jour J (et en retard)
+      const wanted = !m.planDay && d !== null && (d === 0 || d === 1);
       if (!wanted) continue;
       const [h, mi] = (m.time || '09:00').split(':').map(Number);
       if (now.getHours() * 60 + now.getMinutes() < h * 60 + mi) continue;
@@ -493,7 +496,7 @@ Réponds uniquement avec ce JSON :
   R.saveMemos = () => save();
   R.renderMemos = () => render();
   R.addMemo = data => {
-    const m = { id: uid(), created: Date.now(), done: false, snooze: null, notes: '', deadline: '', time: '09:00', daily: true, advice: '', steps: [], ...data };
+    const m = { id: uid(), created: Date.now(), done: false, snooze: null, notes: '', deadline: '', time: '09:00', daily: false, advice: '', steps: [], ...data };
     m.lastDay = alreadyPassedToday(m.time) ? dayKey(new Date()) : '';
     memos.push(m); save(); return m.id;
   };
@@ -508,6 +511,11 @@ Réponds uniquement avec ce JSON :
     const removed = memos.find(x => x.id === id); if (!removed) return;
     memos = memos.filter(x => x.id !== id); save();
     toast('🗑️ « ' + removed.title + ' » effacée', () => { memos.push(removed); save(); }, 'Annuler');
+  };
+  R.clearDoneMemos = () => {
+    const gone = memos.filter(x => x.done); if (!gone.length) return;
+    memos = memos.filter(x => !x.done); save();
+    toast(`🗑️ ${gone.length} tâche${gone.length > 1 ? 's' : ''} terminée${gone.length > 1 ? 's' : ''} effacée${gone.length > 1 ? 's' : ''}`, () => { memos = memos.concat(gone); save(); }, 'Annuler');
   };
   R.replaceMemos = list => { memos = list; try { localStorage.setItem(KEY, JSON.stringify(memos)); } catch {} render(); };
   setInterval(render, 60000);

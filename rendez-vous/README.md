@@ -174,3 +174,11 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Les tâches terminées sont rangées en bas, dans « Terminées » (les 5 dernières, puis « Tout voir »), avec « Remettre » pour en rouvrir une.
 - L'accueil affiche « N tâches terminées — voir ».
 - Dans l'Agenda, les rendez-vous faits vont dans « Faits », en bas.
+
+## Version 29 — Plus simple, une seule alarme par chose
+
+- Accueil court : « Ma journée » (rendez-vous et tâches du jour, chacun avec un bouton « Fait »), puis « Ensuite » (3 tâches) et « Toutes mes tâches ». Le conseiller, la semaine et les chiffres sont retirés de l'accueil.
+- Plus de rappel groupé « Votre journée » chaque jour, ni de message « tâches reportées » à chaque ouverture : une tâche sonne une seule fois, à l'heure choisie.
+- Le formulaire de tâche a « 🔔 Alarme le … à … » (vide = pas d'alarme).
+- Effacer : une poubelle sur chaque tâche terminée, « Tout effacer » pour les tâches terminées et pour les rendez-vous faits (avec « Annuler »).
+- Agenda et Tâches sans le gros résumé en haut.
