@@ -33,7 +33,7 @@ export default function Horaires() {
       <DayStrip day={day} setDay={setDay} days={15} />
       <section className="card tv-prayers">
         <h2 className="serif gold-text">{t("Offices")} <span className="hebrew">תפילות</span></h2>
-        {groups.length ? <OfficeList groups={groups.map((g) => ({ ...g, isToday: true }))} /> : <div className="muted">{t("Pas d'horaires pour ce jour.")}</div>}
+        {groups.length ? <OfficeList groups={groups.map((g) => ({ ...g, isToday: true, title: sched || day === todayIn(tz) ? g.title : new Intl.DateTimeFormat(loc(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(day + "T12:00:00Z")) }))} /> : <div className="muted">{t("Pas d'horaires pour ce jour.")}</div>}
       </section>
       <a className="btn ghost full" href="#/zmanim">{t("Zmanim de ce jour")}</a>
     </div>
