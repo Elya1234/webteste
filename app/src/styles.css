@@ -687,4 +687,44 @@ html { -webkit-tap-highlight-color: transparent; }
 .seg button { font-weight: 600; color: var(--ink); }
 .seg button.on { background: linear-gradient(180deg, var(--accent-hi), var(--accent)); color: #fff; border: 0; box-shadow: 0 3px 10px rgba(30,79,160,.3); }
 .tv-open { font-weight: 600; }
+
+/* ───────── Animations : entrée des pages, cases en cascade, menu, onglets ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  .page { animation: pg-in .42s cubic-bezier(.2,.8,.2,1) backwards; }
+  @keyframes pg-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  /* chaque case arrive l'une après l'autre */
+  .page > *, .tv-side > *, .tv-main > * { animation: card-in .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  .page > :nth-child(2), .tv-side > :nth-child(2), .tv-main > :nth-child(2) { animation-delay: .06s; }
+  .page > :nth-child(3), .tv-side > :nth-child(3), .tv-main > :nth-child(3) { animation-delay: .12s; }
+  .page > :nth-child(4), .tv-side > :nth-child(4), .tv-main > :nth-child(4) { animation-delay: .18s; }
+  .page > :nth-child(5), .tv-side > :nth-child(5) { animation-delay: .24s; }
+  .page > :nth-child(n+6), .tv-side > :nth-child(n+6) { animation-delay: .3s; }
+  @keyframes card-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  /* tuiles du Siddour et lignes de menu en cascade */
+  .tile-sq, .menu-list li, .tv-row, .tv-zlist li { animation: card-in .45s cubic-bezier(.2,.8,.2,1) backwards; }
+  .tile-sq:nth-child(2), .menu-list li:nth-child(2), .tv-row:nth-child(2), .tv-zlist li:nth-child(2) { animation-delay: .04s; }
+  .tile-sq:nth-child(3), .menu-list li:nth-child(3), .tv-row:nth-child(3), .tv-zlist li:nth-child(3) { animation-delay: .08s; }
+  .tile-sq:nth-child(4), .menu-list li:nth-child(4), .tv-row:nth-child(4), .tv-zlist li:nth-child(4) { animation-delay: .12s; }
+  .tile-sq:nth-child(5), .menu-list li:nth-child(5), .tv-zlist li:nth-child(5) { animation-delay: .16s; }
+  .tile-sq:nth-child(6), .menu-list li:nth-child(6), .tv-zlist li:nth-child(6) { animation-delay: .2s; }
+  .tile-sq:nth-child(n+7), .menu-list li:nth-child(n+7), .tv-zlist li:nth-child(n+7) { animation-delay: .24s; }
+  /* menu latéral : les rubriques glissent depuis la gauche */
+  .drawer.open .menu-list li { animation: slide-in .38s cubic-bezier(.2,.8,.2,1) backwards; }
+  @keyframes slide-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+  .drawer-bg { animation: fade-in .25s ease-out; }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  /* onglet du bas : petit rebond de l'icône choisie */
+  .nav a.on .nav-ic { animation: pop .42s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  /* prochain office : halo qui respire doucement */
+  .tv-row.next-glow { animation: card-in .45s backwards, glow 2.6s ease-in-out .6s infinite; }
+  @keyframes glow { 0%,100% { box-shadow: 0 0 0 2px var(--accent), 0 4px 14px rgba(30,79,160,.2); } 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 6px rgba(201,162,74,.28), 0 6px 20px rgba(30,79,160,.28); } }
+  /* filet doré qui brille */
+  .hair { background-size: 200% 100%; animation: shine 4s linear infinite; }
+  @keyframes shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+  /* écran de la synagogue : ouverture en fondu zoom */
+  .ecran { animation: zoom-in .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes zoom-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+  .btn, .tv-open, .chip, .seg button, .day-chip, .tile-sq, .menu-list a, .pager-btn, .back-bar .crumbs, .nav a { transition: transform .16s ease, filter .16s ease, background-color .2s, box-shadow .2s, color .2s; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
