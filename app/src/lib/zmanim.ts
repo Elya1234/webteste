@@ -8,7 +8,7 @@ import type { SynaConfig } from "../config";
 const BASE = "https://www.hebcal.com";
 
 export type Times = Record<string, string>;
-export type CalItem = { title: string; date: string; category: string; hebrew?: string };
+export type CalItem = { title: string; date: string; category: string; hebrew?: string; subcat?: string };
 export type Bundle = { generatedAt: string; location: { tzid: string; city: string; country: string }; days: Record<string, Times>; calendar: CalItem[]; local?: boolean };
 
 /* ───────── Catalogue des Zmanim ───────── */
@@ -35,7 +35,38 @@ export const CATALOG: Record<string, { fr?: string; short?: string; he: string; 
   rt: { fr: "Rabbenou Tam", he: "רבנו תם", m: { rt72: "tzeit72min", rt72z: null } },
   chatzotNight: { fr: "Hatsot Laila", he: "חצות הלילה", m: { chatzotNight: "chatzotNight" } }
 };
+/* Calcul « Torah-Box », comme l'écran TV (réglage partagé zmanimSource, par défaut) : mêmes méthodes et mêmes arrondis
+   que les horaires de Torah-Box. Aube 16,1° · Talit 11° · Chéma et Téfila M"A 16,1° et GR"A · Min'ha Guédola = la plus
+   tardive de GR"A et Hatsot + 30 min · Tsèt haKokhavim 8° · Rabbénou Tam 16,1°. Débuts à la minute supérieure,
+   fins (Chéma, Téfila, coucher) à la minute inférieure. */
+let zmSource = "torahbox";
+let zmLoc: { latitude?: number; longitude?: number; tzid: string; city: string } | null = null;
+export function setZmanimContext(source: string | undefined, loc: Bundle["location"] | undefined) {
+  zmSource = source === "hebcal" ? "hebcal" : "torahbox";
+  zmLoc = (loc as typeof zmLoc) || null;
+}
+const tbCache: Record<string, Record<string, string | null>> = {};
+function tbDay(date: string) {
+  const l = zmLoc;
+  if (!l || l.latitude == null || l.longitude == null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const key = date + "|" + l.latitude + "|" + l.longitude;
+  if (tbCache[key]) return tbCache[key];
+  const p = date.split("-").map(Number);
+  const z = new Zmanim(new GeoLocation(l.city || "", l.latitude, l.longitude, 0, l.tzid), new Date(p[0], p[1] - 1, p[2], 12), false);
+  const r = (d: Date | null, mode: "ceil" | "floor" | "round" = "ceil") => (d && !isNaN(d.getTime()) ? new Date(Math[mode](d.getTime() / 60000) * 60000).toISOString() : null);
+  const add = (d: Date, m: number) => new Date(d.getTime() + m * 60000);
+  const mg = z.minchaGedola(), m30 = add(z.chatzot(), 30);
+  return (tbCache[key] = {
+    alot: r(z.alotHaShachar()), misheyakir: r(z.timeAtAngle(11, true)), sunrise: r(z.sunrise(), "round"),
+    shemaMGA: r(z.sofZmanShmaMGA16Point1(), "floor"), shemaGRA: r(z.sofZmanShma(), "floor"),
+    tefilaMGA: r(z.sofZmanTfillaMGA16Point1(), "floor"), tefilaGRA: r(z.sofZmanTfilla(), "floor"),
+    chatzot: r(z.chatzot(), "round"), minchaG: r(mg > m30 ? mg : m30), minchaK: r(z.minchaKetana()), plag: r(z.plagHaMincha()),
+    sunset: r(z.sunset(), "floor"), tzeit: r(z.tzeit(8)), rt: r(z.tzeit(16.1)), chatzotNight: r(z.chatzotNight(), "round")
+  });
+}
+
 export function resolveZman(t: Times | null | undefined, id: string, method: string): string | null {
+  if (t && zmSource !== "hebcal") { const tb = tbDay(String(t.sunrise || t.chatzot || "").slice(0, 10)); if (tb && tb[id]) return tb[id]; }
   const def = CATALOG[id];
   if (!t || !def) return null;
   if (!(method in def.m)) method = Object.keys(def.m)[0];
@@ -230,13 +261,57 @@ export function nextOffice(view: OfficeGroup[], nowSec: number) {
   return all.find((x) => x.min * 60 > nowSec - 1) || null;
 }
 
-/* Temps de l'office, de son début à sa fin (comme l'écran TV) :
-   Chaharit : Hanetz → Sof Zman Tefila (GR"A) ; Minha : Minha Guedola → Chkia ; Arvit : Tsét → Hatsot Laila.
-   Méthodes à faire valider par le Rav, comme les autres zmanim. */
-export function prayerWindow(p: OfficeRow, date: string | undefined, days: Record<string, Times> | undefined): [string, string] | null {
+/* Temps permis de l'office, comme l'écran TV : Chaharit : Talit & Téfilines → fin de la Tefila (GR"A) ;
+   Minha : Minha Guedola → Chkia ; Arvit : Plag HaMinha → Hatsot. Pas de temps pour un office double (« Minha-Arvit »).
+   Méthodes de calcul : celles des zmanim de l'écran (réglages partagés). */
+const WINDOWS: Record<string, [string, string]> = { chaharit: ["misheyakir", "tefilaGRA"], minha: ["minchaG", "sunset"], arvit: ["plag", "chatzotNight"] };
+export function prayerWindow(p: OfficeRow, date: string | undefined, days: Record<string, Times> | undefined, zm: { id: string; method: string }[]): [string, string] | null {
   if (!days || !date || !p.counts) return null;
-  const d = days[date] || {}, nx = days[addDays(date, 1)] || {};
-  const k = p.id + " " + p.label;
-  const w = /chah/i.test(k) ? [d.sunrise, d.sofZmanTfilla] : /minha/i.test(k) ? [d.minchaGedola, d.sunset] : /arvit/i.test(k) ? [d.tzeit85deg, nx.chatzotNight] : null;
-  return w && w[0] && w[1] ? [w[0], w[1]] : null;
+  const l = p.label.toLowerCase();
+  if (/[-\u2011]/.test(l)) return null;
+  const key = /cha?harit|shacharit/.test(l) || /chaharit$/.test(p.id) ? "chaharit" : /minh?a/.test(l) ? "minha" : /arvit|maariv/.test(l) ? "arvit" : "";
+  const w = WINDOWS[key]; if (!w) return null;
+  const m = (id: string) => zm.find((z) => z.id === id)?.method || "";
+  const a = resolveZman(days[date], w[0], m(w[0])), b = resolveZman(days[date], w[1], m(w[1]));
+  return a && b ? [a, b] : null;
+}
+
+/* Annonces automatiques du calendrier juif, comme l'écran TV : ce qui arrive dans les prochains jours.
+   Jeûnes : 10 jours avant, avec l'heure de début et de fin (celles de la feuille des horaires si elle les donne).
+   Fêtes : 3 semaines avant. Fêtes mineures et Chabbatot spéciaux : 10 jours. Roch Hodech : 7 jours. */
+const FAST_FR: [RegExp, string][] = [[/assarah|10\s*t[ée]vet/i, "Jeûne du 10 Tévet"], [/esther/i, "Jeûne d'Esther"], [/guedal|gedal/i, "Jeûne de Guedalia"],
+  [/tamm?ou?z|17/i, "Jeûne du 17 Tamouz"], [/b[eé]'?\s*av|tich/i, "Jeûne du 9 Av (Ticha Be'Av)"], [/bekhor|bechor|premiers/i, "Jeûne des premiers-nés"]];
+export type AutoAnn = { d: string; when: string; name: string; detail: string };
+export function autoAnnouncements(cal: CalItem[], today: string, tz: string, schedule: Schedule | null): AutoAnn[] {
+  const out: AutoAnn[] = [], seen: Record<string, 1> = {};
+  const dayN = (d: string) => Math.round((+new Date(d + "T12:00:00Z") - +new Date(today + "T12:00:00Z")) / 864e5);
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  const fastT: Record<string, { start?: string; end?: string }> = {};
+  cal.forEach((i) => {
+    if (i.category !== "zmanim" || i.subcat !== "fast" || i.date.length <= 10) return;
+    const d = i.date.slice(0, 10), k = /fin|end/i.test(i.title) ? "end" : "start";
+    (fastT[d] = fastT[d] || {})[k] = hm(i.date, tz);
+    if (k === "start" && /T(1[5-9]|2)/.test(i.date)) { const n = addDays(d, 1); (fastT[n] = fastT[n] || {}).start = hm(i.date, tz) + " (la veille)"; }
+  });
+  cal.forEach((i) => {
+    const d = i.date.slice(0, 10), n = dayN(d), tt = clean(i.title), sub = i.subcat || "";
+    if (n < 1 || (i.category !== "holiday" && i.category !== "roshchodesh") || sub === "modern" || /bougie|hanouk|chouchan|shushan/i.test(tt)) return;
+    const lim = i.category === "roshchodesh" ? 7 : sub === "fast" ? 10 : sub === "major" ? 21 : 10;
+    if (n > lim) return;
+    let name = tt, detail = "";
+    if (sub === "fast") {
+      FAST_FR.some(([re, fr]) => (re.test(tt) ? ((name = fr), true) : false));
+      const sd = schedule?.byDate[d], st = sd ? [sd.title, sd.event].join(" ") : "";
+      const m = st.match(/d[ée]but[^0-9]*(\d{1,2})\s*h\s*(\d{2})[\s\S]*?fin[^0-9]*(\d{1,2})\s*h\s*(\d{2})/i);
+      const ft = m ? { start: p2(+m[1]) + ":" + m[2], end: p2(+m[3]) + ":" + m[4] } : fastT[d];
+      if (ft && (ft.start || ft.end)) detail = (ft.start ? t("Début") + " " + ft.start : "") + (ft.start && ft.end ? " · " : "") + (ft.end ? t("fin") + " " + ft.end : "");
+    }
+    const key = name.replace(/\s+[IVX]+(\s*\(.*\))?$/, "").replace(/^Roch H\S*odech/i, "Roch Hodech");
+    if (seen[key]) return; seen[key] = 1;
+    if (/^Erev/i.test(name) && out.some((o) => o.d === d)) return;
+    if (/^Roch H/i.test(name)) name = key;
+    const when = n === 1 ? t("Demain") : new Intl.DateTimeFormat(loc(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }).format(new Date(d + "T12:00:00Z"));
+    out.push({ d, when: when.charAt(0).toUpperCase() + when.slice(1), name, detail });
+  });
+  return out.sort((a, c) => a.d.localeCompare(c.d));
 }

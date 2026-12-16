@@ -1,6 +1,6 @@
 :root {
   --font-serif: "Cormorant Garamond"; --font-sans: "Inter"; --font-he: "Frank Ruhl Libre";
-  --night: #050b1f; --navy: #0a1633; --royal: #1c3a8a; --gold: #d9bf8c; --gold-hi: #f0dcae; --ivory: #f7f2e7;
+  --night: #050b1f; --navy: #0a1633; --royal: #1c3a8a; --gold: #d9bf8c; --gold-hi: #f0dcae; --ivory: #ffffff;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #02050f; color: var(--ivory); }
@@ -27,7 +27,7 @@ a { color: inherit; }
     linear-gradient(180deg, rgba(4,10,28,.5) 0%, rgba(4,10,28,.1) 28%, rgba(4,10,28,.12) 75%, rgba(2,5,15,.6) 100%); }
 .sd-stage > * { z-index: 1; }
 .sd-header, .sd-hair, .sd-foot { position: absolute; }
-.glass { background: linear-gradient(180deg, rgba(10,22,51,.5), rgba(5,11,31,.6));
+.glass { background: linear-gradient(180deg, rgba(8,18,44,.86), rgba(4,10,28,.9));
   border: 1px solid rgba(217,191,140,.28); border-radius: 22px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 50px rgba(0,0,0,.35); }
 .gold-text { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -41,20 +41,20 @@ a { color: inherit; }
 .sd-logo span { font-size: 54px; line-height: 1; }
 .sd-name { font-size: 58px; font-weight: 600; line-height: 1.05; }
 .sd-sub { display: flex; align-items: baseline; gap: 20px; margin-top: 4px; }
-.sd-sub .hebrew { font-size: 34px; opacity: .9; }
+.sd-sub .hebrew { font-size: 34px; }
 .sd-city { font-size: 22px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); opacity: .8; }
 .sd-dates { text-align: center; }
 .sd-greg { font-size: 42px; text-transform: capitalize; }
 .sd-greg::first-letter { text-transform: uppercase; }
 .sd-hdate { margin-top: 4px; display: flex; justify-content: center; align-items: center; gap: 24px; }
 .sd-hdate .gold { font-size: 30px; }
-.sd-hdate .hebrew { font-size: 34px; opacity: .9; }
+.sd-hdate .hebrew { font-size: 34px; }
 .sd-right { text-align: right; }
 .sd-clock { font-size: 88px; line-height: 1; }
 .sd-sec { font-size: 44px; opacity: .7; }
 .sd-par { margin-top: 8px; display: flex; align-items: baseline; justify-content: flex-end; gap: 16px; font-size: 24px; color: var(--gold); }
 .sd-par .serif { font-size: 32px; color: var(--ivory); }
-.sd-par .hebrew { font-size: 30px; color: var(--ivory); opacity: .9; }
+.sd-par .hebrew { font-size: 30px; color: var(--ivory); }
 .sd-hair { position: absolute; left: 56px; right: 56px; top: 182px; }
 
 /* Colonnes */
@@ -63,9 +63,9 @@ a { color: inherit; }
 .sd-col h2 .hebrew { font-size: 32px; margin-inline-start: 12px; color: var(--gold); -webkit-text-fill-color: var(--gold); }
 .sd-col > .hair { margin-bottom: 12px; }
 
-.sd-prayers { left: 56px; top: 206px; width: 860px; height: 712px; padding: 26px 36px;
+.sd-prayers { left: 56px; top: 206px; width: 860px; height: 778px; padding: 26px 36px;
   border: 2px solid rgba(217,191,140,.75);
-  background: linear-gradient(180deg, rgba(40,34,26,.62), rgba(8,16,40,.68) 40%, rgba(16,32,80,.68));
+  background: linear-gradient(180deg, rgba(34,29,22,.9), rgba(6,13,34,.92) 40%, rgba(12,26,66,.92));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px rgba(217,191,140,.12), 0 0 80px rgba(217,191,140,.22), 0 24px 60px rgba(0,0,0,.45); }
 .sd-prayers h2 { font-size: 52px; }
 .sd-prayers h2 .hebrew { font-size: 42px; }
@@ -75,65 +75,76 @@ a { color: inherit; }
 .sd-nlabel { white-space: nowrap; }
 .sd-gtitle { display: flex; align-items: center; justify-content: space-between; font-size: 2.3em; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
 .sd-gtitle .hebrew { letter-spacing: normal; font-size: 1.3em; }
-.sd-row { display: flex; align-items: center; justify-content: space-between; border-radius: 14px; padding: .4em 2em; margin-bottom: .45em; border: 1px solid rgba(255,255,255,.05); background: rgba(255,255,255,.03); }
+.sd-row { display: flex; align-items: center; justify-content: space-between; border-radius: 14px; padding: .5em 2em; margin-bottom: .6em; border: 1px solid rgba(255,255,255,.05); background: rgba(255,255,255,.03); }
 .sd-row.next-glow { background: linear-gradient(180deg, rgba(217,191,140,.16), rgba(217,191,140,.05)); }
 .sd-row > div:first-child { line-height: 1; }
-.sd-gsub { font-size: 1.9em; color: var(--gold-hi); opacity: .9; margin: -2px 0 6px; line-height: 1.25; }
+.sd-gsub { font-size: 2.1em; color: var(--ivory); margin: -2px 0 6px; line-height: 1.25; }
 .sd-rl { min-width: 0; flex: 1; padding-right: 1.6em; }
-.sd-pnote { font-size: 1.75em; line-height: 1.3; opacity: .78; margin-top: .25em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sd-pnote { font-size: 2.2em; line-height: 1.3; color: var(--ivory); margin-top: .2em; font-weight: 600; }
+.sd-pnote { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sd-ptext { font-size: .62em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); }
-.sd-plabel { font-size: 4.6em; font-weight: 600; line-height: 1; } /* même taille que les heures */
-.sd-phe { font-size: 2.9em; opacity: .85; direction: ltr; text-align: left; }
-.sd-psub { display: flex; align-items: baseline; gap: .9em; margin-top: .15em; }
-.sd-pwin { font-size: 2.3em; color: var(--gold-hi); opacity: .9; letter-spacing: .02em; white-space: nowrap; }
-.sd-pwin b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sd-plabel { display: flex; align-items: baseline; gap: .5em; font-size: 5.3em; line-height: 1; font-weight: 600; color: var(--ivory); }
+.sd-phe { font-size: .8em; font-weight: 500; color: var(--ivory); }
 .sd-ptimes { font-size: 4.6em; display: flex; align-items: center; gap: .55em; flex: none; }
 .sd-next { border-radius: 14px; padding: 6px 18px; gap: 18px; display: flex; align-items: center; justify-content: space-between; }
 .sd-nlabel { font-size: 17px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); line-height: 1.25; }
 .sd-cd { font-size: 52px; line-height: 1; }
 .sd-nlabel b { font-size: 22px; letter-spacing: .04em; }
 
-.sd-zmanim { left: 940px; top: 206px; width: 500px; height: 712px; padding: 20px 22px; }
+.sd-zmanim { left: 940px; top: 206px; width: 500px; height: 778px; padding: 20px 22px; }
 .sd-zmanim h2, .sd-shabbat h2 { font-size: 30px; }
 .sd-zmanim h2 .hebrew, .sd-shabbat h2 .hebrew { font-size: 25px; }
 .sd-zmanim > .hair { margin-bottom: 4px; }
-.sd-zmanim ul { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.sd-zmanim ul { font-size: 23px; flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .sd-zmanim li { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.07); }
 .sd-zmanim li:last-child { border-bottom: 0; }
-.sd-zl { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.sd-zfr { font-size: 22px; line-height: 1; white-space: nowrap; }
-.sd-zhe { font-size: 19px; color: var(--gold); opacity: .95; white-space: nowrap; direction: ltr; }
-.sd-zt { font-size: 30px; line-height: 1; flex: none; margin-left: 10px; }
+.sd-zl { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; margin-right: 10px; }
+.sd-zfr { font-size: 1em; line-height: 1; white-space: nowrap; font-weight: 600; }
+.sd-zhe { font-size: .95em; color: var(--gold); opacity: .95; white-space: nowrap; direction: ltr; }
+.sd-zt { font-size: 34px; line-height: 1; }
 .sd-wait { font-size: 28px; opacity: .7; margin-top: 40px; }
 
-.sd-shabbat { right: 56px; top: 206px; width: 400px; height: 470px; padding: 20px 20px; }
-.sd-pbig { text-align: center; margin-bottom: 12px; }
-.sd-pbig .serif { font-size: 38px; line-height: 1; }
-.sd-pbig .hebrew { font-size: 28px; margin-top: 4px; direction: ltr; }
-.sd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.sd-tile { border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.05); padding: 12px; text-align: center; }
-.sd-tl { font-size: 16px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
-.sd-tv { font-size: 42px; line-height: 1; margin: 4px 0; }
-.sd-ts { display: flex; justify-content: space-between; font-size: 16px; opacity: .75; }
+.sd-shabbat { right: 56px; top: 206px; width: 400px; height: 306px; padding: 16px 20px; }
+.sd-pbig { text-align: center; margin-bottom: 8px; }
+.sd-pbig .serif { font-size: 34px; line-height: 1; }
+.sd-pbig .hebrew { font-size: 25px; margin-top: 2px; direction: ltr; }
+.sd-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sd-tile { border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.05); padding: 8px 12px; text-align: center; }
+.sd-tl { font-size: 14px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.sd-tv { font-size: 38px; line-height: 1; margin: 3px 0; }
+.sd-ts { display: flex; justify-content: space-between; font-size: 15px; }
 .sd-ts span:first-child { text-transform: capitalize; }
-.sd-cal { margin-top: auto; text-align: center; line-height: 1.25; }
-.sd-rc { font-size: 25px; }
-.sd-rcd { font-size: 21px; opacity: .8; text-transform: capitalize; }
-.sd-hol { font-size: 23px; opacity: .95; margin-top: 8px; color: var(--gold); }
+.sd-cal { margin-top: auto; text-align: center; line-height: 1.2; }
+.sd-rc { font-size: 19px; }
+.sd-evl { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 18px; white-space: nowrap; line-height: 1.35; text-align: left; }
+.sd-evl span:last-child { text-transform: capitalize; white-space: nowrap; }
+/* Case à dédier (parrainage) */
+.sd-sponsor { right: 56px; top: 780px; width: 400px; height: 204px; padding: 12px 20px; overflow: hidden; border: 1.5px dashed rgba(217,191,140,.7); }
+.sd-sponsor.is-on { border-style: solid; box-shadow: 0 0 0 1px rgba(217,191,140,.2), 0 0 40px rgba(217,191,140,.25); }
+.sd-sp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+.sd-sp-head .serif { font-size: 27px; font-weight: 600; }
+.sd-sp-head .hebrew { font-size: 22px; }
+.sd-sp-text { font-size: 22px; line-height: 1.3; white-space: pre-line; }
+.sd-sp-empty { font-size: 21px; line-height: 1.3; }
+.sd-sp-empty b { color: var(--gold-hi); font-weight: 600; }
+.sd-sp-contact { display: block; margin-top: 4px; font-size: 1.15em; line-height: 1.2; }
+.sd-rcd { font-size: 16px; text-transform: capitalize; }
+.sd-hol { font-size: 17px; margin-top: 2px; }
 
-.sd-ann { right: 56px; top: 696px; width: 400px; height: 222px; padding: 16px 20px; overflow: hidden; }
+.sd-ann { right: 56px; top: 526px; width: 400px; height: 240px; padding: 16px 20px; overflow: hidden; }
 .sd-ann h2 { font-size: 27px; }
 .sd-ann h2 .hebrew { font-size: 28px; }
-.sd-ann ul { font-size: 23px; line-height: 1.35; }
-.sd-ann li { white-space: pre-line; margin-bottom: 8px; }
-.sd-empty { font-size: 22px; opacity: .55; margin-top: 32px; text-align: center; }
+.sd-ann ul { font-size: 25px; line-height: 1.35; }
+.sd-ann li { white-space: pre-line; margin-bottom: 10px; }
+.sd-ann li.sd-ann-ev { font-weight: 600; color: var(--gold-hi); }
+.sd-empty { font-size: 22px; opacity: .55; margin-top: 50px; text-align: center; }
 
-.sd-foot { position: absolute; left: 56px; right: 56px; bottom: 8px; display: flex; justify-content: space-between; font-size: 17px; letter-spacing: .04em; color: rgba(247,242,231,.6); }
+.sd-foot { position: absolute; left: 56px; right: 56px; bottom: 6px; display: flex; justify-content: space-between; font-size: 15px; letter-spacing: .04em; color: rgba(247,242,231,.6); }
 /* Dédicace (léilouy nichmat) */
-.sd-ded { position: absolute; left: 56px; right: 56px; top: 926px; text-align: center; }
-.sd-ded .hair { width: 640px; margin: 0 auto 6px; }
-.sd-ded-main { font-size: 40px; font-weight: 700; line-height: 1.15; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
-.sd-ded-sep { display: flex; align-items: center; justify-content: center; gap: 14px; height: 18px; margin: 2px 0; }
+.sd-ded { position: absolute; left: 56px; right: 56px; top: 994px; text-align: center; }
+.sd-ded .hair { display: none; }
+.sd-ded-main { font-size: 23px; font-weight: 700; line-height: 1.12; text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+.sd-ded-sep { display: flex; align-items: center; justify-content: center; gap: 14px; height: 8px; margin: 1px 0; }
 .sd-ded-sep i { display: block; width: 140px; height: 1px; }
 .sd-ded-sep i:first-child { background: linear-gradient(90deg, transparent, rgba(217,191,140,.8)); }
 .sd-ded-sep i:last-child { background: linear-gradient(90deg, rgba(217,191,140,.8), transparent); }
@@ -182,5 +193,255 @@ select.sd-in option { color: #111; }
 .sd-zoomtip { position: fixed; left: 50%; top: 24px; transform: translateX(-50%); z-index: 9; padding: 10px 22px; border-radius: 12px; background: rgba(5,11,31,.9); color: var(--gold); font: 600 22px/1 var(--font-sans), system-ui, sans-serif; border: 1px solid rgba(217,191,140,.5); opacity: 0; transition: opacity .3s; pointer-events: none; }
 .sd-star-ic { color: var(--gold); font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", serif; font-variant-emoji: text; }
 .sd-admin .sd-save-top { margin: 4px 0 14px; }
+/* Admin : dédicaces (aperçu cadre doré + cases bleues, une fiche par dédicace) */
+.sd-ded-prev { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px; margin-bottom: 12px; border-radius: 12px; background: #eef0f4; }
+.sd-ded-prev span { font-size: 13px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.sd-dp-gold { color: #6b4e12; background: #fbf5e6; border: 2px solid #c9a24a; font-weight: 600; }
+.sd-dp-blue { color: #0f2a5c; background: #e6eefb; border: 2px solid #3b67b5; }
+.sd-dp-more { color: #0f2a5c; font-weight: 600; }
+.sd-dp-none { color: #555; font-style: italic; }
+.sd-ded-item { padding: 12px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(59,103,181,.6); background: rgba(59,103,181,.12); }
+.sd-ded-item.is-old { opacity: .55; border-style: dashed; }
+.sd-ded-item .sd-mini { width: 38px; height: 38px; margin-bottom: 6px; }
+.sd-tag { font-size: 12px; font-weight: 400; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.12); }
+.sd-more { margin-top: 14px; font-size: 14px; }
+.sd-more summary { cursor: pointer; opacity: .8; padding: 6px 0; }
+input[type="date"].sd-in { color-scheme: dark; }
 .sd-bar { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .sd-admin { padding-bottom: 200px; }
+/* Administration : feuille des horaires (PDF) */
+.sd-upload { border-color: rgba(217,191,140,.6); }
+.sd-sched { max-height: 420px; overflow: auto; margin: 8px 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); }
+.sd-sched table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sd-sched th { position: sticky; top: 0; background: #0a1633; color: var(--gold); text-align: left; padding: 6px; font-weight: 600; }
+.sd-sched td { padding: 6px; border-top: 1px solid rgba(255,255,255,.07); vertical-align: top; }
+.sd-sched small { opacity: .75; }
+
+/* ───────── Fonds au choix (réglage « Fond de l'écran ») ───────── */
+.sd-stage[data-bg]:not([data-bg="photo"])::before { background: none; }
+.sd-stage[data-bg]:not([data-bg="photo"])::after { background: none; }
+.sd-stage[data-bg="ciel"] { background:
+  radial-gradient(1400px 700px at 50% -10%, #ffffff, transparent 70%),
+  linear-gradient(180deg, #e9f1fb 0%, #cddff4 55%, #b3cbea 100%); }
+.sd-stage[data-bg="ivoire"] { background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='104' viewBox='0 0 120 104'%3E%3Cg fill='none' stroke='%23b8975a' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M60 12 84 54H36z'/%3E%3Cpath d='M60 68 36 26h48z'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(1200px 700px at 50% 0%, #fffdf8, transparent 70%),
+  linear-gradient(180deg, #fbf6ea 0%, #f1e6cf 60%, #e6d6b5 100%); }
+.sd-stage[data-bg="pierre"] { background:
+  radial-gradient(900px 500px at 20% 10%, rgba(255,255,255,.55), transparent 70%),
+  radial-gradient(900px 600px at 85% 90%, rgba(160,120,70,.18), transparent 70%),
+  linear-gradient(160deg, #f1e7d4 0%, #e3d2b2 55%, #d2bb92 100%); }
+.sd-stage[data-bg="marbre-nuit"] { background: #e9e9ec url("synagogue-marbre.jpg") center / cover no-repeat; }
+.sd-stage[data-bg="bleu-doux"] { background:
+  radial-gradient(1300px 700px at 50% -15%, rgba(255,255,255,.35), transparent 65%),
+  linear-gradient(180deg, #5b7fc2 0%, #46699f 55%, #34558c 100%); }
+.sd-stage[data-bg="nuit"] { background:
+  radial-gradient(1200px 700px at 15% -10%, rgba(28,58,138,.55), transparent 60%),
+  linear-gradient(160deg, #0b1a3f 0%, #07112b 100%); }
+
+/* Fonds clairs : cases bleu nuit bien opaques, textes hors des cases en bleu foncé et or soutenu */
+.bg-light .glass { background: linear-gradient(180deg, rgba(24,44,96,.94), rgba(14,30,72,.95)); border-color: rgba(176,140,72,.75);
+  box-shadow: 0 10px 30px rgba(40,50,80,.28); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.bg-light .sd-prayers { background: linear-gradient(180deg, rgba(40,38,40,.95), rgba(18,34,80,.96) 35%, rgba(24,44,100,.96)); border-color: #b08c48;
+  box-shadow: 0 0 0 1px rgba(176,140,72,.3), 0 12px 36px rgba(40,50,80,.3); }
+.bg-light .sd-header, .bg-light .sd-header .serif, .bg-light .sd-greg { color: #14244a; }
+.bg-light .sd-header .gold-text, .bg-light .sd-ded .gold-text { background: linear-gradient(180deg, #a07a32, #6e5220); -webkit-background-clip: text; background-clip: text; }
+.bg-light .sd-header .gold, .bg-light .sd-city, .bg-light .sd-par { color: #8a6a2c; }
+.bg-light .sd-par .serif, .bg-light .sd-par .hebrew, .bg-light .sd-sub .hebrew, .bg-light .sd-hdate .hebrew { color: #14244a; }
+.bg-light .sd-logo { background: #14244a; }
+.bg-light .sd-header .sd-logo span { color: #e6cf9c; }
+.bg-light .sd-hair { background: linear-gradient(90deg, transparent, rgba(138,106,44,.6), transparent); }
+.bg-light .sd-ded-main { text-shadow: none; }
+.bg-light .sd-ded-sep span { color: #8a6a2c; text-shadow: none; }
+.bg-light .sd-foot { color: rgba(20,36,74,.7); }
+
+/* Lettres nettes sur les cases claires : ombre fine sous le texte (et sous le doré) */
+.sd-stage[data-bg="photo"] .sd-col, .sd-stage[data-bg="photo"] .sd-header { text-shadow: 0 1px 3px rgba(0,10,40,.6), 0 0 10px rgba(255,255,255,.35); }
+.sd-stage[data-bg="photo"] .sd-col .gold-text, .sd-stage[data-bg="photo"] .sd-header .gold-text { text-shadow: none; filter: drop-shadow(0 1px 2px rgba(0,10,40,.6)); }
+
+/* ───────── Style « clair et rouge » (fond gris très clair, cases blanches, écriture noire, titres rouges) ───────── */
+.sd-stage.bg-clair { --ink: #0f2a5c; --ivory: #141414; --gold: var(--accent); --gold-hi: var(--accent-hi); color: #141414;
+  background: #e9e9ec url("synagogue-marbre.jpg") center / cover no-repeat; }
+/* Teintes : rouge (comme l'application), et trois teintes « luxe » très claires */
+/* « ohel » : le bleu et or de Hanouka, gardé toute l'année (à la demande de la synagogue) */
+.sd-stage[data-bg="ohel"] { --accent: #1e4f9c; --accent-hi: #2a64bf; --accent-rgb: 30,79,160; --accent-soft: #eef3fb; }
+.sd-stage[data-bg="luxe-or"] { --accent: #9a7428; --accent-hi: #b8912f; --accent-rgb: 154,116,40; --accent-soft: #fbf6ea; }
+.sd-stage[data-bg="luxe-marine"] { --accent: #1d3a72; --accent-hi: #2b4f93; --accent-rgb: 29,58,114; --accent-soft: #eef2fa; }
+.sd-stage[data-bg="luxe-bordeaux"] { --accent: #7a1d3a; --accent-hi: #96284b; --accent-rgb: 122,29,58; --accent-soft: #f9eef2; }
+/* Luxe : cases ivoire, filet doré, titres en dégradé or */
+.sd-stage[data-bg^="luxe"] .glass, .sd-stage[data-bg^="luxe"] .sd-prayers { background: #fffdf8; border: 1px solid #d9c38e; box-shadow: 0 10px 30px rgba(60,48,20,.1); }
+.sd-stage[data-bg^="luxe"] .sd-prayers { border: 2px solid #c9a75a; }
+.sd-stage[data-bg^="luxe"] .sd-row, .sd-stage[data-bg^="luxe"] .sd-tile { background: #faf6ec; border-color: #efe5cc; }
+.sd-stage[data-bg^="luxe"] h2.gold-text, .sd-stage[data-bg^="luxe"] .sd-name { background: linear-gradient(180deg, #c9a24a, #8a6a22); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sd-stage[data-bg^="luxe"] h2 .hebrew { color: #8a6a22; -webkit-text-fill-color: #8a6a22; }
+.sd-stage[data-bg^="luxe"] .sd-logo { border: 2px solid #c9a24a; }
+.sd-stage.bg-clair .glass { background: rgba(255,255,255,.97); border: 1px solid #dcdce2; box-shadow: 0 8px 24px rgba(20,20,40,.08);
+  backdrop-filter: none; -webkit-backdrop-filter: none; }
+.sd-stage.bg-clair .sd-prayers { background: #ffffff; border: 2px solid var(--accent); box-shadow: 0 10px 30px rgba(20,20,40,.1); }
+.sd-stage.bg-clair .sd-row { background: #f6f6f8; border-color: #e6e6ea; }
+.sd-stage.bg-clair .next-glow, .sd-stage.bg-clair .sd-row.next-glow { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.sd-stage.bg-clair .hair { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),.45), transparent); }
+.sd-stage.bg-clair .sd-zmanim li { border-bottom-color: #ececf0; }
+.sd-stage.bg-clair .sd-tile { background: #f6f6f8; border-color: #e6e6ea; }
+.sd-stage.bg-clair .sd-clock, .sd-stage.bg-clair .sd-zt, .sd-stage.bg-clair .sd-tv { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #141414; }
+.sd-stage.bg-clair .sd-logo { background: #12224a; border-color: #b8a46a; }
+.sd-stage.bg-clair .sd-header .sd-logo span { color: #ffffff; }
+.sd-stage.bg-clair .sd-pnote, .sd-stage.bg-clair .sd-sp-empty, .sd-stage.bg-clair .sd-ts { color: #555; }
+.sd-stage.bg-clair .sd-sponsor { border: 1.5px dashed var(--accent); }
+.sd-stage.bg-clair .sd-sponsor.is-on { border-style: solid; box-shadow: 0 8px 24px rgba(var(--accent-rgb),.12); }
+.sd-stage.bg-clair .sd-ded-main { text-shadow: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #08163a; }
+.sd-stage.bg-clair .sd-ded-sep span { text-shadow: none; }
+.sd-stage.bg-clair .sd-ded-sep i:first-child { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),.6)); }
+.sd-stage.bg-clair .sd-ded-sep i:last-child { background: linear-gradient(90deg, rgba(var(--accent-rgb),.6), transparent); }
+.sd-stage.bg-clair .sd-foot { color: #5b73a0; }
+/* Case à dédier libre : bien visible (fond rosé, cadre rouge épais qui « respire » doucement) */
+.sd-stage.bg-clair .sd-sponsor:not(.is-on) { background: var(--accent-soft); border: 3px solid var(--accent); animation: sd-sp-pulse 3s ease-in-out infinite; }
+.sd-stage.bg-clair .sd-sponsor:not(.is-on) .sd-sp-head .serif { font-size: 31px; font-weight: 700; }
+.sd-stage.bg-clair .sd-sponsor:not(.is-on) .sd-sp-empty { color: #222; }
+.sd-stage.bg-clair .sd-sp-contact { color: var(--accent); font-weight: 700; }
+@keyframes sd-sp-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb),.0), 0 8px 24px rgba(var(--accent-rgb),.12); } 50% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb),.18), 0 8px 24px rgba(var(--accent-rgb),.2); } }
+
+/* ───────── Hanouka : case de la hanoukia et fond de fête (bleu et or, petites lumières) ───────── */
+.sd-han { display: flex; flex-direction: column; }
+.sd-han-m { margin: 2px auto 0; width: 100%; }
+.sd-han-m svg { display: block; height: 90px; width: auto; margin: 0 auto; }
+.sd-han-t { text-align: center; font-size: 24px; line-height: 1.25; margin-top: 6px; }
+.sd-han-s { text-align: center; font-size: 18px; line-height: 1.25; }
+.sd-han-s .hebrew { font-size: 24px; color: var(--gold); }
+.sd-stage.is-hanouka .sd-shabbat { height: 286px; }
+.sd-stage.is-hanouka .sd-ann { top: 506px; height: 260px; }
+.sd-han-t b { color: var(--gold-hi); }
+.sd-han-he { text-align: center; font-size: 26px; color: var(--gold); margin-top: 2px; }
+.sd-han ul { font-size: 18px; margin-top: 6px; }
+.sd-fl { animation: sd-flicker 1.6s ease-in-out infinite alternate; }
+@keyframes sd-flicker { 0% { transform: scale(1, 1); } 50% { transform: scale(.94, 1.06); } 100% { transform: scale(1.04, .96); } }
+.sd-stage.is-hanouka[data-bg]:not([data-bg="photo"])::before, .sd-stage[data-bg="ohel"]::before { background-image:
+    radial-gradient(circle at 8% 14%, rgba(255,200,90,.35) 0 6px, transparent 22px),
+    radial-gradient(circle at 23% 6%, rgba(255,215,120,.3) 0 4px, transparent 16px),
+    radial-gradient(circle at 47% 3%, rgba(255,200,90,.28) 0 5px, transparent 18px),
+    radial-gradient(circle at 71% 7%, rgba(255,215,120,.3) 0 4px, transparent 16px),
+    radial-gradient(circle at 92% 12%, rgba(255,200,90,.35) 0 6px, transparent 22px),
+    linear-gradient(180deg, rgba(30,79,160,.22), transparent 18%, transparent 88%, rgba(30,79,160,.22));
+  background-size: auto; opacity: 1; }
+.sd-stage.bg-clair.is-hanouka { --accent: #1e4f9c; --accent-hi: #2a64bf; --accent-rgb: 30,79,160; --accent-soft: #eef3fb; }
+.sd-stage.bg-clair.is-hanouka .sd-han { border: 2px solid #c9a24a; background: linear-gradient(180deg, #ffffff, #f6f1e2); }
+.sd-stage.bg-clair.is-hanouka .sd-han h2.gold-text { background: linear-gradient(180deg, #c9a24a, #8a6a22); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sd-stage.bg-clair.is-hanouka .sd-han h2 .hebrew { color: #8a6a22; -webkit-text-fill-color: #8a6a22; }
+.sd-stage.bg-clair.is-hanouka .sd-han-he { color: #1e4f9c; }
+
+/* ───────── Dédicaces tournantes (au-dessus de la dédicace principale) ───────── */
+.sd-stage.has-dedx .sd-prayers, .sd-stage.has-dedx .sd-zmanim { height: 736px; }
+.sd-stage.has-dedx .sd-ann { height: 198px; }
+.sd-stage.has-dedx.is-hanouka .sd-shabbat { height: 276px; }
+.sd-stage.has-dedx.is-hanouka .sd-ann { top: 494px; height: 230px; }
+.sd-stage.has-dedx.is-hanouka .sd-han-m svg { height: 66px; }
+.sd-stage.has-dedx .sd-sponsor { top: 738px; }
+.sd-dedx { position: absolute; left: 56px; right: 56px; top: 956px; height: 96px; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: opacity .45s; }
+.sd-dedx.is-out { opacity: 0; }
+.sd-dedx-item { font-family: var(--font-he), var(--font-serif), serif; font-size: 32px; font-weight: 700; line-height: 1.15; text-align: center; max-height: 2.3em; overflow: hidden; }
+.sd-dedx-main { text-align: center; width: 100%; }
+.sd-dedx-main .sd-ded-main { font-size: 22px; }
+.sd-dedx-fondu { border-radius: 14px; background: linear-gradient(90deg, transparent, rgba(217,191,140,.16), transparent); }
+.sd-dedx-trois { gap: 16px; }
+.sd-dedx-trois .sd-dedx-item { flex: 1 1 0; min-width: 0; font-size: 21px; max-height: 3.6em; align-self: stretch; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 12px; border-radius: 12px; border: 1px solid rgba(217,191,140,.5); background: rgba(255,255,255,.06); }
+.sd-dedx-defil { justify-content: flex-start; top: 980px; height: 56px; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.sd-dedx-track { display: inline-flex; align-items: center; gap: 36px; white-space: nowrap; font-family: var(--font-he), var(--font-serif), serif; font-size: 29px; font-weight: 700; animation: sd-dedx-scroll linear infinite; }
+.sd-dedx-track i { font-style: normal; font-size: 18px; }
+@keyframes sd-dedx-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.sd-stage.bg-clair .sd-dedx-trois .sd-dedx-item { background: rgba(255,255,255,.85); border-color: rgba(var(--accent-rgb), .35); }
+.sd-stage.bg-clair .sd-dedx-fondu { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), .08), transparent); }
+.sd-stage.bg-clair .sd-dedx-item, .sd-stage.bg-clair .sd-dedx-track { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #24509e; }
+
+/* ───────── Hors des cases (en-tête en haut, dédicaces et pied en bas) : écriture bleu nuit et dorée ───────── */
+.sd-stage.bg-clair .sd-header { --gold: #a07a2a; --gold-hi: #c39a3e; color: var(--ink); }
+.sd-stage.bg-clair .sd-header .sd-clock { color: var(--ink); }
+.sd-stage.bg-clair .sd-header .sd-par .serif, .sd-stage.bg-clair .sd-header .sd-par .hebrew,
+.sd-stage.bg-clair .sd-header .sd-sub .hebrew, .sd-stage.bg-clair .sd-header .sd-hdate .hebrew { color: var(--ink); }
+.sd-stage.bg-clair .sd-hair { background: linear-gradient(90deg, transparent, rgba(160,122,42,.6), transparent); }
+.sd-stage.bg-clair .sd-foot { color: #5b73a0; }
+
+/* Dédicace principale : toujours dans son cadre doré, pour qu'on voie que c'est la principale */
+.sd-ded { top: 986px; display: flex; justify-content: center; }
+.sd-ded-frame { display: inline-block; padding: 5px 34px 6px; border-radius: 14px; border: 2px solid rgba(201,162,74,.85);
+  box-shadow: inset 0 0 0 4px rgba(201,162,74,.18), 0 4px 16px rgba(0,0,0,.12); background: linear-gradient(180deg, rgba(10,22,51,.55), rgba(10,22,51,.7)); }
+.sd-stage.bg-clair .sd-ded-frame { background: linear-gradient(180deg, rgba(255,253,246,.94), rgba(247,240,222,.94)); }
+.sd-stage.bg-clair .sd-ded-main { color: #08163a; }
+.sd-stage.bg-clair .sd-ded-sep span { color: #a07a2a; }
+.sd-stage.bg-clair .sd-ded-sep i:first-child { background: linear-gradient(90deg, transparent, rgba(160,122,42,.7)); }
+.sd-stage.bg-clair .sd-ded-sep i:last-child { background: linear-gradient(90deg, rgba(160,122,42,.7), transparent); }
+.sd-dedx-main { display: flex; justify-content: center; }
+.sd-dedx-fondu { background: none !important; }
+.sd-stage.bg-clair .sd-dedx-item, .sd-stage.bg-clair .sd-dedx-track { color: #24509e; }
+
+/* Dédicaces ajoutées au-dessus de la principale encadrée */
+.sd-stage.has-dedx .sd-ded { top: 998px; }
+.sd-stage.has-dedx .sd-ded-frame { padding: 3px 30px 4px; }
+.sd-stage.has-dedx .sd-ded-main { font-size: 20px; }
+.sd-stage.has-dedx .sd-dedx { top: 950px; height: 44px; }
+.sd-stage.has-dedx .sd-dedx-defil { top: 950px; height: 44px; }
+.sd-dedx-item { font-size: 30px; max-height: 1.25em; white-space: nowrap; text-overflow: ellipsis; }
+/* « glisse » : chaque dédicace arrive par la gauche et pousse la précédente vers la droite */
+.sd-dedx-glisse { position: absolute; }
+.sd-dedx-glisse .sd-dedx-item { position: absolute; left: 0; right: 0; transition: transform .85s ease, opacity .85s ease; }
+.sd-dedx-glisse .sd-dedx-item.is-enter { transform: translateX(-60%); opacity: 0; transition: none; }
+.sd-dedx-glisse .sd-dedx-item.is-leave { transform: translateX(60%); opacity: 0; }
+.sd-dedx-trois .sd-dedx-item { font-size: 21px; max-height: none; white-space: normal; }
+
+/* ───────── Carrousel des dédicaces (bas de l'écran) ───────── */
+.sd-car { position: absolute; left: 0; right: 0; top: 946px; height: 112px; overflow: hidden; }
+.sd-car-card { position: absolute; left: 50%; top: 50%; width: 700px; padding: 6px 24px; border-radius: 14px; text-align: center;
+  transition: transform 1s cubic-bezier(.45,.05,.25,1), opacity 1s ease; will-change: transform, opacity;
+  border: 2px solid #3b67b5; background: linear-gradient(180deg, rgba(238,244,253,.96), rgba(222,233,250,.96)); box-shadow: 0 4px 16px rgba(20,40,90,.14); }
+.sd-car-card[data-pos="0"]  { transform: translate(-50%, -50%) scale(1); opacity: 1; z-index: 3; }
+.sd-car-card[data-pos="-1"] { transform: translate(calc(-50% + 682px), -50%) scale(.68); opacity: .55; z-index: 2; }
+.sd-car-card[data-pos="1"]  { transform: translate(calc(-50% - 682px), -50%) scale(.68); opacity: .55; z-index: 2; }
+.sd-car-card[data-pos="-2"] { transform: translate(calc(-50% + 1150px), -50%) scale(.5); opacity: 0; }
+.sd-car-card[data-pos="2"]  { transform: translate(calc(-50% - 1150px), -50%) scale(.5); opacity: 0; }
+.sd-car-card[data-pos="-2"] { z-index: 1; }
+.sd-car-card.is-main { z-index: 4 !important; }
+.sd-car-txt { font-family: var(--font-he), var(--font-serif), serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: #24509e;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 6px 0; }
+/* la principale garde son cadre doré */
+.sd-car-card.is-main { width: 880px; border: none; background: none; box-shadow: none; padding: 0; }
+.sd-car-card.is-main .sd-ded-frame { display: block; padding: 4px 22px 5px; }
+.sd-car-card.is-main .sd-ded-main { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-stage:not(.bg-clair) .sd-car-card:not(.is-main) { background: linear-gradient(180deg, rgba(20,40,90,.85), rgba(12,28,70,.9)); border-color: #6f93d8; }
+.sd-stage:not(.bg-clair) .sd-car-txt { color: #e6eeff; }
+.sd-car-card.is-main[data-pos="-1"] { opacity: .9; transform: translate(calc(-50% + 672px), -50%) scale(.6); }
+
+/* Admin : tableau de bord, réglages avancés repliés, modifications non enregistrées */
+.sd-dash { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 16px; }
+.sd-tile-a { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid rgba(217,191,140,.35); background: rgba(255,255,255,.06); color: var(--ivory); font: inherit; cursor: pointer; min-height: 96px; }
+.sd-tile-a .sd-ti { font-size: 20px; line-height: 1; }
+.sd-tile-a .sd-tt { font-size: 15px; font-weight: 600; color: var(--gold); }
+.sd-tile-a .sd-tv { font-size: 13px; opacity: .85; line-height: 1.3; }
+.sd-tile-a.is-ok { border-color: rgba(110,200,140,.55); }
+.sd-tile-a.is-ok .sd-tv::before { content: "✓ "; color: #7fd69a; }
+.sd-tile-a.is-free { border-color: rgba(120,160,240,.6); }
+.sd-tile-a.is-warn { border-color: #e7b54a; background: rgba(231,181,74,.12); }
+.sd-tile-a.is-bad { border-color: #f08a8a; background: rgba(240,138,138,.14); }
+.sd-tile-a.is-bad .sd-tv, .sd-tile-a.is-warn .sd-tv { font-weight: 600; opacity: 1; }
+.sd-adv { margin: 8px 0 16px; border-radius: 16px; border: 1px dashed rgba(217,191,140,.4); padding: 4px 12px 0; }
+.sd-adv > summary { cursor: pointer; padding: 12px 0; list-style: none; }
+.sd-adv > summary::-webkit-details-marker { display: none; }
+.sd-adv > summary b { display: block; color: var(--gold); font-size: 17px; font-weight: 600; }
+.sd-adv > summary b::before { content: "▸ "; }
+.sd-adv[open] > summary b::before { content: "▾ "; }
+.sd-adv > summary span { display: block; font-size: 12px; opacity: .65; margin-top: 2px; }
+.sd-admin .sd-btn.is-dirty { box-shadow: 0 0 0 3px rgba(217,191,140,.45); }
+.sd-dirty { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; margin: 0; padding: 6px 14px; border-radius: 999px; background: #e7b54a; color: #1b1405; font-size: 13px; font-weight: 600; z-index: 5; }
+.sd-card.sd-flash { box-shadow: 0 0 0 3px var(--gold); transition: box-shadow .3s; }
+.sd-card[data-sec] { scroll-margin-top: 12px; }
+/* Annonces automatiques (calendrier juif) */
+.sd-ann li.sd-ann-auto b { color: var(--accent, #b22234); font-weight: 600; }
+.sd-ann .sd-ann-d { display: block; font-size: .85em; opacity: .85; margin-top: 2px; }
+/* En-tête : petits textes un peu plus grands et plus gras (même place, mêmes couleurs) */
+.sd-stage .sd-header .sd-city { font-size: 26px; font-weight: 600; opacity: 1; }
+.sd-stage .sd-header .sd-sub .hebrew { font-size: 38px; font-weight: 600; }
+.sd-stage .sd-header .sd-greg { font-size: 46px; font-weight: 700; }
+.sd-stage .sd-header .sd-hdate .gold { font-size: 34px; font-weight: 600; }
+.sd-stage .sd-header .sd-hdate .hebrew { font-size: 38px; font-weight: 600; }
+.sd-stage .sd-header .sd-par { font-size: 28px; font-weight: 600; }
+.sd-stage .sd-header .sd-par .serif { font-size: 36px; font-weight: 700; }
+.sd-stage .sd-header .sd-par .hebrew { font-size: 34px; font-weight: 600; }
+.sd-stage .sd-header .sd-sec { opacity: .85; }

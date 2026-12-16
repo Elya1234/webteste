@@ -8,6 +8,8 @@ export type SynaConfig = {
   candleMinutes: number; havdalah: string; validatedByRav: boolean; showSeconds: boolean; showCountdown: boolean;
   footerLeft: string; footerRight: string; dedication: string; dedicationNames: string;
   prayers: Prayer[]; announcements: string[]; zmanim: ZmanSetting[]; useSchedule?: boolean;
+  /** « hebcal » : heures Hebcal ; sinon (par défaut) calcul « Torah-Box », comme l'écran TV */ zmanimSource?: string;
+  /** case « Espace à dédier » de l'écran : texte de la dédicace (vide : case libre) et contact */ sponsor?: string; sponsorContact?: string;
 };
 
 export const DEFAULT_CONFIG: SynaConfig = {

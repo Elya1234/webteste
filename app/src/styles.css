@@ -530,3 +530,100 @@ textarea.input { resize: vertical; }
 .tv-open { justify-self: center; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin-top: 8px; min-height: 40px; padding: 6px 16px;
   border-radius: 20px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(28,48,96,.5), rgba(5,11,31,.5)); color: var(--gold-hi); cursor: pointer; font-size: .9rem;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 4px 10px rgba(0,0,0,.3); }
+
+/* ═════════ Thème clair, comme l'écran TV actuel de la synagogue (style « ohel » : marbre clair, cases blanches,
+   écriture noire, titres bleus, en-tête bleu marine et or). Repris de tv/synagogue-display.css (.bg-clair). ═════════ */
+:root {
+  --ink: #0f2a5c; --accent: #1e4f9c; --accent-hi: #2a64bf; --accent-rgb: 30,79,160; --accent-soft: #eef3fb; --bronze: #a07a2a; --bronze-hi: #c39a3e;
+  --ivory: #141414; --muted: #5a5f6e; --line: #dcdce2; --gold: var(--accent); --gold-hi: var(--accent-hi); --night: #ffffff; --navy: #ffffff;
+  --relief: 0 8px 24px rgba(20,20,40,.08); color-scheme: light;
+}
+body { background: #e9e9ec; color: #141414; }
+body::before { background: #e9e9ec url("./assets/synagogue-marbre.jpg") center / cover no-repeat; }
+body::after { background:
+  radial-gradient(circle at 8% 4%, rgba(255,200,90,.3) 0 5px, transparent 18px),
+  radial-gradient(circle at 50% 2%, rgba(255,210,110,.26) 0 4px, transparent 16px),
+  radial-gradient(circle at 92% 5%, rgba(255,200,90,.3) 0 5px, transparent 18px),
+  linear-gradient(180deg, rgba(30,79,160,.16), transparent 16%, transparent 88%, rgba(30,79,160,.16)); }
+.gold-text { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--accent); filter: none; }
+.gold { color: var(--accent); }
+.hebrew.gold-text, .tv-ded.gold-text { color: #08163a; }
+
+/* barre du haut, navigation, menu */
+.topbar { background: rgba(255,255,255,.92); border-bottom: 1px solid var(--line); box-shadow: 0 4px 16px rgba(20,20,40,.08); }
+.brand-name.gold-text { background: linear-gradient(180deg, var(--bronze-hi), var(--bronze)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand-he { color: var(--ink); }
+.logo { background: #12224a !important; border: 1px solid #b8a46a; color: #ffffff; box-shadow: 0 3px 8px rgba(18,34,74,.3) !important; }
+.menu-btn, .cart-btn { background: var(--accent-soft) !important; border-color: rgba(var(--accent-rgb),.35) !important; color: var(--accent) !important; box-shadow: 0 2px 6px rgba(20,20,40,.08) !important; }
+.nav { background: rgba(255,255,255,.96); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(20,20,40,.08); }
+.nav a { color: #5a5f6e; }
+.nav a.on { color: var(--accent); background: var(--accent-soft); box-shadow: none; }
+@media (min-width: 900px) { .nav { background: rgba(255,255,255,.7); border-right: 1px solid var(--line); } }
+.drawer { background: #ffffff !important; border-right: 1px solid var(--line); }
+.drawer-bg { background: rgba(15,42,92,.25); }
+.tile-ic, .menu-ic, .pl-n { background: var(--accent-soft) !important; color: var(--accent); border-color: rgba(var(--accent-rgb),.25); box-shadow: none !important; }
+
+/* cases */
+.card, .sheet.card { background: rgba(255,255,255,.97); border: 1px solid #dcdce2; box-shadow: 0 8px 24px rgba(20,20,40,.08); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.card.ok { border-color: var(--accent); }
+.btn { background: linear-gradient(180deg, var(--accent-hi), var(--accent)); color: #ffffff; text-shadow: none; box-shadow: 0 4px 12px rgba(var(--accent-rgb),.25); }
+.btn.ghost { background: #ffffff; color: var(--accent); border: 1px solid rgba(var(--accent-rgb),.35); box-shadow: 0 2px 6px rgba(20,20,40,.06); }
+.input { background: #ffffff; border-color: #cfd1d8; box-shadow: inset 0 1px 3px rgba(20,20,40,.08); }
+.tile, .day-chip, .chip, .cal-day, .seg, .lang-switch, .pay-methods button, .thumb, .pw-eye, .p-img { background: #f6f6f8; border-color: #e6e6ea; box-shadow: none; }
+.day-chip.on, .chip.on, .seg button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.cal-day.shab { background: var(--accent-soft); }
+.bubble.them { background: var(--accent-soft); }
+.lang-switch button.on, .admin-tabs a.on { color: #ffffff; background: linear-gradient(180deg, var(--accent-hi), var(--accent)); }
+.play { background: rgba(255,255,255,.9); }
+.next-glow, .next-box, .office-row.is-next { background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.hair { background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),.45), transparent); }
+.today-band span { color: var(--accent); }
+.error { color: #b3261e; }
+
+/* accueil */
+.tv-head { background: transparent; border: 0; box-shadow: none; }
+.tv-city, .tv-par { color: var(--bronze); }
+.tv-greg, .tv-par .serif, .tv-par .hebrew, .tv-hdate .hebrew { color: var(--ink); }
+.tv-hdate .gold { color: var(--bronze); }
+.tv-clock, .tv-clock.gold-text { color: var(--ink); filter: none; }
+.tv-open { background: #ffffff; color: var(--accent); border-color: rgba(var(--accent-rgb),.35); box-shadow: 0 2px 6px rgba(20,20,40,.06); }
+.tv-prayers { background: #ffffff !important; border: 2px solid var(--accent) !important; box-shadow: 0 10px 30px rgba(20,20,40,.1) !important; }
+.tv-row { background: #f6f6f8; border-color: #e6e6ea; }
+.tv-row.next-glow { background: var(--accent-soft); }
+.tv-pwin, .tv-gsub { color: #555; }
+.tv-phe { color: #141414; opacity: 1; }
+.tv-zlist li { border-bottom-color: #ececf0; }
+.tv-zt.gold-text, .tv-tv.gold-text, .tv-cd.gold-text { color: #141414; }
+.tv-tile { background: #f6f6f8; border-color: #e6e6ea; box-shadow: none; }
+.tv-ts { color: #555; }
+.tv-rc, .tv-hol { color: var(--accent); }
+.dedication { background: linear-gradient(180deg, rgba(255,253,246,.94), rgba(247,240,222,.94)); border: 2px solid #c9a24a; border-radius: 16px; padding: 10px 14px; }
+.dedication .hair { display: none; }
+.ded-sep { color: var(--bronze); }
+.ded-sep i { background: linear-gradient(90deg, transparent, rgba(160,122,42,.7), transparent); }
+.site-foot { color: #5b73a0; }
+.ecran-close { background: rgba(255,255,255,.85); color: var(--ink); border-color: var(--line); }
+/* lignes d'office comme l'écran TV : nom et nom hébreu sur la même ligne, détails dessous, heures à droite */
+.tv-plabel { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; font-size: 1.5rem; white-space: nowrap; }
+.tv-plabel .serif { font-weight: 600; }
+.tv-plabel .tv-phe { font-size: 1.15rem; color: #141414; }
+.tv-ptimes { font-size: 1.3rem; gap: 2px 8px; }
+.tv-pnote { color: #555; font-size: .82rem; line-height: 1.3; }
+.tv-row { grid-template-areas: "label times" "note note"; }
+.tv-gtitle { color: var(--accent); }
+.tv-gtitle .hebrew { color: var(--accent); }
+.banner .gold-text, .banner .serif { color: #ffffff; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.banner-txt { color: #ffffff; }
+/* annonces et case à dédier, comme l'écran TV */
+.tv-annl { list-style: none; padding: 0; }
+.tv-annl li { line-height: 1.35; }
+.tv-ann-ev { color: var(--accent); font-weight: 600; }
+.tv-ann-auto b { color: var(--accent); }
+.tv-ann-d { display: block; color: #555; font-size: .9rem; margin-top: 2px; }
+.tv-sponsor { border: 1.5px dashed var(--accent); }
+.tv-sponsor:not(.is-on) { background: var(--accent-soft); border: 3px solid var(--accent); }
+.tv-sp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.tv-sp-head .serif { font-size: 1.55rem; font-weight: 700; color: var(--accent); }
+.tv-sp-head .hebrew { color: var(--accent); font-size: 1.05rem; }
+.tv-sp-text { font-size: 1rem; line-height: 1.4; color: #222; }
+.tv-sp-contact { display: block; color: var(--accent); font-weight: 700; margin-top: 4px; font-size: 1.05rem; }
