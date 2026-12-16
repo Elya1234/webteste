@@ -189,3 +189,13 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - À l'heure dite : alarme avec le message en gros, sonnerie, notification et lecture à voix haute. « OK » l'enlève ; « Encore dans 10 min » le redit plus tard.
 - La liste des rappels à venir est sous la case, chacun avec ✕ pour l'effacer (« Annuler » possible).
 - Aussi dans le menu « Ajouter » → « Rappel rapide ». Les rappels sont enregistrés comme les rendez-vous (même sauvegarde), mais ne s'affichent pas dans l'Agenda.
+
+## Version 31 — Simple
+
+L'écran a été refait de zéro, en très simple (`index.html`, `simple.js`, `simple.css`). Les données ne changent pas (`rdv.items.v1`, `rdv.memos.v1`, et la même sauvegarde en ligne avec `cloud.js`).
+
+- Trois onglets : **Aujourd'hui** (tout ce qui est prévu aujourd'hui, dans l'ordre, puis Demain), **Agenda** (rendez-vous et rappels à venir, par jour), **Tâches** (en cours, puis « Terminées » repliées).
+- Un seul bouton **+** : on choisit Rappel, Tâche ou Rendez-vous, on écrit (ou dicte) « Quoi ? », on touche « Quand ? », puis Enregistrer.
+- Un rond à droite de chaque ligne = c'est fait (avec « Annuler »). Toucher une ligne = la modifier ou la supprimer.
+- Une alarme par chose : message en gros, sonnerie, notification, lecture à voix haute ; « OK » ou « Encore dans 10 min ». Pas d'alarme en retard quand l'appli était fermée.
+- L'ancienne version complète reste accessible à l'adresse `complet.html`.

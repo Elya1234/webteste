@@ -3,358 +3,113 @@
 <head>
   <meta charset="utf-8">
   <script>
-    // Adresse sans « / » final (ex. monsite.fr/rendez-vous) : la page cherche quand même ses fichiers dans son dossier.
     if (window.top === window && location.protocol.startsWith('http') && !/\/$|\.html$/.test(location.pathname))
       document.write('<base href="' + location.pathname + '/">');
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Mes RDV">
   <title>Mes Rendez-vous</title>
-  <meta name="claude:search" content="Agenda de rendez-vous et de tâches sur téléphone. On ajoute un rendez-vous en écrivant une phrase, on note ce qu'il faut faire avec une date limite, et l'appli rappelle chaque jour ce qu'il reste. Écran violet et blanc avec semaine, listes à cocher et fenêtre de rappel.">
+  <meta name="claude:search" content="Agenda simple sur téléphone : rendez-vous, tâches et rappels avec alarme. Trois onglets (Aujourd'hui, Agenda, Tâches) et un bouton plus.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="simple.css">
 </head>
 <body>
   <header class="top">
     <div>
-      <h1>Mes Rendez-vous</h1>
-      <p id="today-label" class="muted"></p>
-      <span id="save-chip" class="save-chip" hidden></span>
+      <h1 id="title">Aujourd’hui</h1>
+      <p id="date" class="date"></p>
     </div>
-    <button id="btn-notif" class="chip" title="Activer les alarmes">🔔 Activer les alarmes</button>
+    <button id="bell" class="bell" hidden>🔔 Activer l’alarme</button>
   </header>
 
-  <!-- Deux espaces -->
-  <div class="mode-switch" role="tablist">
-    <button data-mode="plan" class="active">🗓️ Planning</button>
-    <button data-mode="rdv">📅 RDV</button>
-    <button data-mode="memo">✅ Tâches <span id="memo-count" class="count" hidden></span></button>
-  </div>
-
-  <!-- Conseiller : ce qui manque, ce qu'on peut faire, ce qu'il faut éviter -->
-  <section id="coach" class="coach" aria-live="polite"></section>
-
-  <!-- ===== Planning : tout au même endroit, jour par jour ===== -->
-  <div id="mode-plan" hidden>
-    <section id="brief" class="brief" aria-live="polite"></section>
-    <section id="plan-tasks" class="plan-tasks" hidden></section>
-    <h2 class="sec-title" hidden>Semaine</h2>
-    <nav id="plan-week" class="plan-week" aria-label="Jours"></nav>
-    <main id="plan-day" class="plan-day"></main>
-  </div>
-
-  <div id="mode-rdv" hidden>
-  <!-- Ajout rapide -->
-  <form id="quick" class="quick" autocomplete="off">
-    <input id="quick-input" type="text" placeholder="Ex : demain 14h30 dentiste avec Dr Cohen">
-    <button type="submit" class="btn primary">Ajouter</button>
-  </form>
-  <p id="quick-preview" class="quick-preview muted"></p>
-
-  <!-- Bande de la semaine -->
-  <nav id="week" class="week" aria-label="Semaine"></nav>
-
-  <!-- Résumé -->
-  <section class="summary" id="summary"></section>
-
-  <!-- Tableau de bord : la prochaine étape de chaque tâche -->
-  <section id="dash" class="dash" hidden></section>
-
-  <!-- Onglets -->
-  <div class="tabs" role="tablist">
-    <button class="tab active" data-view="upcoming">À venir</button>
-    <button class="tab" data-view="day">Jour choisi</button>
-    <button class="tab" data-view="past">Passés</button>
-  </div>
-  <input id="search" class="search" type="search" placeholder="Rechercher un rendez-vous, un lieu, une personne…">
-
-  <main id="list" class="list"></main>
-  </div>
-
-  <!-- ===== Pense-bêtes ===== -->
-  <div id="mode-memo" hidden>
-    <form id="memo-quick" class="quick" autocomplete="off">
-      <input id="memo-quick-input" type="text" placeholder="Nouvelle tâche : je la découpe en étapes">
-      <button type="submit" class="btn primary">Créer</button>
-    </form>
-    <section class="summary memo-summary" id="memo-summary"></section>
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-mview="open">En cours</button>
-      <button class="tab" data-mview="done">Terminés</button>
-    </div>
-    <main id="memo-list" class="list"></main>
-  </div>
+  <main id="view"></main>
 
   <footer class="foot">
-    <button id="btn-export" class="link">Sauvegarder mes données</button> ·
-    <button id="btn-import" class="link">Restaurer une sauvegarde</button>
-    <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 30 — Rappels rapides</small>
-    <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
+    <p class="ver">Version 31 — simple</p>
   </footer>
 
-  <button id="fab" class="fab" aria-label="Nouveau rendez-vous">＋</button>
+  <button id="add" class="add" aria-label="Ajouter">+</button>
 
-  <!-- Bandeau de rappel -->
+  <nav class="tabs">
+    <button data-tab="today" class="on"><span class="ti">☀️</span>Aujourd’hui</button>
+    <button data-tab="agenda"><span class="ti">📅</span>Agenda</button>
+    <button data-tab="tasks"><span class="ti">✅</span>Tâches<b id="tcount" hidden></b></button>
+  </nav>
+
+  <!-- Ajouter / modifier -->
+  <dialog id="sheet" class="sheet">
+    <form id="form" method="dialog" autocomplete="off">
+      <div class="kinds" id="kinds">
+        <button type="button" data-kind="rappel">Rappel</button>
+        <button type="button" data-kind="tache">Tâche</button>
+        <button type="button" data-kind="rdv">Rendez-vous</button>
+      </div>
+      <h2 id="sheet-title" hidden></h2>
+
+      <label class="lbl" for="what">Quoi ?</label>
+      <div class="what">
+        <input id="what" name="what" type="text" maxlength="160" placeholder="Ex : appeler Karim">
+        <button type="button" id="mic" class="mic" aria-label="Dicter">🎤</button>
+      </div>
+
+      <label class="lbl">Quand ?</label>
+      <div class="chips" id="chips"></div>
+      <div class="when">
+        <input id="day" type="date">
+        <input id="time" type="time">
+      </div>
+
+      <div id="rdv-extra">
+        <label class="lbl" for="place">Où ? <span>(facultatif)</span></label>
+        <input id="place" type="text" placeholder="Adresse, lieu…">
+        <label class="lbl" for="remind">Alarme</label>
+        <select id="remind">
+          <option value="0">À l’heure du rendez-vous</option>
+          <option value="10">10 minutes avant</option>
+          <option value="30">30 minutes avant</option>
+          <option value="60">1 heure avant</option>
+          <option value="1440">La veille</option>
+          <option value="-1">Pas d’alarme</option>
+        </select>
+      </div>
+
+      <div id="task-extra">
+        <div id="steps"></div>
+        <label class="lbl" for="notes">Notes <span>(facultatif)</span></label>
+        <textarea id="notes" rows="3" placeholder="Détails…"></textarea>
+      </div>
+
+      <button type="submit" class="save">Enregistrer</button>
+      <div class="sheet-foot">
+        <button type="button" id="cancel" class="link">Fermer</button>
+        <button type="button" id="del" class="link red" hidden>Supprimer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Alarme -->
   <div id="alarm" class="alarm" hidden>
     <div class="alarm-box">
-      <button id="alarm-x" class="alarm-x" aria-label="Fermer">✕</button>
-      <div class="alarm-icon">⏰</div>
-      <div id="alarm-text"></div>
-      <div class="row">
-        <button id="alarm-snooze" class="btn">Me rappeler dans 10 min</button>
-        <button id="alarm-open" class="btn" hidden>Ouvrir</button>
-        <button id="alarm-speak" class="btn" aria-label="Écouter">🔊</button>
-        <button id="alarm-ok" class="btn primary">OK</button>
-        <button id="alarm-all" class="btn alarm-all" hidden>Tout fermer</button>
-      </div>
+      <p class="alarm-k" id="alarm-k">🔔 Rappel</p>
+      <p class="alarm-msg" id="alarm-msg"></p>
+      <p class="alarm-sub" id="alarm-sub"></p>
+      <button id="alarm-ok" class="save">OK</button>
+      <button id="alarm-later" class="later">Encore dans 10 min</button>
     </div>
   </div>
-
-  <!-- Formulaire -->
-  <dialog id="dlg">
-    <form id="form" method="dialog">
-      <h2 id="form-title">Nouveau rendez-vous</h2>
-      <label>Quoi ?
-        <input name="title" required placeholder="Dentiste, réunion, appel…">
-      </label>
-      <div class="row">
-        <label>Date
-          <input name="date" type="date" required>
-        </label>
-        <label>Heure
-          <input name="time" type="time" required>
-        </label>
-        <label>Durée
-          <select name="duration">
-            <option value="15">15 min</option>
-            <option value="30">30 min</option>
-            <option value="60" selected>1 h</option>
-            <option value="90">1 h 30</option>
-            <option value="120">2 h</option>
-            <option value="240">½ journée</option>
-          </select>
-        </label>
-      </div>
-      <div class="row">
-        <label>Avec qui ?
-          <input name="person" placeholder="Nom de la personne">
-        </label>
-        <label>Où ?
-          <input name="place" placeholder="Adresse, lieu, lien visio…">
-        </label>
-      </div>
-      <label>Catégorie
-        <div class="cats" id="cats"></div>
-      </label>
-      <label>🔔 Alarme
-        <select name="remind">
-          <option value="-1">Pas d’alarme</option>
-          <option value="0">À l'heure du rendez-vous</option>
-          <option value="10">10 minutes avant</option>
-          <option value="30" selected>30 minutes avant</option>
-          <option value="60">1 heure avant</option>
-          <option value="120">2 heures avant</option>
-          <option value="1440">La veille (24 h avant)</option>
-        </select>
-      </label>
-      <label>Notes
-        <textarea name="notes" rows="4" placeholder="Ce qu'il faut préparer, apporter, dire…"></textarea>
-      </label>
-      <div class="row end">
-        <button type="button" id="btn-cancel" class="btn">Annuler</button>
-        <button type="submit" class="btn primary grow">Enregistrer</button>
-      </div>
-      <div class="row end" id="edit-actions">
-        <button type="button" id="btn-delete" class="btn danger">Supprimer</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Réglage de l'assistant IA (version Hostinger) -->
-  <dialog id="ia-dlg">
-    <form id="ia-form" method="dialog">
-      <h2>✨ Réglage de l'assistant</h2>
-      <p class="muted">À faire une seule fois sur chaque téléphone ou ordinateur.</p>
-      <label>🔑 Code d'accès
-        <input name="code" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Le code que Claude vous a donné">
-      </label>
-      <label id="ia-key-lbl">Clé API Anthropic <span class="muted">(seulement la première fois)</span>
-        <input name="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-      </label>
-      <p class="muted small-txt">La clé est gardée sur votre serveur Hostinger, jamais dans le téléphone. Elle se crée sur console.anthropic.com (payant, quelques centimes par découpage).</p>
-      <div class="row end">
-        <button type="button" id="ia-cancel" class="btn">Annuler</button>
-        <button type="submit" class="btn primary grow">Enregistrer</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Barre de navigation -->
-  <nav id="dock" class="dock" aria-label="Navigation">
-    <button data-dock="plan" class="active"><span class="d-ic" data-icon="home"></span><span>Accueil</span></button>
-    <button data-dock="rdv"><span class="d-ic" data-icon="calendar"></span><span>Agenda</span></button>
-    <button id="dock-mic" class="dock-mic" aria-label="Parler à l'assistant"><span class="d-ic" data-icon="mic"></span></button>
-    <button data-dock="memo"><span class="d-ic" data-icon="task"></span><span>Tâches</span><b id="dock-count" class="d-count" hidden></b></button>
-    <button id="dock-add"><span class="d-ic" data-icon="plus"></span><span>Ajouter</span></button>
-  </nav>
-  <div id="add-menu" class="add-menu" hidden>
-    <button data-add="rap"><span class="d-ic" data-icon="bell"></span>Rappel rapide<small>Un message + une alarme</small></button>
-    <button data-add="task"><span class="d-ic" data-icon="task"></span>Nouvelle tâche<small>Modèles tout prêts</small></button>
-    <button data-add="proj"><span class="d-ic" data-icon="mic"></span>Nouveau projet<small>Écrire ou dicter tout le détail</small></button>
-    <button data-add="rdv"><span class="d-ic" data-icon="calendar"></span>Nouveau rendez-vous<small>Date, heure, lieu</small></button>
-  </div>
-
-  <!-- 🎙️ Assistant vocal -->
-  <button id="mic-fab" class="mic-fab" aria-label="Parler à l'assistant">🎙️</button>
-  <section id="voice" class="voice" hidden>
-    <div class="v-sheet">
-      <header class="v-head"><strong>🎙️ Assistant</strong><button id="v-read" class="v-read" type="button"></button><button id="v-close" class="v-x" type="button" aria-label="Fermer">✕</button></header>
-      <div id="v-log" class="v-log"></div>
-      <p id="v-partial" class="v-partial" hidden></p>
-      <p id="v-status" class="v-status muted"></p>
-      <div id="v-chips" class="v-chips">
-        <button type="button" class="chip" data-vq="Qu'est-ce que je fais maintenant ?">👉 Je fais quoi ?</button>
-        <button type="button" class="chip" data-vq="Montre mon planning de demain">🗓️ Demain</button>
-        <button type="button" class="chip" data-vq="Organise ma semaine">🧭 Organiser</button>
-        <button type="button" class="chip" data-vq="Comment avancer plus vite aujourd'hui ?">🚀 Aller vite</button>
-      </div>
-      <form id="v-form" class="v-form">
-        <button type="button" id="v-mic" class="v-mic" aria-label="Parler"><span class="d-ic" data-icon="mic"></span></button>
-        <textarea id="v-in" rows="1" placeholder="Parlez ou écrivez…"></textarea>
-        <button class="btn primary v-send" aria-label="Envoyer">➤</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- La page d'une tâche -->
-  <section id="task-page" class="task-page" hidden></section>
-
-  <!-- Ajouter une tâche : modèles tout prêts -->
-  <dialog id="tpl-dlg">
-    <form id="tpl-form" method="dialog">
-      <h2>＋ Ajouter une tâche</h2>
-      <p class="muted">Touchez un modèle : les étapes sont déjà prêtes.</p>
-      <div id="tpl-grid" class="tpl-grid"></div>
-      <label>Ou écrivez votre tâche
-        <input name="t" placeholder="Ex : Appeler le comptable" autocomplete="off">
-      </label>
-      <p id="tpl-prev" class="muted small-txt"></p>
-      <div class="row end">
-        <button type="submit" value="cancel" class="btn" formnovalidate>Annuler</button>
-        <button type="submit" class="btn primary grow">Ajouter</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Quand faire une tâche -->
-  <dialog id="when-dlg">
-    <form id="when-form" method="dialog">
-      <h2>🗓️ Quand la faire ?</h2>
-      <p id="when-title" class="muted"></p>
-      <div class="row wrap">
-        <button type="button" class="chip" data-wq="0">Aujourd’hui</button>
-        <button type="button" class="chip" data-wq="1">Demain</button>
-        <button type="button" class="chip" data-wq="2">Après-demain</button>
-        <button type="button" class="chip" data-wq="7">Dans 1 semaine</button>
-      </div>
-      <div class="row">
-        <label class="grow">Jour <input type="date" name="day" required></label>
-        <label>Heure <input type="time" name="time" value="10:00"></label>
-      </div>
-      <p class="muted small-txt">⏰ Un rappel sonnera à cette heure-là, avec la première étape et le lien vers l’appli.</p>
-      <div class="row end">
-        <button type="submit" id="when-clear" class="btn" formnovalidate>Retirer</button>
-        <button type="submit" value="cancel" class="btn" formnovalidate>Annuler</button>
-        <button type="submit" class="btn primary grow">Enregistrer</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Choisir l'appli d'une tâche -->
-  <dialog id="app-dlg">
-    <form id="app-form" method="dialog">
-      <h2>🔗 Quelle appli pour cette tâche ?</h2>
-      <p id="app-title" class="muted"></p>
-      <div id="app-grid" class="app-grid"></div>
-      <p class="muted small-txt">Ou un autre site / une autre appli :</p>
-      <div class="row">
-        <input name="n" placeholder="Nom (ex : Itali)" class="grow">
-        <input name="u" placeholder="Adresse (ex : itali.fr)" class="grow" inputmode="url" autocapitalize="off">
-      </div>
-      <p class="muted small-txt">Votre choix est retenu : la prochaine tâche du même genre aura la même appli.</p>
-      <div class="row end">
-        <button type="submit" value="cancel" class="btn" formnovalidate>Annuler</button>
-        <button type="submit" class="btn primary grow">Utiliser ce lien</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- Formulaire pense-bête -->
-  <dialog id="memo-dlg">
-    <form id="memo-form" method="dialog">
-      <h2 id="memo-form-title">Nouvelle tâche</h2>
-      <label>La tâche
-        <input name="title" required placeholder="Ex : Réparation de la voiture">
-      </label>
-      <label>Pourquoi, détails, à qui prévenir, combien de temps…
-        <textarea name="notes" rows="4" placeholder="Ex : Prévenir le garage parce que la pièce doit être commandée. Ça prend 3 jours. Prévoir 250 €."></textarea>
-      </label>
-      <div class="field">
-        <div class="ai-box" id="ai-box" hidden>
-          <button type="button" id="memo-ai" class="btn ai">✨ Découper en petites étapes</button>
-          <p class="muted small-txt">L'assistant lit la tâche et les détails, puis propose les étapes de la plus simple à la plus difficile.</p>
-        </div>
-        <div id="memo-advice" class="advice" hidden></div>
-        <span class="lbl">Les étapes (une par ligne) — 🟢 facile · 🟡 moyen · 🔴 difficile</span>
-        <div id="memo-steps" class="steps"></div>
-        <div class="row">
-          <button type="button" id="memo-add-step" class="btn small">＋ Ajouter une étape</button>
-          <button type="button" id="memo-sort" class="btn small">↕️ Le plus simple d'abord</button>
-        </div>
-      </div>
-      <div class="row alarm-row">
-        <label class="grow">🔔 Alarme le
-          <input name="plan" type="date">
-        </label>
-        <label>à
-          <input name="time" type="time" value="10:00">
-        </label>
-      </div>
-      <p class="muted small-txt">Laissez vide si vous ne voulez pas d'alarme.</p>
-      <label>Date limite <span class="muted">(facultatif)</span>
-        <input name="deadline" type="date">
-      </label>
-      <input name="daily" type="checkbox" hidden>
-      <div class="row end">
-        <button type="button" id="memo-cancel" class="btn">Annuler</button>
-        <button type="submit" class="btn primary grow">Enregistrer</button>
-      </div>
-      <div class="row end" id="memo-edit-actions">
-        <button type="button" id="memo-done" class="btn">✅ Tout est fait</button>
-        <button type="button" id="memo-delete" class="btn danger" style="margin-left:auto">Supprimer</button>
-      </div>
-    </form>
-  </dialog>
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="icons.js"></script>
-  <script src="app.js"></script>
-  <script src="memos.js"></script>
-  <script src="coach.js"></script>
-  <script src="planning.js"></script>
-  <script src="taches.js"></script>
-  <script src="voix.js"></script>
-  <script src="projet.js"></script>
-  <script src="rappels.js"></script>
-  <script src="journee.js"></script>
-  <script src="ui.js"></script>
+  <script src="simple.js"></script>
   <script src="seed.js"></script>
   <script src="cloud.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && window.top === window)
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+  </script>
 </body>
 </html>
