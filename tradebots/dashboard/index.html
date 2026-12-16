@@ -198,6 +198,48 @@
   .demo-note button { margin-left:6px; background:#fff; color:#0b0f14; border:0; border-radius:8px; padding:4px 9px; font-weight:700; font-size:12.5px; cursor:pointer; }
   .toast { position:fixed; left:50%; bottom:calc(80px + var(--sb)); transform:translateX(-50%); background:#1f2a37; border:1px solid var(--line); padding:10px 14px; border-radius:12px; font-size:13.5px; z-index:30; display:none; max-width:90vw; }
   .toast.on { display:block; animation:fade .2s; }
+
+  /* ===== version simple : grosses icônes, peu de texte ===== */
+  .big { text-align:center; padding:6px 0 4px; }
+  .bigstate { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:700; padding:7px 14px; border-radius:999px; background:var(--card); border:1px solid var(--line); }
+  .bigstate .e { font-size:20px; }
+  .bigstate.ok { border-color:#22c55e55; } .bigstate.pause { border-color:#f59e0b66; } .bigstate.err { border-color:#ef444466; }
+  .money { font-size:44px; font-weight:800; margin:12px 0 2px; letter-spacing:-.02em; }
+  .dayline { font-size:17px; font-weight:700; }
+  .bigchart { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:10px 8px 6px; margin:14px 0 12px; }
+  .bigchart #chart { height:170px; }
+  .bigchart .cap { display:flex; justify-content:space-between; font-size:12px; color:var(--mut); padding:2px 6px 0; }
+  .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 6px; text-align:center; }
+  .tile .e { font-size:28px; line-height:1; } .tile .v { font-size:20px; font-weight:800; margin-top:6px; } .tile .l { font-size:12px; color:var(--mut); margin-top:2px; }
+  .crew { display:flex; justify-content:space-between; gap:4px; }
+  .crew button { flex:1; background:none; border:0; padding:0; cursor:pointer; color:var(--txt); display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .crew .face { position:relative; width:54px; height:54px; border-radius:50%; display:grid; place-items:center; font-size:27px; background:var(--card2); border:3px solid var(--bc); transition:transform .3s, box-shadow .3s; }
+  .crew .face .s { position:absolute; right:-4px; bottom:-4px; font-size:15px; background:var(--bg); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; }
+  .crew .talk .face, .crew button.talk .face { transform:translateY(-3px); box-shadow:0 0 0 5px color-mix(in srgb, var(--bc) 35%, transparent); }
+  .crew small { font-size:11px; color:var(--mut); }
+  .say { margin-top:12px; background:var(--card2); border-radius:14px; padding:10px 12px; font-size:14px; line-height:1.4; display:flex; gap:9px; align-items:flex-start; }
+  .say .e { font-size:20px; flex:none; }
+  .trade { display:grid; grid-template-columns:48px 1fr auto; gap:10px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); }
+  .trade:last-child { border-bottom:0; }
+  .trade .mi { width:48px; height:48px; border-radius:14px; background:var(--card2); display:grid; place-items:center; font-size:26px; }
+  .trade .n { font-weight:700; font-size:15.5px; } .trade .sd { font-size:13px; margin-top:2px; }
+  .trade .g { font-size:19px; font-weight:800; text-align:right; }
+  .trade .road { grid-column:1/-1; display:flex; align-items:center; gap:6px; font-size:15px; }
+  .trade .road .bar { flex:1; height:8px; border-radius:4px; position:relative; }
+  .trade .road .bar i { position:absolute; top:-5px; width:18px; height:18px; margin-left:-9px; border-radius:50%; background:#fff; border:3px solid var(--bg); }
+  .waiting { text-align:center; padding:14px 6px; } .waiting .e { font-size:40px; } .waiting div { color:var(--mut); font-size:14px; margin-top:6px; }
+  .bigbtns { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+  .bigbtns button { border:0; border-radius:18px; padding:14px 4px 10px; color:#fff; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; font-weight:700; font-size:13px; }
+  .bigbtns button .e { font-size:28px; line-height:1; }
+  .bigbtns button:active { transform:scale(.96); }
+  .bigbtns button.dim { opacity:.35; }
+  .acctline { display:flex; align-items:center; gap:8px; justify-content:center; font-size:13px; color:var(--mut); margin:4px 0 16px; flex-wrap:wrap; }
+  .mrow { display:grid; grid-template-columns:44px 1fr auto; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .mrow:last-child { border-bottom:0; } .mrow .mi { width:44px; height:44px; border-radius:12px; background:var(--card2); display:grid; place-items:center; font-size:24px; }
+  .mrow .n { font-weight:700; } .mrow .meter { height:7px; margin-top:6px; } .mrow .ar { font-size:24px; }
+  .sigrow { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; } .sigrow:last-child { border-bottom:0; }
+  .sigrow .e { font-size:22px; } .sigrow .t { margin-left:auto; font-size:12px; color:var(--mut); }
 </style>
 </head>
 <body>
@@ -206,7 +248,7 @@
   <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 64 64"><path d="M6 46 L22 30 L34 40 L58 14" stroke="#22c55e" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>TradeBots</div>
   <span id="mode" class="badge b-demo">…</span>
 </div>
-<div class="statusline"><span id="dot" class="dot off"></span><span id="status" class="mut">Connexion…</span></div>
+<div class="statusline" style="display:none"><span id="dot" class="dot off"></span><span id="status" class="mut">Connexion…</span></div>
 <div class="demo-note" id="demoNote">👀 <b>EXEMPLE avec de faux chiffres</b> : ce n'est pas ton argent ni ton compte. <button onclick="quitDemo()">Quitter l'exemple</button></div>
 
 <section class="view welcome" id="v-welcome">
@@ -229,34 +271,31 @@
 
 <!-- ============ ACCUEIL ============ -->
 <section class="view on" id="v-home">
-  <div class="card" id="acctCard"></div>
-  <div class="card"><h3>En ce moment</h3><div id="nowBox"></div></div>
-  <div class="card hero">
-    <div class="l">Ton argent en ce moment <span class="mut">(trades en cours compris)</span></div>
-    <div class="v num" id="equity">–</div>
-    <div class="num" id="daypnl">–</div>
-    <div class="chartwrap"><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Courbe d'équité"></svg><div class="tip" id="tip"></div></div>
-    <div class="grid2">
-      <div class="mini"><div class="v num" id="balance">–</div><div class="l">Sans les trades en cours</div></div>
-      <div class="mini"><div class="v num" id="npos">–</div><div class="l">Trades en cours</div></div>
-      <div class="mini"><div class="v num" id="winrate">–</div><div class="l">Trades gagnés (terminés)</div></div>
-      <div class="mini"><div class="v num" id="totpnl">–</div><div class="l">Gagné / perdu au total</div></div>
-    </div>
+  <div class="big">
+    <div class="bigstate" id="bigState"><span class="e">⏳</span><span>…</span></div>
+    <div class="money num" id="equity">–</div>
+    <div class="dayline num" id="daypnl">–</div>
+  </div>
+  <div class="bigchart">
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Courbe de ton argent"></svg><div class="tip" id="tip"></div></div>
+    <div class="cap"><span id="chartFrom"></span><span>📈 ton argent</span><span>maintenant</span></div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="e">💰</div><div class="v num" id="totpnl">–</div><div class="l">Gagné</div></div>
+    <div class="tile"><div class="e">🎯</div><div class="v num" id="winrate">–</div><div class="l">Réussis</div></div>
+    <div class="tile"><div class="e">📂</div><div class="v num" id="npos">–</div><div class="l">En cours</div></div>
   </div>
   <div class="card">
-    <h3>L'équipe en direct <a onclick="go('team')">Voir la discussion ›</a></h3>
-    <div class="teamrow" id="teamrow"></div>
-    <div id="homeChat" style="margin-top:8px"></div>
+    <div class="crew" id="teamrow"></div>
+    <div class="say" id="homeSay"></div>
   </div>
-  <div class="card">
-    <h3>Commandes</h3>
-    <div class="ctrl">
-      <button class="c-pause" onclick="act('pause')">⏸ Pause</button>
-      <button class="c-go" onclick="act('resume')">▶ Reprendre</button>
-      <button class="c-kill" onclick="openSheet('killSheet')">⛔ Tout fermer</button>
-    </div>
+  <div class="card" id="posCard"><div id="positions"></div></div>
+  <div class="bigbtns">
+    <button id="bGo" style="background:#16a34a" onclick="act('resume')"><span class="e">▶️</span>Marche</button>
+    <button id="bPause" style="background:#334155" onclick="act('pause')"><span class="e">⏸️</span>Pause</button>
+    <button style="background:#dc2626" onclick="openSheet('killSheet')"><span class="e">🛑</span>Tout fermer</button>
   </div>
-  <div class="card"><h3>Trades en cours</h3><div id="positions"></div></div>
+  <div class="acctline" id="acctCard"></div>
 </section>
 
 <!-- ============ ÉQUIPE ============ -->
@@ -281,23 +320,21 @@
 
 <!-- ============ MARCHÉS ============ -->
 <section class="view" id="v-markets">
-  <div class="card"><h3>Classement du Scanner <span id="scanTs" class="mut" style="text-transform:none;letter-spacing:0"></span></h3><div id="scan"></div>
-    <div class="legend"><span style="--sw:var(--up)">tendance haussière</span><span style="--sw:var(--dn)">tendance baissière</span><span style="--sw:transparent">longueur = netteté de la tendance</span></div></div>
-  <div class="card"><h3>Derniers signaux</h3><div id="signals"></div></div>
+  <div class="card"><h3>🔍 Ce que les bots surveillent <span id="scanTs" class="mut" style="text-transform:none;letter-spacing:0"></span></h3><div id="scan"></div>
+    <div class="legend"><span>↗️ monte</span><span>↘️ descend</span><span>⭐ les plus intéressants</span></div></div>
+  <div class="card"><h3>💡 Dernières idées des bots</h3><div id="signals"></div></div>
 </section>
 
 <!-- ============ STATS ============ -->
 <section class="view" id="v-stats">
-  <div class="card">
-    <h3>Résultats</h3>
-    <div class="grid3" id="kpis"></div>
-  </div>
-  <div class="card"><h3>Parcours des signaux</h3><div id="funnel"></div>
-    <div class="hint">Chaque idée de l'Analyste passe par le Risk manager. Un veto n'est pas un échec : c'est une perte évitée.</div></div>
-  <div class="card"><h3>P&amp;L par marché</h3><div id="bysym"></div>
-    <div class="legend"><span style="--sw:var(--up)">gain</span><span style="--sw:var(--dn)">perte</span></div></div>
-  <div class="card"><h3>Qui parle le plus</h3><div id="talk"></div></div>
-  <div class="card"><h3>Historique des trades</h3><div id="trades"></div></div>
+  <div class="card"><h3>📈 Gains de chaque trade, mis bout à bout</h3>
+    <svg id="pnlChart" viewBox="0 0 300 140" preserveAspectRatio="none" style="width:100%;height:170px;display:block" role="img" aria-label="Courbe des gains cumulés"></svg>
+    <div class="legend" id="pnlCap"></div></div>
+  <div class="tiles" id="kpis"></div>
+  <div class="card"><h3>🌍 Gagné par marché</h3><div id="bysym"></div></div>
+  <div class="card"><h3>🧾 Derniers trades</h3><div id="trades"></div></div>
+  <div class="card"><h3>💡 → ✅ → ⚡ Le chemin des idées</h3><div id="funnel"></div></div>
+  <div class="card"><h3>🗣️ Qui parle le plus</h3><div id="talk"></div></div>
 </section>
 
 <!-- ============ APPRENDRE ============ -->
@@ -329,10 +366,10 @@
 
 <nav>
   <button class="on" data-v="home"><span class="i">🏠</span>Accueil</button>
-  <button data-v="team"><span class="i">💬</span>Équipe<span class="nb" id="nb"></span></button>
-  <button data-v="markets"><span class="i">📈</span>Marchés</button>
-  <button data-v="stats"><span class="i">📊</span>Stats</button>
-  <button data-v="learn"><span class="i">🎓</span>Apprendre</button>
+  <button data-v="team"><span class="i">🤖</span>Bots<span class="nb" id="nb"></span></button>
+  <button data-v="stats"><span class="i">📊</span>Gains</button>
+  <button data-v="markets"><span class="i">🌍</span>Marchés</button>
+  <button data-v="learn"><span class="i">⚙️</span>Plus</button>
 </nav>
 
 <div class="sheet" id="killSheet" onclick="if(event.target===this)closeSheet(this.id)"><div class="box">
@@ -382,6 +419,9 @@ const MNAMES = {XAUUSD:'Or', GOLD:'Or', XAGUSD:'Argent', SILVER:'Argent', USOIL:
   UKOIL:'Pétrole Brent', BRENT:'Pétrole Brent', XBRUSD:'Pétrole Brent', XNGUSD:'Gaz naturel', NATGAS:'Gaz naturel', US500:'S&P 500', SPX500:'S&P 500',
   US30:'Dow Jones', NAS100:'Nasdaq', USTEC:'Nasdaq', GER40:'DAX', FRA40:'CAC 40', EURUSD:'Euro / Dollar', GBPUSD:'Livre / Dollar', USDJPY:'Dollar / Yen',
   BTCUSD:'Bitcoin', ETHUSD:'Ethereum', BTCUSDT:'Bitcoin', ETHUSDT:'Ethereum', BNBUSDT:'BNB', SOLUSDT:'Solana', XRPUSDT:'XRP', ADAUSDT:'Cardano', DOGEUSDT:'Dogecoin', LINKUSDT:'Chainlink', AVAXUSDT:'Avalanche', DOTUSDT:'Polkadot', LTCUSDT:'Litecoin', TRXUSDT:'Tron', SPOTCRUDE:'Pétrole WTI', SPOTBRENT:'Pétrole Brent', NGAS:'Gaz naturel', SPX500:'S&P 500', US500CASH:'S&P 500'};
+const MICON = {Or:'🥇', Argent:'🥈', 'Pétrole WTI':'🛢️', 'Pétrole Brent':'🛢️', 'Gaz naturel':'🔥', 'S&P 500':'🇺🇸', 'Dow Jones':'🇺🇸', Nasdaq:'🇺🇸',
+  DAX:'🇩🇪', 'CAC 40':'🇫🇷', 'Euro / Dollar':'💶', 'Livre / Dollar':'💷', 'Dollar / Yen':'💴', Bitcoin:'🪙', Ethereum:'🪙'};
+const micon = sym => MICON[mname(sym)] || '📈';
 const mname = sym => MNAMES[String(sym).toUpperCase().replace(/[^A-Z0-9].*$/, '')] || sym;
 const mlabel = sym => mname(sym) === sym ? esc(sym) : `${esc(mname(sym))}<span class="sym">${esc(sym)}</span>`;
 const KIND = {question:'question', approve:'validé', veto:'veto', order:'ordre', win:'gain', loss:'perte', alert:'alerte'};
@@ -566,32 +606,35 @@ function render(s) {
 
   const a = s.account || {}, cur = a.currency === 'EUR' ? ' €' : a.currency === 'USD' || a.currency === 'USDT' ? ' $' : ' ' + (a.currency || '');
   const st = s.stats || {};
-  $('equity').textContent = fmt(a.equity) + cur;
-  $('balance').textContent = fmt(a.balance, 0) + cur;
+  $('equity').textContent = fmt(a.equity, 0) + cur;
   const dp = s.day && s.day.start_equity ? a.equity - s.day.start_equity : 0;
   const dpp = s.day && s.day.start_equity ? dp / s.day.start_equity * 100 : 0;
-  $('daypnl').innerHTML = `<span class="${cls(dp)}">${dp >= 0 ? '▲ +' : '▼ '}${fmt(dp)}${cur} (${dpp >= 0 ? '+' : ''}${fmt(dpp)} %)</span> <span class="mut">aujourd'hui</span>`;
+  $('daypnl').innerHTML = `<span class="${cls(dp)}">${dp > 0 ? '⬆️ +' : dp < 0 ? '⬇️ ' : '➖ '}${fmt(dp)}${cur}</span> <span class="mut" style="font-weight:500">aujourd'hui</span>`;
   $('npos').textContent = s.positions.length;
   $('winrate').textContent = st.win_rate == null ? '–' : fmt(st.win_rate, 0) + ' %';
-  $('totpnl').innerHTML = `<span class="${cls(st.total_pnl)}">${sgn(st.total_pnl)}</span>`;
+  $('totpnl').innerHTML = `<span class="${cls(st.total_pnl)}">${st.total_pnl ? sgn(st.total_pnl, 0) : '0'}</span>`;
   drawChart(s.equity, cur);
   renderAccount(s, cur);
 
   $('positions').innerHTML = s.positions.length ? s.positions.map(p => {
     const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), at = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100));
-    return `<div class="pos" style="display:block"><div style="display:flex;justify-content:space-between">
-      <div><div class="s">${mlabel(p.symbol)}<span class="pill ${p.side === 'BUY' ? 'p-buy' : 'p-sell'}">${p.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span></div>
-      <div class="d num">${p.volume} lot · entrée ${px(p.entry)} · SL ${px(p.sl)} · TP ${px(p.tp)}</div></div>
-      <div style="text-align:right"><div class="num ${cls(p.profit)}" style="font-weight:700">${sgn(p.profit)}</div><div class="d num">${px(p.price)}</div></div></div>
-      <div class="sl-bar" title="Où en est le prix entre le stop (rouge) et l'objectif (vert)" style="background:linear-gradient(90deg,${p.side === 'BUY' ? '#ef444455,#22c55e55' : '#22c55e55,#ef444455'})">
-        <i style="left:${at(p.entry)}%;opacity:.45"></i><i style="left:${at(p.price)}%"></i></div></div>`; }).join('')
-    : '<div class="empty">Aucun trade en cours. Les bots attendent une bonne occasion.</div>';
+    const pos = p.side === 'BUY' ? at(p.price) : 100 - at(p.price);
+    return `<div class="trade"><div class="mi">${micon(p.symbol)}</div>
+      <div><div class="n">${esc(mname(p.symbol))}</div><div class="sd ${p.side === 'BUY' ? 'up' : 'dn'}">${p.side === 'BUY' ? '⬆️ Achat' : '⬇️ Vente'}</div></div>
+      <div class="g num ${cls(p.profit)}">${sgn(p.profit)}${cur}</div>
+      <div class="road" title="Entre le stop 🛑 et l'objectif 🎯"><span>🛑</span><div class="bar" style="background:linear-gradient(90deg,#ef444466,#2a3442,#22c55e66)"><i style="left:${pos}%"></i></div><span>🎯</span></div></div>`; }).join('')
+    : `<div class="waiting"><div class="e">🔍</div><div>Pas de trade en cours.<br>Les bots attendent le bon moment.</div></div>`;
 
   /* équipe */
   const chat = s.chat || [], byId = Object.fromEntries(chat.map(x => [x.id, x]));
   const newMsgs = lastChatId == null ? chat.slice(-1) : chat.filter(x => x.id > lastChatId);
-  $('teamrow').innerHTML = BOTS.map(b => `<button class="tm" data-n="${b.name}" style="--bc:${b.c}" onclick="showBot('${b.name}')"><div class="av" style="--bc:${b.c}">${b.ico}</div><b>${b.name}</b></button>`).join('');
-  $('homeChat').innerHTML = chat.slice(-3).reverse().map(x => bubble(x, byId, true)).join('') || '<div class="empty">L\'équipe n\'a encore rien dit.</div>';
+  const spoke = {}; for (const x of chat) spoke[x.sender] = x.ts;
+  $('teamrow').innerHTML = BOTS.map(b => { const t = spoke[b.name], fresh = t && Date.now() / 1000 - t < 600;
+    const ic = s.paused ? '💤' : fresh ? '✅' : '👀';
+    return `<button class="tm" data-n="${b.name}" style="--bc:${b.c}" onclick="showBot('${b.name}')"><div class="face">${b.ico}<span class="s">${ic}</span></div><small>${b.name}</small></button>`; }).join('');
+  const lm = chat.filter(x => x.sender !== 'Toi').slice(-1)[0];
+  $('homeSay').innerHTML = lm ? `<span class="e">${who(lm.sender).ico}</span><span>${esc(lm.message.length > 140 ? lm.message.slice(0, 140) + '…' : lm.message)}</span>`
+    : '<span class="e">🤖</span><span class="mut">Les bots démarrent…</span>';
 
   const names = ['Tous', ...BOTS.map(b => b.name), 'Toi'];
   $('chips').innerHTML = names.map(n => `<button class="chip ${n === filter ? 'on' : ''}" onclick="filter='${n}';render(last)">${n === 'Tous' ? 'Tous' : who(n).ico + ' ' + n}</button>`).join('');
@@ -625,18 +668,16 @@ function render(s) {
   const rows = s.scan.rows, mx = Math.max(1, ...rows.map(r => r.score));
   $('scanTs').textContent = s.scan.ts ? '· ' + ago(s.scan.ts) : '';
   $('scan').innerHTML = rows.length ? rows.map((r, i) => `
-    <div class="mk" title="Score ${r.score} · tendance ${r.trend}"><div><span class="s">${mlabel(r.symbol)}</span>${i < 4 ? '<span class="top4">TOP</span>' : ''}
-      <div class="n">${r.direction} · RSI ${r.rsi} · volat. ${r.atr_pct} % · score ${r.score}</div></div>
-      <div class="p num">${px(r.price)}</div>
-      <div class="meter"><i style="width:${r.score / mx * 100}%;background:${r.trend > 0 ? 'var(--up)' : 'var(--dn)'}"></i></div></div>`).join('')
-    : '<div class="empty">Pas encore de scan.</div>';
-  $('signals').innerHTML = s.signals.length ? s.signals.slice(0, 15).map(g => {
-    const stc = g.status === 'exécuté' ? 'st-ok' : g.status === 'rejeté' ? 'st-no' : 'st-err';
-    return `<div class="sig"><div style="display:flex;justify-content:space-between;align-items:center">
-      <div><b>${mlabel(g.symbol)}</b><span class="pill ${g.side === 'BUY' ? 'p-buy' : 'p-sell'}">${g.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span></div>
-      <span class="st ${stc}">${esc(g.status)}</span></div>
-      <div class="mut" style="margin-top:4px">${hm(g.ts)}${g.volume ? ' · ' + g.volume + ' lot' : ''} · ${esc(g.reason || '')}</div></div>`; }).join('')
-    : '<div class="empty">Aucun signal pour l\'instant.</div>';
+    <div class="mrow" title="Score ${r.score} · RSI ${r.rsi}"><div class="mi">${micon(r.symbol)}</div>
+      <div><div class="n">${esc(mname(r.symbol))}${i < 4 ? ' ⭐' : ''}</div>
+        <div class="meter"><i style="width:${r.score / mx * 100}%;background:${r.trend > 0 ? 'var(--up)' : 'var(--dn)'}"></i></div></div>
+      <div class="ar">${r.trend > 0 ? '↗️' : '↘️'}</div></div>`).join('')
+    : '<div class="waiting"><div class="e">🔍</div><div>Premier tour en cours…</div></div>';
+  $('signals').innerHTML = s.signals.length ? s.signals.slice(0, 12).map(g => {
+    const e = g.status === 'exécuté' ? '⚡' : g.status === 'rejeté' ? '✋' : '⚠️';
+    return `<div class="sigrow" title="${esc(g.reason || '')}"><span class="e">${e}</span><span>${micon(g.symbol)} <b>${esc(mname(g.symbol))}</b></span>
+      <span class="${g.side === 'BUY' ? 'up' : 'dn'}">${g.side === 'BUY' ? '⬆️' : '⬇️'}</span><span class="t">${hmShort(g.ts)}</span></div>`; }).join('')
+    : '<div class="waiting"><div class="e">💡</div><div>Pas encore d\'idée de trade.</div></div>';
 
   renderStats(s, cur);
   if (first) renderLearn(s);
@@ -646,29 +687,14 @@ function render(s) {
 function renderAccount(s, cur) {
   const a = s.account || {}, m = DEMO ? 'demo' : s.mode;
   const live = m === 'mt5_live' || m === 'binance_live', dem = m === 'mt5_demo' || m === 'binance_demo';
-  const tag = live ? '<span class="tag real">ARGENT RÉEL</span>' : dem ? '<span class="tag demo">DÉMO · argent fictif</span>' : '<span class="tag sim">FAUX CHIFFRES</span>';
-  const title = m === 'demo' ? 'Compte d\'exemple' : m === 'paper' ? 'Simulation (pas de broker)' : a.login == null ? esc(a.name || 'Ton compte') : `Compte n° ${esc(a.login)}`;
-  const details = m === 'demo' || m === 'paper' ? 'Marché simulé : aucun ordre réel, aucun argent en jeu.'
-    : [a.name, a.company, a.server, a.leverage ? 'levier 1:' + a.leverage : ''].filter(Boolean).map(esc).join(' · ');
-  const hb = s.heartbeat ? Date.now() / 1000 - s.heartbeat : 0, late = hb > Math.max(180, (s.cycle_seconds || 60) * 3);
-  const pc = DEMO ? '' : `<div class="pc"><span class="dot ${late ? 'err' : s.paused ? 'off' : ''}"></span>
-    <span>🖥️ Ordinateur <b>${esc(s.computer || '')}</b> · ${late ? `<span class="dn">aucune nouvelle depuis ${ago(s.heartbeat).replace('il y a ', '')} : les bots sont peut-être arrêtés</span>` : `actif ${s.heartbeat ? ago(s.heartbeat) : ''}`}</span></div>`;
-  $('acctCard').innerHTML = `<div class="acct"><div class="ic">${live ? '💶' : dem ? '🧪' : '👀'}</div>
-    <div><div class="t">${title}${tag}</div><div class="d">${details}</div></div></div>${pc}`;
-
-  const L = [];
-  const top = (s.scan.rows || []).slice(0, 4).map(r => mname(r.symbol));
-  if (late && !DEMO) L.push(['⚠️', 'Les bots ne donnent plus de nouvelles. Vérifie que l\'ordinateur est allumé.']);
-  else if (s.paused) L.push(['⏸', s.daily_stop ? 'Pause automatique : la perte maximale du jour est atteinte. Reprise demain.' : 'L\'équipe est en pause : aucun nouveau trade. Appuie sur ▶ Reprendre pour relancer.']);
-  else L.push(['✅', `Les bots travaillent : ils surveillent ${(s.scan.rows || []).length || '…'} marchés${top.length ? ', en ce moment surtout ' + top.map(esc).join(', ') : ''}.`]);
-  if (s.positions.length) for (const p of s.positions)
-    L.push([p.profit >= 0 ? '📈' : '📉', `${p.side === 'BUY' ? 'Achat' : 'Vente'} en cours sur <b>${esc(mname(p.symbol))}</b> : <span class="${cls(p.profit)}"><b>${sgn(p.profit)}${cur}</b></span> pour l'instant. Protégé par un stop à ${px(p.sl)}.`]);
-  else L.push(['⏳', 'Aucun trade en cours : les bots attendent une occasion propre.']);
-  const t = (s.trades || [])[0];
-  if (t) L.push(['🏁', `Dernier trade terminé : ${esc(mname(t.symbol))}, <span class="${cls(t.pnl)}"><b>${sgn(t.pnl)}${cur}</b></span> (${esc(t.why)}, ${ago(t.ts_close)}).`]);
-  const lm = (s.chat || []).filter(x => x.sender !== 'Toi').slice(-1)[0];
-  if (lm) L.push([who(lm.sender).ico, `<span class="mut">${esc(lm.sender)} :</span> ${esc(lm.message)}`]);
-  $('nowBox').innerHTML = L.map(([e, t]) => `<div class="now"><span class="e">${e}</span><span>${t}</span></div>`).join('');
+  const hb = s.heartbeat ? Date.now() / 1000 - s.heartbeat : 0, late = !DEMO && hb > Math.max(180, (s.cycle_seconds || 60) * 3);
+  const [cl, e, t] = late ? ['err', '🔴', 'Le PC ne répond plus'] : s.paused ? ['pause', '⏸️', s.daily_stop ? 'Pause : perte max du jour' : 'En pause']
+    : s.positions.length ? ['ok', '🟢', `${s.positions.length} trade${s.positions.length > 1 ? 's' : ''} en cours`] : ['ok', '🟢', 'Les bots cherchent'];
+  $('bigState').className = 'bigstate ' + cl; $('bigState').innerHTML = `<span class="e">${e}</span><span>${t}</span>`;
+  $('bGo').classList.toggle('dim', !s.paused); $('bPause').classList.toggle('dim', !!s.paused);
+  const kind = live ? '💶 Argent réel' : dem ? '🧪 Démo' : '👀 Exemple';
+  const who_ = a.login != null ? `n° ${esc(a.login)}` : esc(a.name || '');
+  $('acctCard').innerHTML = `<span>${kind}</span>${who_ ? '<span>·</span><span>' + who_ + '</span>' : ''}${a.company ? '<span>·</span><span>' + esc(String(a.company).split(' ')[0]) + '</span>' : ''}${s.computer && !DEMO ? '<span>·</span><span>🖥️ ' + esc(s.computer) + '</span>' : ''}`;
 }
 
 /* ---------- stats ---------- */
@@ -686,10 +712,12 @@ function hbars(items, opts = {}) {
 }
 function renderStats(s, cur) {
   const st = s.stats || {};
-  const k = (v, l, c='') => `<div class="mini kpi"><div class="v num ${c}">${v}</div><div class="l">${l}</div></div>`;
-  $('kpis').innerHTML = k(st.trades ?? 0, 'trades clôturés') + k(st.win_rate == null ? '–' : fmt(st.win_rate, 0) + ' %', 'gagnants')
-    + k(sgn(st.total_pnl), 'P&L total' + cur, cls(st.total_pnl)) + k(st.profit_factor == null ? '–' : fmt(st.profit_factor), 'profit factor')
-    + k(st.best == null ? '–' : sgn(st.best), 'meilleur trade', cls(st.best)) + k(st.worst == null ? '–' : sgn(st.worst), 'pire trade', cls(st.worst));
+  const k = (e, v, l, c='') => `<div class="tile"><div class="e">${e}</div><div class="v num ${c}">${v}</div><div class="l">${l}</div></div>`;
+  $('kpis').innerHTML = k('🧾', st.trades ?? 0, 'Trades finis') + k('🎯', st.win_rate == null ? '–' : fmt(st.win_rate, 0) + ' %', 'Réussis')
+    + k('💰', st.total_pnl ? sgn(st.total_pnl, 0) : '0', 'Gagné' + cur, cls(st.total_pnl))
+    + k('🏆', st.best == null ? '–' : sgn(st.best, 0), 'Meilleur', cls(st.best)) + k('💥', st.worst == null ? '–' : sgn(st.worst, 0), 'Pire', cls(st.worst))
+    + k('⚖️', st.profit_factor == null ? '–' : fmt(st.profit_factor, 1), 'Gains ÷ pertes');
+  drawPnl([...(s.trades || [])].reverse(), cur);
   const validated = (st.executed || 0) + (st.failed || 0);
   $('funnel').innerHTML = hbars([
     {label:'🧠 Proposés', v:st.signals || 0, txt:String(st.signals || 0), c:'var(--blue)'},
@@ -702,12 +730,22 @@ function renderStats(s, cur) {
   $('talk').innerHTML = hbars([...BOTS, who('Toi')].map(b => ({label:`${b.ico} ${b.name}`, v:msgs[b.name] || 0, txt:String(msgs[b.name] || 0), c:b.c}))
     .sort((x, y) => y.v - x.v));
   const tr = s.trades || [];
-  $('trades').innerHTML = tr.length ? tr.slice(0, 20).map(t => `<div class="tr"><div><b>${mlabel(t.symbol)}</b><span class="pill ${t.side === 'BUY' ? 'p-buy' : 'p-sell'}">${t.side === 'BUY' ? 'ACHAT' : 'VENTE'}</span>
-      <div class="mut" style="font-size:12px;margin-top:2px">${hmShort(t.ts_close)} · ${esc(t.why)} · ${t.volume} lot</div></div>
-      <div class="num ${cls(t.pnl)}" style="font-weight:700">${sgn(t.pnl)}</div></div>`).join('')
+  $('trades').innerHTML = tr.length ? tr.slice(0, 20).map(t => `<div class="sigrow"><span class="e">${t.pnl >= 0 ? '✅' : '❌'}</span><span>${micon(t.symbol)} <b>${esc(mname(t.symbol))}</b></span>
+      <span class="${t.side === 'BUY' ? 'up' : 'dn'}">${t.side === 'BUY' ? '⬆️' : '⬇️'}</span><span class="t">${hmShort(t.ts_close)}</span>
+      <b class="num ${cls(t.pnl)}" style="min-width:70px;text-align:right">${sgn(t.pnl)}</b></div>`).join('')
     + `<details class="tbl"><summary>Voir en tableau</summary><table><tr><th>Heure</th><th>Marché</th><th>Sens</th><th>Entrée</th><th>Sortie</th><th>P&L</th></tr>
       ${tr.map(t => `<tr><td>${hmShort(t.ts_close)}</td><td>${esc(t.symbol)}</td><td>${t.side}</td><td>${px(t.entry)}</td><td>${px(t.exit)}</td><td>${sgn(t.pnl)}</td></tr>`).join('')}</table></details>`
-    : '<div class="empty">Aucun trade clôturé pour l\'instant.</div>';
+    : '<div class="waiting"><div class="e">⏳</div><div>Aucun trade fini pour l\'instant.</div></div>';
+}
+function drawPnl(tr, cur) {
+  const svg = $('pnlChart');
+  if (!tr.length) { svg.innerHTML = '<text x="150" y="70" text-anchor="middle" fill="#8a97a8" font-size="11">La courbe apparaît après le premier trade fini</text>'; $('pnlCap').innerHTML = ''; return; }
+  let c = 0; const v = [0, ...tr.map(t => c += t.pnl)];
+  const mn = Math.min(0, ...v), mx = Math.max(0, ...v), r = mx - mn || 1, y = x => (130 - (x - mn) / r * 120).toFixed(1);
+  const pts = v.map((x, i) => `${(i / (v.length - 1) * 300).toFixed(1)},${y(x)}`), col = c >= 0 ? '#22c55e' : '#ef4444';
+  svg.innerHTML = `<line x1="0" x2="300" y1="${y(0)}" y2="${y(0)}" stroke="#8a97a8" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  $('pnlCap').innerHTML = `<span>🧾 ${tr.length} trade${tr.length > 1 ? 's' : ''}</span><span class="${cls(c)}"><b>${sgn(c)}${cur}</b> au total</span>`;
 }
 
 /* ---------- courbe d'équité (avec curseur) ---------- */
@@ -715,12 +753,13 @@ let eqPts = [];
 function drawChart(series, cur) {
   const svg = $('chart'), v = series.map(e => e.equity);
   eqPts = series.map(e => ({...e, cur}));
-  if (v.length < 2) { svg.innerHTML = ''; return; }
+  $('chartFrom').textContent = series.length ? hmShort(series[0].ts) : '';
+  if (v.length < 2) { svg.innerHTML = '<text x="150" y="62" text-anchor="middle" fill="#8a97a8" font-size="10">La courbe se dessine au fil des minutes…</text>'; return; }
   const mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1;
   const pts = v.map((y, i) => `${(i / (v.length - 1) * 300).toFixed(1)},${(112 - (y - mn) / r * 104).toFixed(1)}`);
   const c = v[v.length - 1] >= v[0] ? '#22c55e' : '#ef4444';
   svg.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".3"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
-    <path d="M0,120 L${pts.join(' L')} L300,120 Z" fill="url(#g)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path d="M0,120 L${pts.join(' L')} L300,120 Z" fill="url(#g)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="3" vector-effect="non-scaling-stroke"/>
     <line id="xh" y1="0" y2="120" stroke="#8a97a8" stroke-width="1" vector-effect="non-scaling-stroke" style="display:none"/>`;
 }
 function chartHover(e) {
