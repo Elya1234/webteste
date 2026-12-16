@@ -16,7 +16,7 @@
 
   function data() {
     const now = new Date(), k = dayKey(now);
-    const items = (R.getItems ? R.getItems() : []).filter(it => it.start && !it.done && it.start.slice(0, 10) === k);
+    const items = (R.getItems ? R.getItems() : []).filter(it => it.start && !it.done && it.kind !== 'rappel' && it.start.slice(0, 10) === k);
     const tasks = R.taskOrder ? R.taskOrder() : [];
     const rows = [];
     for (const it of items) rows.push({ t: hasTime(it) ? hhmm(it.start) : '', kind: 'rdv', title: it.title, sub: it.place || it.person || '', id: it.id,

@@ -93,7 +93,7 @@
     <button id="btn-export" class="link">Sauvegarder mes données</button> ·
     <button id="btn-import" class="link">Restaurer une sauvegarde</button>
     <input id="import-file" type="file" accept="application/json" hidden>
-    <br><small class="muted">Version 29 — Plus simple, une seule alarme par chose</small>
+    <br><small class="muted">Version 30 — Rappels rapides</small>
     <span id="ia-foot" hidden> · <button id="btn-ia" class="link">⚙️ Assistant IA</button></span>
   </footer>
 
@@ -203,6 +203,7 @@
     <button id="dock-add"><span class="d-ic" data-icon="plus"></span><span>Ajouter</span></button>
   </nav>
   <div id="add-menu" class="add-menu" hidden>
+    <button data-add="rap"><span class="d-ic" data-icon="bell"></span>Rappel rapide<small>Un message + une alarme</small></button>
     <button data-add="task"><span class="d-ic" data-icon="task"></span>Nouvelle tâche<small>Modèles tout prêts</small></button>
     <button data-add="proj"><span class="d-ic" data-icon="mic"></span>Nouveau projet<small>Écrire ou dicter tout le détail</small></button>
     <button data-add="rdv"><span class="d-ic" data-icon="calendar"></span>Nouveau rendez-vous<small>Date, heure, lieu</small></button>
@@ -350,6 +351,7 @@
   <script src="taches.js"></script>
   <script src="voix.js"></script>
   <script src="projet.js"></script>
+  <script src="rappels.js"></script>
   <script src="journee.js"></script>
   <script src="ui.js"></script>
   <script src="seed.js"></script>

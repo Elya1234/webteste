@@ -29,6 +29,7 @@
     menu.hidden = true; closePage();
     if (b.dataset.add === 'task') (R.newTask || R.newMemo)();
     else if (b.dataset.add === 'proj') R.newProject();
+    else if (b.dataset.add === 'rap') R.focusQuickRem();
     else R.newItem({});
   });
   document.addEventListener('click', e => { if (!menu.hidden && !e.target.closest('#add-menu, #dock-add')) menu.hidden = true; });

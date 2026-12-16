@@ -201,6 +201,7 @@
   function render() {
     renderHeader(); renderWeek(); renderSummary(); renderList();
     if (RDV.coach) RDV.coach();
+    if (RDV.renderRappels) RDV.renderRappels();
   }
 
   function renderHeader() {
@@ -284,7 +285,7 @@
   function renderList() {
     const q = norm($('#search').value.trim());
     const now = new Date(), today = startOfDay(now);
-    let list = sorted().filter(it => matches(it, q));
+    let list = sorted().filter(it => it.kind !== 'rappel' && matches(it, q));
     let empty = '';
     if (view === 'upcoming') { list = list.filter(it => endOf(it) > now || (it.start.slice(0, 10) === dayKey(today))); empty = 'Aucun rendez-vous à venir.'; }
     else if (view === 'day') { list = list.filter(it => it.start.startsWith(dayKey(selDay))); empty = `Rien de prévu ${fmtDay(selDay)}.`; }
@@ -377,8 +378,18 @@
       if (it.done || it.remind < 0 || it.notified) continue;
       const at = it.snooze ? new Date(it.snooze) : remindAt(it);
       if (!at || at > now) continue;
-      if (endOf(it) < now) { it.notified = true; changed = true; continue; } // trop tard, déjà fini
+      const rap = it.kind === 'rappel';
+      if (!rap && endOf(it) < now) { it.notified = true; changed = true; continue; } // trop tard, déjà fini
       it.notified = true; changed = true;
+      if (rap) { // 🔔 Rappel rapide : le message, et c'est tout
+        const id = it.id;
+        notify('🔔 ' + it.title, 'Rappel de ' + fmtTime(parseStart(it.start)), it.id);
+        queue.push({ title: '🔔 Rappel', html: `<p class="rap-msg">${esc(it.title)}</p><p class="muted">Prévu à ${fmtTime(parseStart(it.start))}</p>`, snoozeLabel: 'Encore dans 10 min',
+          onOk: () => { const x = items.find(y => y.id === id); if (x) { x.done = true; persistItems(); render(); } },
+          onSnooze: () => { const x = items.find(y => y.id === id); if (x) { x.snooze = Date.now() + 10 * 60000; x.notified = false; persistItems(); render(); } toast('Je vous le redis dans 10 minutes'); } });
+        if (RDV.speak) setTimeout(() => RDV.speak('Rappel : ' + it.title), 600);
+        continue;
+      }
       const s = parseStart(it.start);
       const when = s <= now ? 'maintenant' : relative(s - now);
       const body = `${fmtTime(s)} (${when})${it.person ? ' · avec ' + it.person : ''}${it.place ? ' · ' + it.place : ''}${it.notes ? '\n' + it.notes : ''}`;
@@ -645,6 +656,8 @@
     pushAlarm: a => { queue.push(a); showNextAlarm(); }, checkReminders,
     getItems: () => items,
     openItem: id => openForm(id),
+    addItem: data => { const it = { id: uid(), duration: 5, cat: 'perso', remind: 0, ...data }; items.push(it); save(); return it.id; },
+    deleteItem: id => { const it = items.find(x => x.id === id); if (!it) return; items = items.filter(x => x !== it); save(); toast('🗑️ « ' + it.title + ' » effacé', () => { items.push(it); save(); }, 'Annuler'); },
     doneItem: id => { const it = items.find(x => x.id === id); if (!it) return; it.done = true; save(); toast('Bravo, « ' + it.title + ' » est fait ✅', () => { it.done = false; save(); }, 'Annuler'); },
     clearDoneItems: () => { const gone = items.filter(x => x.done); if (!gone.length) return; items = items.filter(x => !x.done); save(); toast(`🗑️ ${gone.length} rendez-vous fait${gone.length > 1 ? 's' : ''} effacé${gone.length > 1 ? 's' : ''}`, () => { items = items.concat(gone); save(); }, 'Annuler'); },
     newItem: draft => openForm(null, draft || {}),

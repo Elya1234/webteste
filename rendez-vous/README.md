@@ -182,3 +182,10 @@ Nouveau style plus sobre : cartes blanches, une couleur principale, onglets en b
 - Le formulaire de tâche a « 🔔 Alarme le … à … » (vide = pas d'alarme).
 - Effacer : une poubelle sur chaque tâche terminée, « Tout effacer » pour les tâches terminées et pour les rendez-vous faits (avec « Annuler »).
 - Agenda et Tâches sans le gros résumé en haut.
+
+## Version 30 — Rappels rapides
+
+- En haut de l'accueil, « 🔔 Rappel rapide » : on écrit (ou dicte) un message, puis on touche « 5 min », « 15 min », « 30 min », « 1 h », « 2 h », « Ce soir 19h », « Demain 9h » ou « Choisir… ». On peut en mettre plusieurs à la suite. Entrée = dans 15 min.
+- À l'heure dite : alarme avec le message en gros, sonnerie, notification et lecture à voix haute. « OK » l'enlève ; « Encore dans 10 min » le redit plus tard.
+- La liste des rappels à venir est sous la case, chacun avec ✕ pour l'effacer (« Annuler » possible).
+- Aussi dans le menu « Ajouter » → « Rappel rapide ». Les rappels sont enregistrés comme les rendez-vous (même sauvegarde), mais ne s'affichent pas dans l'Agenda.
