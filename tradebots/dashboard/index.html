@@ -241,6 +241,11 @@
   .trade .mi { width:48px; height:48px; border-radius:14px; background:var(--card2); display:grid; place-items:center; font-size:26px; }
   .trade .n { font-weight:700; font-size:15.5px; } .trade .sd { font-size:13px; margin-top:2px; }
   .trade .g { font-size:19px; font-weight:800; text-align:right; }
+  .trade .spark { grid-column:1/-1; height:38px; } .trade .who { font-size:12px; color:var(--mut); margin-top:2px; }
+  .ctrade { display:grid; grid-template-columns:30px 1fr 90px auto; gap:8px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .ctrade .e { font-size:20px; } .ctrade .w { font-size:12px; color:var(--mut); } .ctrade .g { font-weight:800; text-align:right; } .ctrade svg { width:90px; height:28px; }
+  .nrow { display:grid; grid-template-columns:24px 64px 1fr; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .nrow.past { opacity:.45; } .nrow .t { font-weight:700; } .nrow.now { background:#7f1d1d33; border-radius:10px; }
   .trade .road { grid-column:1/-1; display:flex; align-items:center; gap:6px; font-size:15px; }
   .trade .road .bar { flex:1; height:8px; border-radius:4px; position:relative; }
   .trade .road .bar i { position:absolute; top:-5px; width:18px; height:18px; margin-left:-9px; border-radius:50%; background:#fff; border:3px solid var(--bg); }
@@ -310,7 +315,8 @@
     <div class="crew" id="teamrow"></div>
     <div class="say" id="homeSay"></div>
   </div>
-  <div class="card" id="posCard"><div id="positions"></div></div>
+  <div class="card" id="posCard"><h3>🟢 Trades en cours</h3><div id="positions"></div></div>
+  <div class="card"><h3>📜 Trades terminés</h3><div id="closedList"></div></div>
   <div class="bigbtns">
     <button id="bGo" style="background:#16a34a" onclick="act('resume')"><span class="e">▶️</span>Marche</button>
     <button id="bPause" style="background:#334155" onclick="act('pause')"><span class="e">⏸️</span>Pause</button>
@@ -344,6 +350,7 @@
 <section class="view" id="v-markets">
   <div class="card"><h3>🔍 Ce que les bots surveillent <span id="scanTs" class="mut" style="text-transform:none;letter-spacing:0"></span></h3><div id="scan"></div>
     <div class="legend"><span>↗️ monte</span><span>↘️ descend</span><span>⭐ les plus intéressants</span></div></div>
+  <div class="card"><h3>📰 Actualité : grosses annonces</h3><div id="news"></div></div>
   <div class="card"><h3>💡 Dernières idées des bots</h3><div id="signals"></div></div>
 </section>
 
@@ -452,6 +459,10 @@ const BOTS = [
    long:"Après 3 pertes d'affilée, il met les nouvelles entrées en pause 90 minutes pour ne jamais s'acharner. Les trades ouverts gardent leur protection."},
   {name:'Comptable', ico:'📒', c:'#fb923c', role:'Bilan du jour et classement des bots',
    long:"Chaque soir à 22h il t'envoie le bilan de la journée et dit quel bot chercheur a le plus rapporté. Le classement est aussi dans l'onglet 📊 Gains."},
+  {name:'Journaliste', ico:'📰', c:'#94a3b8', role:'Suit l\'actualité économique mondiale',
+   long:"Il lit le calendrier des grosses annonces (banques centrales, emploi, inflation aux États-Unis, en Europe...). 30 minutes avant et après une forte annonce, il bloque les nouvelles entrées sur les marchés concernés : c'est là que les prix sautent dans tous les sens. Tu vois le calendrier dans 🌍 Marchés."},
+  {name:'Sentinelle', ico:'🚨', c:'#f87171', role:'Bloque après un mouvement anormal',
+   long:"Si un marché vient de faire une bougie géante (plus de 3 fois sa taille normale), elle bloque les entrées le temps que ça se calme : souvent c'est une nouvelle surprise ou un piège."},
   {name:'Professeur', ico:'🎓', c:'#e879f9', role:'Fait respecter les règles du trading',
    long:"Avant chaque entrée il vérifie les règles classiques : le gain visé doit valoir au moins 1,5 fois la perte possible, et on ne parie jamais deux fois dans le même sens sur des marchés jumeaux (or et argent, WTI et Brent). Chaque matin il t'explique une règle."},
   {name:'Entraîneur', ico:'🏋️', c:'#fbbf24', role:'Teste les méthodes sur le passé',
@@ -678,13 +689,18 @@ function render(s) {
   $('flatNote').style.display = eq.length < 2 || Math.max(...eq) - Math.min(...eq) < 1 ? 'flex' : 'none';
   renderAccount(s, cur);
   renderLive(s);
+  renderTrades(s, cur);
+  renderNews(s);
 
   $('positions').innerHTML = s.positions.length ? s.positions.map(p => {
     const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), at = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100));
     const pos = p.side === 'BUY' ? at(p.price) : 100 - at(p.price);
+    const ob = (s.owners || {})[String(p.ticket)], obw = ob ? who(ob) : null;
     return `<div class="trade"><div class="mi">${micon(p.symbol)}</div>
-      <div><div class="n">${esc(mname(p.symbol))}</div><div class="sd ${p.side === 'BUY' ? 'up' : 'dn'}">${p.side === 'BUY' ? '⬆️ Achat' : '⬇️ Vente'}</div></div>
+      <div><div class="n">${esc(mname(p.symbol))}</div><div class="sd ${p.side === 'BUY' ? 'up' : 'dn'}">${p.side === 'BUY' ? '⬆️ Achat' : '⬇️ Vente'}</div>
+        ${obw ? `<div class="who">${obw.ico} trouvé par ${esc(ob === 'Coordinateur' ? 'l\'essai 🧪' : ob)}</div>` : ''}</div>
       <div class="g num ${cls(p.profit)}">${sgn(p.profit)}${cur}</div>
+      <div class="spark">${spark((s.pos_hist || {})[String(p.ticket)])}</div>
       <div class="road" title="Entre le stop 🛑 et l'objectif 🎯"><span>🛑</span><div class="bar" style="background:linear-gradient(90deg,#ef444466,#2a3442,#22c55e66)"><i style="left:${pos}%"></i></div><span>🎯</span></div></div>`; }).join('')
     : `<div class="waiting"><div class="e">🔍</div><div>Pas de trade en cours.<br>Les bots attendent le bon moment.</div></div>`;
 
@@ -745,6 +761,41 @@ function render(s) {
 
   renderStats(s, cur);
   if (first) renderLearn(s);
+}
+
+/* ---------- petites courbes des trades ---------- */
+function spark(pts, w = 300, h = 38) {
+  if (!pts || pts.length < 2) return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="#334155" stroke-dasharray="4 4"/></svg>`;
+  const v = pts.map(p => p[1]), lo = Math.min(0, ...v), hi = Math.max(0, ...v), r = hi - lo || 1;
+  const X = i => i / (pts.length - 1) * w, Y = y => h - 2 - (y - lo) / r * (h - 4);
+  const last = v[v.length - 1], col = last >= 0 ? '#22c55e' : '#ef4444';
+  const d = v.map((y, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(y).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#475569" stroke-dasharray="3 4"/>
+    <path d="${d}L${w},${h}L0,${h}Z" fill="${col}22"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const WHY = {'take profit':'🎯 objectif atteint', 'stop loss':'🛑 stop', 'kill switch':'🛑 tout fermé', 'fermée':'✋ fermé'};
+function renderTrades(s, cur) {
+  const ph = s.pos_hist || {}, ow = s.owners || {}, ch = s.closed_hist || {};
+  const list = (s.trades || []).slice(0, 25);
+  $('closedList').innerHTML = list.length ? list.map(t => {
+    const b = t.bot ? who(t.bot === 'Coordinateur' ? 'Coordinateur' : t.bot) : null, dur = t.ts_open && t.ts_close ? Math.round((t.ts_close - t.ts_open) / 60) : null;
+    return `<div class="ctrade"><span class="e">${t.pnl >= 0 ? '✅' : '❌'}</span>
+      <div><div><b>${micon(t.symbol)} ${esc(mname(t.symbol))}</b> <span class="${t.side === 'BUY' ? 'up' : 'dn'}">${t.side === 'BUY' ? '⬆️' : '⬇️'}</span></div>
+      <div class="w">${b ? b.ico + ' ' + esc(t.bot === 'Coordinateur' ? 'essai' : t.bot) + ' · ' : ''}${WHY[t.why] || esc(t.why || '')}${dur != null ? ' · ' + (dur < 60 ? dur + ' min' : Math.round(dur / 60) + ' h') : ''} · ${hmShort(t.ts_close)}</div></div>
+      ${spark(ch[String(t.ticket)], 90, 28)}<span class="g num ${cls(t.pnl)}">${sgn(t.pnl, 0)}${cur}</span></div>`; }).join('')
+    : '<div class="waiting"><div class="e">📜</div><div>Aucun trade terminé pour l\'instant.</div></div>';
+  return {ph, ow};
+}
+function renderNews(s) {
+  const n = s.news || [], now = Date.now() / 1000;
+  $('news').innerHTML = n.length ? n.slice(0, 14).map(e => {
+    const st = now > e.ts + 1800 ? 'past' : Math.abs(now - e.ts) <= 1800 ? 'now' : '';
+    const d = new Date(e.ts * 1000), day = d.toDateString() === new Date().toDateString() ? '' : d.toLocaleDateString('fr-FR', {weekday:'short'}) + ' ';
+    const fl = {USD:'🇺🇸', EUR:'🇪🇺', GBP:'🇬🇧', JPY:'🇯🇵', CNY:'🇨🇳', CAD:'🇨🇦', AUD:'🇦🇺', NZD:'🇳🇿', CHF:'🇨🇭'}[e.cur] || e.cur;
+    return `<div class="nrow ${st}"><span>${e.impact === 'High' ? '🔴' : '🟠'}</span><span class="t num">${day}${d.toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</span>
+      <span>${fl} ${esc(e.title)}${st === 'now' ? ' · <b>⛔ entrées bloquées</b>' : ''}</span></div>`; }).join('')
+    + '<div class="mut" style="font-size:12px;margin-top:8px">🔴 forte annonce : le 📰 Journaliste bloque les entrées 30 min avant et après</div>'
+    : '<div class="waiting"><div class="e">📰</div><div>Le calendrier arrive avec la mise à jour du PC.</div></div>';
 }
 
 /* ---------- marchés en direct ---------- */
@@ -952,7 +1003,7 @@ const demo = (() => {
   const SY = {XAUUSD:[2650,100], XAGUSD:[31,5000], USOIL:[70,1000], UKOIL:[74,1000], XNGUSD:[3.2,10000], US500:[6000,1], EURUSD:[1.05,100000], BTCUSD:[98000,1]};
   const now = () => Date.now() / 1000;
   const st = {mode:'demo', cycle:0, paused:false, daily_stop:false, account:{balance:10000, equity:10000, currency:'USD'},
-              day:{start_equity:10000}, positions:[], signals:[], events:[], equity:[], scan:{ts:null, rows:[]}, chat:[], trades:[],
+              day:{start_equity:10000}, pos_hist:{}, closed_hist:{}, owners:{}, news:[], positions:[], signals:[], events:[], equity:[], scan:{ts:null, rows:[]}, chat:[], trades:[],
               config:{symbols:Object.keys(SY), timeframe:'M15', risk:{risk_per_trade_pct:.5, max_open_positions:3, max_daily_loss_pct:3},
                       strategy:{ema_fast:20, ema_slow:50, ema_trend:200, sl_atr:1.5, tp_atr:3, rsi_buy_min:50, rsi_buy_max:70}}};
   const mk = {}; let tk = 1, cid = 1, scans = 0, lastTop = '', quiet = 0;
@@ -967,7 +1018,8 @@ const demo = (() => {
   const pnl = p => (p.side === 'BUY' ? 1 : -1) * (mk[p.symbol].p - p.entry) * p.volume * SY[p.symbol][1];
   function close(p, why) {
     const v = +pnl(p).toFixed(2); st.account.balance += v; st.positions.splice(st.positions.indexOf(p), 1);
-    st.trades.unshift({ts_close:now(), symbol:p.symbol, side:p.side, volume:p.volume, entry:p.entry, exit:mk[p.symbol].p, pnl:v, why});
+    st.closed_hist[p.ticket] = st.pos_hist[p.ticket]; delete st.pos_hist[p.ticket];
+    st.trades.unshift({ticket:p.ticket, ts_open:p.ts, ts_close:now(), symbol:p.symbol, side:p.side, volume:p.volume, entry:p.entry, exit:mk[p.symbol].p, pnl:v, why, bot:st.owners[p.ticket]});
     log('Coordinateur', `${p.symbol} #${p.ticket} fermée (${why}) P&L ${sgn(v)}`);
     if (v >= 0) { const id = say('Coordinateur', 'Équipe', `${p.symbol} clôturé (${why}) : ${sgn(v)}. Bien joué l'équipe !`, 'win');
       [['Analyste','🎉'],['Risk','👏'],['Scanner','🔭'],['Exécuteur','💪']].forEach(([b, e]) => react(id, b, e)); }
@@ -980,6 +1032,7 @@ const demo = (() => {
     for (const s in mk) { const m = mk[s]; if (Math.random() < .05) m.drift = (Math.random() - .5) * .0012;
       m.p *= Math.exp(m.drift + (Math.random() - .5) * .003); m.trend = m.trend * .9 + m.drift * 4000 + (Math.random() - .5); }
     for (const p of [...st.positions]) { p.price = mk[p.symbol].p; p.profit = +pnl(p).toFixed(2);
+      (st.pos_hist[p.ticket] = st.pos_hist[p.ticket] || []).push([now(), p.profit]);
       const hitSL = p.side === 'BUY' ? p.price <= p.sl : p.price >= p.sl, hitTP = p.side === 'BUY' ? p.price >= p.tp : p.price <= p.tp;
       if (hitSL || hitTP) close(p, hitTP ? 'take profit' : 'stop loss'); }
     st.account.equity = +(st.account.balance + st.positions.reduce((a, p) => a + pnl(p), 0)).toFixed(2);
@@ -1010,7 +1063,8 @@ const demo = (() => {
     log('Risk', `OK ${r.symbol} : ${vol} lot(s), risque 0.5% du capital`);
     react(q, 'Risk', '👍');
     const ok = say('Risk', 'Exécuteur', `Validé : ${vol} lot(s) sur ${r.symbol}, risque max ≈ ${fmt(st.account.equity * .005)} (0,5 % du capital). Exécuteur, à toi.`, 'approve', q);
-    st.positions.push({ticket:tk, symbol:r.symbol, side, volume:vol, entry:e, sl:g.sl, tp:g.tp, price:e, profit:0});
+    st.owners[tk] = ['Analyste', 'Chasseur', 'Rapide', 'Rebond', 'Vague'][Math.random() * 5 | 0];
+    st.positions.push({ticket:tk, ts:now(), symbol:r.symbol, side, volume:vol, entry:e, sl:g.sl, tp:g.tp, price:e, profit:0});
     st.signals.unshift({...g, volume:vol, status:'exécuté', reason:'Tendance + repli EMA20'});
     log('Exécuteur', `${side} ${vol} ${r.symbol} → ticket ${tk} @ ${px(e)}`);
     react(ok, 'Exécuteur', '⚡');
@@ -1039,7 +1093,10 @@ const demo = (() => {
     say('Coordinateur', 'Toi', reply, 'answer', uid); return {reply};
   }
   return {
-    start() { log('Coordinateur', 'Équipe démarrée en mode démo'); say('Coordinateur', 'Équipe', 'Bonjour l\'équipe ! On démarre. Scanner, à toi de jouer.');
+    start() { const h = new Date(); h.setMinutes(0, 0, 0);
+      st.news = [[-2, 'USD', 'High', 'Core CPI m/m'], [1, 'USD', 'High', 'FOMC Statement'], [3, 'EUR', 'Medium', 'ECB President Speaks'], [26, 'USD', 'High', 'Non-Farm Employment Change']]
+        .map(([d, cur, impact, title]) => ({ts:h.getTime() / 1000 + d * 3600 + 1800, cur, impact, title}));
+      log('Coordinateur', 'Équipe démarrée en mode démo'); say('Coordinateur', 'Équipe', 'Bonjour l\'équipe ! On démarre. Scanner, à toi de jouer.');
       for (let i = 0; i < 60; i++) tick(); setInterval(tick, 2500); },
     state() { return JSON.parse(JSON.stringify({...st, stats:stats(), heartbeat:now()})); },
     post(p, body) {

@@ -5,6 +5,7 @@ import time
 from .analyst import AnalystBot
 from .executor import ExecutorBot
 from .hunter import HunterBot
+from .news import NewsBot, SentinelBot
 from .risk import RiskBot
 from .safety import AccountantBot, CoachBot, GuardianBot, NightWatchBot
 from .scanner import ScannerBot
@@ -27,6 +28,7 @@ class Coordinator:
         self.veilleur, self.coach = NightWatchBot(store, cfg), CoachBot(store, cfg)
         self.comptable = AccountantBot(store, cfg)
         self.professeur = ProfessorBot(store, cfg)
+        self.journaliste, self.sentinelle = NewsBot(store, cfg), SentinelBot(broker, store, cfg)
         self.analyst.always_on = True  # la méthode de base reste toujours active
         self.trainer = TrainerBot(broker, store, cfg, [self.analyst, self.hunter, self.rebound, self.wave])
         self.risk = RiskBot(broker, store, cfg)
@@ -104,10 +106,32 @@ class Coordinator:
                                "C'est le stop qui fait son travail.", kind="info", reply_to=cid)
         self.known = now
 
+    def remember_curves(self, pos):
+        """Garde la courbe du gain de chaque trade (une valeur par tour) pour l'afficher dans l'application."""
+        hist = self.store.get_state("pos_hist", {})
+        now = int(time.time())
+        for p in pos:
+            h = hist.setdefault(str(p["ticket"]), [])
+            if not h or now - h[-1][0] >= 20:
+                h.append([now, round(float(p.get("profit") or 0), 2)])
+                del h[:-150]
+        alive = {str(p["ticket"]) for p in pos}
+        closed = self.store.get_state("closed_hist", {})
+        for t in [t for t in hist if t not in alive]:
+            closed[t] = hist.pop(t)
+        for t in list(closed)[:-40]:
+            closed.pop(t)
+        self.store.set_state("pos_hist", hist)
+        self.store.set_state("closed_hist", closed)
+
     def snapshot(self):
         acc = self.broker.get_account()
         pos = self.broker.get_positions()
         self.track_closed(pos)
+        try:
+            self.remember_curves(pos)
+        except Exception as e:
+            self.store.log(self.name, f"Courbes des trades : {e}", "warn")
         self.store.add_equity(acc["balance"], acc["equity"])
         self.store.set_state("account", acc)
         self.store.set_state("positions", pos)
@@ -129,7 +153,7 @@ class Coordinator:
         acc = self.snapshot()
         self.risk.daily_check(acc)
         for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
-                    self.professeur.lesson, self.trainer.maybe_start):
+                    self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update):
             try:
                 job()
             except Exception as e:
@@ -156,6 +180,8 @@ class Coordinator:
                 self.store.add_signal(s, 0, "rejeté", "pause du Coach après une série de pertes")
             signals = []
         signals = self.veilleur.filter(signals)
+        signals = self.journaliste.filter(signals)
+        signals = self.sentinelle.filter(signals, self.scanner.all)
         signals = self.professeur.filter(signals, self.broker.get_positions())
         approved = self.risk.run(signals)
         self.open_and_tag(approved)

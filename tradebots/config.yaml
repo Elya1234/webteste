@@ -95,5 +95,7 @@ coach:     {enabled: true, max_losses_in_a_row: 3, pause_minutes: 90}  # 🧘 pa
 comptable: {report_at: "22:00"}                    # 📒 bilan du jour
 professeur: {enabled: true, min_reward_risk: 1.5}  # 🎓 règles de trading avant chaque entrée
 entraineur: {enabled: true, history_bars: 2000, every_hours: 6}  # 🏋️ rejoue les méthodes sur l'historique
+journaliste: {enabled: true, minutes_before: 30, minutes_after: 30}  # 📰 calendrier des grosses annonces
+sentinelle: {enabled: true, max_candle_atr: 3.0}   # 🚨 bloque après un saut de prix anormal
 
 database: tradebots.db
