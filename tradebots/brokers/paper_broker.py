@@ -141,6 +141,13 @@ class PaperBroker(Broker):
         msgs, self.closed_log[:] = list(self.closed_log), []
         return msgs
 
+    def close_position(self, ticket, why="fermeture"):
+        for p in list(self.positions):
+            if p["ticket"] == ticket:
+                self._close(p, self._price(p["symbol"]), why)
+                return True, "fermé"
+        return False, "position introuvable"
+
     def modify_sl(self, ticket, sl, tp):
         for p in self.positions:
             if p["ticket"] == ticket:

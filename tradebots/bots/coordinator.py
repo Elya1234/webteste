@@ -5,6 +5,7 @@ import time
 from .analyst import AnalystBot
 from .executor import ExecutorBot
 from .hunter import HunterBot
+from .humble import HumbleBot
 from .judge import ControllerBot, JudgeBot
 from .mentor import MentorBot
 from .news import NewsBot, SentinelBot
@@ -35,6 +36,7 @@ class Coordinator:
         self.econome = SaverBot(store, cfg)
         self.mentor = MentorBot(store, cfg)
         self.juge, self.controleur = JudgeBot(store, cfg), ControllerBot(broker, store, cfg)
+        self.pas_gourmand = HumbleBot(broker, store, cfg)
         self.analyst.always_on = True  # la méthode de base reste toujours active
         self.trainer = TrainerBot(broker, store, cfg, [self.analyst, self.hunter, self.rebound, self.wave])
         self.voyant = SeerBot(broker, store, cfg, self.trainer, [self.analyst, self.hunter, self.rebound, self.wave])
@@ -161,7 +163,8 @@ class Coordinator:
         acc = self.snapshot()
         self.risk.daily_check(acc)
         self.risk.money_at_risk(acc["equity"])
-        for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
+        for job in (lambda: self.pas_gourmand.run(self.broker.get_positions(), self.scanner.all),
+                    lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
                     lambda: self.controleur.run(self.broker.get_positions(), self.scanner.all),
                     self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update, self.mentor.run):
             try:
