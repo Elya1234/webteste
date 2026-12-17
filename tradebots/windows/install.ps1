@@ -151,6 +151,9 @@ if ((Read-Host "  Installer et relier maintenant ? (O/n)") -notmatch '^[nN]') {
 
 # ---------------------------------------------------------------- Lancement
 Titre "C'est prêt"
+# Des bots tournent déjà avec les anciens réglages ? On les arrête : la boucle les relance avec les nouveaux.
+$old = Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" | Where-Object { $_.CommandLine -like '*main.py*' }
+if ($old) { $old | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Ok "Anciens bots arrêtés : ils redémarrent avec les nouveaux réglages" }
 Start-ScheduledTask -TaskName 'TradeBots'
 Ok "Les bots tournent. Journal : $Root\tradebots.log"
 Info "Sur ce PC : http://localhost:8000"
