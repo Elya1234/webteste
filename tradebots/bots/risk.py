@@ -45,7 +45,14 @@ class RiskBot:
         step = info["volume_step"]
         vol = math.floor(risk_money / loss_per_lot / step) * step
         vol = min(vol, info["volume_max"])
-        return round(vol, 8) if vol >= info["volume_min"] else 0
+        if vol < info["volume_min"]:
+            # 💶 petit compte (ex. 50 €) : la plus petite taille possible chez le broker, SEULEMENT si la perte
+            # au stop reste sous le plafond « petit compte » (3 % par défaut). Sinon, on ne trade pas ce marché.
+            cap = float(self.cfg.get("small_account_max_pct", 3.0))
+            if loss_per_lot * info["volume_min"] <= equity * cap / 100:
+                return info["volume_min"]
+            return 0
+        return round(vol, 8)
 
     def run(self, signals):
         approved = []
@@ -77,7 +84,7 @@ class RiskBot:
                 reject("stop trop proche (règle du broker)"); continue
             vol = self.size(s, info, account["equity"])
             if vol <= 0:
-                reject("capital insuffisant pour le lot minimum avec ce risque"); continue
+                reject("compte trop petit pour ce marché : même la plus petite taille risquerait trop"); continue
             s["volume"] = vol
             approved.append(s)
             risk_money = self.money_at_risk(account["equity"])

@@ -74,6 +74,7 @@ risk:
   max_daily_loss_pct: 3.0     # au-delà : l'équipe se met en pause pour la journée
   max_spread_atr_ratio: 0.15  # refuse si le spread est trop large
   one_position_per_symbol: true
+  small_account_max_pct: 3.0  # petit compte : plafond de perte par trade quand on prend la plus petite taille
 
 dashboard:
   host: 0.0.0.0
