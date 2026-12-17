@@ -13,6 +13,7 @@ from .news import NewsBot, SentinelBot
 from .risk import RiskBot
 from .safety import AccountantBot, CoachBot, GuardianBot, NightWatchBot
 from .scanner import ScannerBot
+from .shield import BalanceBot, BreakerBot, RadarBot, WatchtowerBot
 from .wise import SaverBot, SeerBot
 from .school import ProfessorBot, TrainerBot
 from .sprinter import SprinterBot
@@ -43,7 +44,9 @@ class Coordinator:
         self.voyant = SeerBot(broker, store, cfg, self.trainer, [self.analyst, self.hunter, self.rebound, self.wave])
         self.risk = RiskBot(broker, store, cfg)
         self.risk.saver = self.econome
-        self.docteur = DoctorBot(broker, store, cfg, self.voyant, self.journaliste, self.veilleur)
+        self.radar, self.disjoncteur = RadarBot(store, cfg), BreakerBot(store, cfg)
+        self.equilibriste, self.vigie = BalanceBot(store, cfg), WatchtowerBot(broker, store, cfg)
+        self.docteur = DoctorBot(broker, store, cfg, self.voyant, self.journaliste, self.veilleur, self.radar)
         self.executor = ExecutorBot(broker, store)
         self.cycle = 0
         self.known = {}  # positions vues au tour précédent (ticket -> position)
@@ -169,7 +172,8 @@ class Coordinator:
                     lambda: self.pas_gourmand.run(self.broker.get_positions(), self.scanner.all),
                     lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
                     lambda: self.controleur.run(self.broker.get_positions(), self.scanner.all),
-                    self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update, self.mentor.run):
+                    self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update, self.mentor.run,
+                    self.radar.update, lambda: self.vigie.tick(self.cfg["symbols"])):
             try:
                 job()
             except Exception as e:
@@ -195,10 +199,18 @@ class Coordinator:
             for s in signals:
                 self.store.add_signal(s, 0, "rejeté", "pause du Coach après une série de pertes")
             signals = []
+        stop = self.disjoncteur.blocked(self.broker.get_account()["equity"]) if signals else None
+        if stop:
+            for s in signals:
+                self.store.add_signal(s, 0, "rejeté", "Disjoncteur : " + stop)
+            signals = []
         proposed = list(signals)  # toutes les idées du tour (pour compter les bots d'accord)
         signals = self.veilleur.filter(signals)
         signals = self.mentor.filter(signals)
         signals = self.journaliste.filter(signals)
+        signals = self.radar.filter(signals)
+        signals = self.vigie.filter(signals)
+        signals = self.equilibriste.filter(signals, self.broker.get_positions())
         signals = self.sentinelle.filter(signals, self.scanner.all)
         signals = self.professeur.filter(signals, self.broker.get_positions())
         signals = self.voyant.filter(signals)

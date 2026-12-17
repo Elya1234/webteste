@@ -95,7 +95,8 @@ class MT5Broker(Broker):
                 "volume_min": s.volume_min, "volume_max": s.volume_max, "volume_step": s.volume_step,
                 "spread": (tick.ask - tick.bid) if tick else s.spread * s.point,
                 "digits": s.digits, "bid": tick.bid if tick else None, "ask": tick.ask if tick else None,
-                "filling_mode": s.filling_mode, "stops_level": s.trade_stops_level * s.point}
+                "filling_mode": s.filling_mode, "stops_level": s.trade_stops_level * s.point,
+                "tick_time": tick.time if tick else None}
 
     def get_account(self):
         a = mt5.account_info()

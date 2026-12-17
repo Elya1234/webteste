@@ -101,6 +101,10 @@ econome:   {enabled: true, base_risk_pct: 0.25, tirelire_share: 0.5, cagnotte_ri
 mentor:    {enabled: true, review_at: "21:30", min_trades_market: 8, market_pause_days: 3}  # 🧑‍🏫 relit les trades et corrige
 voyant:    {enabled: true, big_timeframe: H1}
 juge:      {enabled: true, min_score: 6}
+radar:     {enabled: true, every_minutes: 15, block_minutes: 60, spike_factor: 2.5}  # 📡 actualité mondiale (guerres, krach...)
+disjoncteur: {enabled: true, max_drop_1h_pct: 1.5, pause_minutes: 120, max_drop_week_pct: 5.0}  # 🔌 coupe si ça baisse trop vite
+equilibriste: {enabled: true, max_same_direction: 2}  # 🤹 jamais plus de 2 trades dans le même sens
+vigie:     {enabled: true, frozen_minutes: 5}       # 🗼 pas d'entrée si les prix sont figés
 docteur:   {enabled: true, danger_limit: 3, min_minutes: 10}  # 🩺 ferme un trade en cours si les signes de danger s'additionnent
 pas_gourmand: {enabled: true, near_target: 0.85, min_gain_r: 0.8, giveback: 0.4}  # 🍰 encaisse avant que ça redescende            # ⚖️ note chaque trade sur 10, il faut 6 pour entrer       # 🔮 vérifie la grande tendance et le passé du marché avant d'entrer
 
