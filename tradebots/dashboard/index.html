@@ -459,12 +459,21 @@ async function fetchState() {
     const r = await fetch(api('state'), {headers: headers(), cache: 'no-store'});
     if (r.status === 401) { $('login').classList.add('on'); return null; }
     if (!r.ok) throw 0;
-    return await r.json();
+    const s = await r.json();
+    try { ls.set('tb_snap', JSON.stringify({...s, chat: s.chat.slice(-20), events: [], signals: s.signals.slice(0, 12)})); } catch {}
+    return s;
   } catch {
-    if (!last) { showWelcome(); return null; }   // rien de relié : on le dit, sans faux chiffres
-    $('dot').className = 'dot err'; $('status').textContent = 'L\'ordinateur des bots ne répond plus — vérifie qu\'il est allumé';
-    return null;
+    // PC éteint ou injoignable : on garde à l'écran les dernières nouvelles reçues, marquées comme anciennes
+    if (!last) { let snap = null; try { snap = JSON.parse(ls.get('tb_snap') || 'null'); } catch {}
+      if (snap) { render(snap); offline(); return null; }
+      showWelcome(); return null; }
+    offline(); return null;
   }
+}
+function offline() {
+  const t = last && last.heartbeat ? ago(last.heartbeat) : '';
+  $('bigState').className = 'bigstate err';
+  $('bigState').innerHTML = `<span class="e">🔴</span><span>PC éteint ou déconnecté${t ? ' · vu ' + t : ''}</span>`;
 }
 function showWelcome() {
   document.body.classList.add('nc'); $('demoNote').style.display = 'none';
