@@ -59,8 +59,10 @@ class MT5Broker(Broker):
             kwargs["path"] = path
         if self.cfg.get("login"):
             kwargs.update(login=int(self.cfg["login"]), password=self.cfg["password"], server=self.cfg["server"])
+        kwargs["timeout"] = int(self.cfg.get("timeout_ms", 60000))  # MetaTrader lent à démarrer : on lui laisse 1 minute
         if not mt5.initialize(**kwargs):
-            raise RuntimeError(f"Connexion MT5 impossible : {mt5.last_error()}")
+            where = kwargs.get("path") or "MetaTrader par défaut"
+            raise RuntimeError(f"Connexion MT5 impossible : {mt5.last_error()} [{where}]")
         info = mt5.account_info()
         if info is None:
             raise RuntimeError(f"Compte MT5 introuvable : {mt5.last_error()}")
