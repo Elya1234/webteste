@@ -5,6 +5,7 @@ import time
 from .analyst import AnalystBot
 from .executor import ExecutorBot
 from .hunter import HunterBot
+from .doctor import DoctorBot
 from .humble import HumbleBot
 from .judge import ControllerBot, JudgeBot
 from .mentor import MentorBot
@@ -42,6 +43,7 @@ class Coordinator:
         self.voyant = SeerBot(broker, store, cfg, self.trainer, [self.analyst, self.hunter, self.rebound, self.wave])
         self.risk = RiskBot(broker, store, cfg)
         self.risk.saver = self.econome
+        self.docteur = DoctorBot(broker, store, cfg, self.voyant, self.journaliste, self.veilleur)
         self.executor = ExecutorBot(broker, store)
         self.cycle = 0
         self.known = {}  # positions vues au tour précédent (ticket -> position)
@@ -163,7 +165,8 @@ class Coordinator:
         acc = self.snapshot()
         self.risk.daily_check(acc)
         self.risk.money_at_risk(acc["equity"])
-        for job in (lambda: self.pas_gourmand.run(self.broker.get_positions(), self.scanner.all),
+        for job in (lambda: self.docteur.run(self.broker.get_positions(), self.scanner.all),
+                    lambda: self.pas_gourmand.run(self.broker.get_positions(), self.scanner.all),
                     lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
                     lambda: self.controleur.run(self.broker.get_positions(), self.scanner.all),
                     self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update, self.mentor.run):

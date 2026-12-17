@@ -150,6 +150,8 @@ class MT5Broker(Broker):
             why = {mt5.DEAL_REASON_SL: "stop loss", mt5.DEAL_REASON_TP: "take profit"}.get(out[-1].reason, "fermée")
             if why == "fermée" and "gourmand" in (out[-1].comment or ""):
                 why = "pas gourmand"
+            elif why == "fermée" and "docteur" in (out[-1].comment or ""):
+                why = "docteur"
         return {"exit": out[-1].price if out else None, "pnl": round(pnl, 2), "why": why}
 
     def close_position(self, ticket, why="fermeture"):

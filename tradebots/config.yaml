@@ -101,6 +101,7 @@ econome:   {enabled: true, base_risk_pct: 0.25, tirelire_share: 0.5, cagnotte_ri
 mentor:    {enabled: true, review_at: "21:30", min_trades_market: 8, market_pause_days: 3}  # 🧑‍🏫 relit les trades et corrige
 voyant:    {enabled: true, big_timeframe: H1}
 juge:      {enabled: true, min_score: 6}
+docteur:   {enabled: true, danger_limit: 3, min_minutes: 10}  # 🩺 ferme un trade en cours si les signes de danger s'additionnent
 pas_gourmand: {enabled: true, near_target: 0.85, min_gain_r: 0.8, giveback: 0.4}  # 🍰 encaisse avant que ça redescende            # ⚖️ note chaque trade sur 10, il faut 6 pour entrer       # 🔮 vérifie la grande tendance et le passé du marché avant d'entrer
 
 database: tradebots.db

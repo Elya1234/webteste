@@ -470,6 +470,8 @@ const BOTS = [
    long:"Ton capital de départ est protégé : on n'en risque que 0,25 % par trade. Quand on gagne, la moitié des gains va dans la tirelire 🐷 (on n'y touche plus) et l'autre moitié devient la cagnotte 💰 : chaque trade peut risquer 10 % de la cagnotte en plus. Plus on gagne, plus on joue avec l'argent gagné."},
   {name:'Voyant', ico:'🔮', c:'#c084fc', role:'Vérifie avant chaque achat',
    long:"Juste avant chaque entrée, il regarde la grande tendance (bougies d'1 heure) et rejoue la même méthode sur l'historique récent de ce marché. Si la méthode y a perdu, ou si la grande tendance va dans l'autre sens, il bloque. Il ne lit pas l'avenir : il vérifie si la même situation a souvent bien fini avant."},
+  {name:'Docteur', ico:'🩺', c:'#86efac', role:'Examine les trades en cours, ferme avant la chute',
+   long:"À chaque tour il examine chaque trade en cours avec plusieurs bots : grande tendance retournée (🔮 +2), moyennes croisées contre nous (🧠 +2), grosse bougie contre nous (🚨 +1), élan qui change de côté (📈 +1), grosse annonce dans 15 min (📰). Si la note de danger atteint 3, il ferme le trade : une petite perte vaut mieux qu'une grosse, un gain vaut mieux que rien. Le vendredi soir il ferme tout sauf la crypto pour ne rien laisser ouvert le week-end."},
   {name:'Pas gourmand', ico:'🍰', c:'#fde68a', role:'Encaisse les gains avant qu\'ils redescendent',
    long:"Il surveille chaque trade gagnant. Il le ferme et met le gain en poche si on est presque à l'objectif (85 % du chemin), si on gagne déjà bien et que le marché commence à se retourner, ou si le trade a rendu 40 % de son meilleur gain. Il ne touche jamais à un trade perdant : ça, c'est le rôle du stop."},
   {name:'Juge', ico:'⚖️', c:'#e2e8f0', role:'Note chaque trade sur 10 avant d\'entrer',
@@ -793,7 +795,7 @@ function spark(pts, w = 300, h = 38) {
   return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#475569" stroke-dasharray="3 4"/>
     <path d="${d}L${w},${h}L0,${h}Z" fill="${col}22"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>`;
 }
-const WHY = {'pas gourmand':'🍰 encaissé', 'take profit':'🎯 objectif atteint', 'stop loss':'🛑 stop', 'kill switch':'🛑 tout fermé', 'fermée':'✋ fermé'};
+const WHY = {'docteur':'🩺 fermé par le Docteur', 'pas gourmand':'🍰 encaissé', 'take profit':'🎯 objectif atteint', 'stop loss':'🛑 stop', 'kill switch':'🛑 tout fermé', 'fermée':'✋ fermé'};
 function renderTrades(s, cur) {
   const ph = s.pos_hist || {}, ow = s.owners || {}, ch = s.closed_hist || {};
   const list = (s.trades || []).slice(0, 25);
