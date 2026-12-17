@@ -1,6 +1,6 @@
 // Service worker : rend l'app installable (« Ajouter à l'écran d'accueil ») et l'ouvre même hors ligne.
 // Les données des bots, elles, sont toujours lues en direct.
-const CACHE = 'tradebots-v13';
+const CACHE = 'tradebots-v14';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))

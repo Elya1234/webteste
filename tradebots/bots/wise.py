@@ -89,11 +89,13 @@ class SeerBot:
             why, k = None, 1 if s["side"] == "BUY" else -1
             try:
                 t = self.big_trend(s["symbol"])
+                s["v_big"] = t == k if t is not None else None
                 if t is not None and t != k:
                     why = f"la grande tendance ({self.big_tf}) va dans l'autre sens"
                 bot = self.bots.get(s.get("bot", "Analyste"))
                 if not why and bot is not None:
                     n, total, wins = self.past(bot, s["symbol"])
+                    s["v_past"] = (n, total)
                     if n >= 5 and total < 0:
                         why = f"sur {s['symbol']}, cette méthode a perdu récemment ({total:+} R sur {n} essais, {wins} gagnants)"
                     elif n:

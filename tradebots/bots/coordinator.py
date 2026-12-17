@@ -5,6 +5,7 @@ import time
 from .analyst import AnalystBot
 from .executor import ExecutorBot
 from .hunter import HunterBot
+from .judge import ControllerBot, JudgeBot
 from .mentor import MentorBot
 from .news import NewsBot, SentinelBot
 from .risk import RiskBot
@@ -33,6 +34,7 @@ class Coordinator:
         self.journaliste, self.sentinelle = NewsBot(store, cfg), SentinelBot(broker, store, cfg)
         self.econome = SaverBot(store, cfg)
         self.mentor = MentorBot(store, cfg)
+        self.juge, self.controleur = JudgeBot(store, cfg), ControllerBot(broker, store, cfg)
         self.analyst.always_on = True  # la méthode de base reste toujours active
         self.trainer = TrainerBot(broker, store, cfg, [self.analyst, self.hunter, self.rebound, self.wave])
         self.voyant = SeerBot(broker, store, cfg, self.trainer, [self.analyst, self.hunter, self.rebound, self.wave])
@@ -160,6 +162,7 @@ class Coordinator:
         self.risk.daily_check(acc)
         self.risk.money_at_risk(acc["equity"])
         for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
+                    lambda: self.controleur.run(self.broker.get_positions(), self.scanner.all),
                     self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update, self.mentor.run):
             try:
                 job()
@@ -186,12 +189,14 @@ class Coordinator:
             for s in signals:
                 self.store.add_signal(s, 0, "rejeté", "pause du Coach après une série de pertes")
             signals = []
+        proposed = list(signals)  # toutes les idées du tour (pour compter les bots d'accord)
         signals = self.veilleur.filter(signals)
         signals = self.mentor.filter(signals)
         signals = self.journaliste.filter(signals)
         signals = self.sentinelle.filter(signals, self.scanner.all)
         signals = self.professeur.filter(signals, self.broker.get_positions())
         signals = self.voyant.filter(signals)
+        signals = self.juge.filter(signals, self.scanner.all, proposed)
         approved = self.risk.run(signals)
         self.open_and_tag(approved)
         self.snapshot()
