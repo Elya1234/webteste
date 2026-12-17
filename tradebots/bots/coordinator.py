@@ -141,6 +141,7 @@ class Coordinator:
 
     def snapshot(self):
         acc = self.broker.get_account()
+        self.check_same_account(acc)
         pos = self.broker.get_positions()
         self.track_closed(pos)
         try:
@@ -153,6 +154,21 @@ class Coordinator:
         self.store.set_state("cycle", self.cycle)
         self.store.set_state("heartbeat", time.time())
         return acc
+
+    def check_same_account(self, acc):
+        """Sécurité : si quelqu'un change de compte dans MT5 pendant que les bots tournent,
+        on s'arrête (start.bat relance proprement et main.py revérifie démo / réel)."""
+        login = acc.get("login")
+        if login is None:
+            return
+        first = getattr(self, "_login0", None)
+        if first is None:
+            self._login0 = login
+            first = login
+        mode = self.cfg.get("mode", "")
+        if login != first or (mode == "mt5_demo" and acc.get("is_demo") is False):
+            self.store.log(self.name, f"Compte MT5 changé ({first} → {login}). Arrêt par sécurité, redémarrage propre.", "warn")
+            raise SystemExit("Compte MT5 changé : arrêt par sécurité.")
 
     def run_cycle(self):
         self.cycle += 1
