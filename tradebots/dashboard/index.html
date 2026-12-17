@@ -210,6 +210,18 @@
   .bigchart #chart { height:170px; }
   .bigchart .cap { display:flex; justify-content:space-between; font-size:12px; color:var(--mut); padding:2px 6px 0; }
   .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+  .live .lhead { display:flex; align-items:center; gap:8px; margin-bottom:10px; font-size:15px; }
+  .live .lhead .mut { margin-left:auto; font-size:12px; }
+  .pulse { width:10px; height:10px; border-radius:50%; background:var(--up); box-shadow:0 0 0 0 #22c55e99; animation:pl 1.6s infinite; }
+  .pulse.off { background:#64748b; animation:none; }
+  @keyframes pl { 70% { box-shadow:0 0 0 10px #22c55e00; } 100% { box-shadow:0 0 0 0 #22c55e00; } }
+  .ticks { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .tk { display:flex; align-items:center; gap:8px; background:#0f1620; border:1px solid var(--line); border-radius:14px; padding:9px 10px; min-width:0; }
+  .tk .mi { font-size:24px; } .tk .n { font-size:12px; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tk .p { font-weight:800; font-size:15px; } .tk .d { font-size:12px; font-weight:700; }
+  .tk.fl { animation:fl 1.2s; } @keyframes fl { 0% { background:#1e3a5f; } 100% { background:#0f1620; } }
+  .nextbar { height:4px; background:#1f2937; border-radius:4px; margin-top:10px; overflow:hidden; } .nextbar i { display:block; height:100%; background:var(--accent,#3b82f6); transition:width 1s linear; }
+  .flatnote { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:14px; color:var(--mut); pointer-events:none; }
   .tile { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 6px; text-align:center; }
   .tile .e { font-size:28px; line-height:1; } .tile .v { font-size:20px; font-weight:800; margin-top:6px; } .tile .l { font-size:12px; color:var(--mut); margin-top:2px; }
   .crew { display:flex; justify-content:space-between; gap:4px; }
@@ -277,13 +289,18 @@
     <div class="dayline num" id="daypnl">–</div>
   </div>
   <div class="bigchart">
-    <div class="chartwrap"><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Courbe de ton argent"></svg><div class="tip" id="tip"></div></div>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Courbe de ton argent"></svg><div class="tip" id="tip"></div><div class="flatnote" id="flatNote" style="display:none">➖ Pas encore de trade fini<br>ta courbe bougera au 1er gain ou perte</div></div>
     <div class="cap"><span id="chartFrom"></span><span>📈 ton argent</span><span>maintenant</span></div>
   </div>
   <div class="tiles">
     <div class="tile"><div class="e">💰</div><div class="v num" id="totpnl">–</div><div class="l">Gagné</div></div>
     <div class="tile"><div class="e">🎯</div><div class="v num" id="winrate">–</div><div class="l">Réussis</div></div>
     <div class="tile"><div class="e">📂</div><div class="v num" id="npos">–</div><div class="l">En cours</div></div>
+  </div>
+  <div class="card live">
+    <div class="lhead"><span class="pulse" id="livePulse"></span><b>👁️ En direct</b><span class="mut" id="liveTs"></span></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="nextbar"><i id="nextBar" style="width:0"></i></div>
   </div>
   <div class="card">
     <div class="crew" id="teamrow"></div>
@@ -623,7 +640,10 @@ function render(s) {
   $('winrate').textContent = st.win_rate == null ? '–' : fmt(st.win_rate, 0) + ' %';
   $('totpnl').innerHTML = `<span class="${cls(st.total_pnl)}">${st.total_pnl ? sgn(st.total_pnl, 0) : '0'}</span>`;
   drawChart(s.equity, cur);
+  const eq = (s.equity || []).map(x => x.equity);
+  $('flatNote').style.display = eq.length < 2 || Math.max(...eq) - Math.min(...eq) < 1 ? 'flex' : 'none';
   renderAccount(s, cur);
+  renderLive(s);
 
   $('positions').innerHTML = s.positions.length ? s.positions.map(p => {
     const lo = Math.min(p.sl, p.tp), hi = Math.max(p.sl, p.tp), at = v => Math.max(0, Math.min(100, (v - lo) / (hi - lo || 1) * 100));
@@ -690,6 +710,32 @@ function render(s) {
 
   renderStats(s, cur);
   if (first) renderLearn(s);
+}
+
+/* ---------- marchés en direct ---------- */
+let pxPrev = {}, pxScan = null;
+function renderLive(s) {
+  const rows = [...(s.scan.rows || [])].sort((a, b) => mname(a.symbol).localeCompare(mname(b.symbol)));
+  const today = new Date().toDateString();
+  let open = {}; try { open = JSON.parse(ls.get('tb_open') || '{}'); } catch {}
+  if (open.d !== today) open = {d: today, p: {}};
+  const fresh = s.scan.ts !== pxScan;
+  $('ticks').innerHTML = rows.length ? rows.map(r => {
+    if (open.p[r.symbol] == null) open.p[r.symbol] = r.price;
+    const o = open.p[r.symbol], pc = o ? (r.price - o) / o * 100 : 0;
+    const moved = fresh && pxPrev[r.symbol] != null && pxPrev[r.symbol] !== r.price;
+    const dig = r.price >= 1000 ? 0 : r.price >= 10 ? 2 : 4;
+    return `<div class="tk${moved ? ' fl' : ''}"><div class="mi">${micon(r.symbol)}</div><div style="min-width:0">
+      <div class="n">${esc(mname(r.symbol))}</div><div class="p num">${fmt(r.price, dig)}</div>
+      <div class="d ${cls(pc)}">${pc > 0 ? '▲ +' : pc < 0 ? '▼ ' : '● '}${fmt(pc, 2)} %</div></div></div>`; }).join('')
+    : '<div class="mut" style="grid-column:1/-1;text-align:center">🔍 Premier tour en cours…</div>';
+  if (fresh) { for (const r of rows) pxPrev[r.symbol] = r.price; pxScan = s.scan.ts; }
+  try { ls.set('tb_open', JSON.stringify(open)); } catch {}
+  const cs = s.cycle_seconds || 60, el = s.scan.ts ? Date.now() / 1000 - s.scan.ts : 0;
+  const alive = !s.paused && s.scan.ts && el < cs * 3;
+  $('livePulse').className = 'pulse' + (alive ? '' : ' off');
+  $('liveTs').textContent = !s.scan.ts ? '' : s.paused ? '⏸️ en pause' : alive ? `🔄 ${Math.max(0, Math.round(cs - el))} s` : '⏱️ ' + ago(s.scan.ts);
+  $('nextBar').style.width = alive ? Math.min(100, el / cs * 100) + '%' : '0';
 }
 
 /* ---------- ton compte & en ce moment ---------- */
