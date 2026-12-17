@@ -4,8 +4,10 @@ import time
 
 from .analyst import AnalystBot
 from .executor import ExecutorBot
+from .hunter import HunterBot
 from .risk import RiskBot
 from .scanner import ScannerBot
+from .sprinter import SprinterBot
 
 
 class Coordinator:
@@ -15,6 +17,8 @@ class Coordinator:
         self.broker, self.store, self.cfg = broker, store, cfg
         self.scanner = ScannerBot(broker, store, cfg)
         self.analyst = AnalystBot(store, cfg)
+        self.hunter = HunterBot(store, cfg)
+        self.sprinter = SprinterBot(broker, store, cfg)
         self.risk = RiskBot(broker, store, cfg)
         self.executor = ExecutorBot(broker, store)
         self.cycle = 0
@@ -30,6 +34,33 @@ class Coordinator:
             self.store.say(self.name, "Équipe",
                            f"Ordre du patron : tout fermer. {len(msgs)} position(s) fermée(s), tout le monde en pause.",
                            kind="alert")
+
+    def test_trade(self):
+        """Trade d'essai demandé depuis l'application (comptes démo uniquement) : prouve que toute la chaîne marche.
+        Stop et objectif serrés (0,5 x ATR) pour qu'il se termine vite, taille calculée par Risk comme d'habitude."""
+        if not self.store.get_control("test_trade"):
+            return
+        self.store.set_control("test_trade", False)
+        if self.cfg["mode"] not in ("paper", "mt5_demo", "binance_demo"):
+            self.store.say(self.name, "Toi", "Le trade d'essai n'existe qu'en démo. Sur un compte réel, je refuse.", kind="alert")
+            return
+        from indicators import enrich
+        busy = {p["symbol"] for p in self.broker.get_positions()}
+        pref = [s for s in self.cfg["symbols"] if s.upper().startswith("EURUSD")] + list(self.cfg["symbols"])
+        sym = next((s for s in pref if s not in busy), None)
+        if not sym:
+            self.store.say(self.name, "Toi", "Tous les marchés ont déjà une position ouverte : pas de trade d'essai.", kind="alert")
+            return
+        df = enrich(self.broker.get_bars(sym, self.cfg["timeframe"], self.cfg["scanner"]["bars"]), self.cfg["strategy"])
+        last = df.iloc[-2]
+        price, atr = float(df.iloc[-1]["close"]), float(last["atr"])
+        side = "BUY" if last["ema_fast"] >= last["ema_slow"] else "SELL"
+        k = 1 if side == "BUY" else -1
+        s = {"symbol": sym, "side": side, "entry": price, "atr": atr, "sl": price - k * 0.5 * atr, "tp": price + k * 0.5 * atr,
+             "reason": "Trade d'essai demandé par le patron", "bot": self.name}
+        s["chat_id"] = self.store.say(self.name, "Risk", f"🧪 Le patron veut un trade d'essai : {side} {sym}. "
+                                      "Stop et objectif serrés pour voir le résultat vite. Risk, calcule la taille.", kind="question")
+        self.executor.run(self.risk.run([s]))
 
     def track_closed(self, positions):
         """Repère les positions disparues depuis le tour précédent : SL, TP ou fermeture manuelle."""
@@ -78,6 +109,10 @@ class Coordinator:
             for m in self.broker.pop_closed():
                 self.store.log(self.name, m)
         self.handle_controls()
+        try:
+            self.test_trade()
+        except Exception as e:
+            self.store.log(self.name, f"Trade d'essai impossible : {e}", "error")
         acc = self.snapshot()
         self.risk.daily_check(acc)
 
@@ -89,6 +124,12 @@ class Coordinator:
         busy = {p['symbol'] for p in self.broker.get_positions()}
         candidates = {k: v for k, v in candidates.items() if k not in busy}  # déjà en position : on n'analyse pas
         signals = self.analyst.run(candidates)
+        for bot, markets in ((self.hunter, {k: v for k, v in self.scanner.all.items() if k not in busy}),
+                             (self.sprinter, candidates)):
+            try:
+                signals += bot.run(markets)
+            except Exception as e:
+                self.store.log(bot.name, f"Erreur : {e}", "error")
         approved = self.risk.run(signals)
         self.executor.run(approved)
         self.snapshot()

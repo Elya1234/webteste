@@ -222,9 +222,13 @@
   .tk.fl { animation:fl 1.2s; } @keyframes fl { 0% { background:#1e3a5f; } 100% { background:#0f1620; } }
   .nextbar { height:4px; background:#1f2937; border-radius:4px; margin-top:10px; overflow:hidden; } .nextbar i { display:block; height:100%; background:var(--accent,#3b82f6); transition:width 1s linear; }
   .flatnote { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; font-size:14px; color:var(--mut); pointer-events:none; }
+  .testbtn { width:100%; margin-top:12px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px; border-radius:18px;
+    border:1px dashed #a78bfa88; background:#1e1b2e; color:var(--txt,#e5e7eb); font-weight:800; font-size:16px; }
+  .testbtn .e { font-size:26px; } .testbtn small { font-weight:500; color:var(--mut); font-size:12px; }
   .tile { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px 6px; text-align:center; }
   .tile .e { font-size:28px; line-height:1; } .tile .v { font-size:20px; font-weight:800; margin-top:6px; } .tile .l { font-size:12px; color:var(--mut); margin-top:2px; }
-  .crew { display:flex; justify-content:space-between; gap:4px; }
+  .crew { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 6px; }
+  .crew .tm { flex:0 0 22%; }
   .crew button { flex:1; background:none; border:0; padding:0; cursor:pointer; color:var(--txt); display:flex; flex-direction:column; align-items:center; gap:4px; }
   .crew .face { position:relative; width:54px; height:54px; border-radius:50%; display:grid; place-items:center; font-size:27px; background:var(--card2); border:3px solid var(--bc); transition:transform .3s, box-shadow .3s; }
   .crew .face .s { position:absolute; right:-4px; bottom:-4px; font-size:15px; background:var(--bg); border-radius:50%; width:22px; height:22px; display:grid; place-items:center; }
@@ -312,6 +316,7 @@
     <button id="bPause" style="background:#334155" onclick="act('pause')"><span class="e">⏸️</span>Pause</button>
     <button style="background:#dc2626" onclick="openSheet('killSheet')"><span class="e">🛑</span>Tout fermer</button>
   </div>
+  <button class="testbtn" id="bTest" onclick="testTrade()"><span class="e">🧪</span>Trade d'essai<small>prouve que tout marche · démo seulement</small></button>
   <div class="acctline" id="acctCard"></div>
 </section>
 
@@ -429,6 +434,10 @@ const BOTS = [
    long:"Il transforme une décision validée en ordre réel chez le broker, toujours avec un stop loss et un take profit posés directement côté broker. Si le PC s'éteint, les positions restent protégées."},
   {name:'Coordinateur', ico:'🎯', c:'var(--c-coord)', role:'Chef d\'équipe, applique tes commandes',
    long:"Il fait tourner les bots dans l'ordre à chaque cycle, surveille les positions qui se ferment (et le dit à l'équipe), applique tes commandes (pause, reprise, tout fermer) et répond à tes messages dans la discussion."},
+  {name:'Chasseur', ico:'🏹', c:'#a3e635', role:'Guette les cassures sur tous les marchés',
+   long:"Il surveille les 8 marchés à chaque tour, pas seulement le top 4. Il attend qu'un prix casse son plus haut (ou son plus bas) des 20 dernières bougies, au moment où le marché se réveille. Ses idées passent aussi par Risk avant d'être exécutées."},
+  {name:'Rapide', ico:'⏱️', c:'#22d3ee', role:'Même méthode que l\'Analyste, en bougies de 5 min',
+   long:"Il applique la méthode de l'Analyste sur des bougies de 5 minutes pour attraper plus d'occasions dans la journée, mais seulement dans le sens de la tendance de fond. Ses idées passent aussi par Risk."},
 ];
 const PEOPLE = {...Object.fromEntries(BOTS.map(b => [b.name, b])), 'Toi': {name:'Toi', ico:'🙂', c:'var(--c-toi)'}, 'Équipe': {name:'Équipe', ico:'👥', c:'var(--mut)'}};
 const who = n => PEOPLE[n] || {name:n, ico:'🤖', c:'var(--mut)'};
@@ -513,6 +522,12 @@ async function post(p, body) {
   const r = await fetch(api(p), {method: 'POST', headers: headers(!!body), body: body ? JSON.stringify(body) : undefined});
   if (!r.ok) throw new Error(r.status);
   return r.json();
+}
+async function testTrade() {
+  if (!confirm("🧪 Lancer un trade d'essai sur le compte démo ?\nIl se termine vite (gain ou perte d'environ 0,5 % du compte).")) return;
+  try { await post('test'); toast('🧪 Demandé ! Il apparaît dans « trades en cours » dans 1 minute.'); }
+  catch { toast('Commande non envoyée : bots injoignables'); }
+  load();
 }
 async function act(a) {
   try { await post(a); toast({pause:'⏸ Équipe en pause', resume:'▶ Équipe relancée', kill:'⛔ Fermeture de toutes les positions…'}[a]); }
@@ -743,6 +758,7 @@ function renderLive(s) {
 function renderAccount(s, cur) {
   const a = s.account || {}, m = DEMO ? 'demo' : s.mode;
   const live = m === 'mt5_live' || m === 'binance_live', dem = m === 'mt5_demo' || m === 'binance_demo';
+  $('bTest').style.display = live ? 'none' : '';
   const hb = s.heartbeat ? Date.now() / 1000 - s.heartbeat : 0, late = !DEMO && hb > Math.max(180, (s.cycle_seconds || 60) * 3);
   const [cl, e, t] = late ? ['err', '🔴', 'Le PC ne répond plus'] : s.paused ? ['pause', '⏸️', s.daily_stop ? 'Pause : perte max du jour' : 'En pause']
     : s.positions.length ? ['ok', '🟢', `${s.positions.length} trade${s.positions.length > 1 ? 's' : ''} en cours`] : ['ok', '🟢', 'Les bots cherchent'];

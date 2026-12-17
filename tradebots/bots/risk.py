@@ -54,14 +54,14 @@ class RiskBot:
                 self.store.add_signal(s, 0, "rejeté", why)
                 self.store.log(self.name, f"Veto sur {s['symbol']} : {why}", "warn")
                 self.store.react(s.get("chat_id"), self.name, "✋")
-                self.store.say(self.name, "Analyste", f"Veto sur {s['symbol']} : {why}. On laisse passer celui-là.",
+                self.store.say(self.name, s.get("bot", "Analyste"), f"Veto sur {s['symbol']} : {why}. On laisse passer celui-là.",
                                kind="veto", reply_to=s.get("chat_id"))
 
             if self.store.get_control("paused"):
                 reject("équipe en pause"); continue
             if len(positions) + len(approved) >= self.cfg["max_open_positions"]:
                 reject("nombre max de positions atteint"); continue
-            if self.cfg["one_position_per_symbol"] and s["symbol"] in open_syms:
+            if self.cfg["one_position_per_symbol"] and (s["symbol"] in open_syms or s["symbol"] in {a["symbol"] for a in approved}):
                 reject("position déjà ouverte sur ce marché"); continue
             info = self.broker.get_symbol_info(s["symbol"])
             if info is None:

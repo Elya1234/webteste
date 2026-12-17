@@ -101,6 +101,14 @@ def create_app(store, cfg):
         store.say("Coordinateur", "Équipe", "Le patron demande une pause. Tout le monde s'arrête, les positions gardent leurs SL/TP.")
         return {"ok": True}
 
+    @app.post("/api/test", dependencies=[Depends(auth)])
+    def test():
+        if cfg["mode"] not in ("paper", "mt5_demo", "binance_demo"):
+            raise HTTPException(400, "trade d'essai réservé aux comptes démo")
+        store.set_control("test_trade", True)
+        store.log("Toi", "Trade d'essai demandé depuis l'application")
+        return {"ok": True}
+
     @app.post("/api/resume", dependencies=[Depends(auth)])
     def resume():
         store.set_control("paused", False)

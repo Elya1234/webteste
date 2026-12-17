@@ -8,6 +8,7 @@ class ScannerBot:
     def __init__(self, broker, store, cfg):
         self.broker, self.store, self.cfg = broker, store, cfg
         self.last_top = None
+        self.all = {}  # tous les marchés du dernier tour (pour le Chasseur)
 
     def run(self):
         rows, data = [], {}
@@ -33,6 +34,7 @@ class ScannerBot:
                          "direction": "haussier" if trend > 0 else "baissier",
                          "score": round(float(score), 2)})
             data[sym] = df
+        self.all = data
         rows.sort(key=lambda r: r["score"], reverse=True)
         self.store.save_scan(rows)
         top = rows[: self.cfg["scanner"]["top_n"]]
