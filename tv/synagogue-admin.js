@@ -226,7 +226,7 @@
     var h = '<section class="sd-card sd-upload"><h2>Nouvelle feuille des horaires (PDF)</h2>' +
       '<p class="sd-muted">Déposez le PDF des horaires : l\'écran le lit tout seul. Vérifiez le tableau, puis « Publier ».</p>' +
       '<input type="file" accept="application/pdf,.pdf" class="sd-in" data-act-file="pdf">';
-    if (sheet && sheet.status) h += '<p class="sd-help">' + esc(sheet.status) + "</p>";
+    if (sheet && sheet.status) h += '<p class="' + (/^Lecture/.test(sheet.status) ? "sd-help" : "sd-err") + '">' + esc(sheet.status) + "</p>";
     if (sheet && sheet.days && sheet.days.length) {
       h += (sheet.warnings.length ? '<p class="sd-err">' + sheet.warnings.map(esc).join("<br>") + "</p>" : "") +
         '<p class="sd-muted"><b>' + sheet.days.length + " jours</b> du " + esc(fmtD(sheet.days[0].date)) + " au " + esc(fmtD(sheet.days[sheet.days.length - 1].date)) + "</p>" +
@@ -244,10 +244,19 @@
   function readSheet(file) {
     sheet = { name: file.name, days: [], warnings: [], status: "Lecture du PDF…" }; render();
     var buf;
-    file.arrayBuffer().then(function (b) { buf = new Uint8Array(b); return loadPdfJs(); })
+    var notPdf = "« " + file.name + " » n'est pas un PDF. Seul le PDF de la feuille des horaires est accepté (pas de photo, Word ou Excel).";
+    file.arrayBuffer().then(function (b) {
+      buf = new Uint8Array(b);
+      if (String.fromCharCode.apply(null, buf.subarray(0, 1024)).indexOf("%PDF") < 0) throw new Error(notPdf);
+      return loadPdfJs();
+    })
       .then(function (lib) { return parseSheet(lib, buf, new Date()); })
-      .then(function (r) { sheet = { name: file.name, days: r.days, warnings: r.warnings, status: "" }; render(); })
-      .catch(function (e) { sheet = { name: file.name, days: [], warnings: [], status: "Erreur : " + (e.message || "PDF illisible") }; render(); });
+      .then(function (r) {
+        sheet = r.days.length ? { name: file.name, days: r.days, warnings: r.warnings, status: "" }
+          : { name: file.name, days: [], warnings: [], status: "Aucun horaire trouvé dans « " + file.name + " » : ce PDF ne ressemble pas à la feuille des horaires." };
+        render();
+      })
+      .catch(function (e) { sheet = { name: file.name, days: [], warnings: [], status: e.message === notPdf || /structure|invalid/i.test(e.message || "") ? notPdf : "Erreur : " + (e.message || "PDF illisible") }; render(); });
   }
   function publishSheet(btn) {
     btn.disabled = true; btn.textContent = "Publication…";
@@ -263,7 +272,7 @@
       }).then(function (j) {
         if (j.ok) { sheet.published = true; render(); return; }
         btn.disabled = false;
-        btn.textContent = /inconnue/i.test(j.error || "") ? "La base Google doit être mise à jour (nouveau Code.gs)" : "Erreur : " + (j.error || "non publié");
+        btn.textContent = /inconnue/i.test(j.error || "") ? "Pas encore activé : la base Google doit être mise à jour (Code.gs). En attendant, envoyez le PDF pour la mise en ligne." : "Erreur : " + (j.error || "non publié");
       }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; });
   }
 
