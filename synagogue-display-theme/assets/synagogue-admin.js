@@ -258,22 +258,25 @@
       })
       .catch(function (e) { sheet = { name: file.name, days: [], warnings: [], status: e.message === notPdf || /structure|invalid/i.test(e.message || "") ? notPdf : "Erreur : " + (e.message || "PDF illisible") }; render(); });
   }
+  var SCHED_API = "https://bethchalom.corpushovdjo.com/horaires-api.php";
   function publishSheet(btn) {
     btn.disabled = true; btn.textContent = "Publication…";
+    var api2 = (base && base.scheduleApi) || SCHED_API;
     var keepFrom = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
-    fetch(base.remoteUrl + (base.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "what=schedule&t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); }).catch(function () { return null; })
-      .then(function (j) {
-        var by = {};
-        ((j && j.schedule && j.schedule.days) || []).forEach(function (d) { if (d.date >= keepFrom) by[d.date] = d; });
-        sheet.days.forEach(function (d) { by[d.date] = d; });
-        var days = Object.keys(by).sort().map(function (k) { return by[k]; });
-        return api({ action: "saveSchedule", code: code, schedule: { source: sheet.name, days: days } });
-      }).then(function (j) {
-        if (j.ok) { sheet.published = true; render(); return; }
-        btn.disabled = false;
-        btn.textContent = /inconnue/i.test(j.error || "") ? "Pas encore activé : la base Google doit être mise à jour (Code.gs). En attendant, envoyez le PDF pour la mise en ligne." : "Erreur : " + (j.error || "non publié");
-      }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; });
+    var getS = function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { return (j && j.schedule && j.schedule.days) || []; }, function () { return []; }); };
+    Promise.all([
+      base.remoteUrl ? getS(base.remoteUrl + (base.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "what=schedule&t=" + Date.now()) : [],
+      getS(api2 + "?t=" + Date.now())
+    ]).then(function (r) {
+      var by = {};
+      r[0].concat(r[1]).forEach(function (d) { if (d && d.date >= keepFrom) by[d.date] = d; });
+      sheet.days.forEach(function (d) { by[d.date] = d; });
+      var body = JSON.stringify({ code: code, schedule: { source: sheet.name, days: Object.keys(by).sort().map(function (k) { return by[k]; }) } });
+      return fetch(api2, { method: "POST", body: body }).then(function (x) { return x.json(); });
+    }).then(function (j) {
+      if (j && j.ok) { sheet.published = true; render(); return; }
+      btn.disabled = false; btn.textContent = "Erreur : " + ((j && j.error) || "non publié") + " — réessayez";
+    }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; });
   }
 
   // dédicaces ajoutées : liste de { text, until } (until = dernier jour d'affichage, facultatif)
@@ -296,7 +299,9 @@
     var a = fetch("synagogue-horaires.json?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(last, function () { return ""; });
     var b = base && base.remoteUrl ? fetch(base.remoteUrl + (base.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "what=schedule&t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); }).then(function (j) { return last(j && j.schedule); }, function () { return ""; }) : Promise.resolve("");
-    Promise.all([a, b]).then(function (r) { schedEnd = [r[0], r[1]].sort().pop() || ""; if (!$("sd-panel").hidden) render(); });
+    var c = fetch(((base && base.scheduleApi) || SCHED_API) + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); }).then(function (j) { return last(j && j.schedule); }, function () { return ""; });
+    Promise.all([a, b, c]).then(function (r) { schedEnd = [r[0], r[1], r[2]].sort().pop() || ""; if (!$("sd-panel").hidden) render(); });
   }
   function unlock() { $("sd-login").hidden = true; $("sd-panel").hidden = false; s = current(); dirtyFlag = false; render(); loadSchedEnd(); }
   window.addEventListener("beforeunload", function (e) { if (dirtyFlag) { e.preventDefault(); e.returnValue = ""; } });

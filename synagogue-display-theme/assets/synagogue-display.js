@@ -239,17 +239,22 @@
   var K_SCHED = "sd.schedule.v1";
   var schedule = read(K_SCHED);
   // Fichier des horaires du site + feuille déposée en PDF depuis l'administration (base Google, prioritaire)
+  // feuille déposée depuis l'administration, enregistrée sur l'hébergement (marche pour tous les écrans)
+  var SCHED_API = BASE_CFG.scheduleApi || "https://bethchalom.corpushovdjo.com/horaires-api.php";
   function loadSchedule() {
     if (!CFG.scheduleUrl) return;
     var getJ = function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
-    var remoteSched = BASE_CFG.remoteUrl ? getJ(BASE_CFG.remoteUrl + (BASE_CFG.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "what=schedule&t=" + Date.now())
-      .then(function (j) { return j && j.ok && j.schedule ? j.schedule : null; }, function () { return undefined; }) : Promise.resolve(null);
-    Promise.all([getJ(CFG.scheduleUrl).catch(function () { return undefined; }), remoteSched]).then(function (r) {
+    var src = function (u) { return getJ(u).then(function (j) { return j && j.ok && j.schedule ? { s: j.schedule, at: j.updated || j.scheduleUpdated || "" } : null; }, function () { return null; }); };
+    var remoteSched = BASE_CFG.remoteUrl ? src(BASE_CFG.remoteUrl + (BASE_CFG.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "what=schedule&t=" + Date.now()) : Promise.resolve(null);
+    var apiSched = SCHED_API ? src(SCHED_API + "?t=" + Date.now()) : Promise.resolve(null);
+    Promise.all([getJ(CFG.scheduleUrl).catch(function () { return undefined; }), remoteSched, apiSched]).then(function (r) {
+      var extra = [r[1], r[2]].filter(function (x) { return x && x.s && x.s.days && x.s.days.length; })
+        .sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
       // un fichier illisible (hors connexion, page de vérification…) : on garde la copie locale plutôt que de tout perdre
-      if (r[0] === undefined && !(r[1] && r[1].days && r[1].days.length)) { setTimeout(loadSchedule, 60000); return; }
+      if (r[0] === undefined && !extra.length) { setTimeout(loadSchedule, 60000); return; }
       var by = {};
       (r[0] ? r[0].days || [] : []).forEach(function (d) { by[d.date] = d; });
-      (r[1] ? r[1].days || [] : []).forEach(function (d) { by[d.date] = d; });
+      extra.forEach(function (x) { x.s.days.forEach(function (d) { by[d.date] = d; }); }); // la feuille la plus récente gagne
       schedule = { url: CFG.scheduleUrl, byDate: by }; write(K_SCHED, schedule); render(true);
     });
   }
@@ -689,8 +694,18 @@
         }
       }).catch(function () { /* hors connexion : on garde les derniers réglages */ });
   }
+  var lastApiStamp = null;
+  function checkSchedApi() {
+    if (!SCHED_API || !CFG.scheduleUrl) return;
+    fetch(SCHED_API + "?what=stamp&t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) return;
+      if (j.updated !== lastApiStamp) { if (lastApiStamp !== null) loadSchedule(); lastApiStamp = j.updated; }
+    }).catch(function () { /* hors connexion */ });
+  }
   checkRemote();
+  checkSchedApi();
   setInterval(checkRemote, 30 * 1000);
+  setInterval(checkSchedApi, 60 * 1000);
   setInterval(function () { render(false); }, 1000);
   setInterval(refresh, 6 * 3600 * 1000);
   var day = null;
