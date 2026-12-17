@@ -87,6 +87,8 @@ def main():
         sys.exit("⛔ Mode RÉEL bloqué : mets 'confirm_live: true' dans config.yaml quand tu es prêt.\n"
                  "   Conseil : fais d'abord tourner les bots plusieurs semaines en démo (mt5_demo ou binance_demo).")
 
+    if cfg["mode"].endswith("_live") and cfg["database"] == "tradebots.db":
+        cfg["database"] = "tradebots-live.db"  # compte réel : historique, tirelire et statistiques à part de la démo
     store = Storage(cfg["database"])
     broker = build_broker(cfg, store)
     team = Coordinator(broker, store, cfg)
