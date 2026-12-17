@@ -473,7 +473,8 @@ const headers = (json) => ({...(token ? {Authorization: 'Bearer ' + token} : {})
 async function fetchState() {
   if (DEMO) return demo.state();
   try {
-    const r = await fetch(api('state'), {headers: headers(), cache: 'no-store'});
+    const ab = new AbortController(), to = setTimeout(() => ab.abort(), 12000);
+    const r = await fetch(api('state'), {headers: headers(), cache: 'no-store', signal: ab.signal}).finally(() => clearTimeout(to));
     if (r.status === 401) { $('login').classList.add('on'); return null; }
     if (!r.ok) throw 0;
     const s = await r.json();
@@ -893,7 +894,14 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 $('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('installBtn').style.display = 'none'; };
 $('srv').value = SERVER && SERVER !== 'demo' ? SERVER : '';
 
-async function load() { const s = await fetchState(); if (s) render(s); }
+let busy = false;
+async function load() { if (busy) return; busy = true; try { const s = await fetchState(); if (s) render(s); } finally { busy = false; } }
+// affichage immédiat des derniers chiffres connus, pendant que le PC répond
+function showSnap() {
+  if (DEMO || last) return; let snap = null; try { snap = JSON.parse(ls.get('tb_snap') || 'null'); } catch {}
+  if (!snap) return; try { render(snap); } catch { return; }
+  $('bigState').className = 'bigstate pause'; $('bigState').innerHTML = '<span class="e">⏳</span><span>Connexion au PC…</span>';
+}
 
 /* ---------- moteur de démo (données simulées, aucune vraie connexion) ---------- */
 const demo = (() => {
@@ -1004,7 +1012,7 @@ const demo = (() => {
 })();
 
 if (DEMO) { demo.start(); connected(); }
-load(); setInterval(load, 3000);
+showSnap(); load(); setInterval(load, 3000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
