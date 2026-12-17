@@ -98,6 +98,7 @@ entraineur: {enabled: true, history_bars: 2000, every_hours: 6}  # 🏋️ rejou
 journaliste: {enabled: true, minutes_before: 30, minutes_after: 30}  # 📰 calendrier des grosses annonces
 sentinelle: {enabled: true, max_candle_atr: 3.0}   # 🚨 bloque après un saut de prix anormal
 econome:   {enabled: true, base_risk_pct: 0.25, tirelire_share: 0.5, cagnotte_risk_pct: 10, max_risk_pct: 1.0}  # 🐷 on joue surtout avec les gains
+mentor:    {enabled: true, review_at: "21:30", min_trades_market: 8, market_pause_days: 3}  # 🧑‍🏫 relit les trades et corrige
 voyant:    {enabled: true, big_timeframe: H1}       # 🔮 vérifie la grande tendance et le passé du marché avant d'entrer
 
 database: tradebots.db

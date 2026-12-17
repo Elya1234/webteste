@@ -470,8 +470,10 @@ const BOTS = [
    long:"Ton capital de départ est protégé : on n'en risque que 0,25 % par trade. Quand on gagne, la moitié des gains va dans la tirelire 🐷 (on n'y touche plus) et l'autre moitié devient la cagnotte 💰 : chaque trade peut risquer 10 % de la cagnotte en plus. Plus on gagne, plus on joue avec l'argent gagné."},
   {name:'Voyant', ico:'🔮', c:'#c084fc', role:'Vérifie avant chaque achat',
    long:"Juste avant chaque entrée, il regarde la grande tendance (bougies d'1 heure) et rejoue la même méthode sur l'historique récent de ce marché. Si la méthode y a perdu, ou si la grande tendance va dans l'autre sens, il bloque. Il ne lit pas l'avenir : il vérifie si la même situation a souvent bien fini avant."},
+  {name:'Mentor', ico:'🧑‍🏫', c:'#5eead4', role:'Le coach : relit les trades et corrige',
+   long:"Chaque soir à 21h30 il relit tous les trades : il compare le gain moyen et la perte moyenne, repère les marchés qui font perdre (il les met en pause 3 jours) et les heures qui font perdre, puis il t'envoie un conseil clair."},
   {name:'Professeur', ico:'🎓', c:'#e879f9', role:'Fait respecter les règles du trading',
-   long:"Avant chaque entrée il vérifie les règles classiques : le gain visé doit valoir au moins 1,5 fois la perte possible, et on ne parie jamais deux fois dans le même sens sur des marchés jumeaux (or et argent, WTI et Brent). Chaque matin il t'explique une règle."},
+   long:"Il connaît 30 grandes règles des classiques du trading (Livermore, Mark Douglas, Van Tharp, Elder, les Turtles...) et t'en explique une chaque matin. Avant chaque entrée il vérifie les règles : le gain visé doit valoir au moins 1,5 fois la perte possible, et on ne parie jamais deux fois dans le même sens sur des marchés jumeaux (or et argent, WTI et Brent). Chaque matin il t'explique une règle."},
   {name:'Entraîneur', ico:'🏋️', c:'#fbbf24', role:'Teste les méthodes sur le passé',
    long:"Toutes les 6 heures il rejoue chaque méthode sur des semaines d'historique. Celles qui perdent en ce moment vont sur le banc 💤, et reviennent quand elles redeviennent bonnes."},
 ];

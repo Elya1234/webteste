@@ -5,6 +5,7 @@ import time
 from .analyst import AnalystBot
 from .executor import ExecutorBot
 from .hunter import HunterBot
+from .mentor import MentorBot
 from .news import NewsBot, SentinelBot
 from .risk import RiskBot
 from .safety import AccountantBot, CoachBot, GuardianBot, NightWatchBot
@@ -31,6 +32,7 @@ class Coordinator:
         self.professeur = ProfessorBot(store, cfg)
         self.journaliste, self.sentinelle = NewsBot(store, cfg), SentinelBot(broker, store, cfg)
         self.econome = SaverBot(store, cfg)
+        self.mentor = MentorBot(store, cfg)
         self.analyst.always_on = True  # la méthode de base reste toujours active
         self.trainer = TrainerBot(broker, store, cfg, [self.analyst, self.hunter, self.rebound, self.wave])
         self.voyant = SeerBot(broker, store, cfg, self.trainer, [self.analyst, self.hunter, self.rebound, self.wave])
@@ -158,7 +160,7 @@ class Coordinator:
         self.risk.daily_check(acc)
         self.risk.money_at_risk(acc["equity"])
         for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
-                    self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update):
+                    self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update, self.mentor.run):
             try:
                 job()
             except Exception as e:
@@ -185,6 +187,7 @@ class Coordinator:
                 self.store.add_signal(s, 0, "rejeté", "pause du Coach après une série de pertes")
             signals = []
         signals = self.veilleur.filter(signals)
+        signals = self.mentor.filter(signals)
         signals = self.journaliste.filter(signals)
         signals = self.sentinelle.filter(signals, self.scanner.all)
         signals = self.professeur.filter(signals, self.broker.get_positions())

@@ -13,15 +13,37 @@ import time
 TWINS = [("XAU", "XAG", "GOLD", "SILVER"), ("USOIL", "UKOIL", "WTI", "BRENT", "SPOTCRUDE", "SPOTBRENT", "XTI", "XBR"),
          ("US500", "SPX", "US30", "NAS100", "USTEC")]
 
-LESSONS = [
-    "Règle n°1 : ne jamais risquer plus qu'une petite part du capital sur un trade. Chez nous : 0,5 %.",
+LESSONS = [  # grandes idées des classiques du trading, résumées avec nos mots
+    "Règle n°1 : ne jamais risquer plus qu'une petite part du capital sur un trade. Chez nous : 0,25 % plus un peu des gains.",
     "Règle n°2 : toujours un stop. Une perte prévue est petite ; une perte sans stop peut tout emporter.",
-    "Règle n°3 : viser plus que ce qu'on risque. Avec un gain visé 2 fois plus grand, gagner 1 fois sur 2 suffit pour être gagnant.",
-    "Règle n°4 : suivre la tendance. Nager contre le courant fatigue et coûte cher.",
+    "Règle n°3 : viser plus que ce qu'on risque. Avec un gain visé 2 fois plus grand, gagner 1 fois sur 2 suffit.",
+    "Règle n°4 : suivre la tendance. « La tendance est ton amie » : nager contre le courant coûte cher.",
     "Règle n°5 : ne pas s'acharner après des pertes. Le Coach impose une pause, c'est voulu.",
     "Règle n°6 : moins de trades mais de meilleure qualité. Chaque trade coûte un écart de prix (spread).",
     "Règle n°7 : ne pas parier deux fois sur la même chose (or + argent, WTI + Brent) : c'est doubler le risque.",
     "Règle n°8 : on juge une méthode sur des dizaines de trades, jamais sur un seul.",
+    "Idée de Jesse Livermore : l'argent se gagne en ATTENDANT le bon moment, pas en s'agitant.",
+    "Idée de Jesse Livermore : couper vite les pertes, laisser courir les gains. Le Gardien 🔒 fait exactement ça.",
+    "Idée de Mark Douglas : chaque trade est un pile ou face légèrement en notre faveur ; ce qui compte, c'est la série.",
+    "Idée de Mark Douglas : accepter la perte AVANT d'entrer. Chez nous elle est calculée d'avance par Risk.",
+    "Idée de Van Tharp : la taille de la mise compte plus que le choix du trade. D'où l'Économe 🐷.",
+    "Idée de Van Tharp : pense en « R » (la perte prévue). Gagner 2 R et perdre 1 R, c'est ça la machine à gagner.",
+    "Idée des « Turtle traders » : des règles simples suivies sans exception battent les intuitions.",
+    "Idée des « Turtle traders » : les cassures (le Chasseur 🏹) ratent souvent, mais les rares qui marchent paient tout.",
+    "Idée d'Alexander Elder : regarder la grande tendance avant la petite. C'est le travail du Voyant 🔮.",
+    "Idée d'Alexander Elder : tenir un journal de ses trades. Le Comptable 📒 le fait pour toi chaque soir.",
+    "Idée de Warren Buffett : règle n°1, ne pas perdre d'argent ; règle n°2, ne pas oublier la règle n°1.",
+    "Idée de Paul Tudor Jones : jouer d'abord la défense. Les bots de sécurité passent avant les chercheurs.",
+    "Idée d'Ed Seykota : les gagnants perdent souvent un peu, les perdants perdent rarement mais beaucoup.",
+    "Idée de Nassim Taleb : se méfier des événements rares et violents. Le Journaliste 📰 et la Sentinelle 🚨 veillent.",
+    "Règle des pros : ne jamais augmenter la mise pour « se refaire » après une perte.",
+    "Règle des pros : la nuit et le week-end, les écarts de prix s'élargissent. Le Veilleur 🌙 bloque ces heures.",
+    "Règle des pros : un robot qui promet de gagner tous les jours sans risque est une arnaque.",
+    "Règle des pros : retirer régulièrement une partie des gains. C'est le rôle de la tirelire 🐷.",
+    "Règle des pros : tester sur le passé avant de jouer. L'Entraîneur 🏋️ le refait toutes les 6 heures.",
+    "Règle des pros : ne pas trader pendant les grosses annonces sans plan. On les évite.",
+    "Règle des pros : la patience paie. Une journée sans trade n'est pas une journée perdue.",
+    "Règle des pros : ne changer les réglages qu'après beaucoup de trades, jamais sur un coup de tête.",
 ]
 
 
