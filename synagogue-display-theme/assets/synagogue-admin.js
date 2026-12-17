@@ -236,7 +236,8 @@
             "</td><td>" + cell(d.minha) + "</td><td>" + cell(d.arvit) + "</td><td>" + cell(d.sortie) + "</td></tr>";
         }).join("") + "</table></div>" +
         '<button type="button" class="sd-btn sd-full" data-act="pubsched"' + (sheet.published ? " disabled" : "") + ">" +
-        (sheet.published ? "Publié ✓ (télés à jour dans 1 min)" : "Publier ces horaires sur les télés") + "</button>";
+        (sheet.published ? "Publié ✓ (télés à jour dans 1 min)" : "Publier ces horaires sur les télés") + "</button>" +
+        (sheet.published ? "" : '<p class="sd-help">Ou appuyez simplement sur « Enregistrer » : les horaires sont publiés en même temps.</p>');
     }
     return h + "</section>";
   }
@@ -255,11 +256,13 @@
         sheet = r.days.length ? { name: file.name, days: r.days, warnings: r.warnings, status: "" }
           : { name: file.name, days: [], warnings: [], status: "Aucun horaire trouvé dans « " + file.name + " » : ce PDF ne ressemble pas à la feuille des horaires." };
         render();
+        if (r.days.length) dirty(); // rappel : il reste à enregistrer
+      
       })
       .catch(function (e) { sheet = { name: file.name, days: [], warnings: [], status: e.message === notPdf || /structure|invalid/i.test(e.message || "") ? notPdf : "Erreur : " + (e.message || "PDF illisible") }; render(); });
   }
   var SCHED_API = "https://bethchalom.corpushovdjo.com/horaires-api.php";
-  function publishSheet(btn) {
+  function publishSheet(btn, done) {
     btn.disabled = true; btn.textContent = "Publication…";
     var api2 = (base && base.scheduleApi) || SCHED_API;
     var keepFrom = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
@@ -274,9 +277,10 @@
       var body = JSON.stringify({ code: code, schedule: { source: sheet.name, days: Object.keys(by).sort().map(function (k) { return by[k]; }) } });
       return fetch(api2, { method: "POST", body: body }).then(function (x) { return x.json(); });
     }).then(function (j) {
-      if (j && j.ok) { sheet.published = true; render(); return; }
+      if (j && j.ok) { sheet.published = true; render(); if (done) done(true); return; }
       btn.disabled = false; btn.textContent = "Erreur : " + ((j && j.error) || "non publié") + " — réessayez";
-    }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; });
+      if (done) done(false);
+    }).catch(function () { btn.disabled = false; btn.textContent = "Pas de connexion, réessayez"; if (done) done(false); });
   }
 
   // dédicaces ajoutées : liste de { text, until } (until = dernier jour d'affichage, facultatif)
@@ -496,7 +500,13 @@
         t.disabled = false;
         if (!j.ok) { t.textContent = "Erreur : " + (j.error || "non enregistré"); return; }
         remote = data; dirtyFlag = false; if ($("sd-dirty")) $("sd-dirty").hidden = true;
-        document.querySelectorAll('[data-act="save"]').forEach(function (x) { x.classList.remove("is-dirty"); x.textContent = "Enregistré ✓ (télés à jour dans 1 min)"; });
+        var setL = function (txt) { document.querySelectorAll('[data-act="save"]').forEach(function (x) { x.classList.remove("is-dirty"); x.textContent = txt; }); };
+        // une feuille des horaires lue mais pas encore publiée : « Enregistrer » la publie aussi
+        var pb = document.querySelector('[data-act="pubsched"]');
+        if (sheet && sheet.days && sheet.days.length && !sheet.published && pb) {
+          setL("Publication des horaires…");
+          publishSheet(pb, function (ok) { if (ok) setL("Enregistré ✓ + horaires publiés (télés à jour dans 1 min)"); else { dirty(); setL("Horaires NON publiés : réessayez « Enregistrer »"); } });
+        } else setL("Enregistré ✓ (télés à jour dans 1 min)");
       }).catch(function () { t.disabled = false; t.textContent = "Pas de connexion, réessayez"; });
     }
     if (act === "go") { var el = document.querySelector('[data-sec="' + t.dataset.go + '"]'); if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); el.classList.add("sd-flash"); setTimeout(function () { el.classList.remove("sd-flash"); }, 1400); } }
