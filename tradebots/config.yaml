@@ -93,5 +93,7 @@ guardian:  {enabled: true, breakeven_at_r: 1.0, trail_at_r: 1.5}   # 🔒 remont
 veilleur:  {enabled: true, quiet_from: "22:30", quiet_to: "01:30", friday_stop: "20:00"}  # 🌙 heures pièges
 coach:     {enabled: true, max_losses_in_a_row: 3, pause_minutes: 90}  # 🧘 pause après une série de pertes
 comptable: {report_at: "22:00"}                    # 📒 bilan du jour
+professeur: {enabled: true, min_reward_risk: 1.5}  # 🎓 règles de trading avant chaque entrée
+entraineur: {enabled: true, history_bars: 2000, every_hours: 6}  # 🏋️ rejoue les méthodes sur l'historique
 
 database: tradebots.db

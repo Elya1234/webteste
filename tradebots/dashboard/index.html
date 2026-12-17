@@ -354,6 +354,7 @@
     <div class="legend" id="pnlCap"></div></div>
   <div class="tiles" id="kpis"></div>
   <div class="card"><h3>🏆 Gagné par bot</h3><div id="bybot"></div></div>
+  <div class="card"><h3>🏋️ Entraînement sur le passé</h3><div id="training"></div></div>
   <div class="card"><h3>🌍 Gagné par marché</h3><div id="bysym"></div></div>
   <div class="card"><h3>🧾 Derniers trades</h3><div id="trades"></div></div>
   <div class="card"><h3>💡 → ✅ → ⚡ Le chemin des idées</h3><div id="funnel"></div></div>
@@ -451,6 +452,10 @@ const BOTS = [
    long:"Après 3 pertes d'affilée, il met les nouvelles entrées en pause 90 minutes pour ne jamais s'acharner. Les trades ouverts gardent leur protection."},
   {name:'Comptable', ico:'📒', c:'#fb923c', role:'Bilan du jour et classement des bots',
    long:"Chaque soir à 22h il t'envoie le bilan de la journée et dit quel bot chercheur a le plus rapporté. Le classement est aussi dans l'onglet 📊 Gains."},
+  {name:'Professeur', ico:'🎓', c:'#e879f9', role:'Fait respecter les règles du trading',
+   long:"Avant chaque entrée il vérifie les règles classiques : le gain visé doit valoir au moins 1,5 fois la perte possible, et on ne parie jamais deux fois dans le même sens sur des marchés jumeaux (or et argent, WTI et Brent). Chaque matin il t'explique une règle."},
+  {name:'Entraîneur', ico:'🏋️', c:'#fbbf24', role:'Teste les méthodes sur le passé',
+   long:"Toutes les 6 heures il rejoue chaque méthode sur des semaines d'historique. Celles qui perdent en ce moment vont sur le banc 💤, et reviennent quand elles redeviennent bonnes."},
 ];
 const PEOPLE = {...Object.fromEntries(BOTS.map(b => [b.name, b])), 'Toi': {name:'Toi', ico:'🙂', c:'var(--c-toi)'}, 'Équipe': {name:'Équipe', ico:'👥', c:'var(--mut)'}};
 const who = n => PEOPLE[n] || {name:n, ico:'🤖', c:'var(--mut)'};
@@ -688,7 +693,8 @@ function render(s) {
   const newMsgs = lastChatId == null ? chat.slice(-1) : chat.filter(x => x.id > lastChatId);
   const spoke = {}; for (const x of chat) spoke[x.sender] = x.ts;
   $('teamrow').innerHTML = BOTS.map(b => { const t = spoke[b.name], fresh = t && Date.now() / 1000 - t < 600;
-    const ic = s.paused ? '💤' : fresh ? '✅' : '👀';
+    const bench = s.training && s.training.bots && s.training.bots[b.name] && s.training.bots[b.name].benched;
+    const ic = s.paused || bench ? '💤' : fresh ? '✅' : '👀';
     return `<button class="tm" data-n="${b.name}" style="--bc:${b.c}" onclick="showBot('${b.name}')"><div class="face">${b.ico}<span class="s">${ic}</span></div><small>${b.name}</small></button>`; }).join('');
   const lm = chat.filter(x => x.sender !== 'Toi').slice(-1)[0];
   $('homeSay').innerHTML = lm ? `<span class="e">${who(lm.sender).ico}</span><span>${esc(lm.message.length > 140 ? lm.message.slice(0, 140) + '…' : lm.message)}</span>`
@@ -815,6 +821,11 @@ function renderStats(s, cur) {
   $('bybot').innerHTML = bb.length ? hbars(bb.map(r => ({label:`${who(r.bot === 'Coordinateur' ? 'Coordinateur' : r.bot).ico} ${esc(r.bot === 'Coordinateur' ? 'Essai 🧪' : r.bot)}`, v:r.pnl, txt:sgn(r.pnl, 0),
     c:r.pnl >= 0 ? 'var(--up)' : 'var(--dn)', tip:`${r.bot} : ${r.n} trade(s), ${r.wins} gagnant(s)`})), {signed:true})
     : '<div class="waiting"><div class="e">🏆</div><div>Le classement apparaît après les premiers trades.</div></div>';
+  const trn = s.training;
+  $('training').innerHTML = trn && trn.bots ? hbars(Object.entries(trn.bots).map(([n, v]) => ({label:`${who(n).ico} ${esc(n)}${v.benched ? ' 💤' : ' ✅'}`, v:v.total_r,
+      txt:(v.total_r > 0 ? '+' : '') + fmt(v.total_r, 1) + ' R', c:v.total_r >= 0 ? 'var(--up)' : 'var(--dn)', tip:`${v.n} essais, ${v.win_rate ?? '–'} % gagnants`})), {signed:true})
+      + `<div class="mut" style="font-size:12px;margin-top:8px">✅ joue · 💤 sur le banc · 1 R = la perte prévue d'un trade · ${ago(trn.ts)}</div>`
+    : '<div class="waiting"><div class="e">🏋️</div><div>Premier entraînement dans quelques minutes.</div></div>';
   const msgs = st.messages || {};
   $('talk').innerHTML = hbars([...BOTS, who('Toi')].map(b => ({label:`${b.ico} ${b.name}`, v:msgs[b.name] || 0, txt:String(msgs[b.name] || 0), c:b.c}))
     .sort((x, y) => y.v - x.v));

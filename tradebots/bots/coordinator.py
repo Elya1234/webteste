@@ -8,6 +8,7 @@ from .hunter import HunterBot
 from .risk import RiskBot
 from .safety import AccountantBot, CoachBot, GuardianBot, NightWatchBot
 from .scanner import ScannerBot
+from .school import ProfessorBot, TrainerBot
 from .sprinter import SprinterBot
 from .strategies import ReboundBot, WaveBot
 
@@ -25,6 +26,9 @@ class Coordinator:
         self.guardian = GuardianBot(broker, store, cfg)
         self.veilleur, self.coach = NightWatchBot(store, cfg), CoachBot(store, cfg)
         self.comptable = AccountantBot(store, cfg)
+        self.professeur = ProfessorBot(store, cfg)
+        self.analyst.always_on = True  # la méthode de base reste toujours active
+        self.trainer = TrainerBot(broker, store, cfg, [self.analyst, self.hunter, self.rebound, self.wave])
         self.risk = RiskBot(broker, store, cfg)
         self.executor = ExecutorBot(broker, store)
         self.cycle = 0
@@ -124,7 +128,8 @@ class Coordinator:
             self.store.log(self.name, f"Trade d'essai impossible : {e}", "error")
         acc = self.snapshot()
         self.risk.daily_check(acc)
-        for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc)):
+        for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
+                    self.professeur.lesson, self.trainer.maybe_start):
             try:
                 job()
             except Exception as e:
@@ -140,6 +145,8 @@ class Coordinator:
         signals = self.analyst.run(candidates)
         free = {k: v for k, v in self.scanner.all.items() if k not in busy}
         for bot, markets in ((self.hunter, free), (self.sprinter, candidates), (self.rebound, free), (self.wave, free)):
+            if getattr(bot, "benched", False):
+                continue  # mis sur le banc par l'Entraîneur
             try:
                 signals += bot.run(markets)
             except Exception as e:
@@ -149,6 +156,7 @@ class Coordinator:
                 self.store.add_signal(s, 0, "rejeté", "pause du Coach après une série de pertes")
             signals = []
         signals = self.veilleur.filter(signals)
+        signals = self.professeur.filter(signals, self.broker.get_positions())
         approved = self.risk.run(signals)
         self.open_and_tag(approved)
         self.snapshot()
