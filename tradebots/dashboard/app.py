@@ -78,7 +78,21 @@ def create_app(store, cfg):
         acc = store.get_state("account", {}) or {}
         return {"ok": not p, "mode": cfg["mode"], "problem": (p or {}).get("text"), "detail": (p or {}).get("detail"),
                 "server": acc.get("server"), "is_demo": acc.get("is_demo"), "cycle": store.get_state("cycle", 0),
-                "now": time.time()}
+                "why": why_no_trade(), "now": time.time()}
+
+    def why_no_trade():
+        """Pourquoi les idées ont été refusées ces 12 dernières heures (raisons regroupées, sans montants)."""
+        import re as _re
+        since, out, sig = time.time() - 12 * 3600, {}, 0
+        for r in store.recent_signals(400):
+            if (r.get("ts") or 0) < since:
+                continue
+            sig += 1
+            key = f"{r.get('status')} {r.get('symbol')} : " + _re.sub(r"[-+]?\d[\d.,]*", "#", str(r.get("reason") or ""))[:70]
+            out[key] = out.get(key, 0) + 1
+        top = sorted(out.items(), key=lambda x: -x[1])[:15]
+        return {"ideas_12h": sig, "top": top, "symbols": cfg.get("symbols"),
+                "trades_today": sum(1 for t in store.recent_trades(100) if (t.get("ts_close") or t.get("ts_open") or 0) >= time.time() - 86400)}
 
     @app.get("/api/state", dependencies=[Depends(auth)])
     def state():
