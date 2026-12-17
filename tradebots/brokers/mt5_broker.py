@@ -35,22 +35,44 @@ class MT5Broker(Broker):
                    "D1": mt5.TIMEFRAME_D1}
 
     @staticmethod
+    def running_terminals():
+        """Chemins des MetaTrader 5 déjà ouverts sur ce PC (Windows)."""
+        import subprocess
+        try:
+            out = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                  "Get-Process terminal64 -ErrorAction SilentlyContinue | ForEach-Object { $_.Path }"],
+                                 capture_output=True, text=True, timeout=20).stdout
+            return [x.strip() for x in out.splitlines() if x.strip()]
+        except Exception:
+            return []
+
+    @staticmethod
     def find_terminal(server):
-        """Plusieurs MetaTrader installés (ex. Pepperstone et XM) ? On prend celui du broker du serveur
-        (XM.COM-MT5 -> dossier contenant « XM »), sinon on laisse MetaTrader choisir."""
+        """On se branche de préférence sur le MetaTrader DÉJÀ OUVERT (celui que tu vois à l'écran).
+        S'il y en a plusieurs, ou aucun, on prend celui du broker du serveur (XM.COM-MT5 -> dossier « XM »)."""
         import glob
         import os
         import re
         word = re.split(r"[^A-Za-z]", server)[0].lower()
-        if len(word) < 2:
-            return None
-        roots = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")]
-        for r in roots:
-            for exe in sorted(glob.glob(os.path.join(r, "*", "terminal64.exe"))):
-                folder = os.path.basename(os.path.dirname(exe)).lower()
-                if word in folder or (len(word) >= 6 and word[:6] in folder):
-                    return exe
-        return None
+
+        def match(exe):
+            folder = os.path.basename(os.path.dirname(exe)).lower()
+            return len(word) >= 2 and (word in folder or (len(word) >= 6 and word[:6] in folder))
+
+        running = MT5Broker.running_terminals()
+        if len(running) == 1:
+            return running[0]
+        for exe in running:
+            if match(exe):
+                return exe
+        roots = [os.environ.get(k) for k in ("ProgramFiles", "ProgramFiles(x86)", "APPDATA", "LOCALAPPDATA")]
+        found = []
+        for r in filter(None, roots):
+            found += sorted(glob.glob(os.path.join(r, "*", "terminal64.exe")))
+        for exe in found:
+            if match(exe):
+                return exe
+        return running[0] if running else None
 
     def connect(self):
         kwargs = {}
@@ -61,7 +83,8 @@ class MT5Broker(Broker):
             kwargs.update(login=int(self.cfg["login"]), password=self.cfg["password"], server=self.cfg["server"])
         kwargs["timeout"] = int(self.cfg.get("timeout_ms", 60000))  # MetaTrader lent à démarrer : on lui laisse 1 minute
         if not mt5.initialize(**kwargs):
-            where = kwargs.get("path") or "MetaTrader par défaut"
+            opened = len(self.running_terminals())
+            where = f"{kwargs.get('path') or 'MetaTrader par défaut'} ; MetaTrader ouverts : {opened}"
             raise RuntimeError(f"Connexion MT5 impossible : {mt5.last_error()} [{where}]")
         info = mt5.account_info()
         if info is None:
