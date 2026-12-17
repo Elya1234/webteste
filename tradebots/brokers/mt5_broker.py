@@ -34,10 +34,29 @@ class MT5Broker(Broker):
                    "M30": mt5.TIMEFRAME_M30, "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4,
                    "D1": mt5.TIMEFRAME_D1}
 
+    @staticmethod
+    def find_terminal(server):
+        """Plusieurs MetaTrader installés (ex. Pepperstone et XM) ? On prend celui du broker du serveur
+        (XM.COM-MT5 -> dossier contenant « XM »), sinon on laisse MetaTrader choisir."""
+        import glob
+        import os
+        import re
+        word = re.split(r"[^A-Za-z]", server)[0].lower()
+        if len(word) < 2:
+            return None
+        roots = [os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")]
+        for r in roots:
+            for exe in sorted(glob.glob(os.path.join(r, "*", "terminal64.exe"))):
+                folder = os.path.basename(os.path.dirname(exe)).lower()
+                if word in folder or (len(word) >= 6 and word[:6] in folder):
+                    return exe
+        return None
+
     def connect(self):
         kwargs = {}
-        if self.cfg.get("path"):
-            kwargs["path"] = self.cfg["path"]
+        path = self.cfg.get("path") or self.find_terminal(self.cfg.get("server") or "")
+        if path:
+            kwargs["path"] = path
         if self.cfg.get("login"):
             kwargs.update(login=int(self.cfg["login"]), password=self.cfg["password"], server=self.cfg["server"])
         if not mt5.initialize(**kwargs):
