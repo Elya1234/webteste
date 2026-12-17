@@ -170,6 +170,22 @@ class Coordinator:
             self.store.log(self.name, f"Compte MT5 changé ({first} → {login}). Arrêt par sécurité, redémarrage propre.", "warn")
             raise SystemExit("Compte MT5 changé : arrêt par sécurité.")
 
+    def funded(self, acc):
+        """Compte à 0 € : on attend le dépôt sans rien calculer. Au premier dépôt, on repart de zéro
+        (capital protégé, début de journée, début de semaine) avec le vrai montant."""
+        if (acc.get("equity") or 0) > 0:
+            if self.store.get_state("empty_account"):
+                for k in ("empty_account", "capital0", "day", "week", "breaker_until"):
+                    self.store.set_state(k, None)
+                self.store.say(self.name, "Toi", f"💶 Dépôt reçu : {acc['equity']:.2f} {acc.get('currency', '')}. "
+                               "L'équipe se met au travail, prudemment.", kind="info")
+            return True
+        if not self.store.get_state("empty_account"):
+            self.store.set_state("empty_account", True)
+            self.store.say(self.name, "Toi", "🔌 Connecté au compte, mais il est à 0. "
+                           "Les bots attendent ton dépôt pour commencer.", kind="info")
+        return False
+
     def run_cycle(self):
         self.cycle += 1
         self.broker.step()
@@ -182,6 +198,8 @@ class Coordinator:
         except Exception as e:
             self.store.log(self.name, f"Trade d'essai impossible : {e}", "error")
         acc = self.snapshot()
+        if not self.funded(acc):
+            return
         self.risk.daily_check(acc)
         self.risk.money_at_risk(acc["equity"])
         for job in (lambda: self.docteur.run(self.broker.get_positions(), self.scanner.all),
