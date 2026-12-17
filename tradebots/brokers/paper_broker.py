@@ -141,6 +141,13 @@ class PaperBroker(Broker):
         msgs, self.closed_log[:] = list(self.closed_log), []
         return msgs
 
+    def modify_sl(self, ticket, sl, tp):
+        for p in self.positions:
+            if p["ticket"] == ticket:
+                p["sl"], p["tp"] = sl, tp
+                return True, "ok"
+        return False, "position introuvable"
+
     def close_all(self):
         msgs = []
         for p in list(self.positions):

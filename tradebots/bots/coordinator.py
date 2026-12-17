@@ -6,8 +6,10 @@ from .analyst import AnalystBot
 from .executor import ExecutorBot
 from .hunter import HunterBot
 from .risk import RiskBot
+from .safety import AccountantBot, CoachBot, GuardianBot, NightWatchBot
 from .scanner import ScannerBot
 from .sprinter import SprinterBot
+from .strategies import ReboundBot, WaveBot
 
 
 class Coordinator:
@@ -19,6 +21,10 @@ class Coordinator:
         self.analyst = AnalystBot(store, cfg)
         self.hunter = HunterBot(store, cfg)
         self.sprinter = SprinterBot(broker, store, cfg)
+        self.rebound, self.wave = ReboundBot(store, cfg), WaveBot(store, cfg)
+        self.guardian = GuardianBot(broker, store, cfg)
+        self.veilleur, self.coach = NightWatchBot(store, cfg), CoachBot(store, cfg)
+        self.comptable = AccountantBot(store, cfg)
         self.risk = RiskBot(broker, store, cfg)
         self.executor = ExecutorBot(broker, store)
         self.cycle = 0
@@ -60,7 +66,7 @@ class Coordinator:
              "reason": "Trade d'essai demandé par le patron", "bot": self.name}
         s["chat_id"] = self.store.say(self.name, "Risk", f"🧪 Le patron veut un trade d'essai : {side} {sym}. "
                                       "Stop et objectif serrés pour voir le résultat vite. Risk, calcule la taille.", kind="question")
-        self.executor.run(self.risk.run([s]))
+        self.open_and_tag(self.risk.run([s]))
 
     def track_closed(self, positions):
         """Repère les positions disparues depuis le tour précédent : SL, TP ou fermeture manuelle."""
@@ -73,8 +79,11 @@ class Coordinator:
             info = self.broker.closed_info(t) if hasattr(self.broker, "closed_info") else None
             info = info or {"exit": p.get("price"), "pnl": p.get("profit", 0), "why": "fermée"}
             pnl = float(info["pnl"] or 0)
+            owners = self.store.get_state("owners", {})
+            bot = owners.pop(str(t), None)
+            self.store.set_state("owners", owners)
             self.store.add_trade({**p, "ts_open": self.opened_at.pop(t, None), "exit": info["exit"],
-                                  "pnl": pnl, "why": info["why"]})
+                                  "pnl": pnl, "why": info["why"], "bot": bot})
             if pnl >= 0:
                 cid = self.store.say(self.name, "Équipe",
                                      f"{p['symbol']} clôturé ({info['why']}) : +{pnl:.2f}. Bien joué l'équipe !",
@@ -115,6 +124,11 @@ class Coordinator:
             self.store.log(self.name, f"Trade d'essai impossible : {e}", "error")
         acc = self.snapshot()
         self.risk.daily_check(acc)
+        for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc)):
+            try:
+                job()
+            except Exception as e:
+                self.store.log(self.name, f"Erreur d'un bot de sécurité : {e}", "error")
 
         if self.store.get_control("paused"):
             if self.cycle % 10 == 1:
@@ -124,15 +138,33 @@ class Coordinator:
         busy = {p['symbol'] for p in self.broker.get_positions()}
         candidates = {k: v for k, v in candidates.items() if k not in busy}  # déjà en position : on n'analyse pas
         signals = self.analyst.run(candidates)
-        for bot, markets in ((self.hunter, {k: v for k, v in self.scanner.all.items() if k not in busy}),
-                             (self.sprinter, candidates)):
+        free = {k: v for k, v in self.scanner.all.items() if k not in busy}
+        for bot, markets in ((self.hunter, free), (self.sprinter, candidates), (self.rebound, free), (self.wave, free)):
             try:
                 signals += bot.run(markets)
             except Exception as e:
                 self.store.log(bot.name, f"Erreur : {e}", "error")
+        if signals and self.coach.blocked():
+            for s in signals:
+                self.store.add_signal(s, 0, "rejeté", "pause du Coach après une série de pertes")
+            signals = []
+        signals = self.veilleur.filter(signals)
         approved = self.risk.run(signals)
-        self.executor.run(approved)
+        self.open_and_tag(approved)
         self.snapshot()
+
+    def open_and_tag(self, approved):
+        """L'Exécuteur ouvre les trades ; on retient quel bot a trouvé chaque trade (classement du Comptable)."""
+        before = {p["ticket"] for p in self.broker.get_positions()}
+        self.executor.run(approved)
+        if not approved:
+            return
+        owners = self.store.get_state("owners", {})
+        by_sym = {a["symbol"]: a.get("bot", "Analyste") for a in approved}
+        for p in self.broker.get_positions():
+            if p["ticket"] not in before and p["symbol"] in by_sym:
+                owners[str(p["ticket"])] = by_sym[p["symbol"]]
+        self.store.set_state("owners", owners)
 
 
 HELP = ("Tu peux m'écrire : « pause », « reprends », « bilan », « positions », « marchés » ou « aide ». "

@@ -353,6 +353,7 @@
     <svg id="pnlChart" viewBox="0 0 300 140" preserveAspectRatio="none" style="width:100%;height:170px;display:block" role="img" aria-label="Courbe des gains cumulés"></svg>
     <div class="legend" id="pnlCap"></div></div>
   <div class="tiles" id="kpis"></div>
+  <div class="card"><h3>🏆 Gagné par bot</h3><div id="bybot"></div></div>
   <div class="card"><h3>🌍 Gagné par marché</h3><div id="bysym"></div></div>
   <div class="card"><h3>🧾 Derniers trades</h3><div id="trades"></div></div>
   <div class="card"><h3>💡 → ✅ → ⚡ Le chemin des idées</h3><div id="funnel"></div></div>
@@ -438,6 +439,18 @@ const BOTS = [
    long:"Il surveille les 8 marchés à chaque tour, pas seulement le top 4. Il attend qu'un prix casse son plus haut (ou son plus bas) des 20 dernières bougies, au moment où le marché se réveille. Ses idées passent aussi par Risk avant d'être exécutées."},
   {name:'Rapide', ico:'⏱️', c:'#22d3ee', role:'Même méthode que l\'Analyste, en bougies de 5 min',
    long:"Il applique la méthode de l'Analyste sur des bougies de 5 minutes pour attraper plus d'occasions dans la journée, mais seulement dans le sens de la tendance de fond. Ses idées passent aussi par Risk."},
+  {name:'Rebond', ico:'🔄', c:'#f472b6', role:'Achète les creux dans une tendance',
+   long:"Quand un marché monte depuis longtemps mais vient de baisser fort (RSI très bas), il attend que ça reparte puis propose un achat. L'inverse pour les ventes. Ses idées passent par Risk."},
+  {name:'Vague', ico:'🌊', c:'#60a5fa', role:'Attrape le début d\'une nouvelle vague',
+   long:"Il guette le moment où la moyenne rapide (EMA20) croise la moyenne lente (EMA50) dans le sens de la tendance de fond (EMA200) : souvent le début d'un nouveau mouvement."},
+  {name:'Gardien', ico:'🔒', c:'#facc15', role:'Protège les gains des trades ouverts',
+   long:"Dès qu'un trade gagne autant que ce qu'il risquait, il remonte le stop au prix d'entrée : le trade ne peut plus perdre. S'il gagne encore plus, il suit le prix pour garder une partie du gain."},
+  {name:'Veilleur', ico:'🌙', c:'#818cf8', role:'Bloque les heures pièges',
+   long:"Il empêche d'ouvrir des trades la nuit (22h30–1h30), le week-end et le vendredi soir : à ces heures il y a peu d'échanges et les écarts de prix sont plus larges."},
+  {name:'Coach', ico:'🧘', c:'#34d399', role:'Impose une pause après 3 pertes',
+   long:"Après 3 pertes d'affilée, il met les nouvelles entrées en pause 90 minutes pour ne jamais s'acharner. Les trades ouverts gardent leur protection."},
+  {name:'Comptable', ico:'📒', c:'#fb923c', role:'Bilan du jour et classement des bots',
+   long:"Chaque soir à 22h il t'envoie le bilan de la journée et dit quel bot chercheur a le plus rapporté. Le classement est aussi dans l'onglet 📊 Gains."},
 ];
 const PEOPLE = {...Object.fromEntries(BOTS.map(b => [b.name, b])), 'Toi': {name:'Toi', ico:'🙂', c:'var(--c-toi)'}, 'Équipe': {name:'Équipe', ico:'👥', c:'var(--mut)'}};
 const who = n => PEOPLE[n] || {name:n, ico:'🤖', c:'var(--mut)'};
@@ -798,6 +811,10 @@ function renderStats(s, cur) {
   ]) + `<div class="hint">✋ ${st.vetoed || 0} veto(s) du Risk manager · ⚠️ ${st.failed || 0} refus du broker</div>`;
   $('bysym').innerHTML = hbars((st.by_symbol || []).map(r => ({label:esc(mname(r.symbol)), v:r.pnl, txt:sgn(r.pnl, 0), c:r.pnl >= 0 ? 'var(--up)' : 'var(--dn)',
     tip:`${r.symbol} : ${r.n} trade(s), ${r.wins} gagnant(s), P&L ${sgn(r.pnl)}`})), {signed:true});
+  const bb = st.by_bot || [];
+  $('bybot').innerHTML = bb.length ? hbars(bb.map(r => ({label:`${who(r.bot === 'Coordinateur' ? 'Coordinateur' : r.bot).ico} ${esc(r.bot === 'Coordinateur' ? 'Essai 🧪' : r.bot)}`, v:r.pnl, txt:sgn(r.pnl, 0),
+    c:r.pnl >= 0 ? 'var(--up)' : 'var(--dn)', tip:`${r.bot} : ${r.n} trade(s), ${r.wins} gagnant(s)`})), {signed:true})
+    : '<div class="waiting"><div class="e">🏆</div><div>Le classement apparaît après les premiers trades.</div></div>';
   const msgs = st.messages || {};
   $('talk').innerHTML = hbars([...BOTS, who('Toi')].map(b => ({label:`${b.ico} ${b.name}`, v:msgs[b.name] || 0, txt:String(msgs[b.name] || 0), c:b.c}))
     .sort((x, y) => y.v - x.v));

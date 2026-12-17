@@ -26,6 +26,10 @@ class Storage:
         self.lock = threading.Lock()
         with self._conn() as c:
             c.executescript(SCHEMA)
+            try:  # ancienne base : on ajoute la colonne « bot » (qui a trouvé le trade)
+                c.execute("ALTER TABLE trades ADD COLUMN bot TEXT")
+            except sqlite3.OperationalError:
+                pass
 
     def _conn(self):
         c = sqlite3.connect(self.path, check_same_thread=False, timeout=10)
@@ -104,10 +108,10 @@ class Storage:
 
     # --- trades clôturés et statistiques --------------------------------
     def add_trade(self, t):
-        self._exec("INSERT INTO trades(ts_open,ts_close,ticket,symbol,side,volume,entry,exit,pnl,why) "
-                   "VALUES(?,?,?,?,?,?,?,?,?,?)",
+        self._exec("INSERT INTO trades(ts_open,ts_close,ticket,symbol,side,volume,entry,exit,pnl,why,bot) "
+                   "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                    (t.get("ts_open"), time.time(), str(t.get("ticket")), t["symbol"], t["side"], t.get("volume"),
-                    t.get("entry"), t.get("exit"), t["pnl"], t.get("why", "")))
+                    t.get("entry"), t.get("exit"), t["pnl"], t.get("why", ""), t.get("bot")))
 
     def recent_trades(self, n=50):
         return self._query("SELECT * FROM trades ORDER BY id DESC LIMIT ?", (n,))
@@ -119,6 +123,8 @@ class Storage:
         sig = {r["status"]: r["n"] for r in self._query("SELECT status, COUNT(*) n FROM signals GROUP BY status")}
         by_sym = self._query("SELECT symbol, COUNT(*) n, SUM(pnl>0) wins, ROUND(SUM(pnl),2) pnl FROM trades "
                              "GROUP BY symbol ORDER BY pnl DESC")
+        by_bot = self._query("SELECT COALESCE(bot,'Analyste') bot, COUNT(*) n, SUM(pnl>0) wins, ROUND(SUM(pnl),2) pnl FROM trades "
+                             "GROUP BY COALESCE(bot,'Analyste') ORDER BY pnl DESC")
         scans = self._query("SELECT COUNT(*) n FROM scan")[0]["n"]
         msgs = {r["sender"]: r["n"] for r in self._query("SELECT sender, COUNT(*) n FROM chat GROUP BY sender")}
         n = t["n"] or 0
@@ -127,7 +133,7 @@ class Storage:
             "total_pnl": round(t["total"] or 0, 2), "best": t["best"], "worst": t["worst"],
             "profit_factor": round(t["gain"] / t["loss"], 2) if t["loss"] else None,
             "signals": sum(sig.values()), "executed": sig.get("exécuté", 0), "vetoed": sig.get("rejeté", 0),
-            "failed": sig.get("échec", 0), "scans": scans, "by_symbol": by_sym, "messages": msgs,
+            "failed": sig.get("échec", 0), "scans": scans, "by_symbol": by_sym, "by_bot": by_bot, "messages": msgs,
         }
 
     # --- lecture ------------------------------------------------------

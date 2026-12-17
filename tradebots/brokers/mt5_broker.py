@@ -150,6 +150,17 @@ class MT5Broker(Broker):
             why = {mt5.DEAL_REASON_SL: "stop loss", mt5.DEAL_REASON_TP: "take profit"}.get(out[-1].reason, "fermée")
         return {"exit": out[-1].price if out else None, "pnl": round(pnl, 2), "why": why}
 
+    def modify_sl(self, ticket, sl, tp):
+        p = next((x for x in self.get_positions() if x["ticket"] == ticket), None)
+        if not p:
+            return False, "position introuvable"
+        info = self.get_symbol_info(p["symbol"])
+        r = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": p["symbol"], "position": ticket,
+                            "sl": round(sl, info["digits"]), "tp": round(tp, info["digits"]), "magic": self.magic})
+        if r is None or r.retcode != mt5.TRADE_RETCODE_DONE:
+            return False, f"refusé ({getattr(r, 'retcode', mt5.last_error())})"
+        return True, "ok"
+
     def close_all(self):
         msgs = []
         for p in self.get_positions():

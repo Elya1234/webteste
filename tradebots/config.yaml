@@ -84,4 +84,14 @@ dashboard:
 paper:
   starting_balance: 10000
 
+# --- bots en plus (tous actifs par défaut ; mets enabled: false pour en couper un) ---
+hunter:    {enabled: true, lookback: 20}           # 🏹 cassures sur tous les marchés
+sprinter:  {enabled: true, timeframe: M5}          # ⏱️ méthode de l'Analyste en bougies de 5 min
+rebond:    {enabled: true}                         # 🔄 achète les creux dans une tendance
+vague:     {enabled: true}                         # 🌊 début d'une nouvelle vague (croisement EMA20/EMA50)
+guardian:  {enabled: true, breakeven_at_r: 1.0, trail_at_r: 1.5}   # 🔒 remonte le stop quand ça gagne
+veilleur:  {enabled: true, quiet_from: "22:30", quiet_to: "01:30", friday_stop: "20:00"}  # 🌙 heures pièges
+coach:     {enabled: true, max_losses_in_a_row: 3, pause_minutes: 90}  # 🧘 pause après une série de pertes
+comptable: {report_at: "22:00"}                    # 📒 bilan du jour
+
 database: tradebots.db
