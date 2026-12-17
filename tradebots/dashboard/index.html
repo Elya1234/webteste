@@ -272,6 +272,7 @@
   <span id="mode" class="badge b-demo">…</span>
 </div>
 <div class="statusline" style="display:none"><span id="dot" class="dot off"></span><span id="status" class="mut">Connexion…</span></div>
+<div id="problem" style="display:none;margin:8px 14px;padding:12px 14px;border-radius:14px;background:#7f1d1d;color:#fff;font-size:14px;line-height:1.4"></div>
 <div class="demo-note" id="demoNote">👀 <b>EXEMPLE avec de faux chiffres</b> : ce n'est pas ton argent ni ton compte. <button onclick="quitDemo()">Quitter l'exemple</button></div>
 
 <section class="view welcome" id="v-welcome">
@@ -694,6 +695,8 @@ function render(s) {
   connected();
   const first = !last; last = s;
   $('demoNote').style.display = DEMO ? 'block' : 'none';
+  $('problem').style.display = s.problem && !DEMO ? 'block' : 'none';
+  if (s.problem) $('problem').textContent = '⚠️ ' + s.problem;
   const m = DEMO ? 'demo' : s.mode;
   $('mode').textContent = ({demo:'EXEMPLE', paper:'SIMULATION', mt5_demo:'COMPTE DÉMO', mt5_live:'COMPTE RÉEL', binance_demo:'BINANCE DÉMO', binance_live:'BINANCE RÉEL'}[m] || m);
   $('mode').className = 'badge b-' + m;

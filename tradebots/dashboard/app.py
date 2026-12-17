@@ -71,10 +71,19 @@ def create_app(store, cfg):
             raise HTTPException(401, "mot de passe incorrect")
         return {"token": good_token}
 
+    @app.get("/api/health")
+    def health():
+        """Sans mot de passe : seulement « ça marche ou pas, et pourquoi » (aucun montant, aucun identifiant)."""
+        p = store.get_state("problem")
+        acc = store.get_state("account", {}) or {}
+        return {"ok": not p, "mode": cfg["mode"], "problem": (p or {}).get("text"), "detail": (p or {}).get("detail"),
+                "server": acc.get("server"), "is_demo": acc.get("is_demo"), "cycle": store.get_state("cycle", 0),
+                "now": time.time()}
+
     @app.get("/api/state", dependencies=[Depends(auth)])
     def state():
         return {
-            "mode": cfg["mode"], "now": time.time(),
+            "mode": cfg["mode"], "now": time.time(), "problem": (store.get_state("problem") or {}).get("text"),
             "account": store.get_state("account", {}), "positions": store.get_state("positions", []),
             "cycle": store.get_state("cycle", 0), "day": store.get_state("day", {}),
             "paused": bool(store.get_control("paused")), "daily_stop": bool(store.get_control("daily_stop")),

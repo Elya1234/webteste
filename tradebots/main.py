@@ -70,6 +70,50 @@ def build_broker(cfg, store):
     sys.exit(f"Mode inconnu : {mode}")
 
 
+PROBLEMS = [  # erreur technique -> explication simple pour l'application
+    ("authorization failed", "MetaTrader refuse le mot de passe ou le compte. Vérifie le mot de passe MT5 (relance INSTALLER.bat)."),
+    ("invalid account", "MetaTrader refuse le compte : vérifie le numéro, le mot de passe et le serveur (relance INSTALLER.bat)."),
+    ("ipc", "MetaTrader 5 ne répond pas. Ouvre MetaTrader 5 sur le PC (un seul à la fois) et attends qu'il soit connecté."),
+    ("terminal", "MetaTrader 5 ne répond pas. Ouvre MetaTrader 5 sur le PC et attends qu'il soit connecté."),
+    ("est réel", "MetaTrader est sur le compte RÉEL mais les bots sont réglés en DÉMO : relance INSTALLER.bat et choisis 2."),
+    ("introuvable", "Le paquet MetaTrader5 ou le compte est introuvable : relance INSTALLER.bat."),
+]
+
+
+def explain(err):
+    low = err.lower()
+    for key, txt in PROBLEMS:
+        if key in low:
+            return txt
+    return "Les bots n'arrivent pas à se connecter. Vérifie que MetaTrader 5 est ouvert et connecté."
+
+
+def connect_with_retry(cfg, store, args):
+    """Si la connexion échoue, l'application reste en ligne et explique le problème ; on réessaie chaque minute."""
+    import copy
+    said = None
+    while True:
+        try:
+            c = copy.deepcopy(cfg)
+            b = build_broker(c, store)
+            cfg.update(c)
+            if store.get_state("problem"):
+                store.say("Coordinateur", "Toi", "✅ Problème réglé : les bots sont connectés.", kind="info")
+            store.set_state("problem", None)
+            return b
+        except (Exception, SystemExit) as e:
+            if args.no_dashboard:
+                raise
+            err = str(e) or e.__class__.__name__
+            txt = explain(err)
+            store.set_state("problem", {"text": txt, "detail": err[:200], "ts": time.time()})
+            if txt != said:
+                store.say("Coordinateur", "Toi", "⚠️ " + txt, kind="alert")
+                said = txt
+            store.log("Coordinateur", f"Connexion impossible ({err}). Nouvel essai dans 60 s.", "error")
+            time.sleep(60)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="config.yaml")
@@ -90,9 +134,6 @@ def main():
     if cfg["mode"].endswith("_live") and cfg["database"] == "tradebots.db":
         cfg["database"] = "tradebots-live.db"  # compte réel : historique, tirelire et statistiques à part de la démo
     store = Storage(cfg["database"])
-    broker = build_broker(cfg, store)
-    team = Coordinator(broker, store, cfg)
-
     if not args.no_dashboard:
         import uvicorn
         from dashboard.app import create_app
@@ -103,6 +144,9 @@ def main():
         store.log("Coordinateur", f"Application : http://localhost:{d['port']} (ou http://IP-DE-CE-PC:{d['port']} sur ton téléphone)")
         if str(d.get("password") or "") in ("", "change-moi"):
             store.log("Coordinateur", "⚠️ Change le mot de passe de l'application dans config.yaml (dashboard > password) !", "warn")
+
+    broker = connect_with_retry(cfg, store, args)
+    team = Coordinator(broker, store, cfg)
 
     wait = cfg["paper_cycle_seconds"] if cfg["mode"] == "paper" else cfg["cycle_seconds"]
     store.log("Coordinateur", f"Équipe démarrée en mode {cfg['mode']} — un tour toutes les {wait}s")
