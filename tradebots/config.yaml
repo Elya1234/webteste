@@ -102,6 +102,7 @@ econome:   {enabled: true, base_risk_pct: 0.25, tirelire_share: 0.5, cagnotte_ri
 mentor:    {enabled: true, review_at: "21:30", min_trades_market: 8, market_pause_days: 3}  # 🧑‍🏫 relit les trades et corrige
 voyant:    {enabled: true, big_timeframe: H1}
 juge:      {enabled: true, min_score: 6}
+diamant:   {enabled: true, x8: 1.5, x9: 2.0, max_risk_pct: 2.0, every_hours: 4}  # 💎 mise plus fort seulement sur les occasions en or
 radar:     {enabled: true, every_minutes: 15, block_minutes: 60, spike_factor: 2.5}  # 📡 actualité mondiale (guerres, krach...)
 disjoncteur: {enabled: true, max_drop_1h_pct: 1.5, pause_minutes: 120, max_drop_week_pct: 5.0}  # 🔌 coupe si ça baisse trop vite
 equilibriste: {enabled: true, max_same_direction: 2}  # 🤹 jamais plus de 2 trades dans le même sens

@@ -55,6 +55,7 @@ class JudgeBot:
         for s in signals:
             pts, notes = self.score(s, markets, votes)
             s["score"] = pts
+            s["big3"] = all(n.startswith("✅") for n in notes[:3])  # tendance + gagne ici + plusieurs bots d'accord
             ok = pts >= self.min
             self.store.react(s.get("chat_id"), self.name, "⚖️")
             self.store.say(self.name, "Risk" if ok else s.get("bot", "Analyste"),

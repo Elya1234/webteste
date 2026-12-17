@@ -36,12 +36,34 @@ class RiskBot:
     def money_at_risk(self, equity):
         return self.saver.risk_money(equity, self.cfg["risk_per_trade_pct"]) if self.saver else equity * self.cfg["risk_per_trade_pct"] / 100
 
-    def size(self, signal, info, equity):
+    def diamond(self, s):
+        """💎 DIAMANT : on mise plus fort SEULEMENT sur les occasions en or.
+        Il faut : note du Juge ≥ 8/10 ET les 3 gros critères (grande tendance + la méthode gagne sur ce marché
+        + plusieurs bots d'accord) ET le compte au-dessus du capital de départ ET pas d'autre « gros coup » depuis 4 h.
+        Note 8 → mise x1,5 · note 9-10 → mise x2. Jamais plus de 2 % du compte sur un trade."""
+        d = self.cfg.get("diamant") or {}
+        if not d.get("enabled", True) or not s.get("big3"):
+            return 1.0
+        sc = s.get("score") or 0
+        mult = float(d.get("x9", 2.0)) if sc >= 9 else float(d.get("x8", 1.5)) if sc >= 8 else 1.0
+        if mult <= 1:
+            return 1.0
+        eco = self.store.get_state("econome") or {}
+        if eco.get("below"):
+            return 1.0
+        if time.time() - float(self.store.get_state("diamond_ts") or 0) < float(d.get("every_hours", 4)) * 3600:
+            return 1.0
+        return mult
+
+    def size(self, signal, info, equity, mult=1.0):
         sl_dist = abs(signal["entry"] - signal["sl"])
         if sl_dist <= 0 or not info["tick_size"] or not info["tick_value"]:
             return 0
         loss_per_lot = sl_dist / info["tick_size"] * info["tick_value"]
         risk_money = self.money_at_risk(equity)
+        if mult > 1:
+            cap = equity * float((self.cfg.get("diamant") or {}).get("max_risk_pct", 2.0)) / 100
+            risk_money = min(risk_money * mult, max(cap, risk_money))
         step = info["volume_step"]
         vol = math.floor(risk_money / loss_per_lot / step) * step
         vol = min(vol, info["volume_max"])
@@ -82,12 +104,18 @@ class RiskBot:
                 reject(f"spread trop large ({info['spread']:.5g})"); continue
             if info.get("stops_level") and abs(s["entry"] - s["sl"]) < info["stops_level"]:
                 reject("stop trop proche (règle du broker)"); continue
-            vol = self.size(s, info, account["equity"])
+            mult = self.diamond(s)
+            vol = self.size(s, info, account["equity"], mult)
             if vol <= 0:
                 reject("compte trop petit pour ce marché : même la plus petite taille risquerait trop"); continue
             s["volume"] = vol
             approved.append(s)
             risk_money = self.money_at_risk(account["equity"])
+            if mult > 1 and vol > info["volume_min"]:
+                risk_money = min(risk_money * mult, max(account["equity"] * float((self.cfg.get("diamant") or {}).get("max_risk_pct", 2.0)) / 100, risk_money))
+                self.store.set_state("diamond_ts", time.time())
+                self.store.say("Diamant", "Toi", f"💎 Occasion en or sur {s['symbol']} : note {s.get('score')}/10, tous les gros signaux sont d'accord. "
+                               f"Je mise x{mult:g} (≈ {risk_money:.2f}), toujours avec stop et objectif.", kind="info", reply_to=s.get("chat_id"))
             self.store.log(self.name, f"OK {s['symbol']} : {vol} {info.get('unit', 'lot(s)')}, risque max ≈ {risk_money:.2f}")
             self.store.react(s.get("chat_id"), self.name, "👍")
             s["risk_chat_id"] = self.store.say(
