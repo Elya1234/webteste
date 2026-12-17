@@ -62,7 +62,7 @@ class MT5Broker(Broker):
                     real = exact[c]
                     break
                 pref = sorted(n for n in names if n.upper().startswith(c) and len(n) - len(c) <= 6
-                              and not n[len(c):len(c) + 1].isalnum())  # suffixe du broker : XAUUSD.m, US500.cash...
+                              and (not n[len(c):len(c) + 1].isalnum() or n[len(c):].islower()))  # suffixe du broker : XAUUSD.m, US500.cash...
                 if pref:
                     real = pref[0]
                     break
