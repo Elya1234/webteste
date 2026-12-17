@@ -9,6 +9,7 @@ from .news import NewsBot, SentinelBot
 from .risk import RiskBot
 from .safety import AccountantBot, CoachBot, GuardianBot, NightWatchBot
 from .scanner import ScannerBot
+from .wise import SaverBot, SeerBot
 from .school import ProfessorBot, TrainerBot
 from .sprinter import SprinterBot
 from .strategies import ReboundBot, WaveBot
@@ -29,9 +30,12 @@ class Coordinator:
         self.comptable = AccountantBot(store, cfg)
         self.professeur = ProfessorBot(store, cfg)
         self.journaliste, self.sentinelle = NewsBot(store, cfg), SentinelBot(broker, store, cfg)
+        self.econome = SaverBot(store, cfg)
         self.analyst.always_on = True  # la méthode de base reste toujours active
         self.trainer = TrainerBot(broker, store, cfg, [self.analyst, self.hunter, self.rebound, self.wave])
+        self.voyant = SeerBot(broker, store, cfg, self.trainer, [self.analyst, self.hunter, self.rebound, self.wave])
         self.risk = RiskBot(broker, store, cfg)
+        self.risk.saver = self.econome
         self.executor = ExecutorBot(broker, store)
         self.cycle = 0
         self.known = {}  # positions vues au tour précédent (ticket -> position)
@@ -152,6 +156,7 @@ class Coordinator:
             self.store.log(self.name, f"Trade d'essai impossible : {e}", "error")
         acc = self.snapshot()
         self.risk.daily_check(acc)
+        self.risk.money_at_risk(acc["equity"])
         for job in (lambda: self.guardian.run(self.broker.get_positions()), lambda: self.comptable.run(acc),
                     self.professeur.lesson, self.trainer.maybe_start, self.journaliste.update):
             try:
@@ -183,6 +188,7 @@ class Coordinator:
         signals = self.journaliste.filter(signals)
         signals = self.sentinelle.filter(signals, self.scanner.all)
         signals = self.professeur.filter(signals, self.broker.get_positions())
+        signals = self.voyant.filter(signals)
         approved = self.risk.run(signals)
         self.open_and_tag(approved)
         self.snapshot()

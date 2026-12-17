@@ -82,7 +82,7 @@ def create_app(store, cfg):
             "equity": store.equity_series(300), "bots": store.last_by_bot(),
             "chat": store.recent_chat(120), "trades": store.recent_trades(50), "stats": store.stats(),
             "heartbeat": store.get_state("heartbeat"), "training": store.get_state("training"),
-            "news": store.get_state("news", []), "owners": store.get_state("owners", {}),
+            "news": store.get_state("news", []), "econome": store.get_state("econome"), "owners": store.get_state("owners", {}),
             "pos_hist": store.get_state("pos_hist", {}), "closed_hist": store.get_state("closed_hist", {}), "computer": socket.gethostname(),
             "cycle_seconds": cfg["paper_cycle_seconds"] if cfg["mode"] == "paper" else cfg["cycle_seconds"],
             "config": {"symbols": cfg["symbols"], "timeframe": cfg["timeframe"], "risk": cfg["risk"],

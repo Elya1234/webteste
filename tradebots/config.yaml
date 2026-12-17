@@ -97,5 +97,7 @@ professeur: {enabled: true, min_reward_risk: 1.5}  # 🎓 règles de trading ava
 entraineur: {enabled: true, history_bars: 2000, every_hours: 6}  # 🏋️ rejoue les méthodes sur l'historique
 journaliste: {enabled: true, minutes_before: 30, minutes_after: 30}  # 📰 calendrier des grosses annonces
 sentinelle: {enabled: true, max_candle_atr: 3.0}   # 🚨 bloque après un saut de prix anormal
+econome:   {enabled: true, base_risk_pct: 0.25, tirelire_share: 0.5, cagnotte_risk_pct: 10, max_risk_pct: 1.0}  # 🐷 on joue surtout avec les gains
+voyant:    {enabled: true, big_timeframe: H1}       # 🔮 vérifie la grande tendance et le passé du marché avant d'entrer
 
 database: tradebots.db

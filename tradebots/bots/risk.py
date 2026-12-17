@@ -31,12 +31,17 @@ class RiskBot:
                            "Plus aucun nouveau trade jusqu'à demain, les positions gardent leurs SL/TP.", kind="alert")
         return loss_pct
 
+    saver = None  # 🐷 Économe : décide combien on met en jeu
+
+    def money_at_risk(self, equity):
+        return self.saver.risk_money(equity, self.cfg["risk_per_trade_pct"]) if self.saver else equity * self.cfg["risk_per_trade_pct"] / 100
+
     def size(self, signal, info, equity):
         sl_dist = abs(signal["entry"] - signal["sl"])
         if sl_dist <= 0 or not info["tick_size"] or not info["tick_value"]:
             return 0
         loss_per_lot = sl_dist / info["tick_size"] * info["tick_value"]
-        risk_money = equity * self.cfg["risk_per_trade_pct"] / 100
+        risk_money = self.money_at_risk(equity)
         step = info["volume_step"]
         vol = math.floor(risk_money / loss_per_lot / step) * step
         vol = min(vol, info["volume_max"])
@@ -75,11 +80,12 @@ class RiskBot:
                 reject("capital insuffisant pour le lot minimum avec ce risque"); continue
             s["volume"] = vol
             approved.append(s)
-            self.store.log(self.name, f"OK {s['symbol']} : {vol} {info.get('unit', 'lot(s)')}, risque {self.cfg['risk_per_trade_pct']}% du capital")
-            risk_money = account["equity"] * self.cfg["risk_per_trade_pct"] / 100
+            risk_money = self.money_at_risk(account["equity"])
+            self.store.log(self.name, f"OK {s['symbol']} : {vol} {info.get('unit', 'lot(s)')}, risque max ≈ {risk_money:.2f}")
             self.store.react(s.get("chat_id"), self.name, "👍")
             s["risk_chat_id"] = self.store.say(
                 self.name, "Exécuteur",
-                f"Validé : {vol} {info.get('unit', 'lot(s)')} sur {s['symbol']}, risque max ≈ {risk_money:.2f} ({self.cfg['risk_per_trade_pct']} % du capital). "
-                "Exécuteur, à toi.", kind="approve", reply_to=s.get("chat_id"))
+                f"Validé : {vol} {info.get('unit', 'lot(s)')} sur {s['symbol']}, risque max ≈ {risk_money:.2f} "
+                f"({risk_money / account['equity'] * 100:.2f} % du compte, montant fixé par l'Économe 🐷). Exécuteur, à toi.",
+                kind="approve", reply_to=s.get("chat_id"))
         return approved
