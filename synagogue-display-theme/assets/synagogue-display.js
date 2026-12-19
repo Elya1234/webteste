@@ -566,7 +566,8 @@
     // chaque dédicace : un texte, ou { text, until: "AAAA-MM-JJ" } (elle disparaît toute seule après cette date)
     var today = todayIn("Europe/Paris");
     return (Array.isArray(x) ? x : []).map(function (d) {
-      if (d && typeof d === "object") return d.until && String(d.until) < today ? "" : String(d.text || "").trim();
+      // { text, from, until } : affichée seulement du « from » au « until » inclus (dates facultatives)
+      if (d && typeof d === "object") return (d.until && String(d.until) < today) || (d.from && String(d.from) > today) ? "" : String(d.text || "").trim();
       return String(d).trim();
     }).filter(Boolean).slice(0, 40);
   }

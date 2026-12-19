@@ -465,3 +465,4 @@ input[type="date"].sd-in { color-scheme: dark; }
 /* Dédicace principale : case jaune, un peu plus bas (décollée des cases) */
 .sd-stage .sd-ded { top: 998px; }
 .sd-stage.bg-clair .sd-ded-frame { background: linear-gradient(180deg, #fffbe3, #fcefbe) !important; border-color: #c9a24a; }
+.sd-ded-item .sd-lab.sd-grow { flex: 1 1 0; min-width: 0; } .sd-ded-item input[type="date"].sd-in { width: 100%; min-width: 0; }
