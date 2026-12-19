@@ -94,7 +94,9 @@
   var WINDOWS = { chaharit: ["misheyakir", "tefilaGRA"], minha: ["minchaG", "sunset"], arvit: ["plag", "chatzotNight"] };
   function officeWindow(key, t, tz) {
     var w = WINDOWS[key]; if (!w || !t) return "";
-    var a = resolveZman(t, w[0], zMethod(w[0])), b = resolveZman(t, w[1], zMethod(w[1]));
+    var a = resolveZman(t, w[0], zMethod(w[0]));
+    if (key === "arvit") return a ? "Permis dès " + hm(a, tz) : ""; // Arvit : pas d'heure de fin affichée
+    var b = resolveZman(t, w[1], zMethod(w[1]));
     return a && b ? "Permis de " + hm(a, tz) + " à " + hm(b, tz) : "";
   }
   function windowKey(label) {

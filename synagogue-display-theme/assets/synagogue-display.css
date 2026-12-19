@@ -3,6 +3,8 @@
   --night: #050b1f; --navy: #0a1633; --royal: #1c3a8a; --gold: #d9bf8c; --gold-hi: #f0dcae; --ivory: #ffffff;
 }
 *, *::before, *::after { box-sizing: border-box; }
+/* les télés qui « assombrissent » les pages (mode sombre forcé) ne doivent pas inverser l'écran */
+:root { color-scheme: only light; }
 html, body { margin: 0; height: 100%; background: #02050f; color: var(--ivory); }
 body { font-family: var(--font-sans), system-ui, sans-serif; }
 body.sd-tv { overflow: hidden; cursor: none; }
