@@ -462,3 +462,7 @@ input[type="date"].sd-in { color-scheme: dark; }
 .sd-stage.bg-clair .sd-header .sd-clock { font-weight: 700; }
 .sd-stage.bg-clair .sd-header .sd-sec { color: #2a5bc4 !important; -webkit-text-fill-color: #2a5bc4 !important; }
 .sd-dash > :first-child { grid-column: 1 / -1; }
+
+/* Dédicace principale : case jaune, un peu plus bas (décollée des cases) */
+.sd-stage .sd-ded { top: 998px; }
+.sd-stage.bg-clair .sd-ded-frame { background: linear-gradient(180deg, #fff4bf, #f7df86) !important; border-color: #c9a24a; }
