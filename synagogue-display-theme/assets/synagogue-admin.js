@@ -77,7 +77,8 @@
       validatedByRav: !!s.validatedByRav, showSeconds: !!s.showSeconds, showCountdown: !!s.showCountdown,
       dedication: s.dedication || "", dedicationNames: s.dedicationNames || "", useSchedule: s.useSchedule !== false,
       dedicationsExtra: dedList(s.dedicationsExtra), dedicationStyle: s.dedicationStyle || "carrousel",
-      dedicationSeconds: Math.max(4, Math.min(60, Number(s.dedicationSeconds) || 8)),
+      dedicationSeconds: Math.max(3, Math.min(60, Number(s.dedicationSeconds) || 5)),
+      dedicationMainSeconds: Math.max(5, Math.min(120, Number(s.dedicationMainSeconds) || 20)),
       sponsor: s.sponsor || "", sponsorContact: s.sponsorContact || "", background: s.background || "ohel", reloadTimes: s.reloadTimes || "04:00 / 07:00", reloadEvery: Number(s.reloadEvery) > 0 ? Number(s.reloadEvery) : 2, hanoukaMode: s.hanoukaMode === "off" ? "off" : "auto", zmanimSource: s.zmanimSource === "hebcal" ? "hebcal" : "torahbox",
       prayers: s.prayers.map(function (p) { return { id: p.id, group: p.group, label: p.label, labelHe: p.labelHe, times: p.times }; }),
       announcements: s.announcements.filter(function (a) { return a.trim(); }).slice(0, 3),
@@ -363,7 +364,33 @@
     });
     h += '<button type="button" class="sd-btn sd-ghost" data-act="addp">+ Ajouter un office</button><p class="sd-help">Format HH:MM, séparés par « / ». Une heure invalide n\'est pas affichée.</p></section>';
 
-    // dédicaces du bas de l'écran : plus modifiables depuis l'administration (demande de la synagogue)
+    // la dédicace principale (cadre doré, bas de l'écran) est fixe : elle n'est pas modifiable ici
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var live = s.dedicationsExtra.filter(function (d) { return d.text.trim() && !(d.until && d.until < today); });
+    h += '<section class="sd-card sd-ded-admin"><h2>Dédicaces en bas de l\'écran</h2>' +
+      '<p class="sd-muted">La dédicace principale reste toujours affichée dans son <b>cadre doré</b>. ' +
+      'Chaque dédicace ajoutée ici apparaît dans une <b>case bleue</b> et les cases tournent (carrousel). ' +
+      '<b>Liste vide : seul le cadre doré est affiché.</b></p>' +
+      '<div class="sd-ded-prev" aria-hidden="true"><span class="sd-dp-gold">Principale</span>' +
+      (live.length ? live.slice(0, 3).map(function (d) { return '<span class="sd-dp-blue">' + esc(d.text.trim().slice(0, 28)) + (d.text.trim().length > 28 ? "…" : "") + "</span>"; }).join("") + (live.length > 3 ? '<span class="sd-dp-more">+' + (live.length - 3) + "</span>" : "") : '<span class="sd-dp-none">aucune dédicace ajoutée</span>') + "</div>";
+    s.dedicationsExtra.forEach(function (d, i) {
+      var old = d.until && d.until < today;
+      h += '<div class="sd-ded-item' + (old ? " is-old" : "") + '"><div class="sd-row2"><b class="sd-grow">Dédicace ' + (i + 1) + (old ? ' <span class="sd-tag">terminée, plus affichée</span>' : "") + "</b>" +
+        '<button type="button" class="sd-mini" data-act="dup" data-i="' + i + '" aria-label="Monter">↑</button>' +
+        '<button type="button" class="sd-mini" data-act="ddown" data-i="' + i + '" aria-label="Descendre">↓</button>' +
+        '<button type="button" class="sd-mini" data-act="ddel" data-i="' + i + '" aria-label="Supprimer">✕</button></div>' +
+        '<textarea class="sd-in" dir="auto" rows="2" data-d="' + i + '" data-f="text" placeholder="Ex. : Mazal Tov à … / לעילוי נשמת …">' + esc(d.text) + "</textarea>" +
+        '<label class="sd-lab">Afficher jusqu\'au (facultatif)<div class="sd-row2"><input class="sd-in" type="date" data-d="' + i + '" data-f="until" value="' + esc(d.until) + '">' +
+        (d.until ? '<button type="button" class="sd-mini" data-act="dnodate" data-i="' + i + '" aria-label="Sans date de fin">✕</button>' : "") + "</div>" +
+        '<span class="sd-help">' + (d.until ? "Elle disparaît toute seule après le " + frDate(d.until) + "." : "Sans date : elle reste jusqu'à ce que vous la supprimiez.") + "</span></label></div>";
+    });
+    h += '<button type="button" class="sd-btn sd-ghost sd-full" data-act="dadd">+ Ajouter une dédicace</button>' +
+      '<details class="sd-more"><summary>Réglages du défilement</summary>' +
+      '<label class="sd-lab">Présentation<select class="sd-in" data-k="dedicationStyle">' +
+      [["carrousel", "Carrousel : celle du milieu passe à droite, la suivante arrive au milieu (recommandé)"], ["glisse", "Une à la fois, qui glisse vers la droite"], ["defilant", "Bandeau qui défile en continu vers la droite"], ["fondu", "Une à la fois, en fondu"], ["trois", "Trois à la fois, en cases"]].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((s.dedicationStyle || "carrousel") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>" +
+      '<label class="sd-lab">Dédicace principale au milieu (secondes)<input class="sd-in" type="number" min="5" max="120" data-k="dedicationMainSeconds" value="' + esc(Number(s.dedicationMainSeconds) || 20) + '"></label>' +
+      '<label class="sd-lab">Chaque autre dédicace (secondes)<input class="sd-in" type="number" min="3" max="60" data-k="dedicationSeconds" value="' + esc(Number(s.dedicationSeconds) || 5) + '"></label></details></section>';
 
     h += '<section class="sd-card"><h2>Case à dédier (parrainage)</h2>' +
       '<label class="sd-lab">Texte de la dédicace<textarea class="sd-in" rows="3" data-k="sponsor" placeholder="Ex. : Cette semaine, l\'écran est dédié à l\'anniversaire de…">' + esc(s.sponsor) + "</textarea>" +
@@ -404,12 +431,15 @@
   }
   function daysTo(iso) { return Math.round((new Date(iso + "T12:00:00Z") - new Date(new Date().toISOString().slice(0, 10) + "T12:00:00Z")) / 864e5); }
   function dashHtml() {
+    var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    var ded = s.dedicationsExtra.filter(function (d) { return d.text.trim() && !(d.until && d.until < today); }).length;
     var left = schedEnd ? daysTo(schedEnd) : null;
     var tile = function (cls, ico, title, val, go) {
       return '<button type="button" class="sd-tile-a ' + cls + '" data-act="go" data-go="' + go + '"><span class="sd-ti">' + ico + '</span><span class="sd-tt">' + title + '</span><span class="sd-tv">' + val + "</span></button>"; };
     return '<div class="sd-dash">' +
       tile(left === null ? "" : left < 0 ? "is-bad" : left <= 14 ? "is-warn" : "is-ok", "📅", "Horaires (PDF)",
         left === null ? "…" : left < 0 ? "Feuille terminée : déposez le nouveau PDF" : "Jusqu'au " + frDate(schedEnd) + (left <= 14 ? " · nouveau PDF à prévoir" : ""), "upload") +
+      tile(ded ? "is-ok" : "", "🕯️", "Dédicaces", ded ? ded + " affichée" + (ded > 1 ? "s" : "") + " en cases bleues" : "Cadre doré seul", "ded") +
       tile(s.sponsor && s.sponsor.trim() ? "is-ok" : "is-free", "✡︎", "Case à dédier", s.sponsor && s.sponsor.trim() ? "Dédiée : " + esc(s.sponsor.trim().split("\n")[0].slice(0, 30)) : "Libre (« Contactez M. Zarka »)", "spon") +
       tile("", "📢", "Annonces", s.announcements.filter(function (a) { return a.trim(); }).length + " / 3", "ann") + "</div>";
   }

@@ -15,7 +15,7 @@
   if (/sd=/.test(window.location.hash)) history.replaceState(null, "", window.location.pathname + window.location.search);
   var K_REMOTE = "sd.remote.v1";
   var SHARED_KEYS = ["name", "nameHe", "geonameid", "cityLabel", "elevation", "candleMinutes", "havdalah", "validatedByRav",
-    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode", "zmanimSource", "dedicationsExtra", "dedicationStyle", "dedicationSeconds"];
+    "showSeconds", "showCountdown", "dedication", "dedicationNames", "footerLeft", "footerRight", "prayers", "announcements", "zmanim", "sponsor", "sponsorContact", "background", "reloadTimes", "reloadEvery", "hanoukaMode", "zmanimSource", "dedicationsExtra", "dedicationStyle", "dedicationSeconds", "dedicationMainSeconds"];
   function withShared(base, rs) {
     var c = Object.assign({}, base);
     if (!rs) return c;
@@ -599,7 +599,12 @@
     var box = stage.querySelector("[data-car]"); if (!box) return;
     var items = carItems(), n = items.length; if (!n) return;
     // compté depuis l'ouverture de la page : au démarrage, la principale est au milieu, puis la ronde commence
-    var sec = Math.max(4, Number(CFG.dedicationSeconds) || 8), step = Math.floor((Date.now() - LOADED_AT) / 1000 / sec);
+    // la principale reste au milieu « dedicationMainSeconds » (20 s), chaque autre « dedicationSeconds » (5 s)
+    var extraSec = Math.max(3, Number(CFG.dedicationSeconds) || 5), mainSec = Math.max(5, Number(CFG.dedicationMainSeconds) || 20);
+    var durs = items.map(function (it) { return it.main ? mainSec : extraSec; }), cyc = durs.reduce(function (a, b) { return a + b; }, 0);
+    var el0 = (Date.now() - LOADED_AT) / 1000, round = Math.floor(el0 / cyc), off = el0 - round * cyc, ci = 0;
+    while (ci < n - 1 && off >= durs[ci]) { off -= durs[ci]; ci++; }
+    var step = round * n + ci;
     if (step === carStep) return;
     var fresh = carStep === null || step - carStep > 1; carStep = step;
     var at = function (a) { return ((a % n) + n) % n; };
@@ -682,7 +687,7 @@
     else if (!schedule || schedule.url !== CFG.scheduleUrl) loadSchedule();
     render(true);
   }
-  var lastScheduleStamp = null;
+  var lastScheduleStamp = null, lastSettingsSeen = null;
   function checkRemote() {
     if (!BASE_CFG.remoteUrl) return;
     fetch(BASE_CFG.remoteUrl + (BASE_CFG.remoteUrl.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), { cache: "no-store" })
@@ -691,9 +696,13 @@
         // nouvelle feuille des horaires déposée depuis l'administration
         if (j.scheduleUpdated && j.scheduleUpdated !== lastScheduleStamp) { if (lastScheduleStamp !== null) loadSchedule(); lastScheduleStamp = j.scheduleUpdated; }
         if (JSON.stringify(j.settings || null) !== JSON.stringify(remoteSettings || null)) {
+          var first = remoteSettings === undefined || lastSettingsSeen === null;
           try { localStorage.setItem(K_REMOTE, JSON.stringify(j.settings || null)); } catch (e) { /* page sans stockage */ }
           applyShared(j.settings || null);
+          // changement fait dans l'administration pendant que l'écran tourne : réinitialisation complète de l'écran
+          if (!first) reloadIfOnline();
         }
+        lastSettingsSeen = j.updated || "";
       }).catch(function () { /* hors connexion : on garde les derniers réglages */ });
   }
   var lastApiStamp = null;
@@ -706,9 +715,10 @@
   }
   checkRemote();
   checkSchedApi();
-  setInterval(checkRemote, 30 * 1000);
-  setInterval(checkSchedApi, 60 * 1000);
-  setInterval(function () { render(false); }, 1000);
+  setInterval(checkRemote, 15 * 1000);
+  setInterval(checkSchedApi, 30 * 1000);
+  var lastRenderOk = Date.now();
+  setInterval(function () { render(false); lastRenderOk = Date.now(); }, 1000); // si render plante, lastRenderOk n'avance plus
   setInterval(refresh, 6 * 3600 * 1000);
   var day = null;
   setInterval(function () {
@@ -727,10 +737,34 @@
     return fetch(VERSION_URL + "?v=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   }
   function reloadIfOnline() { siteVersion().then(function () { window.location.reload(); }, function () { /* hors connexion : on réessaiera */ }); }
+  // nouvelle version en ligne : rechargement en moins de 30 s.
+  // Garde-fou : si après un rechargement on a toujours l'ancienne version (cache de la télé), on attend 10 min avant de réessayer.
+  var K_TRIED = "sd.reloadFor";
   setInterval(function () {
-    if (!MY_VERSION || Date.now() - LOADED_AT < 10 * 60 * 1000) return; // au plus une fois toutes les 10 min (jamais de boucle)
-    siteVersion().then(function (j) { if (j && j.v && String(j.v) !== MY_VERSION) window.location.reload(); }, function () {});
-  }, 2 * 60 * 1000);
+    if (!MY_VERSION || Date.now() - LOADED_AT < 20 * 1000) return;
+    siteVersion().then(function (j) {
+      if (!j || !j.v || String(j.v) === MY_VERSION) return;
+      var tried = ""; try { tried = localStorage.getItem(K_TRIED) || ""; } catch (e) { /* sans stockage */ }
+      if (tried === String(j.v) && Date.now() - LOADED_AT < 10 * 60 * 1000) return;
+      try { localStorage.setItem(K_TRIED, String(j.v)); } catch (e) { /* sans stockage */ }
+      var u = window.location.href.replace(/([?&])sdr=\d+&?/, "$1").replace(/[?&]$/, "");
+      window.location.replace(u + (u.indexOf("?") < 0 ? "?" : "&") + "sdr=" + Date.now());
+    }, function () {});
+  }, 30 * 1000);
+
+  /* Écran sans erreur : en cas de plantage, ou si l'horloge ne tourne plus, la page se recharge toute seule */
+  var lastCrashReload = 0;
+  try { lastCrashReload = Number(localStorage.getItem("sd.crashAt")) || 0; } catch (e) { /* sans stockage */ }
+  function crashReload() {
+    if (Date.now() - lastCrashReload < 3 * 60 * 1000) return; // jamais en boucle : au plus une fois toutes les 3 min
+    lastCrashReload = Date.now();
+    try { localStorage.setItem("sd.crashAt", String(lastCrashReload)); } catch (e) { /* sans stockage */ }
+    setTimeout(reloadIfOnline, 5000);
+  }
+  function healthy() { return Date.now() - lastRenderOk < 15000 && stage.querySelector("[data-clock]") && stage.querySelector(".sd-prayers"); }
+  // une erreur ne recharge que si l'écran est vraiment cassé (horloge arrêtée, écran vide ou incomplet)
+  window.addEventListener("error", function (e) { if (!e || !e.target || e.target === window) setTimeout(function () { if (!healthy()) crashReload(); }, 20000); });
+  setInterval(function () { if (Date.now() - LOADED_AT > 60000 && !healthy()) crashReload(); }, 30 * 1000);
   var lastAuto = "";
   setInterval(function () {
     var tz = state.bundle ? state.bundle.location.tzid : Intl.DateTimeFormat().resolvedOptions().timeZone;
