@@ -445,3 +445,17 @@ input[type="date"].sd-in { color-scheme: dark; }
 .sd-stage .sd-header .sd-par .serif { font-size: 36px; font-weight: 700; }
 .sd-stage .sd-header .sd-par .hebrew { font-size: 34px; font-weight: 600; }
 .sd-stage .sd-header .sd-sec { opacity: .85; }
+
+/* En-tête lisible sur toutes les télés : bleu foncé franc, sans dégradé ni variable */
+.sd-stage.bg-clair .sd-header .sd-greg,
+.sd-stage.bg-clair .sd-header .sd-clock,
+.sd-stage.bg-clair .sd-header .sd-clock *,
+.sd-stage.bg-clair .sd-header .sd-par .serif,
+.sd-stage.bg-clair .sd-header .sd-par .hebrew,
+.sd-stage.bg-clair .sd-header .sd-sub .hebrew,
+.sd-stage.bg-clair .sd-header .sd-hdate .hebrew {
+  color: #0b2d78 !important; -webkit-text-fill-color: #0b2d78 !important;
+  background: none !important; opacity: 1 !important; text-shadow: 0 1px 0 rgba(255,255,255,.6);
+}
+.sd-stage.bg-clair .sd-header .sd-clock { font-weight: 700; }
+.sd-stage.bg-clair .sd-header .sd-sec { color: #2a5bc4 !important; -webkit-text-fill-color: #2a5bc4 !important; }
