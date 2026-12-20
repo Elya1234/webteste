@@ -12,7 +12,7 @@ import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
 import { outreachFor } from './outreach.js';
 import { postToLead, hash } from './sources/post.js';
 import { aiEnabled } from './ai.js';
-import { chercherAnnonce } from './sources/annonces.js';
+import { chercherAnnonce, matchResult } from './sources/annonces.js';
 
 const page = name => readFileSync(join(ROOT, 'public', name), 'utf8');
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
@@ -276,7 +276,7 @@ function tryLead() {
     if (got && !leader) {
       leader = true;
       console.log(`Processus ${OWNER} : chef des robots`);
-      try { const n = nettoyage(); if (n.pro || n.listes) console.log(`Nettoyage : ${n.pro} pages de professionnels écartées, ${n.listes} pages de résultats retirées des annonces`); } catch (e) { console.error('[nettoyage]', e.message); }
+      try { const n = nettoyage({ annonceValide: (l, a) => matchResult(l, { url: a.url, title: a.titre, snippet: a.extrait }).score >= 60 }); if (n.pro || n.listes) console.log(`Nettoyage : ${n.pro} pages de professionnels écartées, ${n.listes} annonces fausses ou non vérifiées retirées`); } catch (e) { console.error('[nettoyage]', e.message); }
       try { console.log(`Classement Sûr / Secondaire / Impossible : ${retierAll()} pistes recalculées`); } catch (e) { console.error(e.message); }
       schedule();
     } else if (!got && leader) { leader = false; queue.length = 0; console.log(`Processus ${OWNER} : n'est plus chef`); }

@@ -32,3 +32,9 @@ test('seules les pages d’une annonce sont gardées', () => {
   assert.equal(estUneAnnonce('https://www.seloger.com/recherche/achat/maison/cours-69470/x'), false);
   assert.equal(estUneAnnonce('https://www.leboncoin.fr/ad/ventes_immobilieres/2912345678'), true);
 });
+
+test('Lyon : le bon arrondissement et le bon type de bien sont obligatoires', () => {
+  const L = { city: 'Lyon', postcode: '69004', data: { type_batiment: 'maison', surface_habitable_logement: 92 } };
+  assert.equal(matchResult(L, { title: 'Vente appartement 4 pièces 92 m² Lyon 6E', snippet: 'Lyon 6e (69006). 92 m²', url: 'https://www.pap.fr/annonces/appartement-lyon-6e-r466200421' }).score, 0);
+  assert.ok(matchResult(L, { title: 'Vente maison 92 m² Lyon 4E', snippet: 'Lyon 4e (69004). Maison 92 m²', url: 'https://www.pap.fr/annonces/maison-lyon-4e-r466200421' }).score >= 60);
+});

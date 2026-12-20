@@ -46,8 +46,19 @@ export function matchResult(lead, r) {
   const surfaces = [...txt.matchAll(/(\d{2,4}(?:[.,]\d+)?)\s?m(?:2|²|\s?carres?)/g)].map(m => Number(m[1].replace(',', '.')));
   const surfOk = surf && surfaces.some(x => Math.abs(x - surf) <= 2);
   const city = norm(lead.city).replace(/-/g, ' ');
-  const cityOk = city && (txt.replace(/-/g, ' ').includes(city) || (lead.postcode && txt.includes(lead.postcode)));
+  let cityOk = city && (txt.replace(/-/g, ' ').includes(city) || (lead.postcode && txt.includes(lead.postcode)));
+  // Paris, Lyon, Marseille : le bon arrondissement est obligatoire (sinon « Lyon 6e » passerait pour « Lyon 4e »)
+  const arr = /^(75|69|13)0\d\d$/.test(lead.postcode || '') && /^(paris|lyon|marseille)/.test(city) ? Number(String(lead.postcode).slice(-2)) : null;
+  if (cityOk && arr) {
+    const cites = [...txt.matchAll(/\b(\d{1,2}) ?(?:e|er|eme|ieme)\b|\b(?:75|69|13)0(\d\d)\b/g)].map(m => Number(m[1] || m[2]));
+    cityOk = cites.includes(arr) && cites.every(n => n === arr);
+  }
   if (!surfOk || !cityOk) return { score: 0 };
+  // Maison ≠ appartement
+  const type = typeMot(d);
+  const ditAppart = /appartement|\bappart\b|\bstudio\b|\bduplex\b|\bloft\b/.test(txt), ditMaison = /\bmaison\b|\bvilla\b|pavillon|longere|ferme\b/.test(txt);
+  if (type === 'maison' && ditAppart && !ditMaison) return { score: 0 };
+  if (type === 'appartement' && ditMaison && !ditAppart) return { score: 0 };
   let score = 60;
   const motifs = [`surface ${surf} m²`, `commune ${lead.city}`];
   const lab = String(d.etiquette_dpe || d.classe_bilan_dpe || '').toLowerCase();

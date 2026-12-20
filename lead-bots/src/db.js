@@ -170,7 +170,7 @@ export function setAnnonce(id, annonce) {
   retier(id);
 }
 // Nettoyage des faux positifs (pages d'installateurs prises pour des demandes, pages de résultats prises pour des annonces)
-export function nettoyage() {
+export function nettoyage({ annonceValide } = {}) {
   let pro = 0, listes = 0;
   for (const r of db.prepare("SELECT * FROM leads WHERE (source = 'web' AND kind = 'demande' AND status != 'ecarte' AND COALESCE(notes, '') NOT LIKE '%page d’un professionnel%') OR json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").all()) {
     const l = parse(r);
@@ -181,7 +181,7 @@ export function nettoyage() {
     } else if (l.source === 'web' && l.contacts && !isForumUrl(l.url)) {
       db.prepare('UPDATE leads SET contacts = NULL WHERE id = ?').run(l.id);
     }
-    if (l.data?.annonceTrouvee?.url && !estUneAnnonce(l.data.annonceTrouvee.url)) {
+    if (l.data?.annonceTrouvee?.url && (!estUneAnnonce(l.data.annonceTrouvee.url) || (annonceValide && !annonceValide(l, l.data.annonceTrouvee)))) {
       const data = { ...l.data }; delete data.annonceTrouvee;
       db.prepare('UPDATE leads SET data = ?, contacts = ? WHERE id = ?').run(JSON.stringify(data), /annonce/.test(l.contacts?.origine || '') ? null : (l.contacts ? JSON.stringify(l.contacts) : null), l.id);
       listes++;
