@@ -254,6 +254,7 @@ async function showLead(id) {
     <div class="meta" style="margin-top:4px">Chiffres estimés à partir du diagnostic officiel : à confirmer par l’étude et le devis.</div>` : ''}
     <div class="meta">${esc(SRC[l.source] || l.source)} · ${ago(l.published_at || l.found_at)}${l.address ? ' · ' + esc(l.address) : ''}</div>
     <div class="row" style="margin-top:8px">
+      <button type="button" id="dPrio" class="${d.forcePrioritaire ? '' : 'pri'}">${d.forcePrioritaire ? '✖ Retirer des prioritaires' : '⭐ Mettre en prioritaire'}</button>
       ${tel ? `<a class="btn pri" href="tel:${esc(tel)}">☎ Appeler ${esc(tel)}</a>` : ''}
       ${mail ? `<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>` : ''}
     </div>
@@ -308,6 +309,7 @@ async function showLead(id) {
     <textarea class="msg" id="dMsg">${esc(o.message)}</textarea>
     <div class="row" style="margin-top:6px"><button id="dCopy">Copier le message</button><button id="dPrint">Imprimer</button></div>`;
 
+  $('#dPrio').onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ priorite: !d.forcePrioritaire }) }); await refresh(); showLead(id); };
   if (innerWidth < 900) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if ($('#copyPitch')) $('#copyPitch').onclick = () => { navigator.clipboard?.writeText(l.arg.texte); $('#copyPitch').textContent = 'Copié ✔'; };
   $('#fClient').onsubmit = async e => {

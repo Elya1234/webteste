@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { env, config } from './config.js';
 import { computeTier } from './tier.js';
 import { liensDe } from './links.js';
+import { extractContacts } from './contacts.js';
 import { argumentaire } from './argumentaire.js';
 import { isBusinessPage, isForumUrl, estUneAnnonce } from './analyze.js';
 
@@ -170,8 +171,9 @@ export function setAnnonce(id, annonce) {
 // Nettoyage des faux positifs (pages d'installateurs prises pour des demandes, pages de résultats prises pour des annonces)
 export function nettoyage() {
   let pro = 0, listes = 0;
-  for (const r of db.prepare("SELECT * FROM leads WHERE (source = 'web' AND kind = 'demande' AND status != 'ecarte') OR json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").all()) {
+  for (const r of db.prepare("SELECT * FROM leads WHERE (source = 'web' AND kind = 'demande' AND status != 'ecarte' AND COALESCE(notes, '') NOT LIKE '%page d’un professionnel%') OR json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").all()) {
     const l = parse(r);
+    if (l.data?.forcePrioritaire) continue;
     if (l.source === 'web' && l.kind === 'demande' && isBusinessPage(`${l.title} ${l.text}`, l.url)) {
       db.prepare("UPDATE leads SET status = 'ecarte', contacts = NULL, notes = TRIM(COALESCE(notes, '') || ' [Écartée : page d’un professionnel, pas un particulier]') WHERE id = ?").run(l.id);
       pro++;
@@ -183,6 +185,11 @@ export function nettoyage() {
       db.prepare('UPDATE leads SET data = ?, contacts = ? WHERE id = ?').run(JSON.stringify(data), /annonce/.test(l.contacts?.origine || '') ? null : (l.contacts ? JSON.stringify(l.contacts) : null), l.id);
       listes++;
     }
+  }
+  // Remise en prioritaire (demandée) des pistes écartées lors du premier nettoyage
+  if (!getState('restauration:pro-v1')) {
+    for (const r of db.prepare("SELECT id FROM leads WHERE notes LIKE '%page d’un professionnel%'").all()) setPriorite(r.id, true);
+    setState('restauration:pro-v1', true);
   }
   return { pro, listes };
 }
@@ -227,7 +234,7 @@ export const getLead = id => parse(db.prepare('SELECT * FROM leads WHERE id = ?'
 const CONTACT_KEYS = ['nom', 'telephone', 'telephone2', 'email', 'moment', 'origine', 'accord', 'adresse', 'annonce'];
 
 /** Mise à jour depuis le tableau de bord : statut, notes, coordonnées, situation, relance, nouvelle entrée de journal. */
-export function updateLead(id, { status, notes, contact, qualif, relance, journal } = {}) {
+export function updateLead(id, { status, notes, contact, qualif, relance, journal, priorite } = {}) {
   const allowed = ['nouveau', 'a_contacter', 'contacte', 'rdv', 'devis', 'gagne', 'perdu', 'ecarte'];
   if (status && !allowed.includes(status)) throw new Error('statut inconnu');
   const old = getLead(id);
@@ -247,8 +254,26 @@ export function updateLead(id, { status, notes, contact, qualif, relance, journa
       relance = CASE WHEN :setRel = 1 THEN :relance ELSE relance END, updated_at = :u WHERE id = :id`)
     .run({ id, status: status ?? null, notes: notes ?? null, contact: c ? JSON.stringify(c) : null, qualif: q ? JSON.stringify(q) : null,
       journal: jr ? JSON.stringify(jr) : null, setRel: relance !== undefined ? 1 : 0, relance: relance || null, u: now() });
+  if (priorite !== undefined) setPriorite(id, !!priorite);
   retier(id);
   return getLead(id);
+}
+
+/** Vous classez vous-même une piste en « Prioritaire » (ou la retirez). */
+export function setPriorite(id, on) {
+  const l = getLead(id);
+  if (!l) return;
+  const data = { ...l.data, forcePrioritaire: on || undefined };
+  let status = l.status, contacts = l.contacts, notes = l.notes || '';
+  if (on) {
+    if (status === 'ecarte') status = 'nouveau';
+    if (!contacts) contacts = extractContacts(`${l.title} ${l.text}`);
+    notes = notes.replace(/\s*\[Écartée : page d’un professionnel, pas un particulier\]/, '');
+  }
+  db.prepare('UPDATE leads SET data = ?, status = ?, contacts = ?, notes = ?, journal = ?, updated_at = ? WHERE id = ?')
+    .run(JSON.stringify(data), status, contacts ? JSON.stringify(contacts) : null, notes,
+      JSON.stringify([{ date: now(), texte: on ? '⭐ Mise en prioritaire' : 'Retirée des prioritaires', auto: true }, ...(l.journal || [])]), now(), id);
+  retier(id);
 }
 
 export function stats() {

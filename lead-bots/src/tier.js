@@ -130,6 +130,10 @@ export function computeTier(lead) {
   let proba = Math.max(1, Math.min(99, Math.round(p)));
   // Vendeur particulier qui a mis son propre numéro (ou demande publique avec numéro) : tout en haut, presque sûr
   const v2 = vendeur(lead);
+  if (d.forcePrioritaire) {
+    motifs.unshift(`⭐ Mise en prioritaire par vous${lead.source === 'web' && lead.kind === 'demande' ? ' (page d’un professionnel : contact entre pros)' : ''}`);
+    return { niveau: 'prioritaire', proba: Math.max(proba, 95), motifs, qualifiee: qualified };
+  }
   if (lead.consent || (lead.contact?.accord && (lead.contact?.telephone || lead.contact?.email))) {
     motifs.unshift(lead.consent ? '🔥 A demandé lui-même à être rappelé (formulaire)' : '🔥 D’accord pour être appelé : numéro dans la fiche');
     return { niveau: 'prioritaire', proba: Math.max(proba, 95), motifs, qualifiee: qualified };
