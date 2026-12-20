@@ -67,7 +67,7 @@ export async function* fetchAnnonces({ stats = {} } = {}) {
     if (!q) { setAnnonce(lead.id, null); continue; }
     stats.cherchees++;
     let results = [];
-    try { results = await engine(q, { periode }); } catch (e) { stats.erreurs = (stats.erreurs || 0) + 1; if (/401|403|invalid|quota|credits/i.test(e.message)) throw e; continue; }
+    try { results = await engine(q, { periode, usage: 'annonces' }); } catch (e) { stats.erreurs = (stats.erreurs || 0) + 1; if (/401|403|invalid|quota|credits|run out/i.test(e.message)) throw e; continue; }
     const best = results.map(r => ({ r, m: matchResult(lead, r) })).filter(x => x.m.score >= 60).sort((a, b) => b.m.score - a.m.score)[0];
     if (!best) { setAnnonce(lead.id, null); continue; }
     const c = extractContacts(`${best.r.title} ${best.r.snippet}`);

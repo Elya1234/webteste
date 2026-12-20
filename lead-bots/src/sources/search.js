@@ -37,7 +37,19 @@ export async function allQueries() {
   return qs;
 }
 
-export async function serpapi(q, { periode } = {}) {
+// Quota SerpAPI (offre gratuite : 250 recherches / mois) : compteur par jour et par mois, conservé dans la base,
+// pour ne jamais dépasser même si l'application redémarre. Chaque robot a sa part du jour.
+function quotaSerp(usage) {
+  const Q = config.recherche?.quotaSerpapi || {};
+  const now = new Date(), mois = now.toISOString().slice(0, 7), jour = now.toISOString().slice(0, 10);
+  const m = getState(`serpapi:${mois}`) || 0, j = getState(`serpapi:${jour}:${usage}`) || 0;
+  const parJour = (Q.parJour || {})[usage] ?? 2;
+  if (m >= (Q.mois ?? 240)) throw new Error(`quota SerpAPI du mois atteint (${m} recherches) : reprise le mois prochain`);
+  if (j >= parJour) throw new Error(`quota du jour atteint pour ${usage} (${j}/${parJour}) : reprise demain`);
+  setState(`serpapi:${mois}`, m + 1); setState(`serpapi:${jour}:${usage}`, j + 1);
+}
+export async function serpapi(q, { periode, usage = 'google' } = {}) {
+  quotaSerp(usage);
   const p = new URLSearchParams({ engine: 'google', q, hl: 'fr', gl: 'fr', google_domain: 'google.fr', num: '20', tbs: periode ?? (config.recherche?.periodeGoogle || 'qdr:m'), api_key: env.serpapiKey });
   const r = await fetch(`https://serpapi.com/search.json?${p}`, { signal: AbortSignal.timeout(60000) });
   const js = await r.json();
@@ -61,7 +73,7 @@ export function makeSearchBot(engine) {
     const E = ENGINES[engine];
     if (!E.key()) throw new Error(`${E.nom} absente du fichier .env : robot ${engine} en attente`);
     const queries = await allQueries();
-    const per = config.recherche?.requetesParPassage || 10;
+    const per = config.recherche?.[`requetesParPassage_${engine}`] ?? config.recherche?.requetesParPassage ?? 10;
     const key = `search:${engine}:curseur`;
     let i = getState(key) || 0;
     stats.requetes = [];

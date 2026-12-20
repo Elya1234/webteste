@@ -15,13 +15,13 @@
     "ademe-recents": 60,
     "ademe-historique": 10,
     "controle": 15,
-    "google": 20,
+    "google": 720,
     "brave": 20,
     "rss": 30,
     "reddit": 30,
     "websearch": 720,
     "rapport": 1440,
-    "annonces": 30
+    "annonces": 180
   },
   "ademe": {
     "actif": true,
@@ -73,7 +73,15 @@
       "maison à vendre \"chauffage fioul\" {ville}",
       "maison à vendre \"chaudière gaz\" {ville} DPE",
       "immeuble à vendre \"chauffage collectif gaz\" {ville}"
-    ]
+    ],
+    "requetesParPassage_google": 1,
+    "quotaSerpapi": {
+      "mois": 240,
+      "parJour": {
+        "annonces": 6,
+        "google": 2
+      }
+    }
   },
   "rss": {
     "actif": true,
@@ -101,7 +109,7 @@
   "scoreMinimum": 35,
   "conservationJours": 180,
   "annonces": {
-    "parPassage": 15,
+    "parPassage": 2,
     "rechercherDeNouveauApresJours": 7
   }
 }
