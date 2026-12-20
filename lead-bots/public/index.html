@@ -89,6 +89,9 @@
   .cli table.aides { width:100%; border-collapse:collapse; font-size:14px } .cli table.aides td { border-top:1px solid var(--line); padding:6px 4px; vertical-align:top }
   .cli table.aides small { display:block; color:var(--mute); font-size:12px } .cli table.aides td.m { text-align:right; white-space:nowrap; font-weight:700; color:#14532d }
   .kveut { font-size:13px; margin-top:4px }
+.openann { display:block; text-align:center; background:var(--gold, #c4a052); color:#13294b; font-weight:800; font-size:19px; padding:14px; border-radius:12px; margin:10px 0; text-decoration:none; box-shadow:0 2px 8px #0002 }
+  .openann small { display:block; font-weight:500; font-size:12px; opacity:.8 }
+  .qlinks a.qann { background:#c4a052; color:#13294b !important; font-weight:700; border-color:#c4a052 }
 </style>
 </head>
 <body>
@@ -274,6 +277,7 @@ async function showLead(id) {
     <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:52px;height:52px">${l.proba}%</div>
       <div><b>${THEAD[l.tier] || ''}</b><br><span style="font-size:13px">Probabilité estimée d'accepter une pompe à chaleur</span></div></div>
     <ul style="margin-top:8px">${(l.tier_motifs || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+    ${(() => { const a = (l.liens || []).find(x => x.type === 'annonce'); return a ? `<a class="openann" href="${esc(a.url)}" target="_blank" rel="noopener">${l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce'}<small>${esc((() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return ''; } })())} · s’ouvre dans un nouvel onglet</small></a>` : ''; })()}
     <h2>${esc(l.title)}</h2>
     ${clientBox(l)}
     ${l.arg && (l.arg.faiblesses.length || l.arg.arguments.length) ? `<div class="arg">
@@ -375,7 +379,7 @@ function quick(l) {
   const ls = (l.liens || []).filter(x => pick.includes(x.type) && !seen.has(x.type) && seen.add(x.type));
   if (!ls.length) return '';
   const ico = { annonce:'🏷 Voir l’annonce', document:'📄 DPE / audit', streetview:'🏠 Façade', vente:'🔎 Chercher l’annonce' };
-  return `<div class="qlinks">${ls.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${ico[x.type]} ↗</a>`).join('')}</div>`;
+  return `<div class="qlinks">${ls.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"${x.type === 'annonce' ? ' class="qann"' : ''}>${x.type === 'annonce' ? (l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce') : ico[x.type]} ↗</a>`).join('')}</div>`;
 }
 $('#list').onclick = e => { if (e.target.closest('.qlinks a')) return; const c = e.target.closest('.lead'); if (c) showLead(c.dataset.id); };
 $('#pager').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) { state.offset += 50 * Number(b.dataset.pg); loadList(); scrollTo(0, 0); } };
