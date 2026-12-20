@@ -6,6 +6,7 @@ import { env, config } from './config.js';
 import { computeTier } from './tier.js';
 import { liensDe } from './links.js';
 import { argumentaire } from './argumentaire.js';
+import { isBusinessPage, isForumUrl, estUneAnnonce } from './analyze.js';
 
 mkdirSync(dirname(env.dbPath), { recursive: true });
 export const db = new DatabaseSync(env.dbPath);
@@ -165,6 +166,25 @@ export function setAnnonce(id, annonce) {
   db.prepare('UPDATE leads SET data = ?, contacts = ?, updated_at = ? WHERE id = ?')
     .run(JSON.stringify(data), contacts ? JSON.stringify(contacts) : null, new Date().toISOString(), id);
   retier(id);
+}
+// Nettoyage des faux positifs (pages d'installateurs prises pour des demandes, pages de résultats prises pour des annonces)
+export function nettoyage() {
+  let pro = 0, listes = 0;
+  for (const r of db.prepare("SELECT * FROM leads WHERE (source = 'web' AND kind = 'demande' AND status != 'ecarte') OR json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").all()) {
+    const l = parse(r);
+    if (l.source === 'web' && l.kind === 'demande' && isBusinessPage(`${l.title} ${l.text}`, l.url)) {
+      db.prepare("UPDATE leads SET status = 'ecarte', contacts = NULL, notes = TRIM(COALESCE(notes, '') || ' [Écartée : page d’un professionnel, pas un particulier]') WHERE id = ?").run(l.id);
+      pro++;
+    } else if (l.source === 'web' && l.contacts && !isForumUrl(l.url)) {
+      db.prepare('UPDATE leads SET contacts = NULL WHERE id = ?').run(l.id);
+    }
+    if (l.data?.annonceTrouvee?.url && !estUneAnnonce(l.data.annonceTrouvee.url)) {
+      const data = { ...l.data }; delete data.annonceTrouvee;
+      db.prepare('UPDATE leads SET data = ?, contacts = ? WHERE id = ?').run(JSON.stringify(data), /annonce/.test(l.contacts?.origine || '') ? null : (l.contacts ? JSON.stringify(l.contacts) : null), l.id);
+      listes++;
+    }
+  }
+  return { pro, listes };
 }
 export const getState = k => j(db.prepare('SELECT value FROM state WHERE key = ?').get(k)?.value);
 export const setState = (k, v) => db.prepare('INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, JSON.stringify(v));

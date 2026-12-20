@@ -231,3 +231,25 @@ export function hasHeatPump(d, fields = []) {
 export function isTargetEnergy(e) {
   return /fioul|mazout|gaz|gpl|propane|butane/.test(strip(e));
 }
+
+/* ------------------------------------------------------------------ */
+/*  4. Pages d'entreprises (installateurs, artisans) vs vraies demandes */
+/* ------------------------------------------------------------------ */
+const FORUM = /forum|reddit\.com|quechoisir\.org|commentcamarche|futura-sciences|forumconstruire|bricovideo|bricodepot.*conseil|toutsurlisolation|questions|discussions?|communaute|community|entraide|leboncoin\.fr|facebook\.com\/groups|nextdoor/;
+const PRO = /nos (services|realisations|prestations|techniciens|clients|engagements|equipes?)|notre (entreprise|societe|equipe|savoir.faire|expertise)|devis (gratuit|offert|rapide)|demandez (votre|un) devis|intervention (rapide|sous)|zone d.intervention|nous intervenons|depuis 19\d\d|depuis 20[0-2]\d|\bsarl\b|\bsas\b|\bsiret\b|\bsiren\b|mentions legales|certifie (rge|qualipac)|installateur (agree|certifie|rge)|qualipac|artisan (chauffagiste|qualifie)|appelez.nous|contactez.nous|nos agences|prenez rendez.vous|\bactualites\b|\bblog\b/;
+/** La page est-elle celle d'une entreprise (installateur, artisan, comparateur) plutôt qu'une demande d'un particulier ? */
+export function isBusinessPage(text, url = '') {
+  const u = strip(url), t = strip(text);
+  if (FORUM.test(u)) return false;
+  const hits = (t.match(new RegExp(PRO.source, 'g')) || []).length + (/\/(actualites|blog|services|nos-|prestations|realisations|zones?-d-intervention|ville|villes)\b|\.html$/.test(u) ? 1 : 0);
+  return hits >= 1;
+}
+export const isForumUrl = url => FORUM.test(strip(url));
+
+// Adresse d'une annonce individuelle (pas une page de résultats qui mélange plusieurs biens)
+export const UNE_ANNONCE = [
+  /leboncoin\.fr\/(ad\/ventes_immobilieres|vi)\/\d+/, /seloger\.com\/annonces\/achat\/.+\/\d+\.htm/, /pap\.fr\/annonces\/.+-r\d+/,
+  /bienici\.com\/annonce\//, /logic-immo\.com\/detail-vente-/, /paruvendu\.fr\/immobilier\/vente\/.+\/\d+/, /\/annonce[s]?\/[^?]*\d{5,}/,
+];
+export const estUneAnnonce = url => UNE_ANNONCE.some(r => r.test(String(url || '')));
+

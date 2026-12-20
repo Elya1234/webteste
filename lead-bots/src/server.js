@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { config, env, ROOT } from './config.js';
 import { datasetOf, ademeLineUrl } from './links.js';
-import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier, takeLease } from './db.js';
+import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier, takeLease, nettoyage } from './db.js';
 import { QUESTIONS, NIVEAUX } from './tier.js';
 import { runRobot, ROBOTS } from './run.js';
 import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
@@ -225,6 +225,7 @@ function tryLead() {
     if (got && !leader) {
       leader = true;
       console.log(`Processus ${OWNER} : chef des robots`);
+      try { const n = nettoyage(); if (n.pro || n.listes) console.log(`Nettoyage : ${n.pro} pages de professionnels écartées, ${n.listes} pages de résultats retirées des annonces`); } catch (e) { console.error('[nettoyage]', e.message); }
       try { console.log(`Classement Sûr / Secondaire / Impossible : ${retierAll()} pistes recalculées`); } catch (e) { console.error(e.message); }
       schedule();
     } else if (!got && leader) { leader = false; queue.length = 0; console.log(`Processus ${OWNER} : n'est plus chef`); }

@@ -9,6 +9,9 @@ import { auditsSansAnnonce, setAnnonce } from '../db.js';
 import { serpapi, brave } from './search.js';
 import { extractContacts } from '../contacts.js';
 
+import { estUneAnnonce } from '../analyze.js';
+export { estUneAnnonce };
+
 export const SITES = ['leboncoin.fr', 'seloger.com', 'pap.fr', 'bienici.com', 'logic-immo.com', 'paruvendu.fr', 'ouestfrance-immo.com', 'superimmo.com', 'avendrealouer.fr', 'figaroimmo.fr'];
 
 const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ');
@@ -38,6 +41,7 @@ export function matchResult(lead, r) {
   const txt = norm(`${r.title} ${r.snippet}`);
   const host = (() => { try { return new URL(r.url).hostname.replace(/^www\./, ''); } catch { return ''; } })();
   if (!SITES.some(x => host.endsWith(x))) return { score: 0 };
+  if (!estUneAnnonce(r.url) || /\b\d+ annonces\b|resultats de recherche/.test(norm(r.title + ' ' + r.snippet))) return { score: 0 };
   if (/location|a louer|\/locations?\//.test(txt + norm(r.url)) && !/vente|a vendre/.test(txt)) return { score: 0 };
   const surfaces = [...txt.matchAll(/(\d{2,4}(?:[.,]\d+)?)\s?m(?:2|²|\s?carres?)/g)].map(m => Number(m[1].replace(',', '.')));
   const surfOk = surf && surfaces.some(x => Math.abs(x - surf) <= 2);

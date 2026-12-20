@@ -1,6 +1,6 @@
 // Transforme un message public (forum, Reddit, RSS, recherche web, marque-page, formulaire du site) en piste notée.
 import { createHash } from 'node:crypto';
-import { scorePost, findLocation, recommendPost, deptOf, looksLikeListing, scoreListing, recommendProperty, eligibility } from '../analyze.js';
+import { isBusinessPage, isForumUrl, scorePost, findLocation, recommendPost, deptOf, looksLikeListing, scoreListing, recommendProperty, eligibility } from '../analyze.js';
 import { qualifyPost } from '../ai.js';
 import { extractContacts } from '../contacts.js';
 
@@ -9,6 +9,8 @@ export const hash = s => createHash('sha1').update(String(s)).digest('hex').slic
 export async function postToLead({ source, externalId, title, text, url, author, published_at, location, consent = false, extra, forceListing = false }) {
   const loc = findLocation(`${location || ''} ${title || ''} ${text || ''}`) || {};
   if (!consent && (forceListing || looksLikeListing(`${title} ${text}`))) return listingLead({ source, externalId, title, text, url, author, published_at, location, loc, extra });
+  // Page d'un installateur / d'une entreprise : ce n'est pas un particulier qui demande (et le numéro est celui de l'entreprise)
+  if (!consent && source === 'web' && isBusinessPage(`${title} ${text}`, url)) return null;
   const base = scorePost({ title, text, published_at, location: location || loc.postcode || loc.dept });
   let { score, grade, reasons } = base;
   let summary = null, reply = null, recommendation = recommendPost(`${title} ${text}`);
@@ -39,7 +41,7 @@ export async function postToLead({ source, externalId, title, text, url, author,
     data: { author: author || null, ...extra },
     score, grade, reasons, summary, reply, recommendation,
     eligibility: null, consent, published_at: published_at || null,
-    contacts: consent ? null : extractContacts(text),
+    contacts: consent || (source === 'web' && !isForumUrl(url)) ? null : extractContacts(text),
   };
 }
 

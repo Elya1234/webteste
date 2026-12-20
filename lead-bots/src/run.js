@@ -39,6 +39,7 @@ export async function runRobot(name, { log = console.log } = {}) {
   try {
     for await (const lead of R.fn({ stats })) {
       seen++;
+      if (!lead) { stats.pagesPro = (stats.pagesPro || 0) + 1; continue; }
       if ((lead.dept || lead.postcode) && !inZone(lead, config.zones)) { stats.horsZone = (stats.horsZone || 0) + 1; continue; }
       // Les bâtiments ADEME sont tous gardés (déjà filtrés : gaz / fioul, sans PAC) ; la note sert à les classer.
       const ademe = lead.id.startsWith('adr:');

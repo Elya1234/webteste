@@ -59,13 +59,10 @@
     "periodeGoogle": "qdr:m",
     "periodeBrave": "pm",
     "modelesDemandes": [
-      "\"pompe à chaleur\" devis {ville} forum",
-      "cherche installateur \"pompe à chaleur\" {ville}",
-      "remplacer chaudière fioul \"pompe à chaleur\" {ville}",
-      "remplacer chaudière gaz \"pompe à chaleur\" {ville} avis",
-      "recommandation chauffagiste RGE \"pompe à chaleur\" {ville}",
-      "\"pompe à chaleur\" {ville} site:reddit.com",
-      "\"pompe à chaleur\" {ville} \"quelqu'un\" conseil"
+      "\"pompe à chaleur\" {ville} devis (site:forumconstruire.com OR site:forum.quechoisir.org OR site:forums.futura-sciences.com OR site:commentcamarche.net OR site:reddit.com OR site:forum-chauffage.com OR site:bricovideo.com)",
+      "remplacer chaudière fioul \"pompe à chaleur\" {ville} (site:forumconstruire.com OR site:forum.quechoisir.org OR site:forums.futura-sciences.com OR site:commentcamarche.net OR site:reddit.com OR site:forum-chauffage.com OR site:bricovideo.com)",
+      "cherche installateur \"pompe à chaleur\" {ville} (site:forumconstruire.com OR site:forum.quechoisir.org OR site:forums.futura-sciences.com OR site:commentcamarche.net OR site:reddit.com OR site:forum-chauffage.com OR site:bricovideo.com)",
+      "\"pompe à chaleur\" {ville} conseil avis (site:forumconstruire.com OR site:forum.quechoisir.org OR site:forums.futura-sciences.com OR site:commentcamarche.net OR site:reddit.com OR site:forum-chauffage.com OR site:bricovideo.com)"
     ],
     "modelesAnnonces": [
       "site:leboncoin.fr maison \"chauffage fioul\" {ville}",
