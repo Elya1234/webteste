@@ -55,6 +55,38 @@ async function ingestSite(body) {
   return lead;
 }
 
+// --- Page publique « Étude gratuite » : la personne laisse elle-même son numéro (consentement) ---
+const escH = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const envois = new Map(); // anti-abus : 5 envois par heure et par adresse IP
+function tropDEnvois(ip) {
+  const t = Date.now(), l = (envois.get(ip) || []).filter(x => t - x < 3600e3);
+  l.push(t); envois.set(ip, l);
+  if (envois.size > 5000) envois.clear();
+  return l.length > 5;
+}
+async function demandeEtude(b) {
+  const tel = String(b.telephone || '').replace(/[^\d+]/g, '');
+  if (!/^(?:\+33|0033|0)[1-9]\d{8}$/.test(tel)) throw Object.assign(new Error('Numéro de téléphone invalide.'), { code: 400 });
+  if (!/^\d{5}$/.test(String(b.cp || ''))) throw Object.assign(new Error('Code postal invalide.'), { code: 400 });
+  if (b.consent !== true) throw Object.assign(new Error('Consentement requis.'), { code: 400 });
+  const c = k => String(b[k] || '').trim().slice(0, 200);
+  const nom = [c('prenom'), c('nom')].filter(Boolean).join(' ');
+  const moment = c('moment');
+  const contact = { nom, telephone: tel, email: c('email'), moment, accord: true, adresse: [c('adresse'), c('cp')].filter(Boolean).join(' '),
+    origine: `Formulaire « Étude gratuite » rempli le ${new Date().toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} (consentement coché)` };
+  // Réponse à un courrier : on rattache le numéro directement à la fiche du logement.
+  const ref = c('ref');
+  if (ref && getLead(ref)) {
+    updateLead(ref, { contact, status: 'a_contacter', relance: new Date().toISOString().slice(0, 10),
+      journal: `📞 A répondu au courrier : ${nom}, ${tel}${moment ? `, à rappeler : ${moment}` : ''}. Chauffage déclaré : ${c('chauffage')}, ${c('statut')}.` });
+    return ref;
+  }
+  const lead = await ingestSite({ fields: { 'Prénom': nom, 'Téléphone': tel, 'Email': c('email'), 'Adresse': c('adresse'), 'Code postal': c('cp'),
+    'Logement': c('logement'), 'Chauffage actuel': c('chauffage'), 'Statut': c('statut'), 'Moment': moment, 'Demande': 'Étude gratuite PAC', consentement: 'oui' }, page: '/etude' });
+  updateLead(lead.id, { contact, status: 'a_contacter', relance: new Date().toISOString().slice(0, 10) });
+  return lead.id;
+}
+
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
@@ -70,6 +102,18 @@ const server = createServer(async (req, res) => {
       return send(res, 201, { ok: true, id: lead.id }, undefined, cors);
     }
     if (p === '/health') return send(res, 200, { ok: true });
+    if (p === '/etude' || p === '/etude/') {
+      const e = config.entreprise || {};
+      return send(res, 200, page('etude.html').replaceAll('{{NOM}}', escH(e.nom || 'Votre installateur')).replaceAll('{{RGE}}', escH(e.rge || 'Installateur RGE')), 'text/html; charset=utf-8');
+    }
+    if (p === '/api/etude' && req.method === 'POST') {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      if (tropDEnvois(ip)) return send(res, 429, { error: 'Trop d’envois, réessayez plus tard.' });
+      const body = await readBody(req, 20e3);
+      if (body.website) return send(res, 201, { ok: true }); // champ piège anti-robot
+      try { await demandeEtude(body); return send(res, 201, { ok: true }); }
+      catch (err) { return send(res, err.code || 500, { error: err.code ? err.message : 'Erreur, réessayez.' }); }
+    }
 
     // --- Tout le reste : réservé à l'équipe ---------------------------
     if (!isAdmin(req)) return send(res, 401, 'Authentification requise', 'text/plain; charset=utf-8', { 'WWW-Authenticate': 'Basic realm="Veille PAC"' });

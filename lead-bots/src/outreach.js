@@ -4,7 +4,7 @@
 //  - Email / SMS de prospection à un particulier : seulement avec son consentement préalable (art. L34-5 CPCE).
 //  - Courrier postal adressé : autorisé, avec information sur l'origine des données et droit d'opposition (RGPD art. 14 et 21).
 //  - Message public : répondre de façon utile à quelqu'un qui demande lui-même des conseils ou des devis.
-import { config } from './config.js';
+import { config, env } from './config.js';
 import { argumentaire } from './argumentaire.js';
 
 const E = () => config.entreprise || {};
@@ -63,6 +63,8 @@ function publicReply(lead) {
     `Je suis installateur ${E().rge || 'RGE'} (${E().nom}) : si vous voulez un avis sur vos devis, c’est volontiers et sans engagement.`;
 }
 
+export const lienEtude = lead => `${(env.publicUrl || '').replace(/\/$/, '')}/etude?ref=${encodeURIComponent(lead.id)}`;
+
 function letter(lead) {
   const d = lead.data || {};
   const aides = lead.eligibility?.aides?.filter(a => !/^Attention/.test(a)).slice(0, 3).join(', ');
@@ -85,7 +87,9 @@ Le diagnostic de performance énergétique (DPE) de ce logement, publié dans la
 
 Pour ce type de logement, une ${lead.recommendation || 'pompe à chaleur'} permet souvent de réduire fortement la facture de chauffage.${ecoTxt} Des aides peuvent financer une partie des travaux${aides ? ` : ${aides}` : ''} (montants selon vos revenus, à vérifier ensemble).
 
-Nous sommes installateur ${E().rge || 'RGE'}. Nous vous proposons une étude gratuite et sans engagement : contactez-nous au ${E().telephone || '[téléphone]'} ou sur ${E().site || '[site]'}.
+Nous sommes installateur ${E().rge || 'RGE'}. Nous vous proposons une étude gratuite et sans engagement.${E().telephone ? ` Appelez-nous au ${E().telephone}, ou laissez` : ' Laissez'} simplement votre numéro (1 minute) sur :
+${lienEtude(lead)}
+et nous vous rappelons au moment de votre choix.
 
 Si vous êtes locataire, n'hésitez pas à transmettre ce courrier à votre propriétaire.
 
@@ -94,7 +98,7 @@ Veuillez agréer, Madame, Monsieur, nos salutations distinguées.
 ${E().nom}
 
 —
-Information sur vos données : l'adresse de ce logement provient de la base publique des DPE de l'ADEME (données ouvertes). Nous ne détenons ni votre nom ni vos coordonnées. Pour ne plus recevoir de courrier de notre part, contactez-nous ${E().site ? `via ${E().site}` : ''} : l'adresse sera ajoutée à notre liste d'opposition.`;
+Information sur vos données : l'adresse de ce logement provient de la base publique des DPE de l'ADEME (données ouvertes). Nous ne détenons ni votre nom ni vos coordonnées. Pour ne plus recevoir de courrier de notre part, contactez-nous (${E().telephone || 'formulaire ci-dessus'}) : l'adresse sera ajoutée à notre liste d'opposition.`;
 }
 
 function agencyMail(lead) {
