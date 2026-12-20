@@ -33,11 +33,12 @@ export function reportHtml(rep) {
   const cards = leads.slice(0, 1500).map(l => {
     const o = outreachFor(l), v = l.verification || {}, c = l.contacts || {}, d = l.data || {};
     const ct = l.contact || {};
-    return `<div class="card t-${l.tier}"><div class="h"><span class="sc ${l.tier}">${l.proba ?? ''}%</span><div><b>${esc({ sur: '✅ SÛR', secondaire: '🟡 SECONDAIRE', impossible: '⛔ IMPOSSIBLE' }[l.tier] || '')} — ${esc(ct.nom ? ct.nom + ' — ' : '')}${esc(l.title)}</b><br>
+    return `<div class="card t-${l.tier}"><div class="h"><span class="sc ${l.tier}">${l.proba ?? ''}%</span><div><b>${esc({ prioritaire: '🔥 PRIORITAIRE', sur: '✅ SÛR', annonce: '🏢 ANNONCE AGENCE / SANS NUMÉRO', secondaire: '🟡 SECONDAIRE', impossible: '⛔ IMPOSSIBLE' }[l.tier] || '')} — ${esc(ct.nom ? ct.nom + ' — ' : '')}${esc(l.title)}</b><br>
       <small>${l.kind === 'bien' ? 'Bâtiment / logement' : 'Demande'} · robot ${esc(l.source)} · ${esc(l.published_at?.slice(0, 10) || '')}</small></div></div>
       ${l.address || l.city ? `<p>📍 ${esc(l.address || '')} ${esc(l.city && !String(l.address || '').includes(l.city) ? l.city : '')}</p>` : ''}
       ${(l.liens || []).length ? `<p>🔗 ${l.liens.filter(x => x.type !== 'carte').map(x => `<a href="${esc(abs(x.url))}">${esc(x.label)}</a>`).join(' · ')}</p>` : ''}
       ${ct.telephone || ct.email ? `<p>☎ Fiche client : ${esc([ct.telephone, ct.telephone2, ct.email].filter(Boolean).join(' · '))}${ct.moment ? ` (${esc(ct.moment)})` : ''}${ct.accord ? ' — accord pour être appelé' : ''}</p>` : ''}
+      ${l.arg?.texte ? `<p>💬 <i>${esc(l.arg.texte)}</i></p>` : ''}
       ${l.qualif?.situation ? `<p><b>Situation :</b> ${esc(l.qualif.situation)}</p>` : ''}
       ${l.relance ? `<p>📅 À relancer le ${esc(new Date(l.relance).toLocaleDateString('fr-FR'))}</p>` : ''}
       ${l.journal?.length ? `<p><b>Dernier échange :</b> ${esc(l.journal[0].texte)}</p>` : ''}
@@ -55,12 +56,12 @@ export function reportHtml(rep) {
   table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #e4dfd3;padding:5px 8px;text-align:left;vertical-align:top}th{background:#13294b;color:#fff}
   .err{color:#a12a2a;font-size:12px}.card{background:#fff;border:1px solid #e4dfd3;border-radius:10px;padding:10px 14px;margin:10px 0}.card p{margin:4px 0}.t{white-space:pre-wrap;color:#555;font-size:13px}
   .h{display:flex;gap:10px;align-items:center}.sc{display:inline-grid;place-items:center;min-width:40px;height:40px;border-radius:8px;color:#fff;font-weight:700}
-  .sur{background:#1f8a4c}.secondaire{background:#c48a12}.impossible{background:#9b3b3b}ul{margin:2px 0}</style></head><body>
+  .prioritaire{background:#d9480f}.sur{background:#1f8a4c}.annonce{background:#3b6ea8}.secondaire{background:#c48a12}.impossible{background:#9b3b3b}ul{margin:2px 0}</style></head><body>
   <h1>Rapport de la veille pompe à chaleur</h1>
   <p>${esc(config.entreprise?.nom || '')} — période : depuis le ${new Date(since).toLocaleString('fr-FR')} — zone : ${esc([...(config.zones.departements || []).map(d => 'dép. ' + d), ...(config.zones.codesPostaux || [])].join(', '))}</p>
   <h2>Ce que les robots ont fait</h2>
   <table><tr><th>Robot</th><th>Passages</th><th>Fiches / pages analysées</th><th>Nouvelles pistes</th><th>Fiches complétées</th><th>Écartées : PAC déjà là</th><th>Écartées : autre chauffage</th><th>Requêtes moteur</th><th>Pages lues</th><th>Problèmes</th></tr>${rows || '<tr><td colspan="10">Aucun passage sur la période.</td></tr>'}</table>
-  <h2>${leads.length} piste(s) nouvelles ou mises à jour : ${['sur', 'secondaire', 'impossible'].map(t => `${leads.filter(l => l.tier === t).length} ${{ sur: 'sûres', secondaire: 'secondaires', impossible: 'impossibles' }[t]}`).join(', ')}</h2>${leads.length > 1500 ? '<p>Les 1 500 meilleures sont affichées ici ; la liste complète est dans le fichier CSV du même jour.</p>' : ''}${cards}</body></html>`;
+  <h2>${leads.length} piste(s) nouvelles ou mises à jour : ${['prioritaire', 'sur', 'annonce', 'secondaire', 'impossible'].map(t => `${leads.filter(l => l.tier === t).length} ${{ prioritaire: 'prioritaires', sur: 'sûres', annonce: 'annonces d’agence / sans numéro', secondaire: 'secondaires', impossible: 'impossibles' }[t]}`).join(', ')}</h2>${leads.length > 1500 ? '<p>Les 1 500 meilleures sont affichées ici ; la liste complète est dans le fichier CSV du même jour.</p>' : ''}${cards}</body></html>`;
 }
 
 const abs = u => (u && u.startsWith('/') ? env.publicUrl + u : u);

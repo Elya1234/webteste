@@ -26,11 +26,30 @@ export const QUESTIONS = {
     urgent: ['Urgent (moins de 3 mois)', 20], six_mois: ['Dans les 6 mois', 10], an: ['Dans plus d’un an', -10], aucun: ['Aucun projet', -20] } },
   exterieur: { label: 'Place pour l’unité extérieure', options: {
     oui: ['Oui', 5], verifier: ['À vérifier', 0], difficile: ['Difficile (bruit, ABF, copro)', -15], non: ['Impossible', 'impossible'] } },
+  vendeur: { label: 'Annonce publiée par', options: {
+    particulier: ['Particulier (son propre numéro)', 15], agence: ['Agence / mandataire', 0] } },
   budget: { label: 'Financement', options: {
     ok: ['Budget prêt', 10], aides: ['Seulement avec les aides', 0], credit: ['Besoin d’un crédit / éco-PTZ', -3], aucun: ['Pas de budget du tout', -25] } },
 };
 
-export const NIVEAUX = { sur: '✅ Sûr', secondaire: '🟡 Secondaire', impossible: '⛔ Impossible' };
+export const NIVEAUX = { prioritaire: '🔥 Prioritaire', sur: '✅ Sûr', annonce: '🏢 Annonce agence / sans numéro', secondaire: '🟡 Secondaire', impossible: '⛔ Impossible' };
+export const ORDRE = ['prioritaire', 'sur', 'annonce', 'secondaire', 'impossible'];
+
+const AGENCE = /\bagence\b|agences|immobili[eè]re?\b|mandataire|mandat\b|honoraires|\biad\b|safti|capifrance|century ?21|\borpi\b|laforet|guy hoquet|stephane plaza|\bera\b|square habitat|nexity|foncia|optimhome|megagence|proprietes privees|efficity|\bbsk\b|\bl adresse\b|\bpro\b|professionnel/;
+const PARTICULIER = /particulier|sans agence|pas d.agence|aucun frais d.agence|de particulier a particulier|\bpap\b|vend(s|ons) (ma|notre)|je vends|nous vendons/;
+
+/** Qui publie l'annonce, et le numéro est-il personnel ? */
+export function vendeur(lead) {
+  const d = lead.data || {}, q = lead.qualif || {}, a = d.annonceTrouvee || {};
+  const annonce = !!(d.annonce || a.url || lead.contact?.annonce);
+  const t = strip(`${lead.title} ${lead.text} ${a.titre || ''} ${a.extrait || ''} ${a.site || ''}`);
+  const phones = [...(lead.contacts?.telephones || []), ...(q.vendeur === 'particulier' && lead.contact?.telephone ? [lead.contact.telephone] : [])];
+  const agence = q.vendeur === 'agence' || (q.vendeur !== 'particulier' && AGENCE.test(t));
+  const particulier = q.vendeur === 'particulier' || a.particulier || (!agence && PARTICULIER.test(t));
+  const mobile = phones.some(p => /^0[67]/.test(String(p).replace(/\D/g, '').replace(/^33/, '0')));
+  const numeroPerso = phones.length > 0 && (particulier || (mobile && !agence));
+  return { annonce, particulier: particulier && !agence, agence, numeroPerso, phones };
+}
 
 /** Calcule { niveau, proba, motifs } pour une piste. */
 export function computeTier(lead) {
@@ -108,7 +127,17 @@ export function computeTier(lead) {
   if (q.occupant === 'bailleur' && passoire) { p += 8; motifs.push('Bailleur d’un logement F/G : obligé de rénover pour louer'); }
   if (lead.contact?.accord) { p += 5; motifs.push('Accord pour être rappelé'); }
 
-  const proba = Math.max(1, Math.min(99, Math.round(p)));
+  let proba = Math.max(1, Math.min(99, Math.round(p)));
+  // Vendeur particulier qui a mis son propre numéro (ou demande publique avec numéro) : tout en haut, presque sûr
+  const v2 = vendeur(lead);
+  if ((v2.annonce && v2.numeroPerso) || (lead.kind === 'demande' && v2.phones.length)) {
+    motifs.unshift(lead.kind === 'demande' ? '🔥 A publié sa demande avec son numéro personnel' : '🔥 Vendeur particulier avec son numéro personnel dans l’annonce');
+    return { niveau: 'prioritaire', proba: Math.max(proba, 95 + Math.min(4, Math.round((proba - 50) / 10))), motifs, qualifiee: qualified };
+  }
+  if (v2.annonce && !lead.consent && !lead.contact?.accord) {
+    motifs.unshift(v2.agence ? '🏢 Annonce d’agence : passer par l’agence' : '🏷️ Annonce sans numéro personnel');
+    if (proba >= 30) return { niveau: 'annonce', proba: Math.max(55, Math.min(80, proba)), motifs, qualifiee: qualified };
+  }
   // Sans fiche remplie, on reste prudent : « sûr » demande des signaux forts
   const seuil = qualified >= 3 ? 60 : 65;
   // « Impossible » est réservé aux vrais blocages (ci-dessus) : une piste peu probable reste « secondaire ».

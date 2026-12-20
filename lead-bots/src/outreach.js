@@ -5,6 +5,7 @@
 //  - Courrier postal adressé : autorisé, avec information sur l'origine des données et droit d'opposition (RGPD art. 14 et 21).
 //  - Message public : répondre de façon utile à quelqu'un qui demande lui-même des conseils ou des devis.
 import { config } from './config.js';
+import { argumentaire } from './argumentaire.js';
 
 const E = () => config.entreprise || {};
 
@@ -66,6 +67,8 @@ function letter(lead) {
   const d = lead.data || {};
   const aides = lead.eligibility?.aides?.filter(a => !/^Attention/.test(a)).slice(0, 3).join(', ');
   const today = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const eco = argumentaire(lead).economie;
+  const ecoTxt = eco ? ` D'après le diagnostic, le chauffage représente environ ${eco.actuel.toLocaleString('fr-FR')} € par an : l'économie possible est de l'ordre de ${(Math.round(eco.gain / 50) * 50).toLocaleString('fr-FR')} € par an (estimation, à confirmer par une étude).` : '';
   return `${E().nom}
 ${E().site || ''}
 
@@ -80,7 +83,7 @@ Madame, Monsieur,
 
 Le diagnostic de performance énergétique (DPE) de ce logement, publié dans la base publique de l'ADEME, indique une étiquette ${d.etiquette_dpe || '—'}${d.type_energie_principale_chauffage ? ` et un chauffage au ${String(d.type_energie_principale_chauffage).toLowerCase()}` : ''}.
 
-Pour ce type de logement, une ${lead.recommendation || 'pompe à chaleur'} permet souvent de réduire fortement la facture de chauffage. Des aides peuvent financer une partie des travaux${aides ? ` : ${aides}` : ''} (montants selon vos revenus, à vérifier ensemble).
+Pour ce type de logement, une ${lead.recommendation || 'pompe à chaleur'} permet souvent de réduire fortement la facture de chauffage.${ecoTxt} Des aides peuvent financer une partie des travaux${aides ? ` : ${aides}` : ''} (montants selon vos revenus, à vérifier ensemble).
 
 Nous sommes installateur ${E().rge || 'RGE'}. Nous vous proposons une étude gratuite et sans engagement : contactez-nous au ${E().telephone || '[téléphone]'} ou sur ${E().site || '[site]'}.
 

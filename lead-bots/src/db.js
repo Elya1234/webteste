@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { env, config } from './config.js';
 import { computeTier } from './tier.js';
 import { liensDe } from './links.js';
+import { argumentaire } from './argumentaire.js';
 
 mkdirSync(dirname(env.dbPath), { recursive: true });
 export const db = new DatabaseSync(env.dbPath);
@@ -61,7 +62,7 @@ export function saveLead(l) {
   return r;
 }
 
-const TIER_RANK = "CASE tier WHEN 'sur' THEN 0 WHEN 'secondaire' THEN 1 ELSE 2 END";
+const TIER_RANK = "CASE tier WHEN 'prioritaire' THEN 0 WHEN 'sur' THEN 1 WHEN 'annonce' THEN 2 WHEN 'secondaire' THEN 3 ELSE 4 END";
 // Un numéro de téléphone est connu : publié par la personne (demande, annonce) ou saisi dans la fiche client
 export const PHONE_SQL = "(json_extract(contacts, '$.telephones[0]') IS NOT NULL OR COALESCE(json_extract(contact, '$.telephone'), '') != '')";
 
@@ -179,7 +180,7 @@ const norm = v => String(v).trim().toLowerCase();
 
 const parse = r => r && withLinks({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
   qualif: j(r.qualif) || {}, contact: j(r.contact) || {}, journal: j(r.journal) || [], tier_motifs: j(r.tier_motifs) || [], consent: !!r.consent });
-const withLinks = l => (l.liens = liensDe(l), l);
+const withLinks = l => { l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } return l; };
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, tel, annonce, limit = 200, offset = 0 } = {}) {
@@ -196,7 +197,7 @@ export function listLeads({ kind, status, source, dept, minScore, q, verif, tier
   if (minScore) { w.push('score >= :minScore'); p.minScore = Number(minScore); }
   if (q) { w.push('(title LIKE :q OR text LIKE :q OR address LIKE :q OR city LIKE :q OR notes LIKE :q OR contact LIKE :q)'); p.q = `%${q}%`; }
   const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
-  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${tier === 'impossible' ? '' : PHONE_SQL + ' DESC, '}${TIER_RANK}, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
+  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${TIER_RANK}, ${PHONE_SQL} DESC, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
   const total = db.prepare(`SELECT COUNT(*) n FROM leads ${where}`).get(p).n;
   return { total, leads: rows.map(parse) };
 }
