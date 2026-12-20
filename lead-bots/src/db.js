@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { env, config } from './config.js';
 import { computeTier } from './tier.js';
+import { liensDe } from './links.js';
 
 mkdirSync(dirname(env.dbPath), { recursive: true });
 export const db = new DatabaseSync(env.dbPath);
@@ -149,8 +150,9 @@ export function addOptout(value) {
 }
 const norm = v => String(v).trim().toLowerCase();
 
-const parse = r => r && ({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
+const parse = r => r && withLinks({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
   qualif: j(r.qualif) || {}, contact: j(r.contact) || {}, journal: j(r.journal) || [], tier_motifs: j(r.tier_motifs) || [], consent: !!r.consent });
+const withLinks = l => (l.liens = liensDe(l), l);
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, limit = 200, offset = 0 } = {}) {

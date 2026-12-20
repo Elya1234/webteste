@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { config, env, ROOT } from './config.js';
+import { datasetOf, ademeLineUrl } from './links.js';
 import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier, takeLease } from './db.js';
 import { QUESTIONS, NIVEAUX } from './tier.js';
 import { runRobot, ROBOTS } from './run.js';
@@ -79,6 +80,7 @@ const server = createServer(async (req, res) => {
     if (p === '/api/questions') return send(res, 200, { questions: QUESTIONS, niveaux: NIVEAUX });
     if (p === '/api/leads' && req.method === 'GET') return send(res, 200, listLeads(Object.fromEntries(url.searchParams)));
     if (p === '/api/stats') return send(res, 200, { ...stats(), robots: Object.fromEntries(Object.entries(ROBOTS).map(([k, r]) => [k, r.nom])), ia: aiEnabled(), zones: config.zones, entreprise: config.entreprise });
+    if (p === '/document') return send(res, 200, await documentPage(url.searchParams.get('n'), url.searchParams.get('t')), 'text/html; charset=utf-8');
     if (p === '/rapport') return send(res, 200, reportHtml(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/html; charset=utf-8');
     if (p === '/rapport.csv') return send(res, 200, reportCsv(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/csv; charset=utf-8', { 'Content-Disposition': 'attachment; filename="rapport-veille-pac.csv"' });
 
@@ -119,6 +121,7 @@ const server = createServer(async (req, res) => {
       const cols = { niveau: l => l.tier, probabilite: l => l.proba, statut: l => l.status, nom: l => l.contact?.nom || l.data?.prenom, telephone: l => l.contact?.telephone || l.data?.telephone,
         email: l => l.contact?.email || l.data?.email, accord_appel: l => (l.contact?.accord || l.consent) ? 'oui' : '', relance: l => l.relance, situation: l => l.qualif?.situation,
         titre: l => l.title, adresse: l => l.address, code_postal: l => l.postcode, ville: l => l.city, source: l => l.source, lien: l => l.url,
+        liens_verification: l => { const o = `${req.headers['x-forwarded-proto'] || 'https'}://${req.headers.host}`; return (l.liens || []).filter(x => x.type !== 'carte').map(x => `${x.label} : ${x.url.startsWith('/') ? o + x.url : x.url}`).join(' | '); },
         pourquoi: l => (l.tier_motifs || []).join(' | '), solution: l => l.recommendation, dernier_echange: l => l.journal?.[0]?.texte, trouve_le: l => l.found_at };
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
       const csv = '\ufeff' + [Object.keys(cols).join(';'), ...leads.map(l => Object.values(cols).map(f => esc(f(l))).join(';'))].join('\n');
@@ -130,6 +133,48 @@ const server = createServer(async (req, res) => {
     send(res, 500, { error: e.message });
   }
 });
+
+
+// --- Fiche lisible d'un DPE / audit (données officielles ADEME) ---------
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CHAMPS = [
+  ['adresse_ban', 'Adresse'], ['complement_adresse_logement', 'Complément d’adresse'], ['nom_commune_ban', 'Commune'],
+  ['type_batiment', 'Type de bâtiment'], ['etiquette_dpe', 'Étiquette énergie (DPE)'], ['classe_bilan_dpe', 'Étiquette énergie (audit)'],
+  ['etiquette_ges', 'Étiquette climat (GES)'], ['date_etablissement_dpe', 'Date du document'], ['date_etablissement_audit', 'Date de l’audit'], ['date_visite_diagnostiqueur', 'Visite du diagnostiqueur'], ['date_visite_auditeur', 'Visite de l’auditeur'],
+  ['etape_travaux', 'Étape (audit)'], ['periode_construction', 'Période de construction'], ['periode_constuction', 'Période de construction'], ['annee_construction', 'Année de construction'],
+  ['surface_habitable_logement', 'Surface du logement (m²)'], ['surface_habitable_immeuble', 'Surface de l’immeuble (m²)'], ['nombre_appartement', 'Nombre de logements'],
+  ['type_energie_principale_chauffage', 'Énergie de chauffage'], ['type_generateur_chauffage_principal', 'Chaudière / générateur'], ['type_generateur_principal_chauffage', 'Chaudière / générateur'],
+  ['type_installation_chauffage', 'Installation de chauffage'], ['type_emetteur_installation_chauffage_n1', 'Émetteurs (radiateurs, plancher…)'],
+  ['type_energie_principale_ecs', 'Énergie eau chaude'], ['conso_5_usages_par_m2_ep', 'Consommation (kWh/m²/an)'], ['conso_5_usages_m2', 'Consommation (kWh/m²/an)'], ['cout_total_5_usages', 'Coût annuel estimé (€)'], ['cout_5_usages', 'Coût annuel estimé (€)'], ['cout_travaux', 'Travaux chiffrés par l’audit (€)'],
+  ['secteur_activite', 'Activité (tertiaire)'], ['numero_immatriculation_copropriete', 'N° de copropriété'],
+];
+async function documentPage(numero, type) {
+  if (!numero || !/^[\w-]{6,30}$/.test(numero)) return '<p>Numéro de document invalide.</p>';
+  const doc = { numero, type };
+  const audit = datasetOf(doc).champ === 'n_audit';
+  let row = null, err = '';
+  try {
+    const r = await fetch(ademeLineUrl(doc).replace('size=1', 'size=10'), { signal: AbortSignal.timeout(30000) });
+    const js = await r.json();
+    const rows = js.results || [];
+    row = rows.find(x => /initial/i.test(x.etape_travaux || '')) || rows[0] || null;
+  } catch (e) { err = e.message; }
+  const lignes = row ? CHAMPS.filter(([k]) => row[k] != null && row[k] !== '').map(([k, lab]) => `<tr><th>${lab}</th><td>${esc(typeof row[k] === 'number' ? Math.round(row[k] * 10) / 10 : row[k])}</td></tr>`).join('') : '';
+  const officiel = audit ? '' : `<a class="b" href="https://observatoire-dpe-audit.ademe.fr/afficher-dpe/${esc(numero)}" target="_blank" rel="noopener">Ouvrir sur le site officiel ADEME ↗</a>`;
+  const maps = row?.adresse_ban ? `<a class="b" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(row.adresse_ban)}" target="_blank" rel="noopener">Carte ↗</a>` : '';
+  const sv = row?._geopoint ? `<a class="b" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${esc(row._geopoint)}" target="_blank" rel="noopener">Voir la façade ↗</a>` : '';
+  return `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${audit ? 'Audit' : 'DPE'} ${esc(numero)}</title>
+<style>body{font:15px system-ui,sans-serif;margin:0;background:#f4f6f8;color:#1d2733}main{max-width:760px;margin:0 auto;padding:18px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}th,td{padding:8px 10px;border-bottom:1px solid #e6eaee;text-align:left;vertical-align:top}
+th{width:42%;color:#56616d;font-weight:500}.b{display:inline-block;margin:4px 6px 12px 0;padding:8px 12px;background:#0d6b4f;color:#fff;border-radius:8px;text-decoration:none}
+.n{color:#56616d;font-size:13px}</style><main>
+<p><a href="/">← Tableau de bord</a></p>
+<h1>${audit ? 'Audit énergétique' : 'DPE'} n° ${esc(numero)}</h1>
+<p class="n">Données officielles publiées par l’ADEME (open data), telles que déclarées par le diagnostiqueur.${audit ? ' Un audit « état initial » est obligatoire pour mettre en vente une maison ou un immeuble classé E, F ou G : le bien est (ou a été) en vente.' : ''}</p>
+${officiel}${sv}${maps}<a class="b" href="${esc(ademeLineUrl(doc))}" target="_blank" rel="noopener" style="background:#56616d">Données brutes ↗</a>
+${row ? `<table>${lignes}</table>` : `<p>Document introuvable dans l’open data ADEME pour le moment${err ? ` (${esc(err)})` : ''}.</p>`}
+</main></html>`;
+}
 
 // --- Planification : chaque robot tourne à son rythme -----------------
 // Les robots passent un par un (file d'attente) pour ménager la mémoire de l'hébergement.

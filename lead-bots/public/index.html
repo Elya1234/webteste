@@ -40,6 +40,9 @@
   .pb { width:58px; height:58px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:17px; line-height:1; text-align:center }
   .pb small { display:block; font-size:9.5px; font-weight:600; opacity:.95; margin-top:2px }
   .b-sur { background:var(--sur) } .b-secondaire { background:var(--sec) } .b-impossible { background:var(--imp) }
+  .qlinks { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px } .qlinks a { font-size:12.5px; padding:3px 8px; border:1px solid var(--line); border-radius:999px; text-decoration:none; color:inherit; background:#fff }
+  .qlinks a:hover { border-color:#0d6b4f; color:#0d6b4f }
+  .liens { list-style:none; padding:0; margin:8px 0 } .liens li { margin:4px 0 } .liens a { text-decoration:none } .liens a:hover { text-decoration:underline }
   .lead h3 { margin:0 0 3px; font-size:15px } .meta { color:var(--mute); font-size:13px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
   .tag { font-size:12px; padding:1px 8px; border-radius:99px; background:#eef1f6; color:var(--navy2) }
   .tag.hot { background:#fdecc8; color:#7a5300 } .tag.ok { background:#e2f4e8; color:#17663a } .tag.red { background:#f7e1e1; color:#8a2b2b }
@@ -183,6 +186,7 @@ async function loadList() {
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
         </div>
         <div class="meta" style="margin-top:3px">${esc((l.tier_motifs || []).slice(0, 3).join(' · '))}</div>
+        ${quick(l)}
       </div>
     </div>`).join('') || `<div class="empty">${state.tier === 'relance' ? 'Aucune relance prévue aujourd’hui.' : 'Aucune piste pour ces filtres.'}</div>`;
   const pages = Math.ceil(total / 50), cur = state.offset / 50;
@@ -198,7 +202,6 @@ async function showLead(id) {
   const [l, o] = await Promise.all([api('/api/leads/' + enc), api('/api/leads/' + enc + '/outreach')]);
   const d = l.data || {}, c = l.contact || {}, q = l.qualif || {};
   const tel = c.telephone || d.telephone, mail = c.email || d.email;
-  const maps = l.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address)}` : null;
   $('#detail').innerHTML = `
     <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:52px;height:52px">${l.proba}%</div>
       <div><b>${{ sur:'✅ SÛR', secondaire:'🟡 SECONDAIRE', impossible:'⛔ IMPOSSIBLE' }[l.tier] || ''}</b><br><span style="font-size:13px">Probabilité estimée d'accepter une pompe à chaleur</span></div></div>
@@ -208,9 +211,9 @@ async function showLead(id) {
     <div class="row" style="margin-top:8px">
       ${tel ? `<a class="btn pri" href="tel:${esc(tel)}">☎ Appeler ${esc(tel)}</a>` : ''}
       ${mail ? `<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>` : ''}
-      ${l.url ? `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Ouvrir la source ↗</a>` : ''}
-      ${maps ? `<a class="btn" href="${maps}" target="_blank" rel="noopener">Carte ↗</a>` : ''}
     </div>
+    ${(l.liens || []).length ? `<div class="box"><h4 style="margin-top:0">🔗 Aller vérifier</h4><ul class="liens">${l.liens.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${{ annonce:'🔗', document:'📄', officiel:'🏛', streetview:'🏠', carte:'🗺', vente:'🔎' }[x.type] || '↗'} ${esc(x.label)} ↗</a></li>`).join('')}</ul>
+      <div class="meta">Le site officiel ADEME n’est accessible que depuis la France. La « fiche détaillée » marche partout.</div></div>` : ''}
 
     <form id="fClient" class="box client f">
       <h4 style="margin-top:0">Fiche client</h4>
@@ -274,7 +277,15 @@ async function showLead(id) {
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.tier = b.dataset.tier; state.offset = 0; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadList(); };
 ['kind', 'status', 'source', 'verif'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
 let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { state.offset = 0; loadList(); }, 300); };
-$('#list').onclick = e => { const c = e.target.closest('.lead'); if (c) showLead(c.dataset.id); };
+function quick(l) {
+  const pick = ['annonce', 'document', 'streetview', 'vente'];
+  const seen = new Set();
+  const ls = (l.liens || []).filter(x => pick.includes(x.type) && !seen.has(x.type) && seen.add(x.type));
+  if (!ls.length) return '';
+  const ico = { annonce:'🔗 Annonce', document:'📄 DPE / audit', streetview:'🏠 Façade', vente:'🔎 Annonce de vente' };
+  return `<div class="qlinks">${ls.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${ico[x.type]} ↗</a>`).join('')}</div>`;
+}
+$('#list').onclick = e => { if (e.target.closest('.qlinks a')) return; const c = e.target.closest('.lead'); if (c) showLead(c.dataset.id); };
 $('#pager').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) { state.offset += 50 * Number(b.dataset.pg); loadList(); scrollTo(0, 0); } };
 $('#btnRun').onclick = async () => { $('#btnRun').textContent = 'Robots en cours…'; await api('/api/run', { method:'POST', body:'{}' }); setTimeout(() => { $('#btnRun').textContent = 'Lancer les robots'; refresh(); }, 8000); };
 $('#btnAdd').onclick = () => $('#dlgAdd').showModal();

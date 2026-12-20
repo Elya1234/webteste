@@ -2,7 +2,7 @@
 // Écrit chaque jour dans lead-bots/rapports/ (HTML lisible + CSV pour Excel) et consultable sur /rapport.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, config } from './config.js';
+import { ROOT, config, env } from './config.js';
 import { runsSince, leadsSince } from './db.js';
 import { outreachFor } from './outreach.js';
 
@@ -36,7 +36,7 @@ export function reportHtml(rep) {
     return `<div class="card t-${l.tier}"><div class="h"><span class="sc ${l.tier}">${l.proba ?? ''}%</span><div><b>${esc({ sur: '✅ SÛR', secondaire: '🟡 SECONDAIRE', impossible: '⛔ IMPOSSIBLE' }[l.tier] || '')} — ${esc(ct.nom ? ct.nom + ' — ' : '')}${esc(l.title)}</b><br>
       <small>${l.kind === 'bien' ? 'Bâtiment / logement' : 'Demande'} · robot ${esc(l.source)} · ${esc(l.published_at?.slice(0, 10) || '')}</small></div></div>
       ${l.address || l.city ? `<p>📍 ${esc(l.address || '')} ${esc(l.city && !String(l.address || '').includes(l.city) ? l.city : '')}</p>` : ''}
-      ${l.url ? `<p>🔗 <a href="${esc(l.url)}">${esc(l.url)}</a></p>` : ''}
+      ${(l.liens || []).length ? `<p>🔗 ${l.liens.filter(x => x.type !== 'carte').map(x => `<a href="${esc(abs(x.url))}">${esc(x.label)}</a>`).join(' · ')}</p>` : ''}
       ${ct.telephone || ct.email ? `<p>☎ Fiche client : ${esc([ct.telephone, ct.telephone2, ct.email].filter(Boolean).join(' · '))}${ct.moment ? ` (${esc(ct.moment)})` : ''}${ct.accord ? ' — accord pour être appelé' : ''}</p>` : ''}
       ${l.qualif?.situation ? `<p><b>Situation :</b> ${esc(l.qualif.situation)}</p>` : ''}
       ${l.relance ? `<p>📅 À relancer le ${esc(new Date(l.relance).toLocaleDateString('fr-FR'))}</p>` : ''}
@@ -63,12 +63,14 @@ export function reportHtml(rep) {
   <h2>${leads.length} piste(s) nouvelles ou mises à jour : ${['sur', 'secondaire', 'impossible'].map(t => `${leads.filter(l => l.tier === t).length} ${{ sur: 'sûres', secondaire: 'secondaires', impossible: 'impossibles' }[t]}`).join(', ')}</h2>${leads.length > 1500 ? '<p>Les 1 500 meilleures sont affichées ici ; la liste complète est dans le fichier CSV du même jour.</p>' : ''}${cards}</body></html>`;
 }
 
+const abs = u => (u && u.startsWith('/') ? env.publicUrl + u : u);
+
 export function reportCsv(rep) {
-  const cols = ['niveau', 'probabilite', 'nom', 'telephone', 'situation', 'score', 'type', 'robot', 'titre', 'adresse', 'ville', 'code_postal', 'lien', 'controle', 'details_controle', 'coordonnees_publiees', 'demande_directe', 'raisons', 'solution', 'contact_autorise', 'date'];
+  const cols = ['niveau', 'probabilite', 'nom', 'telephone', 'situation', 'score', 'type', 'robot', 'titre', 'adresse', 'ville', 'code_postal', 'lien', 'liens_verification', 'controle', 'details_controle', 'coordonnees_publiees', 'demande_directe', 'raisons', 'solution', 'contact_autorise', 'date'];
   const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = rep.leads.map(l => {
     const c = l.contacts || {}, d = l.data || {};
-    return [l.tier, l.proba, l.contact?.nom || d.prenom, l.contact?.telephone || d.telephone, l.qualif?.situation, l.score, l.kind, l.source, l.title, l.address, l.city, l.postcode, l.url, VSTAT[l.verification?.statut] || '', (l.verification?.controles || []).join(' | '),
+    return [l.tier, l.proba, l.contact?.nom || d.prenom, l.contact?.telephone || d.telephone, l.qualif?.situation, l.score, l.kind, l.source, l.title, l.address, l.city, l.postcode, l.url || abs(l.liens?.[0]?.url || ''), (l.liens || []).filter(x => x.type !== 'carte').map(x => `${x.label} : ${abs(x.url)}`).join(' | '), VSTAT[l.verification?.statut] || '', (l.verification?.controles || []).join(' | '),
       [...(c.telephones || []), ...(c.emails || [])].join(' '), [d.prenom, d.telephone, d.email].filter(Boolean).join(' '),
       (l.reasons || []).join(' | '), l.recommendation, outreachFor(l).canaux.join(' / '), l.published_at?.slice(0, 10)].map(q).join(';');
   });

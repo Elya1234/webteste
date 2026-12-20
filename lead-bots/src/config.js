@@ -28,6 +28,7 @@ export const env = {
   redditUA: process.env.REDDIT_USER_AGENT || 'hy-lead-bots/1.0',
   serpapiKey: process.env.SERPAPI_KEY || '',
   braveKey: process.env.BRAVE_API_KEY || '',
+  publicUrl: (process.env.PUBLIC_URL || '').replace(/\/$/, ''),
   dbPath: process.env.DB_PATH || join(ROOT, 'data', 'leads.db'),
 };
 
