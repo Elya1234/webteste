@@ -117,8 +117,8 @@ test('annonce trouvée par Google : PAC = écartée, fioul = confirmée', async 
 
 const { computeTier } = await import('../src/tier.js');
 
-test('classement : demande directe = sûr', () => {
-  assert.equal(computeTier({ consent: true, kind: 'demande', score: 100 }).niveau, 'sur');
+test('classement : demande directe = prioritaire', () => {
+  assert.equal(computeTier({ consent: true, kind: 'demande', score: 100 }).niveau, 'prioritaire');
 });
 test('classement : maison en vente au fioul classée G = sûr', () => {
   const t = computeTier({ kind: 'bien', data: { kind: 'maison', audit: true, etiquette_dpe: 'G', type_energie_principale_chauffage: 'Fioul domestique', type_generateur_chauffage_principal: 'Chaudière fioul classique 1976-1980' }, verification: { statut: 'confirme' } });

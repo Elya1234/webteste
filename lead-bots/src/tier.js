@@ -130,6 +130,10 @@ export function computeTier(lead) {
   let proba = Math.max(1, Math.min(99, Math.round(p)));
   // Vendeur particulier qui a mis son propre numéro (ou demande publique avec numéro) : tout en haut, presque sûr
   const v2 = vendeur(lead);
+  if (lead.consent || (lead.contact?.accord && (lead.contact?.telephone || lead.contact?.email))) {
+    motifs.unshift(lead.consent ? '🔥 A demandé lui-même à être rappelé (formulaire)' : '🔥 D’accord pour être appelé : numéro dans la fiche');
+    return { niveau: 'prioritaire', proba: Math.max(proba, 95), motifs, qualifiee: qualified };
+  }
   if ((v2.annonce && v2.numeroPerso) || (lead.kind === 'demande' && v2.phones.length)) {
     motifs.unshift(lead.kind === 'demande' ? '🔥 A publié sa demande avec son numéro personnel' : '🔥 Vendeur particulier avec son numéro personnel dans l’annonce');
     return { niveau: 'prioritaire', proba: Math.max(proba, 95 + Math.min(4, Math.round((proba - 50) / 10))), motifs, qualifiee: qualified };
