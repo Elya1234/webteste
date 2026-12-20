@@ -30,18 +30,33 @@ CREATE TABLE IF NOT EXISTS runs (
   seen INTEGER DEFAULT 0, added INTEGER DEFAULT 0, error TEXT
 );
 CREATE TABLE IF NOT EXISTS optout (value TEXT PRIMARY KEY, added_at TEXT);
+CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT);
 `);
+// Colonnes ajoutées en version 2 (migration douce des bases existantes)
+for (const [t, c] of [['leads', 'verification TEXT'], ['leads', 'contacts TEXT'], ['runs', 'mode TEXT'], ['runs', 'details TEXT'], ['runs', 'updated INTEGER DEFAULT 0']]) {
+  try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch {}
+}
+db.exec('CREATE INDEX IF NOT EXISTS leads_found ON leads(found_at)');
 
 const now = () => new Date().toISOString();
 const cols = ['id', 'source', 'kind', 'title', 'text', 'url', 'address', 'postcode', 'city', 'dept', 'lat', 'lon', 'data',
-  'score', 'grade', 'reasons', 'eligibility', 'recommendation', 'summary', 'reply', 'consent', 'published_at'];
+  'score', 'grade', 'reasons', 'eligibility', 'recommendation', 'summary', 'reply', 'consent', 'published_at', 'verification', 'contacts'];
 
 const insertStmt = db.prepare(`INSERT INTO leads (${cols.join(',')}, found_at, updated_at)
   VALUES (${cols.map(c => ':' + c).join(',')}, :found_at, :updated_at)
   ON CONFLICT(id) DO NOTHING`);
 
-/** Enregistre une piste ; renvoie true si elle est nouvelle. */
+/**
+ * Enregistre une piste. Renvoie 'new' (nouvelle), 'updated' (adresse déjà connue, complétée) ou false.
+ * Les bâtiments sont rangés par ADRESSE : un DPE, un audit et un DPE d'appartement au même endroit = une seule fiche.
+ */
 export function saveLead(l) {
+  const old = l.id.startsWith('adr:') ? getLead(l.id) : null;
+  if (old) return mergeBuilding(old, l) ? 'updated' : false;
+  return insertLead(l) ? 'new' : false;
+}
+
+function insertLead(l) {
   const row = {};
   for (const c of cols) {
     let v = l[c];
@@ -53,6 +68,47 @@ export function saveLead(l) {
   return insertStmt.run(row).changes > 0;
 }
 
+function mergeBuilding(old, l) {
+  const docs = [...(old.data?.documents || [])];
+  const known = new Set(docs.map(d => d.numero));
+  const added = (l.data?.documents || []).filter(d => !known.has(d.numero));
+  if (!added.length) return false;
+  docs.push(...added);
+  docs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const sources = [...new Set([...(old.data?.sources || [old.source]), l.source])];
+  const reasons = [...new Set([...(l.reasons || []), ...(old.reasons || [])])];
+  const newer = String(l.published_at || '') > String(old.published_at || '');
+  const base = newer ? l : old;
+  const score = Math.min(100, Math.max(old.score, l.score) + (sources.length > 1 ? 3 : 0));
+  const data = { ...(newer ? { ...old.data, ...l.data } : { ...l.data, ...old.data }), documents: docs, sources };
+  const verification = { ...(old.verification || {}), controles: [...new Set([...(old.verification?.controles || []), ...(l.verification?.controles || [])])] };
+  db.prepare(`UPDATE leads SET title = :title, text = :text, data = :data, score = :score, grade = :grade, reasons = :reasons,
+      eligibility = :eligibility, recommendation = :recommendation, published_at = :published_at, verification = :verification, updated_at = :u WHERE id = :id`).run({
+    id: old.id, title: base.title, text: base.text, data: JSON.stringify(data), score,
+    grade: score >= 70 ? 'A' : score >= 50 ? 'B' : score >= 30 ? 'C' : 'D', reasons: JSON.stringify(reasons),
+    eligibility: JSON.stringify(base.eligibility), recommendation: base.recommendation, published_at: base.published_at,
+    verification: JSON.stringify(verification), u: now(),
+  });
+  return true;
+}
+
+export function setVerification(id, verification, { exclude = false, reason } = {}) {
+  db.prepare(`UPDATE leads SET verification = :v, status = CASE WHEN :ex = 1 AND status = 'nouveau' THEN 'ecarte' ELSE status END,
+      notes = CASE WHEN :ex = 1 THEN trim(COALESCE(notes,'') || char(10) || :r) ELSE notes END, updated_at = :u WHERE id = :id`)
+    .run({ id, v: JSON.stringify(verification), ex: exclude ? 1 : 0, r: reason ? `[Contrôle] ${reason}` : '', u: now() });
+}
+
+/** Bâtiments à (re)contrôler : jamais contrôlés, ou contrôlés il y a plus de N jours. */
+export function leadsToVerify(limit = 40, days = 30) {
+  const limitDate = new Date(Date.now() - days * 864e5).toISOString();
+  return db.prepare(`SELECT id, data, verification FROM leads WHERE id LIKE 'adr:%' AND status != 'ecarte'
+      AND (json_extract(verification, '$.controle_le') IS NULL OR json_extract(verification, '$.controle_le') < ?)
+      ORDER BY json_extract(verification, '$.controle_le') IS NOT NULL, score DESC LIMIT ?`).all(limitDate, limit).map(parse);
+}
+
+export const getState = k => j(db.prepare('SELECT value FROM state WHERE key = ?').get(k)?.value);
+export const setState = (k, v) => db.prepare('INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, JSON.stringify(v));
+
 export function isOptedOut(...values) {
   const st = db.prepare('SELECT 1 FROM optout WHERE value = ?');
   return values.filter(Boolean).some(v => st.get(norm(v)));
@@ -62,14 +118,15 @@ export function addOptout(value) {
 }
 const norm = v => String(v).trim().toLowerCase();
 
-const parse = r => r && ({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), consent: !!r.consent });
+const parse = r => r && ({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts), consent: !!r.consent });
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
-export function listLeads({ kind, status, source, dept, minScore, q, limit = 200, offset = 0 } = {}) {
+export function listLeads({ kind, status, source, dept, minScore, q, verif, limit = 200, offset = 0 } = {}) {
   const w = [], p = {};
   if (kind) { w.push('kind = :kind'); p.kind = kind; }
   if (status) { w.push('status = :status'); p.status = status; } else w.push("status != 'ecarte'");
-  if (source) { w.push('source = :source'); p.source = source; }
+  if (source) { w.push('(source = :source OR source LIKE :sourceLike)'); p.source = source; p.sourceLike = source + '%'; }
+  if (verif) { w.push("json_extract(verification, '$.statut') = :verif"); p.verif = verif; }
   if (dept) { w.push('dept = :dept'); p.dept = dept; }
   if (minScore) { w.push('score >= :minScore'); p.minScore = Number(minScore); }
   if (q) { w.push('(title LIKE :q OR text LIKE :q OR address LIKE :q OR city LIKE :q)'); p.q = `%${q}%`; }
@@ -96,15 +153,24 @@ export function stats() {
     chaudes: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND (grade = 'A' OR consent = 1)").get().n,
     dernieres24h: db.prepare("SELECT COUNT(*) n FROM leads WHERE found_at > ?").get(new Date(Date.now() - 864e5).toISOString()).n,
     parKind: by('kind'), parSource: by('source'), parStatut: by('status'),
-    runs: db.prepare('SELECT * FROM runs ORDER BY id DESC LIMIT 15').all(),
+    runs: db.prepare('SELECT * FROM runs ORDER BY id DESC LIMIT 30').all().map(r => ({ ...r, details: j(r.details) })),
+    verifies: db.prepare("SELECT COUNT(*) n FROM leads WHERE json_extract(verification, '$.statut') = 'confirme'").get().n,
+    exclusControle: db.prepare("SELECT COUNT(*) n FROM leads WHERE json_extract(verification, '$.statut') = 'exclu'").get().n,
   };
 }
 
-export function startRun(source) {
-  return db.prepare('INSERT INTO runs (source, started_at) VALUES (?, ?)').run(source, now()).lastInsertRowid;
+export function startRun(source, mode = null) {
+  return db.prepare('INSERT INTO runs (source, mode, started_at) VALUES (?, ?, ?)').run(source, mode, now()).lastInsertRowid;
 }
-export function endRun(id, { seen = 0, added = 0, error = null }) {
-  db.prepare('UPDATE runs SET finished_at = ?, seen = ?, added = ?, error = ? WHERE id = ?').run(now(), seen, added, error, id);
+export function endRun(id, { seen = 0, added = 0, updated = 0, error = null, details = null }) {
+  db.prepare('UPDATE runs SET finished_at = ?, seen = ?, added = ?, updated = ?, error = ?, details = ? WHERE id = ?')
+    .run(now(), seen, added, updated, error, details ? JSON.stringify(details) : null, id);
+}
+export function runsSince(iso) {
+  return db.prepare('SELECT * FROM runs WHERE started_at >= ? ORDER BY id').all(iso).map(r => ({ ...r, details: j(r.details) }));
+}
+export function leadsSince(iso, limit = 5000) {
+  return db.prepare("SELECT * FROM leads WHERE (found_at >= ? OR updated_at >= ?) AND status != 'ecarte' ORDER BY consent DESC, score DESC LIMIT ?").all(iso, iso, limit).map(parse);
 }
 
 /** RGPD : supprime les pistes jamais traitées au-delà de la durée de conservation. */

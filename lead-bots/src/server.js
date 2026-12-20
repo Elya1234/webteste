@@ -5,7 +5,8 @@ import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { config, env, ROOT } from './config.js';
 import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld } from './db.js';
-import { runSource, SOURCES } from './run.js';
+import { runRobot, ROBOTS } from './run.js';
+import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
 import { outreachFor } from './outreach.js';
 import { postToLead, hash } from './sources/post.js';
 import { aiEnabled } from './ai.js';
@@ -74,7 +75,9 @@ const server = createServer(async (req, res) => {
     if (p === '/capture') return send(res, 200, page('capture.html'), 'text/html; charset=utf-8');
 
     if (p === '/api/leads' && req.method === 'GET') return send(res, 200, listLeads(Object.fromEntries(url.searchParams)));
-    if (p === '/api/stats') return send(res, 200, { ...stats(), robots: Object.keys(SOURCES), ia: aiEnabled(), zones: config.zones, entreprise: config.entreprise });
+    if (p === '/api/stats') return send(res, 200, { ...stats(), robots: Object.fromEntries(Object.entries(ROBOTS).map(([k, r]) => [k, r.nom])), ia: aiEnabled(), zones: config.zones, entreprise: config.entreprise });
+    if (p === '/rapport') return send(res, 200, reportHtml(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/html; charset=utf-8');
+    if (p === '/rapport.csv') return send(res, 200, reportCsv(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/csv; charset=utf-8', { 'Content-Disposition': 'attachment; filename="rapport-veille-pac.csv"' });
 
     let m;
     if ((m = p.match(/^\/api\/leads\/(.+?)(\/outreach)?$/))) {
@@ -94,8 +97,8 @@ const server = createServer(async (req, res) => {
     }
     if (p === '/api/run' && req.method === 'POST') {
       const { source } = await readBody(req);
-      const names = source ? [source] : Object.keys(SOURCES);
-      Promise.all(names.map(n => runSource(n))).catch(console.error); // en arrière-plan
+      const names = source ? Object.keys(ROBOTS).filter(n => n === source || n.startsWith(source)) : Object.keys(ROBOTS);
+      Promise.all(names.map(n => runRobot(n))).catch(console.error); // en arrière-plan
       return send(res, 202, { lancés: names });
     }
     if (p === '/api/manual' && req.method === 'POST') {
@@ -123,13 +126,16 @@ const server = createServer(async (req, res) => {
 // --- Planification : chaque robot tourne à son rythme -----------------
 function schedule() {
   const every = config.intervallesMinutes || {};
-  for (const name of Object.keys(SOURCES)) {
-    const min = Number(every[name]);
-    if (!min || config[name]?.actif === false) continue;
-    setTimeout(() => runSource(name), 5000);
-    setInterval(() => runSource(name), min * 60e3).unref();
+  let delay = 3000;
+  for (const [name, R] of Object.entries(ROBOTS)) {
+    const min = Number(every[R.intervalle]);
+    if (!min || config[R.groupe]?.actif === false) continue;
+    setTimeout(() => runRobot(name), (delay += 4000)); // démarrages échelonnés
+    setInterval(() => runRobot(name), min * 60e3);
   }
-  setInterval(() => purgeOld(), 864e5).unref();
+  // Rapport écrit chaque jour (et nettoyage RGPD)
+  const daily = () => { try { console.log(`[rapport] ${writeReport()}`); } catch (e) { console.error(e); } purgeOld(); };
+  setInterval(daily, (Number(every.rapport) || 1440) * 60e3);
 }
 
 server.listen(env.port, () => {

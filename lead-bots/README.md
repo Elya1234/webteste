@@ -7,18 +7,52 @@ Des robots qui cherchent, jour et nuit, deux types de pistes, les notent de 0 à
 
 Pour chaque piste, le système dit **pourquoi** elle est bien notée, **quelle PAC** conseiller (air-eau, air-air, collective), **quelles aides** sont probables, et **prépare le message** à envoyer par un canal autorisé.
 
-## Les robots
+## Les robots (16)
+
+### Bâtiments chauffés au gaz ou au fioul, sans pompe à chaleur (données officielles ADEME)
+
+Chaque robot a deux passages : **récents** (les documents des 30 derniers jours, toutes les heures) et **tout le stock** depuis 2021 (parcouru page par page toutes les 10 minutes, repris là où il s'était arrêté, puis reparcouru chaque semaine).
+
+| Robot | Ce qu'il trouve |
+|---|---|
+| `dpe-maisons` | Maisons individuelles dont le DPE indique un chauffage gaz / fioul / GPL |
+| `dpe-immeubles` | Immeubles entiers (DPE d'immeuble), avec le nombre de logements et le n° de copropriété |
+| `dpe-collectifs` | Appartements en **chauffage collectif** gaz / fioul : regroupés par adresse = un immeuble à équiper |
+| `audits-vente` | **Maisons et immeubles EN VENTE** : l'audit énergétique est obligatoire pour vendre un bien mal classé |
+| `dpe-tertiaire` | Bureaux, commerces, locaux d'activité chauffés au gaz / fioul (prospection entre professionnels) |
+| `controle` | **Contrôleur** : revérifie chaque adresse dans TOUS les DPE et audits publiés. Si un document plus récent montre une PAC ou un autre chauffage, la fiche est écartée avec la preuve (n° et date du document) |
+
+Contrôles faits sur chaque fiche : chauffage principal = gaz ou fioul ; aucune pompe à chaleur ni dans le générateur principal, ni dans l'appoint, ni dans une 2e installation (PAC hybride comprise). Une même adresse ne donne qu'une seule fiche : DPE, audit et DPE d'appartements y sont rassemblés.
+
+Premier essai sur le Rhône (69) : **27 675 bâtiments gaz / fioul** en quelques minutes, dont **5 128 en vente** (audits). Le contrôleur en a écarté 54, où une pompe à chaleur avait été installée depuis.
+
+### Chercheurs sur Internet (personnes intéressées, annonces)
 
 | Robot | Ce qu'il fait | Ce qu'il faut |
 |---|---|---|
-| `dpe` | Lit la base officielle des DPE de l'ADEME (données ouvertes, mise à jour chaque jour) : adresse, étiquette, chauffage, surface, année. Repère maisons et immeubles éligibles dans votre zone. | Rien. Fonctionne tout de suite. |
-| `rss` | Écoute des flux RSS : **alertes Google** (tout le web), forums, sites d'annonces qui proposent un flux. | Ajouter les adresses de flux dans `config.json`. |
-| `reddit` | Cherche les messages récents sur r/france, r/immobilier, r/vosfinances… via l'API officielle. | Identifiants d'application Reddit (gratuits) dans `.env`. |
-| `websearch` | Recherche Google via l'IA Gemini avec vos requêtes (« particulier cherche installateur PAC Lyon »…). | `GEMINI_API_KEY` avec facturation activée. |
-| Formulaire du site | Chaque demande de rappel ou de devis faite sur le site Shopify arrive en tête de liste (note 100). | Remplir « Veille PAC » dans les paramètres du thème. |
-| Marque-page | Sur Leboncoin, SeLoger, Facebook, un forum… un clic envoie l'annonce ou le message à la veille, qui le note. Les annonces immobilières sont reconnues (DPE, chauffage, surface, année). | Glisser le bouton « Marque-page » du tableau de bord dans vos favoris. |
+| `google` | Pose sur **Google** des centaines de requêtes (7 modèles « demande » + 5 modèles « annonce » × les 25 plus grandes villes de chaque département = 300 requêtes pour le Rhône), 10 par passage, en tournant. Lit ensuite la page publique trouvée pour avoir la demande complète, sa date et les coordonnées que l'auteur a publiées. Les annonces Leboncoin / SeLoger sont gardées depuis le résumé Google, sans ouvrir ces sites. | Clé `SERPAPI_KEY` (serpapi.com) |
+| `brave` | Même travail sur le moteur Brave, pour compléter Google | Clé `BRAVE_API_KEY` |
+| `rss` | Écoute les **alertes Google** et les flux RSS de forums | Adresses de flux dans `config.json` |
+| `reddit` | Messages récents de r/france, r/immobilier, r/vosfinances… | Identifiants Reddit (gratuits) |
+| `websearch` | Recherche Google via l'IA Gemini | `GEMINI_API_KEY` avec facturation |
+| Formulaire du site | Chaque demande de rappel ou de devis du site Shopify arrive en tête (note 100) | Paramètres du thème > Veille PAC |
+| Marque-page | Un clic sur une annonce ou un message envoie la page à la veille | Bouton « Marque-page » du tableau de bord |
 
-**L'IA (Gemini) est facultative.** Sans elle, la notation se fait par règles (mots-clés d'intention, étiquette DPE, énergie, type de bâtiment…). Avec elle, chaque message est relu : vraie intention ou non, particulier ou pro, urgence, résumé, et une réponse publique est rédigée.
+Les modèles de requêtes se modifient dans `config.json` > `recherche` (`{ville}` est remplacé par chaque ville).
+
+### Coordonnées
+
+- **Demandes faites sur votre site** : prénom, téléphone, email (la personne a donné son accord).
+- **Demandes publiques** (forum, Reddit…) : le lien, le pseudo, la ville, et le téléphone ou l'email **si l'auteur les a lui-même écrits dans sa demande**. À utiliser seulement pour répondre à cette demande.
+- **Bâtiments ADEME** : l'adresse exacte, l'étiquette DPE, le chauffage, la surface, le n° de copropriété pour les immeubles. Les DPE ne contiennent **aucun nom ni téléphone**. Retrouver le propriétaire pour l'appeler serait de toute façon interdit (démarchage téléphonique, voir plus bas) : le courrier « Aux occupants » est le bon canal.
+
+### Rapport écrit
+
+Chaque jour, le système écrit dans `lead-bots/rapports/` :
+- `rapport-AAAA-MM-JJ.html` : ce que chaque robot a fait (passages, fiches analysées, pistes nouvelles, fiches écartées parce qu'une PAC est déjà là, requêtes Google, pages lues, problèmes), puis chaque piste avec son adresse, son lien, les coordonnées publiées, le résultat du contrôle, la note, la solution et le canal de contact autorisé ;
+- `rapport-AAAA-MM-JJ.csv` : la même liste, à ouvrir dans Excel.
+
+Le rapport est aussi visible à tout moment avec le bouton « Rapport écrit » du tableau de bord (`/rapport?jours=7` pour une semaine).
 
 ### Pourquoi Leboncoin et Facebook ne sont pas lus automatiquement
 
@@ -38,20 +72,32 @@ cp config.example.json config.json   # puis votre zone, votre nom, n° RGE, tél
 npm start                         # tableau de bord : http://localhost:8787
 ```
 
+### Faire tourner les robots en continu sur votre ordinateur
+
+- **Windows** : double-cliquez sur `demarrer-windows.bat`. Laissez la fenêtre ouverte. En cas de coupure, la veille redémarre seule.
+  Pour qu'elle démarre avec l'ordinateur : touche Windows + R, tapez `shell:startup`, puis placez-y un raccourci vers `demarrer-windows.bat`.
+- **Mac / Linux** : `./demarrer.sh` (sur Mac, la mise en veille est bloquée tant qu'il tourne).
+- Réglez l'ordinateur pour qu'il **ne se mette jamais en veille** (Paramètres > Alimentation). Sinon les robots s'arrêtent.
+- Plus fiable : un petit serveur (VPS) qui tourne 24 h/24, avec la même commande.
+
 Autres commandes :
 ```bash
 npm run run-once          # lance tous les robots une fois
-npm run run-once -- dpe   # un seul robot
+npm run run-once -- ademe        # tous les robots bâtiments
+npm run run-once -- controle     # un seul robot
+npm run run-once -- rapport      # écrit le rapport du jour
 npm test
 ```
 
 ### Réglages (`config.json`)
 
 - `zones.departements` / `zones.codesPostaux` : votre zone d'intervention.
-- `dpe` : étiquettes, types de bâtiment, énergies, ancienneté du DPE (en jours).
+- `ademe` : énergies visées, robots actifs, nombre de pages par passage.
+- `controle` : nombre d'adresses revérifiées par passage, délai avant un nouveau contrôle.
+- `recherche` : modèles de requêtes Google, nombre de villes, requêtes par passage.
 - `rss.flux` : liste d'adresses, ou d'objets `{ "url": "...", "zone": "Lyon" }`.
 - `intervallesMinutes` : fréquence de chaque robot.
-- `scoreMinimum` : en dessous, la piste n'est pas gardée.
+- `scoreMinimum` : en dessous, une demande ou une annonce n'est pas gardée. Les bâtiments ADEME sont tous gardés, la note sert à les classer.
 - `conservationJours` : les pistes jamais traitées sont effacées après ce délai (RGPD).
 
 ### Créer des alertes Google (écoute de tout le web)
@@ -94,10 +140,13 @@ Les aides affichées sont **indicatives** : les barèmes (MaPrimeRénov', CEE, T
 src/
   server.js        tableau de bord, API, réception du site, planification
   run.js           lance les robots, filtre (zone, note, opposition), enregistre
-  analyze.js       notation : logements (DPE), messages, annonces immobilières
+  analyze.js       notation : logements (DPE), messages, annonces ; détection des PAC
+  report.js        rapport écrit quotidien (HTML + CSV)
+  contacts.js      coordonnées publiées par l'auteur d'une demande
   ai.js            Gemini (facultatif) : qualification + recherche web
   outreach.js      canaux autorisés + messages (courrier, réponse publique, agence)
   db.js            SQLite intégré à Node
-  sources/         dpe.js, rss.js, reddit.js, websearch.js, post.js
+  sources/         ademe.js (5 robots bâtiments), controle.js, search.js (Google, Brave), reader.js,
+                   rss.js, reddit.js, websearch.js, post.js
 public/            tableau de bord (index.html) et page du marque-page (capture.html)
 ```

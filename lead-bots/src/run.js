@@ -1,47 +1,66 @@
-// Chef d'orchestre : lance un ou plusieurs robots, filtre et enregistre les pistes.
+// Chef d'orchestre : la liste de TOUS les robots, leur lancement, le filtrage et l'enregistrement.
 import { config } from './config.js';
 import { saveLead, isOptedOut, startRun, endRun, purgeOld } from './db.js';
 import { inZone } from './analyze.js';
-import { fetchDpe } from './sources/dpe.js';
+import { fetchAdeme, BOTS as ADEME } from './sources/ademe.js';
+import { runControle } from './sources/controle.js';
+import { makeSearchBot } from './sources/search.js';
 import { fetchRss } from './sources/rss.js';
 import { fetchReddit } from './sources/reddit.js';
 import { fetchWebsearch } from './sources/websearch.js';
+import { writeReport } from './report.js';
 
-export const SOURCES = { dpe: fetchDpe, rss: fetchRss, reddit: fetchReddit, websearch: fetchWebsearch };
+/** Tous les robots. groupe = clé de config (actif / intervalle). */
+export const ROBOTS = {
+  ...Object.fromEntries(Object.keys(ADEME).flatMap(n => [
+    [`${n}/recents`, { groupe: 'ademe', intervalle: 'ademe-recents', nom: `${n} (récents)`, fn: o => fetchAdeme(n, { ...o, mode: 'recents' }) }],
+    [`${n}/historique`, { groupe: 'ademe', intervalle: 'ademe-historique', nom: `${n} (tout le stock)`, fn: o => fetchAdeme(n, { ...o, mode: 'historique' }) }],
+  ]).filter(([k]) => (config.ademe?.robots || Object.keys(ADEME)).includes(k.split('/')[0]))),
+  controle: { groupe: 'controle', intervalle: 'controle', nom: 'Contrôleur (revérifie chaque adresse)', fn: o => runControle(o) },
+  google: { groupe: 'recherche', intervalle: 'google', nom: 'Chercheur Google', fn: makeSearchBot('google') },
+  brave: { groupe: 'recherche', intervalle: 'brave', nom: 'Chercheur Brave', fn: makeSearchBot('brave') },
+  rss: { groupe: 'rss', intervalle: 'rss', nom: 'Alertes Google / RSS', fn: () => fetchRss() },
+  reddit: { groupe: 'reddit', intervalle: 'reddit', nom: 'Reddit', fn: () => fetchReddit() },
+  websearch: { groupe: 'websearch', intervalle: 'websearch', nom: 'Recherche IA (Gemini)', fn: () => fetchWebsearch() },
+};
 const running = new Set();
 
-export async function runSource(name, { log = console.log } = {}) {
-  if (!SOURCES[name]) throw new Error(`robot inconnu : ${name}`);
-  if (config[name]?.actif === false) return { name, skipped: 'désactivé dans config.json' };
+export async function runRobot(name, { log = console.log } = {}) {
+  const R = ROBOTS[name];
+  if (!R) throw new Error(`robot inconnu : ${name}`);
+  if (config[R.groupe]?.actif === false) return { name, skipped: 'désactivé' };
   if (running.has(name)) return { name, skipped: 'déjà en cours' };
   running.add(name);
   const runId = startRun(name);
-  let seen = 0, added = 0, error = null;
+  const stats = {};
+  let seen = 0, added = 0, updated = 0, error = null;
   try {
-    for await (const lead of SOURCES[name]()) {
+    for await (const lead of R.fn({ stats })) {
       seen++;
-      // Les demandes non localisées sont gardées (souvent la ville n'est pas citée) ; les biens hors zone sont ignorés.
-      if ((lead.dept || lead.postcode) && !inZone(lead, config.zones)) continue;
-      if (!lead.consent && lead.score < (config.scoreMinimum ?? 35)) continue;
-      if (isOptedOut(lead.address, lead.url, lead.data?.author && `${lead.source}:${lead.data.author}`)) continue;
-      if (saveLead(lead)) added++;
+      if ((lead.dept || lead.postcode) && !inZone(lead, config.zones)) { stats.horsZone = (stats.horsZone || 0) + 1; continue; }
+      // Les bâtiments ADEME sont tous gardés (déjà filtrés : gaz / fioul, sans PAC) ; la note sert à les classer.
+      const ademe = lead.id.startsWith('adr:');
+      if (!ademe && !lead.consent && lead.score < (config.scoreMinimum ?? 35)) { stats.tropFaibles = (stats.tropFaibles || 0) + 1; continue; }
+      if (isOptedOut(lead.address, lead.url, lead.data?.author && `${lead.source}:${lead.data.author}`)) { stats.opposition = (stats.opposition || 0) + 1; continue; }
+      const r = saveLead(lead);
+      if (r === 'new') added++; else if (r === 'updated') updated++;
     }
   } catch (e) { error = e.message; }
-  finally { running.delete(name); endRun(runId, { seen, added, error }); }
-  log(`[${name}] ${seen} analysées, ${added} nouvelles pistes${error ? ` — erreur : ${error}` : ''}`);
-  return { name, seen, added, error };
+  finally { running.delete(name); endRun(runId, { seen, added, updated, error, details: stats }); }
+  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${error ? ` — ${error}` : ''}`);
+  return { name, seen, added, updated, error, stats };
 }
 
 export async function runAll(opts) {
-  const out = [];
-  for (const name of Object.keys(SOURCES)) out.push(await runSource(name, opts));
-  const purged = purgeOld();
-  if (purged) console.log(`[rgpd] ${purged} pistes anciennes supprimées`);
+  const out = await Promise.all(Object.keys(ROBOTS).map(n => runRobot(n, opts)));
+  purgeOld();
   return out;
 }
 
-// Utilisation en ligne de commande : node src/run.js [dpe|rss|reddit|websearch]
+// Ligne de commande : node src/run.js [robot | ademe | rapport]
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const name = process.argv[2];
-  (name ? runSource(name) : runAll()).then(() => process.exit(0));
+  const a = process.argv[2];
+  const job = !a ? runAll() : a === 'rapport' ? Promise.resolve(console.log(writeReport()))
+    : a === 'ademe' ? Promise.all(Object.keys(ROBOTS).filter(n => n.includes('/')).map(n => runRobot(n))) : runRobot(a);
+  job.then(() => process.exit(0));
 }

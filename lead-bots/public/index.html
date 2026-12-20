@@ -56,6 +56,7 @@
   <span class="sp"></span>
   <button id="btnAdd">+ Ajouter une annonce / un message</button>
   <button id="btnBm">Marque-page</button>
+  <a class="btn" href="/rapport" target="_blank" style="background:var(--navy2);color:#fff;border-color:#2f4f80">Rapport écrit</a>
   <button class="pri" id="btnRun">Lancer les robots</button>
 </header>
 <main>
@@ -63,7 +64,7 @@
   <div class="tabs" id="tabs">
     <button data-kind="" aria-pressed="true">Toutes</button>
     <button data-kind="demande" aria-pressed="false">Demandes (quelqu'un cherche)</button>
-    <button data-kind="bien" aria-pressed="false">Logements éligibles</button>
+    <button data-kind="bien" aria-pressed="false">Maisons & immeubles gaz / fioul</button>
   </div>
   <div class="bar">
     <input type="search" id="q" placeholder="Rechercher (ville, adresse, mot-clé…)">
@@ -72,15 +73,18 @@
       <option value="contacte">Contacté</option><option value="rdv">Rendez-vous</option><option value="gagne">Gagné</option>
       <option value="perdu">Perdu</option><option value="ecarte">Écarté</option>
     </select>
-    <select id="source"><option value="">Toutes sources</option><option value="site">Site (formulaire)</option><option value="dpe">Base DPE</option>
-      <option value="reddit">Reddit</option><option value="rss">Flux RSS / alertes</option><option value="websearch">Recherche web</option><option value="manuel">Ajout manuel</option></select>
+    <select id="source"><option value="">Toutes sources</option><option value="site">Site (formulaire)</option>
+      <option value="dpe-maisons">Maisons (DPE)</option><option value="audits-vente">Maisons / immeubles EN VENTE (audits)</option>
+      <option value="dpe-immeubles">Immeubles (DPE)</option><option value="dpe-collectifs">Immeubles à chaufferie collective</option><option value="dpe-tertiaire">Locaux professionnels</option>
+      <option value="web">Google / Brave</option><option value="reddit">Reddit</option><option value="rss">Alertes / RSS</option><option value="websearch">Recherche IA</option><option value="manuel">Ajout manuel</option></select>
+    <select id="verif"><option value="">Contrôle : tous</option><option value="confirme">✔ Confirmé gaz / fioul sans PAC</option><option value="a_controler">… Contrôle en attente</option><option value="a_verifier">? À vérifier</option></select>
     <select id="minScore"><option value="">Toutes notes</option><option value="70">A (≥ 70)</option><option value="50">B et + (≥ 50)</option></select>
     <a class="btn" id="csv" href="/api/export.csv">Exporter (CSV)</a>
   </div>
   <div class="wrap">
     <div><div class="list" id="list"></div><div class="pager" id="pager"></div></div>
     <aside id="detail"><p style="color:var(--mute)">Choisissez une piste pour voir l'analyse et le message à envoyer.</p>
-      <h4>Derniers passages des robots</h4><table class="runs" id="runs"></table></aside>
+      <h4>Ce que font les robots (derniers passages)</h4><table class="runs" id="runs"></table></aside>
   </div>
 </main>
 
@@ -106,7 +110,8 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const STAT = { nouveau:'Nouveau', a_contacter:'À contacter', contacte:'Contacté', rdv:'Rendez-vous', gagne:'Gagné', perdu:'Perdu', ecarte:'Écarté' };
-const SRC = { site:'Site', dpe:'Base DPE', reddit:'Reddit', rss:'Alerte / RSS', websearch:'Web', manuel:'Ajout manuel' };
+const SRC = { site:'Site', 'dpe-maisons':'Maisons (DPE)', 'dpe-immeubles':'Immeubles (DPE)', 'dpe-collectifs':'Chaufferie collective', 'audits-vente':'En vente (audit)', 'dpe-tertiaire':'Local pro', web:'Google / Brave', reddit:'Reddit', rss:'Alerte / RSS', websearch:'Recherche IA', manuel:'Ajout manuel' };
+const VER = { confirme:['ok','✔ Contrôlé : gaz / fioul, sans PAC'], a_controler:['','… Contrôle en attente'], a_verifier:['hot','? À vérifier'], exclu:['','✘ Exclu'] };
 let state = { kind:'', offset:0, sel:null };
 const api = (u, o = {}) => fetch(u, { headers:{ 'Content-Type':'application/json' }, ...o }).then(r => r.json());
 const ago = d => { if (!d) return ''; const h = (Date.now() - Date.parse(d)) / 36e5; return h < 1 ? "à l'instant" : h < 24 ? `il y a ${Math.round(h)} h` : `il y a ${Math.round(h / 24)} j`; };
@@ -115,15 +120,15 @@ async function loadStats() {
   const s = await api('/api/stats');
   const k = Object.fromEntries(s.parKind.map(x => [x.k, x.n]));
   $('#zone').textContent = 'Zone : ' + ([...(s.zones.departements || []).map(d => 'dép. ' + d), ...(s.zones.codesPostaux || [])].join(', ') || 'France') + (s.ia ? ' · IA activée' : ' · analyse par règles');
-  $('#kpis').innerHTML = [[s.chaudes, 'Pistes chaudes (A ou demande directe)'], [k.demande || 0, 'Demandes repérées'], [k.bien || 0, 'Logements éligibles'], [s.dernieres24h, 'Nouvelles en 24 h']]
+  $('#kpis').innerHTML = [[s.chaudes, 'Pistes chaudes (A ou demande directe)'], [k.demande || 0, 'Demandes repérées'], [k.bien || 0, 'Bâtiments gaz / fioul'], [s.verifies, 'Contrôlés sans PAC'], [s.dernieres24h, 'Nouvelles en 24 h'], [Object.keys(s.robots).length, 'Robots au travail']]
     .map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
-  $('#runs').innerHTML = s.runs.map(r => `<tr><td>${esc(SRC[r.source] || r.source)}</td><td>${ago(r.started_at)}</td><td>${r.finished_at ? `${r.added} nouv. / ${r.seen}` : 'en cours…'}</td><td class="no">${esc(r.error || '')}</td></tr>`).join('') || '<tr><td>Aucun passage pour l’instant.</td></tr>';
+  $('#runs').innerHTML = s.runs.map(r => `<tr><td>${esc(s.robots[r.source] || r.source)}</td><td>${ago(r.started_at)}</td><td>${r.finished_at ? (r.details?.controles ? `${r.details.controles} contrôlées, ${r.details.exclus || 0} exclues` : `${r.added} nouv., ${r.updated || 0} compl. / ${r.seen}${r.details?.exclusPac ? ` · ${r.details.exclusPac} PAC écartées` : ''}`) : 'en cours…'}</td><td class="no">${esc(r.error || '')}</td></tr>`).join('') || '<tr><td>Aucun passage pour l’instant.</td></tr>';
 }
 
 function params() {
   const p = new URLSearchParams({ limit: 50, offset: state.offset });
   if (state.kind) p.set('kind', state.kind);
-  for (const id of ['q', 'status', 'source', 'minScore']) if ($('#' + id).value) p.set(id, $('#' + id).value);
+  for (const id of ['q', 'status', 'source', 'minScore', 'verif']) if ($('#' + id).value) p.set(id, $('#' + id).value);
   return p;
 }
 async function loadList() {
@@ -140,6 +145,8 @@ async function loadList() {
           <span>${esc(SRC[l.source] || l.source)}</span>
           ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
           <span>${ago(l.published_at || l.found_at)}</span>
+          ${l.verification ? `<span class="tag ${VER[l.verification.statut]?.[0] || ''}">${VER[l.verification.statut]?.[1] || ''}</span>` : ''}
+          ${l.contacts ? '<span class="tag hot">☎ Coordonnées publiées</span>' : ''}
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
         </div>
         <div class="meta" style="margin-top:3px">${esc((l.reasons || []).slice(0, 3).join(' · '))}</div>
@@ -165,6 +172,9 @@ async function showLead(id) {
     ${l.summary ? `<h4>Résumé IA</h4><p>${esc(l.summary)}</p>` : ''}
     ${l.text ? `<h4>Contenu</h4><p style="white-space:pre-wrap;max-height:180px;overflow:auto;font-size:14px">${esc(l.text)}</p>` : ''}
     ${d.telephone || d.email ? `<h4>Coordonnées (données avec consentement)</h4><p>${d.prenom ? esc(d.prenom) + ' · ' : ''}${d.telephone ? `<a href="tel:${esc(d.telephone)}">${esc(d.telephone)}</a>` : ''} ${d.email ? `· <a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : ''}</p>` : ''}
+    ${l.contacts ? `<h4>Coordonnées ${esc(l.contacts.origine)}</h4><p>${[...(l.contacts.telephones || []).map(t => `<a href="tel:${esc(t)}">${esc(t)}</a>`), ...(l.contacts.emails || []).map(m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`)].join(' · ')}</p><p style="font-size:13px;color:var(--mute)">À utiliser uniquement pour répondre à sa demande.</p>` : ''}
+    ${l.verification ? `<h4>Contrôle</h4><p class="${l.verification.statut === 'exclu' ? 'no' : 'yes'}">${esc(VER[l.verification.statut]?.[1] || '')}${l.verification.motif ? ' — ' + esc(l.verification.motif) : ''}</p><ul>${(l.verification.controles || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${d.documents?.length ? `<h4>Documents officiels (${d.documents.length})</h4><ul>${d.documents.map(x => `<li>${esc(x.type)} n° ${esc(x.numero)} du ${esc(x.date)} — ${esc(x.energie || '')}${x.generateur ? ' · ' + esc(x.generateur) : ''}</li>`).join('')}</ul>` : ''}
     <h4>Pourquoi cette note</h4><ul>${(l.reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
     <h4>Solution conseillée</h4><p>${esc(l.recommendation || '—')}</p>
     ${l.eligibility ? `<h4>Aides probables (à vérifier)</h4><ul>${l.eligibility.aides.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
@@ -183,7 +193,7 @@ async function showLead(id) {
 }
 
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.kind = b.dataset.kind; state.offset = 0; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadList(); };
-['status', 'source', 'minScore'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
+['status', 'source', 'minScore', 'verif'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
 let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { state.offset = 0; loadList(); }, 300); };
 $('#list').onclick = e => { const c = e.target.closest('.lead'); if (c) showLead(c.dataset.id); };
 $('#pager').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) { state.offset += 50 * Number(b.dataset.pg); loadList(); scrollTo(0, 0); } };

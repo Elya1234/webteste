@@ -26,6 +26,14 @@ export function outreachFor(lead) {
       message: lead.reply || publicReply(lead),
     };
   }
+  if (lead.data?.kind === 'tertiaire') {
+    return {
+      canaux: ['Courrier « À l’attention du responsable des lieux »', 'Appel ou email à l’entreprise occupante (prospection entre professionnels, avec possibilité de refus)'],
+      interdits: ['Insister après un refus'],
+      conseil: 'Bâtiment professionnel : identifiez l’entreprise occupante (enseigne, annuaire des entreprises) et proposez une étude PAC + CEE tertiaire.',
+      message: letter(lead).replace('Aux occupants', 'À l’attention du responsable des lieux'),
+    };
+  }
   if (lead.data?.annonce) {
     return {
       canaux: ['Agence immobilière qui publie l’annonce (partenariat professionnel)', 'Courrier postal si l’adresse est connue'],

@@ -214,3 +214,20 @@ export function scoreListing(text) {
   if (!d.etiquette_dpe && !d.type_energie_principale_chauffage) { s -= 20; reasons.push('Ni DPE ni chauffage indiqués'); }
   return { ...finish(s, reasons), dpe: d };
 }
+
+/* ------------------------------------------------------------------ */
+/*  4. Contrôles « cible » : gaz ou fioul, et surtout pas de PAC        */
+/* ------------------------------------------------------------------ */
+
+const PAC_RE = /pompe a chaleur|\bpac\b|hybride|thermodynamique|geotherm|aerotherm|air\/eau|eau\/eau|air\/air|sol\/eau/;
+
+/** true si la fiche mentionne une pompe à chaleur dans l'un des champs de chauffage. */
+export function hasHeatPump(d, fields = []) {
+  const txt = strip([d.type_generateur_chauffage_principal, ...fields.map(f => d[f])].filter(Boolean).join(' | '));
+  return PAC_RE.test(txt);
+}
+
+/** true si l'énergie de chauffage est du gaz (réseau ou citerne) ou du fioul. */
+export function isTargetEnergy(e) {
+  return /fioul|mazout|gaz|gpl|propane|butane/.test(strip(e));
+}

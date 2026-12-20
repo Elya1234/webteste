@@ -6,22 +6,73 @@
     "rge": "RGE QualiPAC (n° à compléter)"
   },
   "zones": {
-    "departements": ["69"],
+    "departements": [
+      "69"
+    ],
     "codesPostaux": []
   },
   "intervallesMinutes": {
-    "dpe": 360,
+    "ademe-recents": 60,
+    "ademe-historique": 10,
+    "controle": 15,
+    "google": 20,
+    "brave": 20,
     "rss": 30,
     "reddit": 30,
-    "websearch": 720
+    "websearch": 720,
+    "rapport": 1440
   },
-  "dpe": {
+  "ademe": {
     "actif": true,
-    "etiquettes": ["E", "F", "G"],
-    "typesBatiment": ["maison", "immeuble"],
-    "energies": ["Fioul domestique", "Gaz naturel", "GPL", "Propane", "Charbon", "Électricité"],
-    "joursRecents": 60,
-    "maxParPassage": 500
+    "energies": [
+      "Gaz naturel",
+      "Fioul domestique",
+      "GPL",
+      "Propane",
+      "Butane"
+    ],
+    "robots": [
+      "dpe-maisons",
+      "dpe-immeubles",
+      "dpe-collectifs",
+      "audits-vente",
+      "dpe-tertiaire"
+    ],
+    "joursRecents": 30,
+    "depuis": "2021-07-01",
+    "taillePage": 500,
+    "pagesRecentsParPassage": 10,
+    "pagesHistoriqueParPassage": 20,
+    "reparcoursHistoriqueJours": 7,
+    "pauseMs": 400
+  },
+  "controle": {
+    "actif": true,
+    "lotsParPassage": 25,
+    "recontrolerApresJours": 30
+  },
+  "recherche": {
+    "actif": true,
+    "villesParDepartement": 25,
+    "requetesParPassage": 10,
+    "periodeGoogle": "qdr:m",
+    "periodeBrave": "pm",
+    "modelesDemandes": [
+      "\"pompe à chaleur\" devis {ville} forum",
+      "cherche installateur \"pompe à chaleur\" {ville}",
+      "remplacer chaudière fioul \"pompe à chaleur\" {ville}",
+      "remplacer chaudière gaz \"pompe à chaleur\" {ville} avis",
+      "recommandation chauffagiste RGE \"pompe à chaleur\" {ville}",
+      "\"pompe à chaleur\" {ville} site:reddit.com",
+      "\"pompe à chaleur\" {ville} \"quelqu'un\" conseil"
+    ],
+    "modelesAnnonces": [
+      "site:leboncoin.fr maison \"chauffage fioul\" {ville}",
+      "site:leboncoin.fr maison \"chauffage gaz\" {ville}",
+      "maison à vendre \"chauffage fioul\" {ville}",
+      "maison à vendre \"chaudière gaz\" {ville} DPE",
+      "immeuble à vendre \"chauffage collectif gaz\" {ville}"
+    ]
   },
   "rss": {
     "actif": true,
@@ -29,7 +80,13 @@
   },
   "reddit": {
     "actif": true,
-    "subreddits": ["france", "immobilier", "vosfinances", "AskFrance", "BricolageFR"],
+    "subreddits": [
+      "france",
+      "immobilier",
+      "vosfinances",
+      "AskFrance",
+      "BricolageFR"
+    ],
     "requete": "\"pompe à chaleur\" OR \"pompe a chaleur\" OR PAC OR \"chaudière fioul\" OR \"chaudiere fioul\""
   },
   "websearch": {
