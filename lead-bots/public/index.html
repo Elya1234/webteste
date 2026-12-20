@@ -80,7 +80,7 @@
   .mobonly { display:none } @media (max-width:900px) { .mobonly { display:inline-block } }
   .saved { color:var(--sur); font-weight:600 }
   details summary { cursor:pointer; color:var(--navy2); font-weight:600; margin-top:14px }
-.cli { background:#fff; border:2px solid var(--navy); border-radius:12px; padding:12px 14px; margin:10px 0 }
+.cli { background:#fff; border:2px solid var(--navy); border-radius:12px; padding:10px 12px; margin:8px 0 } .cli blockquote small { display:block; font-style:normal; color:var(--mute); font-size:12px; margin-top:3px } .aidesd > summary { font-weight:700; color:#14532d; background:#e9f6ee; padding:6px 10px; border-radius:8px; cursor:pointer; margin-top:8px }
   .cli h4 { margin:0 0 8px; color:var(--navy) } .cli .suj { display:inline-block; margin-left:6px; font-weight:500; font-size:12px; background:#eef1f6; padding:2px 8px; border-radius:20px }
   .cli .int { border-left:5px solid; background:#faf8f3; padding:8px 10px; border-radius:8px; margin-bottom:8px } .cli .int small { display:block; color:#555; margin-top:2px }
   .cli .lbl { font-weight:700; margin:10px 0 4px; font-size:14px } .cli ul.veut { margin:0; padding-left:4px; list-style:none } .cli ul.veut li { margin:3px 0 }
@@ -95,6 +95,9 @@
 .tag.site { background:#fff3e6; color:#9a4a00; border:1px solid #f3c99b; font-weight:700 } .tag.s-leboncoin { background:#ff6e14; color:#fff; border-color:#ff6e14 }
   .tag.s-pap { background:#1f5fa8; color:#fff; border-color:#1f5fa8 } .tag.part { background:#16a34a; color:#fff; border:1px solid #16a34a; font-weight:700 }
   .srcline { margin:10px 0 -4px; display:flex; gap:6px; flex-wrap:wrap } .tabs button[data-tier=particulier][aria-pressed=true] { background:#16a34a; border-color:#16a34a }
+.fold { border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff }
+  .fold > summary { font-weight:700; cursor:pointer; padding:4px 0 } .fold[open] > summary { margin-bottom:6px }
+  .tierhead { display:flex; align-items:center; gap:10px }
 </style>
 </head>
 <body>
@@ -174,7 +177,7 @@ const SRC = { site:'Site', 'dpe-maisons':'Maison (DPE)', 'dpe-immeubles':'Immeub
 const VER = { confirme:['ok','✔ Gaz / fioul, sans PAC'], a_controler:['','… Contrôle en attente'], a_verifier:['hot','? Chauffage à vérifier'], exclu:['red','✘ Exclu'] };
 const TIER = { prioritaire:'Prioritaire', sur:'Sûr', annonce:'Annonce agence / sans numéro', secondaire:'Secondaire', impossible:'Impossible' };
 const TIC = { prioritaire:'🔥', sur:'✅', annonce:'🏢', secondaire:'🟡', impossible:'⛔' };
-const THEAD = { prioritaire:'🔥 PRIORITAIRE', sur:'✅ SÛR', annonce:'🏢 ANNONCE AGENCE / SANS NUMÉRO', secondaire:'🟡 SECONDAIRE', impossible:'⛔ IMPOSSIBLE' };
+const THEAD = { prioritaire:'🔥 PRIORITAIRE', sur:'✅ SÛR', annonce:'🏷 ANNONCE SANS NUMÉRO', secondaire:'🟡 SECONDAIRE', impossible:'⛔ IMPOSSIBLE' };
 const ORIGINES = ['A répondu au courrier', 'A appelé', 'Formulaire du site', 'Rencontré sur place', 'Recommandation', 'Réponse sur un forum', 'Autre'];
 let state = { tier:'prioritaire', offset:0, sel:null, first:true }, Q = {};
 // Appel au serveur avec nouvel essai automatique (serveur qui redémarre, réseau mobile, limite de requêtes)
@@ -225,28 +228,27 @@ async function loadList() {
   $('#csv').href = '/api/export.csv?' + p;
   $('#courriers').href = '/courriers?' + p;
   const { total, leads } = await api('/api/leads?' + p);
-  $('#list').innerHTML = leads.map(l => `
+  $('#list').innerHTML = leads.map(l => {
+    const tel = l.contact?.telephone || l.contacts?.telephones?.[0];
+    const k = l.client, [ic] = INT[k?.interet?.niveau] || ['❔'];
+    return `
     <div class="lead t-${l.tier} ${state.sel === l.id ? 'sel' : ''}" data-id="${esc(l.id)}">
       <div class="pb b-${l.tier}" title="${TIER[l.tier] || ''}">${l.proba ?? '?'}%<small>${TIC[l.tier] || ''}</small></div>
       <div><h3>${l.contact?.nom ? esc(l.contact.nom) + ' — ' : ''}${esc(l.title)}</h3>
         <div class="meta">
-          ${l.site ? `<span class="tag site s-${esc(l.site.cle)}">🏷 Annonce ${esc(l.site.nom)}</span>` : ''}
-          ${l.particulier ? '<span class="tag part">👤 Particulier</span>' : l.site ? '<span class="tag">🏢 Agence / pro</span>' : ''}
-          ${l.consent ? '<span class="tag hot">Demande directe</span>' : ''}
-          ${l.contact?.telephone ? `<span class="tag ok">☎ ${esc(l.contact.telephone)}</span>` : ''}
-          ${l.relance ? `<span class="tag ${l.relance <= today() ? 'hot' : ''}">📅 ${l.relance <= today() ? 'À relancer' : 'Relance'} ${new Date(l.relance).toLocaleDateString('fr-FR')}</span>` : ''}
-          <span>${esc(SRC[l.source] || l.source)}</span>
-          ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
-          ${l.verification ? `<span class="tag ${VER[l.verification.statut]?.[0] || ''}">${VER[l.verification.statut]?.[1] || ''}</span>` : ''}
-          ${l.contacts?.telephones?.length ? `<span class="tag hot">☎ ${esc(l.contacts.telephones[0])} — publié ${/annonce/.test(l.contacts.origine) ? 'dans l’annonce' : 'par la personne'}</span>` : l.contacts ? '<span class="tag hot">✉ Coordonnées publiées</span>' : ''}
+          ${l.site ? `<span class="tag site s-${esc(l.site.cle)}">🏷 ${esc(l.site.nom)}</span>` : ''}
+          ${l.particulier ? '<span class="tag part">👤 Particulier</span>' : l.site ? '<span class="tag">🏢 Agence</span>' : ''}
+          ${tel ? `<span class="tag hot">☎ ${esc(tel)}</span>` : ''}
+          ${l.consent ? '<span class="tag hot">✋ Demande directe</span>' : ''}
+          ${l.relance ? `<span class="tag ${l.relance <= today() ? 'hot' : ''}">📅 ${new Date(l.relance).toLocaleDateString('fr-FR')}</span>` : ''}
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
+          ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
         </div>
-        ${l.arg?.puces?.length ? `<div class="puces">${l.arg.puces.map(x => `<span>${x.icone} ${esc(x.texte)}</span>`).join('')}</div>` : ''}
-        ${l.client ? `<div class="kveut">${(INT[l.client.interet?.niveau] || ['❔'])[0]} <b>${esc(l.client.interet?.label || '')}</b> · Veut : ${esc(l.client.veut.slice(0, 2).map(v => v.texte).join(', '))}</div>` : ''}
-        <div class="meta" style="margin-top:3px">${esc((l.tier_motifs || []).slice(0, 2).join(' · '))}</div>
+        ${l.arg?.puces?.length ? `<div class="puces">${l.arg.puces.slice(0, 3).map(x => `<span>${x.icone} ${esc(x.texte)}</span>`).join('')}</div>` : ''}
+        ${k ? `<div class="kveut">${ic} <b>${esc(k.interet?.label || '')}</b></div>` : ''}
         ${quick(l)}
       </div>
-    </div>`).join('') || `<div class="empty">${state.tier === 'relance' ? 'Aucune relance prévue aujourd’hui.' : 'Aucune piste pour ces filtres.'}</div>`;
+    </div>`; }).join('') || `<div class="empty">${state.tier === 'relance' ? 'Aucune relance prévue aujourd’hui.' : 'Aucune piste pour ces filtres.'}</div>`;
   const pages = Math.ceil(total / 50), cur = state.offset / 50;
   $('#pager').innerHTML = pages > 1 ? `<button ${cur ? '' : 'disabled'} data-pg="-1">← Précédent</button><span style="align-self:center">${cur + 1} / ${pages} · ${total.toLocaleString('fr-FR')} pistes</span><button ${cur + 1 < pages ? '' : 'disabled'} data-pg="1">Suivant →</button>` : `<span style="color:var(--mute)">${total} piste(s)</span>`;
 }
@@ -257,16 +259,14 @@ const INT = { fort: ['🔥', '#c2410c'], moyen: ['🙂', '#1f8a4c'], faible: ['�
 function clientBox(l) {
   const k = l.client; if (!k) return '';
   const [ic, col] = INT[k.interet?.niveau] || ['❔', '#555'];
+  const court = (x, n) => { x = String(x || ''); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
   return `<div class="cli">
-    <h4>🧑 Le client en bref <span class="suj">Sujet : ${esc(k.sujet)}</span></h4>
-    <div class="int" style="border-color:${col};color:${col}">${ic} <b>Intérêt pour une PAC : ${esc(k.interet?.label || '')}</b><small>${esc(k.interet?.pourquoi || '')}</small></div>
-    <div class="lbl">🎯 Ce qu’il veut</div><ul class="veut">${k.veut.map(v => `<li>${v.icone} ${esc(v.texte)}</li>`).join('')}</ul>
-    ${k.dit ? `<div class="lbl">💬 Ce qu’il a dit${k.dit.date ? ` · le ${esc(k.dit.date)}` : ''}${k.dit.source ? ` · ${esc(k.dit.source)}` : ''}</div>
-      <blockquote>« ${esc(k.dit.texte)} »${k.dit.url ? ` <a href="${esc(k.dit.url)}" target="_blank" rel="noopener">Voir le message ↗</a>` : ''}</blockquote>` : ''}
-    <div class="lbl">🏛 Aides de l’État possibles</div>
-    <div class="tot">${esc(k.total)}</div>
-    <table class="aides">${k.aides.map(a => `<tr><td><b>${esc(a.nom)}</b><small>${esc(a.condition)}</small></td><td class="m">${esc(a.montant)}</td></tr>`).join('')}</table>
-    <div class="meta">Montants indicatifs selon les revenus du foyer : à confirmer sur france-renov.gouv.fr avant le devis.</div>
+    <div class="int" style="border-color:${col};color:${col}">${ic} <b>${esc(k.interet?.label || '')}</b><small>${esc(court(k.interet?.pourquoi, 110))}</small></div>
+    <ul class="veut">${k.veut.slice(0, 3).map(v => `<li>${v.icone} ${esc(court(v.texte, 80))}</li>`).join('')}</ul>
+    ${k.dit ? `<blockquote>💬 « ${esc(court(k.dit.texte, 170))} »<small>${k.dit.date ? esc(k.dit.date) : ''}${k.dit.source ? ' · ' + esc(k.dit.source) : ''}${k.dit.url ? ` · <a href="${esc(k.dit.url)}" target="_blank" rel="noopener">voir ↗</a>` : ''}</small></blockquote>` : ''}
+    <details class="aidesd"><summary>🏛 ${esc(k.total)}</summary>
+      <table class="aides">${k.aides.map(a => `<tr><td><b>${esc(a.nom)}</b><small>${esc(a.condition)}</small></td><td class="m">${esc(a.montant)}</td></tr>`).join('')}</table>
+      <div class="meta">Indicatif, selon les revenus : à vérifier sur france-renov.gouv.fr.</div></details>
   </div>`;
 }
 
@@ -279,28 +279,27 @@ async function showLead(id) {
   const tel = c.telephone || d.telephone, mail = c.email || d.email;
   $('#detail').innerHTML = `
     <button type="button" class="mobonly" onclick="document.querySelector('.lead.sel')?.scrollIntoView({block:'center'})" style="margin-bottom:8px">← Retour à la liste</button>
-    <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:52px;height:52px">${l.proba}%</div>
-      <div><b>${THEAD[l.tier] || ''}</b><br><span style="font-size:13px">Probabilité estimée d'accepter une pompe à chaleur</span></div></div>
-    <ul style="margin-top:8px">${(l.tier_motifs || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+    <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:46px;height:46px">${l.proba}%</div><b>${l.tier === 'annonce' && l.particulier ? '👤 PARTICULIER SANS NUMÉRO' : l.tier === 'annonce' ? '🏢 AGENCE' : (THEAD[l.tier] || '')}</b></div>
     ${(() => { const a = (l.liens || []).find(x => x.type === 'annonce'); return a ? `${l.site ? `<div class="srcline"><span class="tag site s-${esc(l.site.cle)}">🏷 Annonce ${esc(l.site.nom)}</span> ${l.particulier ? '<span class="tag part">👤 Vendue par un particulier</span>' : '<span class="tag">🏢 Agence / pro</span>'}</div>` : ''}<a class="openann" href="${esc(a.url)}" target="_blank" rel="noopener">${l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce'}<small>${esc((() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return ''; } })())} · s’ouvre dans un nouvel onglet</small></a>` : ''; })()}
-    <h2>${esc(l.title)}</h2>
-    ${clientBox(l)}
-    ${l.arg && (l.arg.faiblesses.length || l.arg.arguments.length) ? `<div class="arg">
-      <div class="col faible"><h4>🎯 Ses points faibles</h4>${l.arg.faiblesses.map(x => `<div class="it"><span class="ic">${x.icone}</span><div><b>${esc(x.titre)}</b><small>${esc(x.detail)}</small></div></div>`).join('') || '<small>À découvrir pendant l’échange.</small>'}</div>
-      <div class="col plus"><h4>✅ Ce que la PAC lui apporte</h4>${l.arg.arguments.map(x => `<div class="it"><span class="ic">${x.icone}</span><div><b>${esc(x.titre)}</b><small>${esc(x.detail)}</small></div></div>`).join('')}</div>
-    </div>
-    <div class="pitch"><b>💬 Texte pour le convaincre</b> <button type="button" id="copyPitch" style="float:right;font-size:12px;padding:3px 8px">Copier</button><br>${esc(l.arg.texte)}</div>
-    <div class="meta" style="margin-top:4px">Chiffres estimés à partir du diagnostic officiel : à confirmer par l’étude et le devis.</div>` : ''}
-    <div class="meta">${esc(SRC[l.source] || l.source)} · ${ago(l.published_at || l.found_at)}${l.address ? ' · ' + esc(l.address) : ''}</div>
-    <div class="row" style="margin-top:8px">
+    <div class="row" style="margin:8px 0">
       <button type="button" id="dPrio" class="${d.forcePrioritaire ? '' : 'pri'}">${d.forcePrioritaire ? '✖ Retirer des prioritaires' : '⭐ Mettre en prioritaire'}</button>
       ${l.kind === 'bien' && !d.annonceTrouvee?.url ? `<button type="button" id="dAnn">🔎 Chercher son annonce et son numéro</button>` : ''}
       ${tel ? `<a class="btn pri" href="tel:${esc(tel)}">☎ Appeler ${esc(tel)}</a>` : ''}
       ${mail ? `<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>` : ''}
     </div>
-    ${(l.liens || []).length ? `<div class="box"><h4 style="margin-top:0">🔗 Aller vérifier</h4><ul class="liens">${l.liens.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${{ annonce:'🏷', document:'📄', officiel:'🏛', streetview:'🏠', carte:'🗺', vente:'🔎', vente2:'🔎' }[x.type] || '↗'} ${esc(x.label)} ↗</a></li>`).join('')}</ul>
-      <div class="meta">Le site officiel ADEME n’est accessible que depuis la France. La « fiche détaillée » marche partout.</div></div>` : ''}
+    <h2>${esc(l.title)}</h2>
+    <div class="meta">${esc(SRC[l.source] || l.source)} · ${ago(l.published_at || l.found_at)}${l.address ? ' · ' + esc(l.address) : ''}</div>
+    ${clientBox(l)}
 
+
+
+    ${l.arg && (l.arg.faiblesses.length || l.arg.arguments.length) ? `<details class="fold"><summary>💬 Arguments et texte pour le convaincre</summary>${(() => `${l.arg && (l.arg.faiblesses.length || l.arg.arguments.length) ? `<div class="arg">
+      <div class="col faible"><h4>🎯 Ses points faibles</h4>${l.arg.faiblesses.map(x => `<div class="it"><span class="ic">${x.icone}</span><div><b>${esc(x.titre)}</b><small>${esc(x.detail)}</small></div></div>`).join('') || '<small>À découvrir pendant l’échange.</small>'}</div>
+      <div class="col plus"><h4>✅ Ce que la PAC lui apporte</h4>${l.arg.arguments.map(x => `<div class="it"><span class="ic">${x.icone}</span><div><b>${esc(x.titre)}</b><small>${esc(x.detail)}</small></div></div>`).join('')}</div>
+    </div>
+    <div class="pitch"><b>💬 Texte pour le convaincre</b> <button type="button" id="copyPitch" style="float:right;font-size:12px;padding:3px 8px">Copier</button><br>${esc(l.arg.texte)}</div>
+    <div class="meta" style="margin-top:4px">Chiffres estimés à partir du diagnostic officiel : à confirmer par l’étude et le devis.</div>` : ''}`)()}</details>` : ''}
+    <details class="fold" ${c.telephone || c.nom || l.status !== 'nouveau' ? 'open' : ''}><summary>🗂 Fiche client et suivi</summary>
     <form id="fClient" class="box client f">
       <h4 style="margin-top:0">Fiche client</h4>
       <div class="grid2">
@@ -328,7 +327,11 @@ async function showLead(id) {
         <button type="button" id="dOpt" style="margin-left:auto" title="La personne ne veut plus être contactée">Ne plus contacter</button></div>
       ${l.journal?.length ? `<h4>Journal</h4><ul class="journal">${l.journal.map(e => `<li class="${e.auto ? 'auto' : ''}"><time>${fdate(e.date)}</time>${esc(e.texte)}</li>`).join('')}</ul>` : ''}
     </form>
-
+    </details>
+    <details class="fold"><summary>🔗 Liens pour vérifier</summary>${(l.liens || []).length ? `<div class="box"><h4 style="margin-top:0">🔗 Aller vérifier</h4><ul class="liens">${l.liens.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${{ annonce:'🏷', document:'📄', officiel:'🏛', streetview:'🏠', carte:'🗺', vente:'🔎', vente2:'🔎' }[x.type] || '↗'} ${esc(x.label)} ↗</a></li>`).join('')}</ul>
+      <div class="meta">Le site officiel ADEME n’est accessible que depuis la France. La « fiche détaillée » marche partout.</div></div>` : ''}</details>
+    <details class="fold"><summary>ℹ️ Plus de détails</summary>
+      <ul>${(l.tier_motifs || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
     ${d.annonceTrouvee ? `<div class="box"><h4 style="margin-top:0">🏷 Annonce de vente retrouvée</h4>
       <p><a href="${esc(d.annonceTrouvee.url)}" target="_blank" rel="noopener"><b>${esc(d.annonceTrouvee.titre || d.annonceTrouvee.url)}</b> ↗</a><br><span class="meta">${esc(d.annonceTrouvee.site || '')} · rapprochement ${esc(d.annonceTrouvee.confiance)} (${esc((d.annonceTrouvee.motifs || []).join(', '))})${d.annonceTrouvee.particulier ? ' · vendeur particulier' : ''}</span></p>
       ${d.annonceTrouvee.extrait ? `<p style="font-size:14px">« ${esc(d.annonceTrouvee.extrait)} »</p>` : ''}
@@ -336,7 +339,6 @@ async function showLead(id) {
     ${l.contacts ? `<div class="box client"><h4 style="margin-top:0">☎ Coordonnées ${esc(l.contacts.origine)}</h4><p style="font-size:17px"><b>${[...(l.contacts.telephones || []).map(t => `<a href="tel:${esc(t)}">${esc(t)}</a>`), ...(l.contacts.emails || []).map(m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`)].join(' · ')}</b></p>
       <p style="font-size:13px;color:var(--mute)">${l.kind === 'demande' ? 'La personne cherche elle-même un installateur : vous pouvez répondre à sa demande.' : 'Numéro publié pour la vente du bien. Appeler ou envoyer un SMS pour proposer une pompe à chaleur est du démarchage interdit (loi n° 2020-901), sauf si la personne vous l’a demandé. Pour démarrer : courrier à l’adresse du bien, ou contact de l’agence. Si la personne vous rappelle ou donne son accord, cochez « d’accord pour être appelée ».'}</p></div>` : ''}
     <h4>Solution conseillée</h4><p>${esc(l.recommendation || '—')}</p>
-    ${l.eligibility ? `<h4>Aides probables (à vérifier)</h4><ul>${l.eligibility.aides.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     ${l.verification ? `<h4>Contrôle du chauffage</h4><p class="${l.verification.statut === 'exclu' ? 'no' : 'yes'}">${esc(VER[l.verification.statut]?.[1] || '')}${l.verification.motif ? ' — ' + esc(l.verification.motif) : ''}</p><ul>${(l.verification.controles || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${d.documents?.length ? `<h4>Documents officiels (${d.documents.length})</h4><ul>${d.documents.map(x => `<li>${esc(x.type)} n° ${esc(x.numero)} du ${esc(x.date)} — ${esc(x.energie || '')}${x.generateur ? ' · ' + esc(x.generateur) : ''}</li>`).join('')}</ul>` : ''}
     ${l.text ? `<details><summary>Contenu complet</summary><p style="white-space:pre-wrap;font-size:14px">${esc(l.text)}</p></details>` : ''}
@@ -347,7 +349,7 @@ async function showLead(id) {
     ${o.interdits.length ? `<p class="no">✘ ${o.interdits.map(esc).join('<br>✘ ')}</p>` : ''}
     <p style="font-size:13px;color:var(--mute)">${esc(o.conseil)}</p>
     <textarea class="msg" id="dMsg">${esc(o.message)}</textarea>
-    <div class="row" style="margin-top:6px"><button id="dCopy">Copier le message</button><button id="dPrint">Imprimer</button></div>`;
+    <div class="row" style="margin-top:6px"><button id="dCopy">Copier le message</button><button id="dPrint">Imprimer</button></div>    </details>`;
 
   if ($('#dAnn')) $('#dAnn').onclick = async e => {
     const b = e.currentTarget; b.disabled = true; b.textContent = '🔎 Recherche en cours… (10 à 30 s)';
@@ -379,7 +381,7 @@ $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return
 ['kind', 'status', 'source', 'verif'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
 let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { state.offset = 0; loadList(); }, 300); };
 function quick(l) {
-  const pick = ['annonce', 'vente', 'document', 'streetview'];
+  const pick = ['annonce', 'vente'];
   const seen = new Set();
   const ls = (l.liens || []).filter(x => pick.includes(x.type) && !seen.has(x.type) && seen.add(x.type));
   if (!ls.length) return '';
