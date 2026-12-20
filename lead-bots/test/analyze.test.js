@@ -114,3 +114,32 @@ test('annonce trouvée par Google : PAC = écartée, fioul = confirmée', async 
   assert.equal(fioul.kind, 'bien');
   assert.equal(fioul.verification.statut, 'confirme');
 });
+
+const { computeTier } = await import('../src/tier.js');
+
+test('classement : demande directe = sûr', () => {
+  assert.equal(computeTier({ consent: true, kind: 'demande', score: 100 }).niveau, 'sur');
+});
+test('classement : maison en vente au fioul classée G = sûr', () => {
+  const t = computeTier({ kind: 'bien', data: { kind: 'maison', audit: true, etiquette_dpe: 'G', type_energie_principale_chauffage: 'Fioul domestique', type_generateur_chauffage_principal: 'Chaudière fioul classique 1976-1980' }, verification: { statut: 'confirme' } });
+  assert.equal(t.niveau, 'sur', JSON.stringify(t));
+});
+test('classement : maison gaz classée D, chaudière récente = secondaire', () => {
+  const t = computeTier({ kind: 'bien', data: { kind: 'maison', etiquette_dpe: 'D', type_energie_principale_chauffage: 'Gaz naturel', type_generateur_chauffage_principal: 'Chaudière gaz à condensation après 2015' } });
+  assert.equal(t.niveau, 'secondaire');
+});
+test('classement : immeuble en copropriété = secondaire', () => {
+  assert.equal(computeTier({ kind: 'bien', data: { kind: 'immeuble', etiquette_dpe: 'E', type_energie_principale_chauffage: 'Gaz naturel', numero_immatriculation_copropriete: 'AB123' } }).niveau, 'secondaire');
+});
+test('classement : PAC, refus, pas de place = impossible', () => {
+  assert.equal(computeTier({ kind: 'bien', data: {}, verification: { statut: 'exclu', motif: 'PAC' } }).niveau, 'impossible');
+  assert.equal(computeTier({ kind: 'bien', data: {}, qualif: { interet: 'non' } }).niveau, 'impossible');
+  assert.equal(computeTier({ kind: 'bien', data: {}, qualif: { exterieur: 'non' } }).niveau, 'impossible');
+  assert.equal(computeTier({ kind: 'demande', score: 80, title: 'PAC', text: "j'ai déjà une pompe à chaleur qui fait du bruit" }).niveau, 'impossible');
+});
+test('classement : la fiche client fait passer une piste secondaire en sûr', () => {
+  const base = { kind: 'bien', data: { kind: 'maison', etiquette_dpe: 'D', type_energie_principale_chauffage: 'Gaz naturel' } };
+  assert.equal(computeTier(base).niveau, 'secondaire');
+  const t = computeTier({ ...base, qualif: { interet: 'tres', occupant: 'proprio', chaudiere: 'vieille' }, contact: { accord: true } });
+  assert.equal(t.niveau, 'sur', JSON.stringify(t));
+});

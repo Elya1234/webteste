@@ -119,6 +119,29 @@ Mettez aussi l'adresse du site dans `SITE_ORIGIN` (fichier `.env`). Ensuite, cha
 
 Le serveur peut tourner sur n'importe quel VPS (Hostinger, OVH…) ou un petit serveur Node. Placez-le derrière HTTPS et mettez toujours un `ADMIN_PASSWORD`. Les données sont dans `data/leads.db` (SQLite) : sauvegardez ce fichier.
 
+## Sûr, Secondaire, Impossible : le classement
+
+Chaque piste reçoit une **probabilité d'accepter une pompe à chaleur** et un niveau, recalculé à chaque nouvelle information :
+
+| Niveau | Quand | Exemples |
+|---|---|---|
+| ✅ **Sûr** | Probabilité ≥ 65 % (≥ 60 % quand la fiche client a au moins 3 réponses) | Demande directe sur le site ; maison en vente (audit) chauffée au fioul et classée F ou G avec une vieille chaudière ; personne très intéressée, propriétaire, chaudière de plus de 15 ans |
+| 🟡 **Secondaire** | Tout le reste : possible, mais moins chaud ou plus long | Maison au gaz classée D ou E ; chaudière récente ; immeuble en copropriété (vote en assemblée générale) ; local professionnel ; locataire |
+| ⛔ **Impossible** | Un vrai blocage | Pompe à chaleur déjà installée (trouvée par le contrôleur ou dite par la personne) ; chauffage urbain ; refus ; locataire dont le propriétaire refuse ; aucune place pour l'unité extérieure ; opposition au contact ; piste perdue |
+
+Ce qui fait monter la probabilité : fioul ou GPL, étiquette F/G (les logements G sont interdits à la location depuis 2025, les F le seront en 2028), vente en cours avec audit, vieille chaudière ou panne, immeuble à propriétaire unique. **Les réponses que vous notez dans la fiche client pèsent le plus**, car c'est vous qui avez parlé à la personne.
+
+Les bâtiments déjà équipés d'une pompe à chaleur sont écartés dès la collecte (environ 2 600 sur le Rhône) : ils n'encombrent pas la liste. Ceux que le contrôleur exclut ensuite apparaissent dans l'onglet « Impossibles », avec la preuve.
+
+## La fiche client
+
+À droite de chaque piste, une fiche à remplir et à enregistrer :
+- **Coordonnées** : nom, téléphone, 2e téléphone, email, meilleur moment pour appeler, d'où vient le contact, et la case « d'accord pour être appelé ». Le bouton « Appeler » apparaît dès qu'un numéro est saisi.
+- **Situation** : intérêt, propriétaire ou locataire, revenus (couleur MaPrimeRénov'), chauffage confirmé, âge de la chaudière, émetteurs, délai, place pour l'unité extérieure, financement, et un champ libre « sa situation en quelques mots ».
+- **Suivi** : statut (nouveau, contacté, rendez-vous, devis envoyé, gagné, perdu), date de relance (onglet « 📅 À relancer »), et un **journal** daté de chaque échange.
+
+Le bouton « + Ajouter une piste » sert aussi pour une personne rencontrée ou un appel reçu : nom, téléphone, adresse, ce que vous savez. Tout part dans l'export Excel et dans le rapport écrit.
+
 ## Contacter les pistes : ce que la loi permet
 
 Le tableau de bord indique, pour chaque piste, les canaux autorisés (✔) et interdits (✘), et rédige le message.

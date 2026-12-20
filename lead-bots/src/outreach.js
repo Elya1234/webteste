@@ -9,12 +9,13 @@ import { config } from './config.js';
 const E = () => config.entreprise || {};
 
 export function outreachFor(lead) {
-  if (lead.consent) {
+  if (lead.consent || lead.contact?.accord) {
+    const nom = lead.contact?.nom || lead.data?.prenom || '';
     return {
-      canaux: ['Téléphone', 'Email'],
+      canaux: ['Téléphone', 'Email', 'SMS'],
       interdits: [],
       conseil: 'La personne a demandé à être recontactée : rappelez-la vite (idéalement sous 1 heure), au créneau choisi.',
-      message: `Bonjour,\n\nVous nous avez demandé d'être rappelé au sujet d'une pompe à chaleur. Je suis ${E().nom}, installateur ${E().rge || 'RGE'}. ` +
+      message: `Bonjour${nom ? ' ' + nom : ''},\n\nVous nous avez demandé d'être rappelé au sujet d'une pompe à chaleur. Je suis ${E().nom}, installateur ${E().rge || 'RGE'}. ` +
         `Quand pouvons-nous faire le point (10 minutes) sur votre logement et les aides possibles ?\n\n${E().nom}${E().telephone ? ' — ' + E().telephone : ''}`,
     };
   }

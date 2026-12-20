@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { config, env, ROOT } from './config.js';
-import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld } from './db.js';
+import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier } from './db.js';
+import { QUESTIONS, NIVEAUX } from './tier.js';
 import { runRobot, ROBOTS } from './run.js';
 import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
 import { outreachFor } from './outreach.js';
@@ -49,6 +50,7 @@ async function ingestSite(body) {
   });
   lead.kind = 'demande';
   saveLead(lead);
+  retier(lead.id);
   return lead;
 }
 
@@ -74,6 +76,7 @@ const server = createServer(async (req, res) => {
     if (p === '/' || p === '/index.html') return send(res, 200, page('index.html'), 'text/html; charset=utf-8');
     if (p === '/capture') return send(res, 200, page('capture.html'), 'text/html; charset=utf-8');
 
+    if (p === '/api/questions') return send(res, 200, { questions: QUESTIONS, niveaux: NIVEAUX });
     if (p === '/api/leads' && req.method === 'GET') return send(res, 200, listLeads(Object.fromEntries(url.searchParams)));
     if (p === '/api/stats') return send(res, 200, { ...stats(), robots: Object.fromEntries(Object.entries(ROBOTS).map(([k, r]) => [k, r.nom])), ia: aiEnabled(), zones: config.zones, entreprise: config.entreprise });
     if (p === '/rapport') return send(res, 200, reportHtml(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/html; charset=utf-8');
@@ -102,18 +105,23 @@ const server = createServer(async (req, res) => {
       return send(res, 202, { lancés: names });
     }
     if (p === '/api/manual' && req.method === 'POST') {
-      // Ajout manuel ou marque-page : annonce Leboncoin, publication Facebook, etc. copiée par un humain.
+      // Ajout manuel ou marque-page : personne rencontrée, appel reçu, annonce Leboncoin, publication Facebook…
       const b = await readBody(req);
       if (!b.text && !b.title) return send(res, 400, { error: 'texte manquant' });
-      const lead = await postToLead({ source: 'manuel', externalId: hash(b.url || b.text), title: b.title || String(b.text).slice(0, 90), text: b.text || '', url: b.url || null, location: b.location || null, published_at: new Date().toISOString() });
+      const lead = await postToLead({ source: 'manuel', externalId: hash(b.url || b.text + (b.telephone || '')), title: b.title || (b.nom ? `${b.nom} — ` : '') + String(b.text).slice(0, 90),
+        text: b.text || '', url: b.url || null, location: b.location || null, published_at: new Date().toISOString() });
       const added = saveLead(lead);
+      if (b.nom || b.telephone || b.accord) updateLead(lead.id, { contact: { nom: b.nom, telephone: b.telephone, accord: !!b.accord, adresse: b.location } });
       return send(res, 201, { added, lead: getLead(lead.id) });
     }
     if (p === '/api/export.csv') {
       const { leads } = listLeads({ ...Object.fromEntries(url.searchParams), limit: 5000 });
-      const cols = ['score', 'grade', 'kind', 'source', 'status', 'title', 'address', 'postcode', 'city', 'recommendation', 'url', 'found_at'];
+      const cols = { niveau: l => l.tier, probabilite: l => l.proba, statut: l => l.status, nom: l => l.contact?.nom || l.data?.prenom, telephone: l => l.contact?.telephone || l.data?.telephone,
+        email: l => l.contact?.email || l.data?.email, accord_appel: l => (l.contact?.accord || l.consent) ? 'oui' : '', relance: l => l.relance, situation: l => l.qualif?.situation,
+        titre: l => l.title, adresse: l => l.address, code_postal: l => l.postcode, ville: l => l.city, source: l => l.source, lien: l => l.url,
+        pourquoi: l => (l.tier_motifs || []).join(' | '), solution: l => l.recommendation, dernier_echange: l => l.journal?.[0]?.texte, trouve_le: l => l.found_at };
       const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-      const csv = '\ufeff' + [cols.join(';'), ...leads.map(l => cols.map(c => esc(l[c])).join(';'))].join('\n');
+      const csv = '\ufeff' + [Object.keys(cols).join(';'), ...leads.map(l => Object.values(cols).map(f => esc(f(l))).join(';'))].join('\n');
       return send(res, 200, csv, 'text/csv; charset=utf-8', { 'Content-Disposition': 'attachment; filename="pistes-pac.csv"' });
     }
     send(res, 404, { error: 'introuvable' });
@@ -138,6 +146,7 @@ function schedule() {
   setInterval(daily, (Number(every.rapport) || 1440) * 60e3);
 }
 
+console.log(`Classement Sûr / Secondaire / Impossible : ${retierAll()} pistes recalculées`);
 server.listen(env.port, () => {
   console.log(`Veille PAC : http://localhost:${env.port}  (IA ${aiEnabled() ? 'activée' : 'non configurée : analyse par règles'})`);
   if (!env.adminPassword) console.warn('⚠ ADMIN_PASSWORD vide : le tableau de bord est ouvert à tous. Renseignez-le avant de mettre en ligne.');

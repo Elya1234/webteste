@@ -6,47 +6,67 @@
 <title>Veille pompe à chaleur — pistes</title>
 <style>
   :root { --navy:#13294b; --navy2:#1d3a66; --gold:#c8a24a; --bg:#f4f1ea; --card:#fff; --ink:#1b2333; --mute:#6b7385; --line:#e4dfd3;
-          --a:#1f8a4c; --b:#5c9e2e; --c:#c48a12; --d:#9aa0ab; }
+          --sur:#1f8a4c; --sec:#c48a12; --imp:#9b3b3b; }
   * { box-sizing:border-box }
   body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink) }
-  header { background:var(--navy); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; border-bottom:3px solid var(--gold) }
+  header { background:var(--navy); color:#fff; padding:14px 22px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:3px solid var(--gold) }
   header h1 { font-size:18px; margin:0; font-weight:650 } header h1 span { color:var(--gold) }
   header .sp { flex:1 }
-  button, .btn { font:inherit; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:7px 12px; cursor:pointer; text-decoration:none; display:inline-flex; gap:6px; align-items:center }
+  button, .btn, select, input, textarea { font:inherit }
+  button, .btn { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:7px 12px; cursor:pointer; text-decoration:none; display:inline-flex; gap:6px; align-items:center }
   button.pri { background:var(--gold); border-color:var(--gold); color:var(--navy); font-weight:650 }
-  header button { background:var(--navy2); color:#fff; border-color:#2f4f80 }
+  header button, header .btn { background:var(--navy2); color:#fff; border-color:#2f4f80 }
   header button.pri { background:var(--gold); color:var(--navy) }
-  main { max-width:1300px; margin:0 auto; padding:18px }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px }
-  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px }
-  .kpi b { display:block; font-size:26px; color:var(--navy); font-variant-numeric:tabular-nums } .kpi span { color:var(--mute); font-size:13px }
-  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px }
-  .bar select, .bar input { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff }
-  .bar input[type=search] { min-width:220px; flex:1 }
-  .tabs { display:flex; gap:4px; margin-bottom:12px; flex-wrap:wrap }
+  main { max-width:1440px; margin:0 auto; padding:18px }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px }
+  .kpi b { display:block; font-size:24px; color:var(--navy); font-variant-numeric:tabular-nums } .kpi span { color:var(--mute); font-size:13px }
+  .kpi.sur b { color:var(--sur) } .kpi.sec b { color:var(--sec) } .kpi.imp b { color:var(--imp) }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap }
+  .tabs button { font-weight:600 }
   .tabs button[aria-pressed=true] { background:var(--navy); color:#fff; border-color:var(--navy) }
-  .wrap { display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:16px; align-items:start }
-  @media (max-width:980px) { .wrap { grid-template-columns:1fr } }
+  .tabs button[data-tier=sur][aria-pressed=true] { background:var(--sur); border-color:var(--sur) }
+  .tabs button[data-tier=secondaire][aria-pressed=true] { background:var(--sec); border-color:var(--sec) }
+  .tabs button[data-tier=impossible][aria-pressed=true] { background:var(--imp); border-color:var(--imp) }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px }
+  .bar select, .bar input { padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:#fff }
+  .bar input[type=search] { min-width:220px; flex:1 }
+  .wrap { display:grid; grid-template-columns:minmax(0,1fr) 520px; gap:16px; align-items:start }
+  @media (max-width:1100px) { .wrap { grid-template-columns:1fr } }
   .list { display:flex; flex-direction:column; gap:8px }
-  .lead { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; grid-template-columns:52px 1fr; gap:12px; cursor:pointer }
-  .lead:hover, .lead.sel { border-color:var(--gold); box-shadow:0 0 0 2px #c8a24a33 }
-  .sc { width:52px; height:52px; border-radius:10px; display:grid; place-items:center; color:#fff; font-weight:700; font-size:18px; line-height:1 }
-  .sc small { display:block; font-size:10px; font-weight:600; opacity:.9 }
-  .gA{background:var(--a)} .gB{background:var(--b)} .gC{background:var(--c)} .gD{background:var(--d)}
-  .lead h3 { margin:0 0 3px; font-size:15px } .meta { color:var(--mute); font-size:13px; display:flex; gap:10px; flex-wrap:wrap }
+  .lead { background:var(--card); border:1px solid var(--line); border-left:5px solid var(--line); border-radius:12px; padding:11px 14px; display:grid; grid-template-columns:58px 1fr; gap:12px; cursor:pointer }
+  .lead.t-sur { border-left-color:var(--sur) } .lead.t-secondaire { border-left-color:var(--sec) } .lead.t-impossible { border-left-color:var(--imp); opacity:.8 }
+  .lead:hover, .lead.sel { box-shadow:0 0 0 2px #c8a24a66 }
+  .pb { width:58px; height:58px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:17px; line-height:1; text-align:center }
+  .pb small { display:block; font-size:9.5px; font-weight:600; opacity:.95; margin-top:2px }
+  .b-sur { background:var(--sur) } .b-secondaire { background:var(--sec) } .b-impossible { background:var(--imp) }
+  .lead h3 { margin:0 0 3px; font-size:15px } .meta { color:var(--mute); font-size:13px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
   .tag { font-size:12px; padding:1px 8px; border-radius:99px; background:#eef1f6; color:var(--navy2) }
-  .tag.hot { background:#fdecc8; color:#7a5300 } .tag.ok { background:#e2f4e8; color:#17663a }
+  .tag.hot { background:#fdecc8; color:#7a5300 } .tag.ok { background:#e2f4e8; color:#17663a } .tag.red { background:#f7e1e1; color:#8a2b2b }
   aside { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto }
-  aside h2 { font-size:17px; margin:0 0 6px } aside h4 { margin:16px 0 6px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mute) }
-  aside ul { margin:0; padding-left:18px } aside li { margin:2px 0 }
-  textarea { width:100%; font:inherit; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:10px; min-height:90px }
-  textarea.msg { min-height:220px; background:#fbfaf6 }
+  aside h2 { font-size:17px; margin:8px 0 4px } aside h4 { margin:18px 0 6px; font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute) }
+  aside ul { margin:0; padding-left:18px } aside li { margin:2px 0; font-size:14px }
+  .box { border:1px solid var(--line); border-radius:10px; padding:12px; background:#fbfaf6; margin-top:10px }
+  .box.client { border-color:var(--gold); background:#fffaf0 }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+  .f p { margin:4px 0 }
+  .f label { display:block; font-size:12px; color:var(--mute); margin-bottom:2px }
+  .f input, .f select, .f textarea { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; background:#fff }
+  textarea { width:100%; font-size:14px; border:1px solid var(--line); border-radius:8px; padding:10px; min-height:70px }
+  textarea.msg { min-height:200px; background:#fbfaf6 }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center }
   .no { color:#a12a2a } .yes { color:#17663a }
+  .tierhead { display:flex; gap:12px; align-items:center; padding:10px; border-radius:10px; color:#fff }
+  .tierhead b { font-size:18px } .tierhead.sur { background:var(--sur) } .tierhead.secondaire { background:var(--sec) } .tierhead.impossible { background:var(--imp) }
+  .journal { list-style:none; padding:0 !important; margin:6px 0 0 } .journal li { border-left:3px solid var(--gold); padding:3px 0 3px 8px; margin:6px 0 }
+  .journal li.auto { border-left-color:var(--line); color:var(--mute); font-size:13px }
+  .journal time { font-size:12px; color:var(--mute); display:block }
   .empty { padding:40px; text-align:center; color:var(--mute); background:var(--card); border:1px dashed var(--line); border-radius:12px }
   dialog { border:none; border-radius:14px; padding:20px; max-width:620px; width:94vw } dialog::backdrop { background:#0008 }
   .runs { font-size:13px; color:var(--mute) } .runs td { padding:2px 8px 2px 0 }
   .pager { display:flex; justify-content:center; gap:8px; margin:12px 0 }
+  .saved { color:var(--sur); font-weight:600 }
+  details summary { cursor:pointer; color:var(--navy2); font-weight:600; margin-top:14px }
 </style>
 </head>
 <body>
@@ -54,47 +74,53 @@
   <h1>Veille <span>pompe à chaleur</span></h1>
   <span id="zone" style="opacity:.8;font-size:13px"></span>
   <span class="sp"></span>
-  <button id="btnAdd">+ Ajouter une annonce / un message</button>
+  <button id="btnAdd">+ Ajouter une piste</button>
   <button id="btnBm">Marque-page</button>
-  <a class="btn" href="/rapport" target="_blank" style="background:var(--navy2);color:#fff;border-color:#2f4f80">Rapport écrit</a>
+  <a class="btn" href="/rapport" target="_blank">Rapport écrit</a>
   <button class="pri" id="btnRun">Lancer les robots</button>
 </header>
 <main>
   <div class="kpis" id="kpis"></div>
   <div class="tabs" id="tabs">
-    <button data-kind="" aria-pressed="true">Toutes</button>
-    <button data-kind="demande" aria-pressed="false">Demandes (quelqu'un cherche)</button>
-    <button data-kind="bien" aria-pressed="false">Maisons & immeubles gaz / fioul</button>
+    <button data-tier="sur" aria-pressed="true">✅ Sûrs</button>
+    <button data-tier="secondaire" aria-pressed="false">🟡 Secondaires</button>
+    <button data-tier="impossible" aria-pressed="false">⛔ Impossibles</button>
+    <button data-tier="relance" aria-pressed="false">📅 À relancer</button>
+    <button data-tier="" aria-pressed="false">Toutes</button>
   </div>
   <div class="bar">
-    <input type="search" id="q" placeholder="Rechercher (ville, adresse, mot-clé…)">
+    <input type="search" id="q" placeholder="Rechercher : ville, adresse, nom, téléphone, mot-clé…">
+    <select id="kind"><option value="">Demandes + bâtiments</option><option value="demande">Demandes (quelqu'un cherche)</option><option value="bien">Maisons & immeubles gaz / fioul</option></select>
     <select id="status">
-      <option value="">Statut : à traiter</option><option value="nouveau">Nouveau</option><option value="a_contacter">À contacter</option>
-      <option value="contacte">Contacté</option><option value="rdv">Rendez-vous</option><option value="gagne">Gagné</option>
+      <option value="">Statut : en cours</option><option value="nouveau">Nouveau</option><option value="a_contacter">À contacter</option>
+      <option value="contacte">Contacté</option><option value="rdv">Rendez-vous</option><option value="devis">Devis envoyé</option><option value="gagne">Gagné</option>
       <option value="perdu">Perdu</option><option value="ecarte">Écarté</option>
     </select>
     <select id="source"><option value="">Toutes sources</option><option value="site">Site (formulaire)</option>
-      <option value="dpe-maisons">Maisons (DPE)</option><option value="audits-vente">Maisons / immeubles EN VENTE (audits)</option>
-      <option value="dpe-immeubles">Immeubles (DPE)</option><option value="dpe-collectifs">Immeubles à chaufferie collective</option><option value="dpe-tertiaire">Locaux professionnels</option>
+      <option value="dpe-maisons">Maisons (DPE)</option><option value="audits-vente">EN VENTE (audits)</option>
+      <option value="dpe-immeubles">Immeubles (DPE)</option><option value="dpe-collectifs">Chaufferies collectives</option><option value="dpe-tertiaire">Locaux professionnels</option>
       <option value="web">Google / Brave</option><option value="reddit">Reddit</option><option value="rss">Alertes / RSS</option><option value="websearch">Recherche IA</option><option value="manuel">Ajout manuel</option></select>
-    <select id="verif"><option value="">Contrôle : tous</option><option value="confirme">✔ Confirmé gaz / fioul sans PAC</option><option value="a_controler">… Contrôle en attente</option><option value="a_verifier">? À vérifier</option></select>
-    <select id="minScore"><option value="">Toutes notes</option><option value="70">A (≥ 70)</option><option value="50">B et + (≥ 50)</option></select>
-    <a class="btn" id="csv" href="/api/export.csv">Exporter (CSV)</a>
+    <select id="verif"><option value="">Contrôle : tous</option><option value="confirme">✔ Gaz / fioul sans PAC confirmé</option><option value="a_controler">… En attente</option><option value="a_verifier">? À vérifier</option></select>
+    <a class="btn" id="csv" href="/api/export.csv">Exporter (Excel)</a>
   </div>
   <div class="wrap">
     <div><div class="list" id="list"></div><div class="pager" id="pager"></div></div>
-    <aside id="detail"><p style="color:var(--mute)">Choisissez une piste pour voir l'analyse et le message à envoyer.</p>
-      <h4>Ce que font les robots (derniers passages)</h4><table class="runs" id="runs"></table></aside>
+    <aside id="detail">
+      <p style="color:var(--mute)">Choisissez une piste : vous verrez pourquoi elle est classée <b>Sûr</b>, <b>Secondaire</b> ou <b>Impossible</b>, et vous pourrez remplir sa fiche client (téléphone, situation, échanges).</p>
+      <h4>Ce que font les robots</h4><table class="runs" id="runs"></table>
+    </aside>
   </div>
 </main>
 
 <dialog id="dlgAdd">
-  <h2 style="margin-top:0">Ajouter une annonce ou un message</h2>
-  <p style="color:var(--mute);margin-top:0">Collez le texte d'une annonce Leboncoin / SeLoger, d'une publication Facebook ou d'un forum. Le système la note automatiquement.</p>
-  <form method="dialog" id="fAdd">
-    <p><input name="url" placeholder="Lien (facultatif)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></p>
-    <p><input name="location" placeholder="Ville ou code postal (facultatif)" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px"></p>
-    <p><textarea name="text" required placeholder="Texte de l'annonce ou du message"></textarea></p>
+  <h2 style="margin-top:0">Ajouter une piste</h2>
+  <p style="color:var(--mute);margin-top:0">Une personne rencontrée, un appel reçu, une annonce Leboncoin, une publication Facebook… Le système l'analyse et la classe ; vous complétez ensuite la fiche client.</p>
+  <form method="dialog" id="fAdd" class="f">
+    <div class="grid2"><p><label>Nom</label><input name="nom"></p><p><label>Téléphone</label><input name="telephone" type="tel"></p></div>
+    <p><label>Adresse, ville ou code postal</label><input name="location"></p>
+    <p><label>Lien (facultatif)</label><input name="url"></p>
+    <p><label>Ce que vous savez (texte de l'annonce, demande, situation…)</label><textarea name="text" required></textarea></p>
+    <p><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" name="accord" style="width:auto"> La personne est d'accord pour être rappelée</label></p>
     <div class="row"><button class="pri" value="ok">Analyser et ajouter</button><button value="cancel" formnovalidate>Annuler</button></div>
   </form>
 </dialog>
@@ -102,33 +128,40 @@
   <h2 style="margin-top:0">Marque-page « Envoyer à la veille »</h2>
   <p>Glissez ce bouton dans la barre de favoris de votre navigateur :</p>
   <p><a class="btn pri" id="bm" style="background:var(--gold);color:var(--navy);font-weight:650">➕ Veille PAC</a></p>
-  <p style="color:var(--mute)">Ensuite, sur n'importe quelle annonce (Leboncoin, SeLoger, Facebook, forum…), sélectionnez éventuellement le texte utile puis cliquez sur le favori : la page est envoyée ici, analysée et notée. C'est vous qui naviguez : aucune collecte automatique sur ces sites.</p>
+  <p style="color:var(--mute)">Sur une annonce (Leboncoin, SeLoger, Facebook, forum…), sélectionnez éventuellement le texte utile puis cliquez sur le favori : la page est envoyée ici, analysée et classée. C'est vous qui naviguez : aucune collecte automatique sur ces sites.</p>
   <form method="dialog"><button>Fermer</button></form>
 </dialog>
 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-const STAT = { nouveau:'Nouveau', a_contacter:'À contacter', contacte:'Contacté', rdv:'Rendez-vous', gagne:'Gagné', perdu:'Perdu', ecarte:'Écarté' };
-const SRC = { site:'Site', 'dpe-maisons':'Maisons (DPE)', 'dpe-immeubles':'Immeubles (DPE)', 'dpe-collectifs':'Chaufferie collective', 'audits-vente':'En vente (audit)', 'dpe-tertiaire':'Local pro', web:'Google / Brave', reddit:'Reddit', rss:'Alerte / RSS', websearch:'Recherche IA', manuel:'Ajout manuel' };
-const VER = { confirme:['ok','✔ Contrôlé : gaz / fioul, sans PAC'], a_controler:['','… Contrôle en attente'], a_verifier:['hot','? À vérifier'], exclu:['','✘ Exclu'] };
-let state = { kind:'', offset:0, sel:null };
+const STAT = { nouveau:'Nouveau', a_contacter:'À contacter', contacte:'Contacté', rdv:'Rendez-vous', devis:'Devis envoyé', gagne:'Gagné', perdu:'Perdu', ecarte:'Écarté' };
+const SRC = { site:'Site', 'dpe-maisons':'Maison (DPE)', 'dpe-immeubles':'Immeuble (DPE)', 'dpe-collectifs':'Chaufferie collective', 'audits-vente':'EN VENTE (audit)', 'dpe-tertiaire':'Local pro', web:'Google / Brave', reddit:'Reddit', rss:'Alerte / RSS', websearch:'Recherche IA', manuel:'Ajout manuel' };
+const VER = { confirme:['ok','✔ Gaz / fioul, sans PAC'], a_controler:['','… Contrôle en attente'], a_verifier:['hot','? Chauffage à vérifier'], exclu:['red','✘ Exclu'] };
+const TIER = { sur:'Sûr', secondaire:'Secondaire', impossible:'Impossible' };
+const ORIGINES = ['A répondu au courrier', 'A appelé', 'Formulaire du site', 'Rencontré sur place', 'Recommandation', 'Réponse sur un forum', 'Autre'];
+let state = { tier:'sur', offset:0, sel:null }, Q = {};
 const api = (u, o = {}) => fetch(u, { headers:{ 'Content-Type':'application/json' }, ...o }).then(r => r.json());
 const ago = d => { if (!d) return ''; const h = (Date.now() - Date.parse(d)) / 36e5; return h < 1 ? "à l'instant" : h < 24 ? `il y a ${Math.round(h)} h` : `il y a ${Math.round(h / 24)} j`; };
+const fdate = d => new Date(d).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+const today = () => new Date().toISOString().slice(0, 10);
 
 async function loadStats() {
   const s = await api('/api/stats');
-  const k = Object.fromEntries(s.parKind.map(x => [x.k, x.n]));
-  $('#zone').textContent = 'Zone : ' + ([...(s.zones.departements || []).map(d => 'dép. ' + d), ...(s.zones.codesPostaux || [])].join(', ') || 'France') + (s.ia ? ' · IA activée' : ' · analyse par règles');
-  $('#kpis').innerHTML = [[s.chaudes, 'Pistes chaudes (A ou demande directe)'], [k.demande || 0, 'Demandes repérées'], [k.bien || 0, 'Bâtiments gaz / fioul'], [s.verifies, 'Contrôlés sans PAC'], [s.dernieres24h, 'Nouvelles en 24 h'], [Object.keys(s.robots).length, 'Robots au travail']]
-    .map(([n, l]) => `<div class="kpi"><b>${n}</b><span>${l}</span></div>`).join('');
-  $('#runs').innerHTML = s.runs.map(r => `<tr><td>${esc(s.robots[r.source] || r.source)}</td><td>${ago(r.started_at)}</td><td>${r.finished_at ? (r.details?.controles ? `${r.details.controles} contrôlées, ${r.details.exclus || 0} exclues` : `${r.added} nouv., ${r.updated || 0} compl. / ${r.seen}${r.details?.exclusPac ? ` · ${r.details.exclusPac} PAC écartées` : ''}`) : 'en cours…'}</td><td class="no">${esc(r.error || '')}</td></tr>`).join('') || '<tr><td>Aucun passage pour l’instant.</td></tr>';
+  const t = Object.fromEntries(s.parTier.map(x => [x.k, x.n]));
+  $('#zone').textContent = 'Zone : ' + ([...(s.zones.departements || []).map(d => 'dép. ' + d), ...(s.zones.codesPostaux || [])].join(', ') || 'France') + (s.ia ? ' · IA activée' : '');
+  $('#kpis').innerHTML = [['sur', t.sur || 0, '✅ Sûrs : à traiter en premier'], ['sec', t.secondaire || 0, '🟡 Secondaires'], ['imp', t.impossible || 0, '⛔ Impossibles'],
+    ['', s.relances, '📅 Relances du jour'], ['', s.verifies, 'Contrôlés sans PAC'], ['', s.dernieres24h, 'Nouvelles en 24 h'], ['', Object.keys(s.robots).length, 'Robots au travail']]
+    .map(([c, n, l]) => `<div class="kpi ${c}"><b>${Number(n).toLocaleString('fr-FR')}</b><span>${l}</span></div>`).join('');
+  const tabs = { sur: t.sur, secondaire: t.secondaire, impossible: t.impossible, relance: s.relances };
+  document.querySelectorAll('#tabs button').forEach(b => { const n = tabs[b.dataset.tier]; b.textContent = b.textContent.replace(/ \(.*\)$/, '') + (n != null ? ` (${Number(n).toLocaleString('fr-FR')})` : ''); });
+  if ($('#runs')) $('#runs').innerHTML = s.runs.map(r => `<tr><td>${esc(s.robots[r.source] || r.source)}</td><td>${ago(r.started_at)}</td><td>${r.finished_at ? (r.details?.controles ? `${r.details.controles} contrôlées, ${r.details.exclus || 0} exclues` : `${r.added} nouv., ${r.updated || 0} compl. / ${r.seen}${r.details?.exclusPac ? ` · ${r.details.exclusPac} PAC écartées` : ''}`) : 'en cours…'}</td><td class="no">${esc(r.error || '')}</td></tr>`).join('') || '<tr><td>Aucun passage pour l’instant.</td></tr>';
 }
 
 function params() {
   const p = new URLSearchParams({ limit: 50, offset: state.offset });
-  if (state.kind) p.set('kind', state.kind);
-  for (const id of ['q', 'status', 'source', 'minScore', 'verif']) if ($('#' + id).value) p.set(id, $('#' + id).value);
+  if (state.tier === 'relance') p.set('relance', '1'); else if (state.tier) p.set('tier', state.tier);
+  for (const id of ['q', 'kind', 'status', 'source', 'verif']) if ($('#' + id).value) p.set(id, $('#' + id).value);
   return p;
 }
 async function loadList() {
@@ -136,76 +169,129 @@ async function loadList() {
   $('#csv').href = '/api/export.csv?' + p;
   const { total, leads } = await api('/api/leads?' + p);
   $('#list').innerHTML = leads.map(l => `
-    <div class="lead ${state.sel === l.id ? 'sel' : ''}" data-id="${esc(l.id)}">
-      <div class="sc g${l.grade}">${l.score}<small>${l.grade}</small></div>
-      <div><h3>${esc(l.title)}</h3>
+    <div class="lead t-${l.tier} ${state.sel === l.id ? 'sel' : ''}" data-id="${esc(l.id)}">
+      <div class="pb b-${l.tier}" title="${TIER[l.tier] || ''}">${l.proba ?? '?'}%<small>${{ sur:'✅', secondaire:'🟡', impossible:'⛔' }[l.tier] || ''}</small></div>
+      <div><h3>${l.contact?.nom ? esc(l.contact.nom) + ' — ' : ''}${esc(l.title)}</h3>
         <div class="meta">
           ${l.consent ? '<span class="tag hot">Demande directe</span>' : ''}
-          <span class="tag">${l.kind === 'bien' ? 'Logement' : 'Demande'}</span>
+          ${l.contact?.telephone ? `<span class="tag ok">☎ ${esc(l.contact.telephone)}</span>` : ''}
+          ${l.relance ? `<span class="tag ${l.relance <= today() ? 'hot' : ''}">📅 ${l.relance <= today() ? 'À relancer' : 'Relance'} ${new Date(l.relance).toLocaleDateString('fr-FR')}</span>` : ''}
           <span>${esc(SRC[l.source] || l.source)}</span>
           ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
-          <span>${ago(l.published_at || l.found_at)}</span>
           ${l.verification ? `<span class="tag ${VER[l.verification.statut]?.[0] || ''}">${VER[l.verification.statut]?.[1] || ''}</span>` : ''}
           ${l.contacts ? '<span class="tag hot">☎ Coordonnées publiées</span>' : ''}
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
         </div>
-        <div class="meta" style="margin-top:3px">${esc((l.reasons || []).slice(0, 3).join(' · '))}</div>
+        <div class="meta" style="margin-top:3px">${esc((l.tier_motifs || []).slice(0, 3).join(' · '))}</div>
       </div>
-    </div>`).join('') || '<div class="empty">Aucune piste pour ces filtres. Lancez les robots ou élargissez la zone dans config.json.</div>';
+    </div>`).join('') || `<div class="empty">${state.tier === 'relance' ? 'Aucune relance prévue aujourd’hui.' : 'Aucune piste pour ces filtres.'}</div>`;
   const pages = Math.ceil(total / 50), cur = state.offset / 50;
-  $('#pager').innerHTML = pages > 1 ? `<button ${cur ? '' : 'disabled'} data-pg="-1">← Précédent</button><span style="align-self:center">${cur + 1} / ${pages} · ${total} pistes</span><button ${cur + 1 < pages ? '' : 'disabled'} data-pg="1">Suivant →</button>` : `<span style="color:var(--mute)">${total} piste(s)</span>`;
+  $('#pager').innerHTML = pages > 1 ? `<button ${cur ? '' : 'disabled'} data-pg="-1">← Précédent</button><span style="align-self:center">${cur + 1} / ${pages} · ${total.toLocaleString('fr-FR')} pistes</span><button ${cur + 1 < pages ? '' : 'disabled'} data-pg="1">Suivant →</button>` : `<span style="color:var(--mute)">${total} piste(s)</span>`;
 }
+
+const sel = (name, opts, val, empty = '—') => `<select name="${name}"><option value="">${empty}</option>${Object.entries(opts).map(([k, o]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${esc(Array.isArray(o) ? o[0] : o)}</option>`).join('')}</select>`;
 
 async function showLead(id) {
   state.sel = id;
   document.querySelectorAll('.lead').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
   const enc = encodeURIComponent(id);
   const [l, o] = await Promise.all([api('/api/leads/' + enc), api('/api/leads/' + enc + '/outreach')]);
-  const d = l.data || {};
-  const maps = l.address && l.kind === 'bien' ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address)}` : null;
+  const d = l.data || {}, c = l.contact || {}, q = l.qualif || {};
+  const tel = c.telephone || d.telephone, mail = c.email || d.email;
+  const maps = l.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address)}` : null;
   $('#detail').innerHTML = `
-    <div class="row" style="justify-content:space-between"><div class="sc g${l.grade}" style="width:44px;height:44px;font-size:16px">${l.score}</div>
-      <select id="dStatus">${Object.entries(STAT).map(([k, v]) => `<option value="${k}" ${k === l.status ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-    <h2 style="margin-top:10px">${esc(l.title)}</h2>
+    <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:52px;height:52px">${l.proba}%</div>
+      <div><b>${{ sur:'✅ SÛR', secondaire:'🟡 SECONDAIRE', impossible:'⛔ IMPOSSIBLE' }[l.tier] || ''}</b><br><span style="font-size:13px">Probabilité estimée d'accepter une pompe à chaleur</span></div></div>
+    <ul style="margin-top:8px">${(l.tier_motifs || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
+    <h2>${esc(l.title)}</h2>
     <div class="meta">${esc(SRC[l.source] || l.source)} · ${ago(l.published_at || l.found_at)}${l.address ? ' · ' + esc(l.address) : ''}</div>
-    <div class="row" style="margin-top:8px">${l.url ? `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Ouvrir la source ↗</a>` : ''}${maps ? `<a class="btn" href="${maps}" target="_blank" rel="noopener">Voir sur la carte ↗</a>` : ''}</div>
-    ${l.summary ? `<h4>Résumé IA</h4><p>${esc(l.summary)}</p>` : ''}
-    ${l.text ? `<h4>Contenu</h4><p style="white-space:pre-wrap;max-height:180px;overflow:auto;font-size:14px">${esc(l.text)}</p>` : ''}
-    ${d.telephone || d.email ? `<h4>Coordonnées (données avec consentement)</h4><p>${d.prenom ? esc(d.prenom) + ' · ' : ''}${d.telephone ? `<a href="tel:${esc(d.telephone)}">${esc(d.telephone)}</a>` : ''} ${d.email ? `· <a href="mailto:${esc(d.email)}">${esc(d.email)}</a>` : ''}</p>` : ''}
-    ${l.contacts ? `<h4>Coordonnées ${esc(l.contacts.origine)}</h4><p>${[...(l.contacts.telephones || []).map(t => `<a href="tel:${esc(t)}">${esc(t)}</a>`), ...(l.contacts.emails || []).map(m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`)].join(' · ')}</p><p style="font-size:13px;color:var(--mute)">À utiliser uniquement pour répondre à sa demande.</p>` : ''}
-    ${l.verification ? `<h4>Contrôle</h4><p class="${l.verification.statut === 'exclu' ? 'no' : 'yes'}">${esc(VER[l.verification.statut]?.[1] || '')}${l.verification.motif ? ' — ' + esc(l.verification.motif) : ''}</p><ul>${(l.verification.controles || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${d.documents?.length ? `<h4>Documents officiels (${d.documents.length})</h4><ul>${d.documents.map(x => `<li>${esc(x.type)} n° ${esc(x.numero)} du ${esc(x.date)} — ${esc(x.energie || '')}${x.generateur ? ' · ' + esc(x.generateur) : ''}</li>`).join('')}</ul>` : ''}
-    <h4>Pourquoi cette note</h4><ul>${(l.reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    <div class="row" style="margin-top:8px">
+      ${tel ? `<a class="btn pri" href="tel:${esc(tel)}">☎ Appeler ${esc(tel)}</a>` : ''}
+      ${mail ? `<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>` : ''}
+      ${l.url ? `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">Ouvrir la source ↗</a>` : ''}
+      ${maps ? `<a class="btn" href="${maps}" target="_blank" rel="noopener">Carte ↗</a>` : ''}
+    </div>
+
+    <form id="fClient" class="box client f">
+      <h4 style="margin-top:0">Fiche client</h4>
+      <div class="grid2">
+        <p><label>Nom / prénom</label><input name="nom" value="${esc(c.nom || d.prenom || '')}"></p>
+        <p><label>Téléphone</label><input name="telephone" type="tel" value="${esc(c.telephone || d.telephone || '')}"></p>
+        <p><label>2e téléphone</label><input name="telephone2" type="tel" value="${esc(c.telephone2 || '')}"></p>
+        <p><label>Email</label><input name="email" type="email" value="${esc(c.email || d.email || '')}"></p>
+        <p><label>Meilleur moment pour appeler</label><input name="moment" value="${esc(c.moment || '')}" placeholder="ex. après 18 h"></p>
+        <p><label>D'où vient ce contact ?</label><select name="origine"><option value="">—</option>${ORIGINES.map(x => `<option ${x === c.origine ? 'selected' : ''}>${x}</option>`).join('')}</select></p>
+      </div>
+      <p><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" name="accord" style="width:auto" ${c.accord || l.consent ? 'checked' : ''}> La personne est d'accord pour être appelée (obligatoire avant tout appel)</label></p>
+
+      <h4>Situation</h4>
+      <div class="grid2">${Object.entries(Q).map(([k, x]) => `<p><label>${esc(x.label)}</label>${sel('q_' + k, x.options, q[k])}</p>`).join('')}</div>
+      <p><label>Sa situation en quelques mots</label><textarea name="situation" placeholder="Ex. retraités, maison de 1975, chaudière fioul de 25 ans, veulent finir avant l'hiver, fille s'occupe du dossier…">${esc(q.situation || '')}</textarea></p>
+
+      <h4>Suivi</h4>
+      <div class="grid2">
+        <p><label>Statut</label>${sel('status', STAT, l.status, 'Nouveau')}</p>
+        <p><label>À relancer le</label><input type="date" name="relance" value="${esc(l.relance || '')}"></p>
+      </div>
+      <p><label>Ajouter un échange au journal (appel, visite, devis…)</label><textarea name="journal" placeholder="Ex. Appelé à 18 h : intéressé, visite technique jeudi 10 h."></textarea></p>
+      <div class="row"><button class="pri" type="submit">Enregistrer la fiche</button><span id="saved"></span>
+        <button type="button" id="dOpt" style="margin-left:auto" title="La personne ne veut plus être contactée">Ne plus contacter</button></div>
+      ${l.journal?.length ? `<h4>Journal</h4><ul class="journal">${l.journal.map(e => `<li class="${e.auto ? 'auto' : ''}"><time>${fdate(e.date)}</time>${esc(e.texte)}</li>`).join('')}</ul>` : ''}
+    </form>
+
+    ${l.contacts ? `<h4>Coordonnées ${esc(l.contacts.origine)}</h4><p>${[...(l.contacts.telephones || []), ...(l.contacts.emails || [])].map(esc).join(' · ')}</p><p style="font-size:13px;color:var(--mute)">À utiliser uniquement pour répondre à sa demande.</p>` : ''}
     <h4>Solution conseillée</h4><p>${esc(l.recommendation || '—')}</p>
     ${l.eligibility ? `<h4>Aides probables (à vérifier)</h4><ul>${l.eligibility.aides.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    ${l.verification ? `<h4>Contrôle du chauffage</h4><p class="${l.verification.statut === 'exclu' ? 'no' : 'yes'}">${esc(VER[l.verification.statut]?.[1] || '')}${l.verification.motif ? ' — ' + esc(l.verification.motif) : ''}</p><ul>${(l.verification.controles || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${d.documents?.length ? `<h4>Documents officiels (${d.documents.length})</h4><ul>${d.documents.map(x => `<li>${esc(x.type)} n° ${esc(x.numero)} du ${esc(x.date)} — ${esc(x.energie || '')}${x.generateur ? ' · ' + esc(x.generateur) : ''}</li>`).join('')}</ul>` : ''}
+    ${l.text ? `<details><summary>Contenu complet</summary><p style="white-space:pre-wrap;font-size:14px">${esc(l.text)}</p></details>` : ''}
+    <details><summary>Note technique des robots (${l.score}/100)</summary><ul>${(l.reasons || []).map(r => `<li>${esc(r)}</li>`).join('')}</ul></details>
+
     <h4>Comment contacter</h4>
     <p class="yes">✔ ${o.canaux.map(esc).join('<br>✔ ')}</p>
     ${o.interdits.length ? `<p class="no">✘ ${o.interdits.map(esc).join('<br>✘ ')}</p>` : ''}
     <p style="font-size:13px;color:var(--mute)">${esc(o.conseil)}</p>
     <textarea class="msg" id="dMsg">${esc(o.message)}</textarea>
-    <div class="row" style="margin-top:6px"><button id="dCopy">Copier le message</button><button id="dPrint">Imprimer</button></div>
-    <h4>Notes</h4><textarea id="dNotes" placeholder="Appel, rendez-vous, devis…">${esc(l.notes || '')}</textarea>
-    <div class="row" style="margin-top:6px"><button class="pri" id="dSave">Enregistrer</button><button id="dOpt" title="La personne ne veut plus être contactée">Ne plus contacter</button></div>`;
+    <div class="row" style="margin-top:6px"><button id="dCopy">Copier le message</button><button id="dPrint">Imprimer</button></div>`;
+
+  $('#fClient').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target), qualif = { situation: f.get('situation') };
+    for (const k of Object.keys(Q)) qualif[k] = f.get('q_' + k) || null;
+    const body = { contact: { nom: f.get('nom'), telephone: f.get('telephone'), telephone2: f.get('telephone2'), email: f.get('email'), moment: f.get('moment'), origine: f.get('origine'), accord: f.get('accord') === 'on' },
+      qualif, status: f.get('status') || 'nouveau', relance: f.get('relance') || null, journal: f.get('journal') };
+    const r = await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify(body) });
+    if (r.error) { $('#saved').textContent = r.error; return; }
+    await Promise.all([loadList(), loadStats()]);
+    await showLead(id);
+    $('#saved').innerHTML = `<span class="saved">Enregistré ✔ → ${TIER[r.tier]} (${r.proba} %)</span>`;
+  };
   $('#dCopy').onclick = () => { navigator.clipboard.writeText($('#dMsg').value); $('#dCopy').textContent = 'Copié ✔'; };
   $('#dPrint').onclick = () => { const w = open('', '_blank'); w.document.write(`<pre style="font:15px/1.5 Georgia,serif;white-space:pre-wrap;max-width:680px;margin:40px auto">${esc($('#dMsg').value)}</pre>`); w.document.close(); w.print(); };
-  $('#dSave').onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ status: $('#dStatus').value, notes: $('#dNotes').value }) }); $('#dSave').textContent = 'Enregistré ✔'; loadList(); loadStats(); };
-  $('#dOpt').onclick = async () => { if (!confirm('Enregistrer l’opposition ? Cette adresse / personne ne sera plus jamais proposée.')) return; await api('/api/optout', { method:'POST', body: JSON.stringify({ id }) }); loadList(); loadStats(); showLead(id); };
+  $('#dOpt').onclick = async () => { if (!confirm('Enregistrer l’opposition ? Cette adresse / personne ne sera plus jamais proposée.')) return; await api('/api/optout', { method:'POST', body: JSON.stringify({ id }) }); refresh(); showLead(id); };
 }
 
-$('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.kind = b.dataset.kind; state.offset = 0; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadList(); };
-['status', 'source', 'minScore', 'verif'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.tier = b.dataset.tier; state.offset = 0; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b)); loadList(); };
+['kind', 'status', 'source', 'verif'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
 let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { state.offset = 0; loadList(); }, 300); };
 $('#list').onclick = e => { const c = e.target.closest('.lead'); if (c) showLead(c.dataset.id); };
 $('#pager').onclick = e => { const b = e.target.closest('[data-pg]'); if (b) { state.offset += 50 * Number(b.dataset.pg); loadList(); scrollTo(0, 0); } };
 $('#btnRun').onclick = async () => { $('#btnRun').textContent = 'Robots en cours…'; await api('/api/run', { method:'POST', body:'{}' }); setTimeout(() => { $('#btnRun').textContent = 'Lancer les robots'; refresh(); }, 8000); };
 $('#btnAdd').onclick = () => $('#dlgAdd').showModal();
-$('#fAdd').onsubmit = async e => { if (e.submitter?.value !== 'ok') return; const f = Object.fromEntries(new FormData(e.target)); const r = await api('/api/manual', { method:'POST', body: JSON.stringify(f) }); e.target.reset(); await refresh(); if (r.lead) showLead(r.lead.id); };
+$('#fAdd').onsubmit = async e => {
+  if (e.submitter?.value !== 'ok') return;
+  const f = Object.fromEntries(new FormData(e.target));
+  const r = await api('/api/manual', { method:'POST', body: JSON.stringify({ ...f, accord: f.accord === 'on' }) });
+  e.target.reset(); state.tier = ''; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tier === ''));
+  await refresh(); if (r.lead) showLead(r.lead.id);
+};
 $('#btnBm').onclick = () => {
   const code = `(function(){var s=String(getSelection()).slice(0,4000);var t=s||(document.querySelector('[data-qa-id=adview_description_container],article,main')||document.body).innerText.slice(0,4000);open('${location.origin}/capture#'+encodeURIComponent(JSON.stringify({url:location.href,title:document.title,text:t})),'veillepac','width=520,height=640');})()`;
   $('#bm').href = 'javascript:' + code; $('#dlgBm').showModal();
 };
 const refresh = () => Promise.all([loadStats(), loadList()]);
-refresh(); setInterval(refresh, 60000);
+api('/api/questions').then(r => { Q = r.questions; refresh(); });
+setInterval(() => { if (!document.querySelector('#fClient:focus-within')) refresh(); }, 60000);
 </script>
 </body>
 </html>

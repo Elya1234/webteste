@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { env, config } from './config.js';
+import { computeTier } from './tier.js';
 
 mkdirSync(dirname(env.dbPath), { recursive: true });
 export const db = new DatabaseSync(env.dbPath);
@@ -33,10 +34,11 @@ CREATE TABLE IF NOT EXISTS optout (value TEXT PRIMARY KEY, added_at TEXT);
 CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT);
 `);
 // Colonnes ajoutées en version 2 (migration douce des bases existantes)
-for (const [t, c] of [['leads', 'verification TEXT'], ['leads', 'contacts TEXT'], ['runs', 'mode TEXT'], ['runs', 'details TEXT'], ['runs', 'updated INTEGER DEFAULT 0']]) {
+for (const [t, c] of [['leads', 'verification TEXT'], ['leads', 'contacts TEXT'], ['runs', 'mode TEXT'], ['runs', 'details TEXT'], ['runs', 'updated INTEGER DEFAULT 0'],
+  ['leads', 'qualif TEXT'], ['leads', 'contact TEXT'], ['leads', 'journal TEXT'], ['leads', 'relance TEXT'], ['leads', 'tier TEXT'], ['leads', 'proba INTEGER'], ['leads', 'tier_motifs TEXT']]) {
   try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch {}
 }
-db.exec('CREATE INDEX IF NOT EXISTS leads_found ON leads(found_at)');
+db.exec('CREATE INDEX IF NOT EXISTS leads_found ON leads(found_at); CREATE INDEX IF NOT EXISTS leads_tier ON leads(tier, proba DESC);');
 
 const now = () => new Date().toISOString();
 const cols = ['id', 'source', 'kind', 'title', 'text', 'url', 'address', 'postcode', 'city', 'dept', 'lat', 'lon', 'data',
@@ -52,8 +54,27 @@ const insertStmt = db.prepare(`INSERT INTO leads (${cols.join(',')}, found_at, u
  */
 export function saveLead(l) {
   const old = l.id.startsWith('adr:') ? getLead(l.id) : null;
-  if (old) return mergeBuilding(old, l) ? 'updated' : false;
-  return insertLead(l) ? 'new' : false;
+  const r = old ? (mergeBuilding(old, l) ? 'updated' : false) : (insertLead(l) ? 'new' : false);
+  if (r) retier(l.id);
+  return r;
+}
+
+const TIER_RANK = "CASE tier WHEN 'sur' THEN 0 WHEN 'secondaire' THEN 1 ELSE 2 END";
+
+/** Recalcule le niveau Sûr / Secondaire / Impossible d'une piste. */
+export function retier(id) {
+  const l = getLead(id);
+  if (!l) return null;
+  const t = computeTier(l);
+  db.prepare('UPDATE leads SET tier = ?, proba = ?, tier_motifs = ? WHERE id = ?').run(t.niveau, t.proba, JSON.stringify(t.motifs), id);
+  return t;
+}
+/** Recalcule tout (au démarrage, ou après un changement des règles). */
+export function retierAll() {
+  const ids = db.prepare('SELECT id FROM leads').all().map(r => r.id);
+  db.exec('BEGIN');
+  try { ids.forEach(retier); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+  return ids.length;
 }
 
 function insertLead(l) {
@@ -96,6 +117,7 @@ export function setVerification(id, verification, { exclude = false, reason } = 
   db.prepare(`UPDATE leads SET verification = :v, status = CASE WHEN :ex = 1 AND status = 'nouveau' THEN 'ecarte' ELSE status END,
       notes = CASE WHEN :ex = 1 THEN trim(COALESCE(notes,'') || char(10) || :r) ELSE notes END, updated_at = :u WHERE id = :id`)
     .run({ id, v: JSON.stringify(verification), ex: exclude ? 1 : 0, r: reason ? `[Contrôle] ${reason}` : '', u: now() });
+  retier(id);
 }
 
 /** Bâtiments à (re)contrôler : jamais contrôlés, ou contrôlés il y a plus de N jours. */
@@ -118,31 +140,52 @@ export function addOptout(value) {
 }
 const norm = v => String(v).trim().toLowerCase();
 
-const parse = r => r && ({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts), consent: !!r.consent });
+const parse = r => r && ({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
+  qualif: j(r.qualif) || {}, contact: j(r.contact) || {}, journal: j(r.journal) || [], tier_motifs: j(r.tier_motifs) || [], consent: !!r.consent });
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
-export function listLeads({ kind, status, source, dept, minScore, q, verif, limit = 200, offset = 0 } = {}) {
+export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, limit = 200, offset = 0 } = {}) {
   const w = [], p = {};
   if (kind) { w.push('kind = :kind'); p.kind = kind; }
-  if (status) { w.push('status = :status'); p.status = status; } else w.push("status != 'ecarte'");
+  if (status) { w.push('status = :status'); p.status = status; } else if (tier !== 'impossible') w.push("status != 'ecarte'");
   if (source) { w.push('(source = :source OR source LIKE :sourceLike)'); p.source = source; p.sourceLike = source + '%'; }
+  if (tier) { w.push('tier = :tier'); p.tier = tier; }
+  if (relance) { w.push('relance IS NOT NULL AND relance <= :rel'); p.rel = new Date().toISOString().slice(0, 10); }
   if (verif) { w.push("json_extract(verification, '$.statut') = :verif"); p.verif = verif; }
   if (dept) { w.push('dept = :dept'); p.dept = dept; }
   if (minScore) { w.push('score >= :minScore'); p.minScore = Number(minScore); }
-  if (q) { w.push('(title LIKE :q OR text LIKE :q OR address LIKE :q OR city LIKE :q)'); p.q = `%${q}%`; }
+  if (q) { w.push('(title LIKE :q OR text LIKE :q OR address LIKE :q OR city LIKE :q OR notes LIKE :q OR contact LIKE :q)'); p.q = `%${q}%`; }
   const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
-  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY consent DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
+  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${TIER_RANK}, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
   const total = db.prepare(`SELECT COUNT(*) n FROM leads ${where}`).get(p).n;
   return { total, leads: rows.map(parse) };
 }
 
 export const getLead = id => parse(db.prepare('SELECT * FROM leads WHERE id = ?').get(id));
 
-export function updateLead(id, { status, notes }) {
-  const allowed = ['nouveau', 'a_contacter', 'contacte', 'rdv', 'gagne', 'perdu', 'ecarte'];
+const CONTACT_KEYS = ['nom', 'telephone', 'telephone2', 'email', 'moment', 'origine', 'accord', 'adresse'];
+
+/** Mise à jour depuis le tableau de bord : statut, notes, coordonnées, situation, relance, nouvelle entrée de journal. */
+export function updateLead(id, { status, notes, contact, qualif, relance, journal } = {}) {
+  const allowed = ['nouveau', 'a_contacter', 'contacte', 'rdv', 'devis', 'gagne', 'perdu', 'ecarte'];
   if (status && !allowed.includes(status)) throw new Error('statut inconnu');
-  db.prepare(`UPDATE leads SET status = COALESCE(:status, status), notes = COALESCE(:notes, notes), updated_at = :u WHERE id = :id`)
-    .run({ id, status: status ?? null, notes: notes ?? null, u: now() });
+  const old = getLead(id);
+  if (!old) throw new Error('introuvable');
+  const clean = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => (!keys || keys.includes(k)) && v !== undefined)
+    .map(([k, v]) => [k, typeof v === 'string' ? v.trim().slice(0, 2000) : v]));
+  const c = contact ? { ...old.contact, ...clean(contact, CONTACT_KEYS) } : null;
+  const q = qualif ? Object.fromEntries(Object.entries({ ...old.qualif, ...clean(qualif) }).filter(([, v]) => v !== '' && v !== null)) : null;
+  let jr = null;
+  const entries = [];
+  if (journal && String(journal).trim()) entries.push({ date: now(), texte: String(journal).trim().slice(0, 4000) });
+  if (status && status !== old.status) entries.push({ date: now(), texte: `Statut : ${old.status} → ${status}`, auto: true });
+  if (entries.length) jr = [...entries.reverse(), ...old.journal];
+  db.prepare(`UPDATE leads SET status = COALESCE(:status, status), notes = COALESCE(:notes, notes), contact = COALESCE(:contact, contact),
+      qualif = COALESCE(:qualif, qualif), journal = COALESCE(:journal, journal),
+      relance = CASE WHEN :setRel = 1 THEN :relance ELSE relance END, updated_at = :u WHERE id = :id`)
+    .run({ id, status: status ?? null, notes: notes ?? null, contact: c ? JSON.stringify(c) : null, qualif: q ? JSON.stringify(q) : null,
+      journal: jr ? JSON.stringify(jr) : null, setRel: relance !== undefined ? 1 : 0, relance: relance || null, u: now() });
+  retier(id);
   return getLead(id);
 }
 
@@ -154,6 +197,8 @@ export function stats() {
     dernieres24h: db.prepare("SELECT COUNT(*) n FROM leads WHERE found_at > ?").get(new Date(Date.now() - 864e5).toISOString()).n,
     parKind: by('kind'), parSource: by('source'), parStatut: by('status'),
     runs: db.prepare('SELECT * FROM runs ORDER BY id DESC LIMIT 30').all().map(r => ({ ...r, details: j(r.details) })),
+    parTier: db.prepare("SELECT tier k, COUNT(*) n FROM leads GROUP BY tier").all(),
+    relances: db.prepare("SELECT COUNT(*) n FROM leads WHERE relance IS NOT NULL AND relance <= ? AND status NOT IN ('gagne','perdu','ecarte')").get(new Date().toISOString().slice(0, 10)).n,
     verifies: db.prepare("SELECT COUNT(*) n FROM leads WHERE json_extract(verification, '$.statut') = 'confirme'").get().n,
     exclusControle: db.prepare("SELECT COUNT(*) n FROM leads WHERE json_extract(verification, '$.statut') = 'exclu'").get().n,
   };
@@ -170,7 +215,7 @@ export function runsSince(iso) {
   return db.prepare('SELECT * FROM runs WHERE started_at >= ? ORDER BY id').all(iso).map(r => ({ ...r, details: j(r.details) }));
 }
 export function leadsSince(iso, limit = 5000) {
-  return db.prepare("SELECT * FROM leads WHERE (found_at >= ? OR updated_at >= ?) AND status != 'ecarte' ORDER BY consent DESC, score DESC LIMIT ?").all(iso, iso, limit).map(parse);
+  return db.prepare("SELECT * FROM leads WHERE (found_at >= ? OR updated_at >= ?) AND status != 'ecarte' ORDER BY " + TIER_RANK + ", proba DESC LIMIT ?").all(iso, iso, limit).map(parse);
 }
 
 /** RGPD : supprime les pistes jamais traitées au-delà de la durée de conservation. */
