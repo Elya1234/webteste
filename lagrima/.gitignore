@@ -1,0 +1,6 @@
+# contenu créé sur le serveur par l'administration
+data/private/*.php
+data/private/*.tmp
+uploads/*
+!uploads/.htaccess
+!uploads/.gitkeep

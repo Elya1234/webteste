@@ -1,0 +1,5 @@
+# Les fichiers envoyés ne sont jamais exécutés
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi|sh|htaccess)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes -ExecCGI

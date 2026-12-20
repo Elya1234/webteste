@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lagrima — Tirelire de la synagogue</title>
+  <meta name="description" content="Faites un don à la synagogue : glissez une pièce dans la tirelire, découvrez notre catalogue et nos coordonnées bancaires.">
+  <meta name="theme-color" content="#0a1430">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1430'/%3E%3Cpath d='M32 12l17 29H15zM32 52L15 23h34z' fill='none' stroke='%23e2c172' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <svg class="loader-mark" viewBox="0 0 64 64"><path d="M32 6l22 38H10zM32 58L10 20h44z" fill="none" stroke="#e2c172" stroke-width="2.4" stroke-linejoin="round"/></svg>
+</div>
+
+<div class="layout">
+
+  <!-- ===================== TIRELIRE ===================== -->
+  <aside class="panel" id="tirelire" aria-label="Tirelire de dons">
+    <div class="panel-inner">
+      <div class="brand">
+        <span id="brandLogo"></span>
+        <div class="brand-txt">
+          <span class="brand-name" data-bind="general.nom"></span>
+          <span class="brand-he" data-bind="general.hebreu" dir="rtl"></span>
+        </div>
+      </div>
+
+      <div class="panel-head">
+        <div class="eyebrow">Tsedaka · צדקה</div>
+        <h2 class="panel-title" data-bind="tirelire.titre"></h2>
+        <p class="panel-sub" data-bind="tirelire.sousTitre"></p>
+      </div>
+
+      <div class="box-stage" id="boxStage">
+        <svg class="box" id="box" viewBox="0 0 260 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="brass" x1="0" x2="1">
+              <stop offset="0" stop-color="#8a6420"/><stop offset=".12" stop-color="#e9c877"/><stop offset=".3" stop-color="#fbe7ac"/>
+              <stop offset=".55" stop-color="#d0a550"/><stop offset=".85" stop-color="#9b7228"/><stop offset="1" stop-color="#6e4c14"/>
+            </linearGradient>
+            <linearGradient id="brassV" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff0c4" stop-opacity=".55"/><stop offset=".25" stop-color="#fff0c4" stop-opacity="0"/>
+              <stop offset="1" stop-color="#3a2504" stop-opacity=".45"/>
+            </linearGradient>
+            <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff2c8"/><stop offset=".5" stop-color="#d9b15d"/><stop offset="1" stop-color="#8d6622"/>
+            </linearGradient>
+            <linearGradient id="plaque" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#e3c27a"/>
+            </linearGradient>
+            <radialGradient id="slotGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#fff2b8" stop-opacity=".95"/><stop offset="1" stop-color="#ffd570" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="130" cy="290" rx="105" ry="9" fill="#000" opacity=".45"/>
+          <rect x="44" y="270" width="26" height="14" rx="3" fill="#6e4c14"/><rect x="190" y="270" width="26" height="14" rx="3" fill="#6e4c14"/>
+          <rect x="28" y="108" width="204" height="168" rx="14" fill="url(#brass)"/>
+          <rect x="28" y="108" width="204" height="168" rx="14" fill="url(#brassV)"/>
+          <rect x="34" y="114" width="192" height="156" rx="10" fill="none" stroke="#5a3d0c" stroke-opacity=".35"/>
+          <rect x="28" y="120" width="204" height="40" fill="#7a5718" opacity=".25"/>
+          <path d="M28 120h204M28 160h204" stroke="#fff3c9" stroke-opacity=".5"/>
+          <text x="130" y="150" text-anchor="middle" font-family="Frank Ruhl Libre, serif" font-size="27" font-weight="700" fill="#4a320a" fill-opacity=".85">צדקה</text>
+          <rect x="54" y="176" width="152" height="78" rx="12" fill="url(#plaque)" stroke="#7a5718" stroke-opacity=".5"/>
+          <rect x="60" y="182" width="140" height="66" rx="8" fill="none" stroke="#7a5718" stroke-opacity=".25" stroke-dasharray="2 3"/>
+          <g fill="#5a3d0c" opacity=".55"><circle cx="40" cy="120" r="3"/><circle cx="220" cy="120" r="3"/><circle cx="40" cy="264" r="3"/><circle cx="220" cy="264" r="3"/></g>
+          <path d="M36 110 L54 70 Q130 50 206 70 L224 110 Z" fill="url(#lid)"/>
+          <path d="M54 70 Q130 50 206 70" fill="none" stroke="#fff6d6" stroke-width="2" opacity=".8"/>
+          <ellipse class="slot-glow" cx="130" cy="78" rx="70" ry="26" fill="url(#slotGlow)"/>
+          <rect id="slot" x="92" y="74" width="76" height="9" rx="4.5" fill="#1a1102"/>
+          <rect x="92" y="74" width="76" height="3" rx="1.5" fill="#000" opacity=".6"/>
+          <path d="M130 22l12 20h-24zM130 50l-12-20h24z" fill="none" stroke="#e7c674" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div class="box-total" aria-live="polite"><span id="boxTotal">0 €</span><small>dans la tirelire</small></div>
+      </div>
+
+      <div class="coins" id="coins" role="group" aria-label="Montants"></div>
+
+      <form class="custom" id="customForm" autocomplete="off">
+        <label class="sr-only" for="customAmount">Autre montant</label>
+        <input class="field-dark" id="customAmount" inputmode="decimal" placeholder="Autre montant (€)">
+        <button class="btn-ghost" type="submit">Glisser</button>
+      </form>
+
+      <div class="motifs" id="motifs" role="group" aria-label="Motif du don"></div>
+
+      <label class="sr-only" for="dedicace">Dédicace</label>
+      <input class="field-dark" id="dedicace" placeholder="Dédicace (facultatif) : leilouy nichmat, refoua…">
+
+      <div class="donate-bar">
+        <button class="btn-gold" id="donateBtn" disabled></button>
+        <div class="donate-meta">
+          <span id="taxNote"></span>
+          <button class="link-btn" id="resetBtn" type="button" hidden>Vider la tirelire</button>
+        </div>
+      </div>
+      <div class="panel-foot">Paiement sécurisé · Reçu fiscal sur demande</div>
+    </div>
+  </aside>
+
+  <!-- ===================== INFORMATIONS ===================== -->
+  <main class="content">
+    <header class="hero">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-inner reveal">
+        <p class="hero-he" data-bind="general.hebreu" dir="rtl"></p>
+        <h1 data-bind="general.nom"></h1>
+        <p class="hero-slogan" data-bind="general.slogan"></p>
+        <p class="hero-desc" data-bind="general.description"></p>
+        <nav class="hero-cta" aria-label="Rubriques">
+          <a class="pill gold" href="#tirelire" id="ctaDon">Donner</a>
+          <a class="pill" href="#catalogue">Catalogue</a>
+          <a class="pill" href="#rib">Coordonnées bancaires</a>
+          <a class="pill" href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="ribbon" id="ribbon">
+      <span class="ribbon-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7v16L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3"/></svg></span>
+      <span data-bind="infos.annonce"></span>
+    </div>
+
+    <section class="section" id="apropos">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Bienvenue</div>
+        <h2 class="sec-title" data-bind="infos.aProposTitre"></h2>
+        <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
+      </div>
+      <div class="about-grid">
+        <div class="about-text reveal" id="aboutText"></div>
+        <div class="card reveal">
+          <h3 class="card-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horaires</h3>
+          <ul class="hours" id="hours"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="catalogue">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Photos &amp; vidéos</div>
+        <h2 class="sec-title" data-bind="catalogue.titre"></h2>
+        <p class="sec-sub" data-bind="catalogue.sousTitre"></p>
+        <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
+      </div>
+      <div class="filters" id="filters"></div>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section class="section" id="rib">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Virement bancaire</div>
+        <h2 class="sec-title">Nos coordonnées bancaires</h2>
+        <p class="sec-sub">Pour un don par virement, ponctuel ou permanent. Indiquez la référence pour que nous puissions vous remercier et vous adresser votre reçu.</p>
+        <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
+      </div>
+      <div class="rib-wrap">
+        <div class="bank-card reveal" id="bankCard">
+          <div class="bc-top">
+            <div>
+              <div class="bc-bank" data-bind="rib.banque"></div>
+              <div class="bc-label" style="margin-top:6px">Relevé d'identité bancaire</div>
+            </div>
+            <div class="chip-ico"></div>
+          </div>
+          <div>
+            <div class="bc-label">IBAN</div>
+            <div class="bc-iban" data-bind="rib.iban"></div>
+          </div>
+          <div class="bc-bottom">
+            <div><div class="bc-label">Titulaire</div><div class="bc-val" data-bind="rib.titulaire"></div></div>
+            <div style="text-align:right"><div class="bc-label">BIC</div><div class="bc-val" data-bind="rib.bic"></div></div>
+          </div>
+        </div>
+        <div class="rib-rows reveal" id="ribRows"></div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Nous trouver</div>
+        <h2 class="sec-title">Contact</h2>
+        <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
+      </div>
+      <div class="contact-grid reveal" id="contactGrid"></div>
+    </section>
+
+    <footer class="footer">
+      <span>© <span id="year"></span> <span data-bind="general.nom"></span> · <span class="he">תזכו למצוות</span></span>
+      <a href="admin.html">Administration</a>
+    </footer>
+  </main>
+</div>
+
+<!-- barre mobile -->
+<div class="mobile-bar" id="mobileBar">
+  <div><small>Tirelire</small><span class="t" id="mbTotal">0 €</span></div>
+  <button class="btn-gold" id="mbBtn">Donner</button>
+</div>
+
+<!-- fenêtre de don -->
+<div class="modal" id="donModal" role="dialog" aria-modal="true" aria-labelledby="donTitle">
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head">
+      <button class="close" data-close aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="eyebrow" id="donTitle">Votre don</div>
+      <div class="sheet-amount" id="sheetAmount"></div>
+      <div class="sheet-note" id="sheetNote"></div>
+    </div>
+    <div class="sheet-body">
+      <a class="option" id="optCard" href="#" target="_blank" rel="noopener">
+        <span class="option-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
+        <span><b>Carte bancaire</b><small>Paiement en ligne sécurisé</small></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+      <button class="option" id="optTransfer" type="button">
+        <span class="option-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>
+        <span><b>Virement bancaire</b><small>Avec notre RIB</small></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="transfer" id="transferBox"></div>
+      <p class="thanks" id="thanks"></p>
+    </div>
+  </div>
+</div>
+
+<!-- visionneuse -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse">
+  <button class="lb-btn lb-close" data-lb="close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-btn lb-prev" data-lb="prev" aria-label="Précédent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="lb-media" id="lbMedia"></div>
+  <button class="lb-btn lb-next" data-lb="next" aria-label="Suivant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets/store.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
