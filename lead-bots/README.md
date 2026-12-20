@@ -173,3 +173,18 @@ src/
                    rss.js, reddit.js, websearch.js, post.js
 public/            tableau de bord (index.html) et page du marque-page (capture.html)
 ```
+
+## Annonces de vente, numéros publiés, courriers
+
+- **Robot « annonces »** : pour chaque maison ou immeuble qui a un audit de vente, il cherche l'annonce
+  (Leboncoin, SeLoger, PAP, Bien'ici, Logic-Immo, ParuVendu…) via Google (SerpAPI) ou Brave, et la rattache
+  quand la commune et la surface (à 2 m² près) correspondent. L'étiquette DPE et l'énergie renforcent la confiance.
+  Il ne lit que le titre et l'extrait affichés par le moteur de recherche, jamais les pages des sites d'annonces.
+  Il a besoin de `SERPAPI_KEY` ou de `BRAVE_API_KEY`. Sans clé, chaque fiche propose les boutons
+  « Chercher l'annonce sur Leboncoin » / « sur tous les sites », et un champ « Lien de l'annonce » pour l'enregistrer.
+- **☎ Avec numéro** : les pistes où la personne a publié elle-même un numéro (demande, annonce), ou dont le
+  numéro a été saisi dans la fiche, passent en tête de toutes les listes et ont leur onglet.
+  Rappel : appeler pour proposer une pompe à chaleur reste interdit sans demande de la personne (loi n° 2020-901).
+- **Courriers à imprimer** (`/courriers`) : un courrier « Aux occupants » par piste affichée, prêt à imprimer.
+  C'est le moyen autorisé de joindre le propriétaire d'un logement repéré dans les données ADEME.
+  Le système ne cherche jamais le nom ou le téléphone d'un propriétaire dans des annuaires.

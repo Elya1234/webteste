@@ -80,6 +80,7 @@
   <button id="btnAdd">+ Ajouter une piste</button>
   <button id="btnBm">Marque-page</button>
   <a class="btn" href="/rapport" target="_blank">Rapport écrit</a>
+  <a class="btn" id="courriers" href="/courriers" target="_blank" title="Courriers « Aux occupants » prêts à imprimer pour les pistes affichées">Courriers à imprimer</a>
   <button class="pri" id="btnRun">Lancer les robots</button>
 </header>
 <main>
@@ -88,6 +89,8 @@
     <button data-tier="sur" aria-pressed="true">✅ Sûrs</button>
     <button data-tier="secondaire" aria-pressed="false">🟡 Secondaires</button>
     <button data-tier="impossible" aria-pressed="false">⛔ Impossibles</button>
+    <button data-tier="tel" aria-pressed="false">☎ Avec numéro</button>
+    <button data-tier="annonce" aria-pressed="false">🏷 Annonces</button>
     <button data-tier="relance" aria-pressed="false">📅 À relancer</button>
     <button data-tier="" aria-pressed="false">Toutes</button>
   </div>
@@ -154,22 +157,23 @@ async function loadStats() {
   const t = Object.fromEntries(s.parTier.map(x => [x.k, x.n]));
   $('#zone').textContent = 'Zone : ' + ([...(s.zones.departements || []).map(d => 'dép. ' + d), ...(s.zones.codesPostaux || [])].join(', ') || 'France') + (s.ia ? ' · IA activée' : '');
   $('#kpis').innerHTML = [['sur', t.sur || 0, '✅ Sûrs : à traiter en premier'], ['sec', t.secondaire || 0, '🟡 Secondaires'], ['imp', t.impossible || 0, '⛔ Impossibles'],
-    ['', s.relances, '📅 Relances du jour'], ['', s.verifies, 'Contrôlés sans PAC'], ['', s.dernieres24h, 'Nouvelles en 24 h'], ['', Object.keys(s.robots).length, 'Robots au travail']]
-    .map(([c, n, l]) => `<div class="kpi ${c}"><b>${Number(n).toLocaleString('fr-FR')}</b><span>${l}</span></div>`).join('');
-  const tabs = { sur: t.sur, secondaire: t.secondaire, impossible: t.impossible, relance: s.relances };
+    ['sur', s.avecNumero, '☎ Avec numéro publié'], ['', s.annoncesTrouvees + ' / ' + s.auditsVente, '🏷 Annonces retrouvées / biens en vente'], ['', s.relances, '📅 Relances du jour'], ['', s.verifies, 'Contrôlés sans PAC'], ['', s.dernieres24h, 'Nouvelles en 24 h'], ['', Object.keys(s.robots).length, 'Robots au travail']]
+    .map(([c, n, l]) => `<div class="kpi ${c}"><b>${typeof n === 'string' ? n : Number(n).toLocaleString('fr-FR')}</b><span>${l}</span></div>`).join('');
+  const tabs = { sur: t.sur, secondaire: t.secondaire, impossible: t.impossible, relance: s.relances, tel: s.avecNumero, annonce: s.annoncesTrouvees };
   document.querySelectorAll('#tabs button').forEach(b => { const n = tabs[b.dataset.tier]; b.textContent = b.textContent.replace(/ \(.*\)$/, '') + (n != null ? ` (${Number(n).toLocaleString('fr-FR')})` : ''); });
   if ($('#runs')) $('#runs').innerHTML = s.runs.map(r => `<tr><td>${esc(s.robots[r.source] || r.source)}</td><td>${ago(r.started_at)}</td><td>${r.finished_at ? (r.details?.controles ? `${r.details.controles} contrôlées, ${r.details.exclus || 0} exclues` : `${r.added} nouv., ${r.updated || 0} compl. / ${r.seen}${r.details?.exclusPac ? ` · ${r.details.exclusPac} PAC écartées` : ''}`) : 'en cours…'}</td><td class="no">${esc(r.error || '')}</td></tr>`).join('') || '<tr><td>Aucun passage pour l’instant.</td></tr>';
 }
 
 function params() {
   const p = new URLSearchParams({ limit: 50, offset: state.offset });
-  if (state.tier === 'relance') p.set('relance', '1'); else if (state.tier) p.set('tier', state.tier);
+  if (state.tier === 'relance') p.set('relance', '1'); else if (state.tier === 'tel') p.set('tel', '1'); else if (state.tier === 'annonce') p.set('annonce', '1'); else if (state.tier) p.set('tier', state.tier);
   for (const id of ['q', 'kind', 'status', 'source', 'verif']) if ($('#' + id).value) p.set(id, $('#' + id).value);
   return p;
 }
 async function loadList() {
   const p = params();
   $('#csv').href = '/api/export.csv?' + p;
+  $('#courriers').href = '/courriers?' + p;
   const { total, leads } = await api('/api/leads?' + p);
   $('#list').innerHTML = leads.map(l => `
     <div class="lead t-${l.tier} ${state.sel === l.id ? 'sel' : ''}" data-id="${esc(l.id)}">
@@ -182,7 +186,8 @@ async function loadList() {
           <span>${esc(SRC[l.source] || l.source)}</span>
           ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
           ${l.verification ? `<span class="tag ${VER[l.verification.statut]?.[0] || ''}">${VER[l.verification.statut]?.[1] || ''}</span>` : ''}
-          ${l.contacts ? '<span class="tag hot">☎ Coordonnées publiées</span>' : ''}
+          ${l.contacts?.telephones?.length ? `<span class="tag hot">☎ ${esc(l.contacts.telephones[0])} — publié ${/annonce/.test(l.contacts.origine) ? 'dans l’annonce' : 'par la personne'}</span>` : l.contacts ? '<span class="tag hot">✉ Coordonnées publiées</span>' : ''}
+          ${l.data?.annonceTrouvee ? `<span class="tag ok">🏷 Annonce ${esc(l.data.annonceTrouvee.site || '')}${l.data.annonceTrouvee.particulier ? ' · particulier' : ''}</span>` : ''}
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
         </div>
         <div class="meta" style="margin-top:3px">${esc((l.tier_motifs || []).slice(0, 3).join(' · '))}</div>
@@ -212,7 +217,7 @@ async function showLead(id) {
       ${tel ? `<a class="btn pri" href="tel:${esc(tel)}">☎ Appeler ${esc(tel)}</a>` : ''}
       ${mail ? `<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>` : ''}
     </div>
-    ${(l.liens || []).length ? `<div class="box"><h4 style="margin-top:0">🔗 Aller vérifier</h4><ul class="liens">${l.liens.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${{ annonce:'🔗', document:'📄', officiel:'🏛', streetview:'🏠', carte:'🗺', vente:'🔎' }[x.type] || '↗'} ${esc(x.label)} ↗</a></li>`).join('')}</ul>
+    ${(l.liens || []).length ? `<div class="box"><h4 style="margin-top:0">🔗 Aller vérifier</h4><ul class="liens">${l.liens.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${{ annonce:'🏷', document:'📄', officiel:'🏛', streetview:'🏠', carte:'🗺', vente:'🔎', vente2:'🔎' }[x.type] || '↗'} ${esc(x.label)} ↗</a></li>`).join('')}</ul>
       <div class="meta">Le site officiel ADEME n’est accessible que depuis la France. La « fiche détaillée » marche partout.</div></div>` : ''}
 
     <form id="fClient" class="box client f">
@@ -223,6 +228,7 @@ async function showLead(id) {
         <p><label>2e téléphone</label><input name="telephone2" type="tel" value="${esc(c.telephone2 || '')}"></p>
         <p><label>Email</label><input name="email" type="email" value="${esc(c.email || d.email || '')}"></p>
         <p><label>Meilleur moment pour appeler</label><input name="moment" value="${esc(c.moment || '')}" placeholder="ex. après 18 h"></p>
+        <p style="grid-column:1/-1"><label>Lien de l’annonce (collez-le ici quand vous l’avez trouvée)</label><input name="annonce" type="url" placeholder="https://www.leboncoin.fr/ad/ventes_immobilieres/…" value="${esc(c.annonce || '')}"></p>
         <p><label>D'où vient ce contact ?</label><select name="origine"><option value="">—</option>${ORIGINES.map(x => `<option ${x === c.origine ? 'selected' : ''}>${x}</option>`).join('')}</select></p>
       </div>
       <p><label style="display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" name="accord" style="width:auto" ${c.accord || l.consent ? 'checked' : ''}> La personne est d'accord pour être appelée (obligatoire avant tout appel)</label></p>
@@ -242,7 +248,12 @@ async function showLead(id) {
       ${l.journal?.length ? `<h4>Journal</h4><ul class="journal">${l.journal.map(e => `<li class="${e.auto ? 'auto' : ''}"><time>${fdate(e.date)}</time>${esc(e.texte)}</li>`).join('')}</ul>` : ''}
     </form>
 
-    ${l.contacts ? `<h4>Coordonnées ${esc(l.contacts.origine)}</h4><p>${[...(l.contacts.telephones || []), ...(l.contacts.emails || [])].map(esc).join(' · ')}</p><p style="font-size:13px;color:var(--mute)">À utiliser uniquement pour répondre à sa demande.</p>` : ''}
+    ${d.annonceTrouvee ? `<div class="box"><h4 style="margin-top:0">🏷 Annonce de vente retrouvée</h4>
+      <p><a href="${esc(d.annonceTrouvee.url)}" target="_blank" rel="noopener"><b>${esc(d.annonceTrouvee.titre || d.annonceTrouvee.url)}</b> ↗</a><br><span class="meta">${esc(d.annonceTrouvee.site || '')} · rapprochement ${esc(d.annonceTrouvee.confiance)} (${esc((d.annonceTrouvee.motifs || []).join(', '))})${d.annonceTrouvee.particulier ? ' · vendeur particulier' : ''}</span></p>
+      ${d.annonceTrouvee.extrait ? `<p style="font-size:14px">« ${esc(d.annonceTrouvee.extrait)} »</p>` : ''}
+      <p style="font-size:13px;color:var(--mute)">Ouvrez l’annonce pour confirmer que c’est bien le même bien (photos, surface, DPE) avant toute démarche.</p></div>` : ''}
+    ${l.contacts ? `<div class="box client"><h4 style="margin-top:0">☎ Coordonnées ${esc(l.contacts.origine)}</h4><p style="font-size:17px"><b>${[...(l.contacts.telephones || []).map(t => `<a href="tel:${esc(t)}">${esc(t)}</a>`), ...(l.contacts.emails || []).map(m => `<a href="mailto:${esc(m)}">${esc(m)}</a>`)].join(' · ')}</b></p>
+      <p style="font-size:13px;color:var(--mute)">${l.kind === 'demande' ? 'La personne cherche elle-même un installateur : vous pouvez répondre à sa demande.' : 'Numéro publié pour la vente du bien. Appeler ou envoyer un SMS pour proposer une pompe à chaleur est du démarchage interdit (loi n° 2020-901), sauf si la personne vous l’a demandé. Pour démarrer : courrier à l’adresse du bien, ou contact de l’agence. Si la personne vous rappelle ou donne son accord, cochez « d’accord pour être appelée ».'}</p></div>` : ''}
     <h4>Solution conseillée</h4><p>${esc(l.recommendation || '—')}</p>
     ${l.eligibility ? `<h4>Aides probables (à vérifier)</h4><ul>${l.eligibility.aides.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
     ${l.verification ? `<h4>Contrôle du chauffage</h4><p class="${l.verification.statut === 'exclu' ? 'no' : 'yes'}">${esc(VER[l.verification.statut]?.[1] || '')}${l.verification.motif ? ' — ' + esc(l.verification.motif) : ''}</p><ul>${(l.verification.controles || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -261,7 +272,7 @@ async function showLead(id) {
     e.preventDefault();
     const f = new FormData(e.target), qualif = { situation: f.get('situation') };
     for (const k of Object.keys(Q)) qualif[k] = f.get('q_' + k) || null;
-    const body = { contact: { nom: f.get('nom'), telephone: f.get('telephone'), telephone2: f.get('telephone2'), email: f.get('email'), moment: f.get('moment'), origine: f.get('origine'), accord: f.get('accord') === 'on' },
+    const body = { contact: { nom: f.get('nom'), telephone: f.get('telephone'), telephone2: f.get('telephone2'), email: f.get('email'), moment: f.get('moment'), origine: f.get('origine'), annonce: f.get('annonce'), accord: f.get('accord') === 'on' },
       qualif, status: f.get('status') || 'nouveau', relance: f.get('relance') || null, journal: f.get('journal') };
     const r = await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify(body) });
     if (r.error) { $('#saved').textContent = r.error; return; }
@@ -278,11 +289,11 @@ $('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return
 ['kind', 'status', 'source', 'verif'].forEach(id => $('#' + id).onchange = () => { state.offset = 0; loadList(); });
 let t; $('#q').oninput = () => { clearTimeout(t); t = setTimeout(() => { state.offset = 0; loadList(); }, 300); };
 function quick(l) {
-  const pick = ['annonce', 'document', 'streetview', 'vente'];
+  const pick = ['annonce', 'vente', 'document', 'streetview'];
   const seen = new Set();
   const ls = (l.liens || []).filter(x => pick.includes(x.type) && !seen.has(x.type) && seen.add(x.type));
   if (!ls.length) return '';
-  const ico = { annonce:'🔗 Annonce', document:'📄 DPE / audit', streetview:'🏠 Façade', vente:'🔎 Annonce de vente' };
+  const ico = { annonce:'🏷 Voir l’annonce', document:'📄 DPE / audit', streetview:'🏠 Façade', vente:'🔎 Chercher l’annonce' };
   return `<div class="qlinks">${ls.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${ico[x.type]} ↗</a>`).join('')}</div>`;
 }
 $('#list').onclick = e => { if (e.target.closest('.qlinks a')) return; const c = e.target.closest('.lead'); if (c) showLead(c.dataset.id); };

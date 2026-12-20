@@ -1,4 +1,5 @@
 // Chef d'orchestre : la liste de TOUS les robots, leur lancement, le filtrage et l'enregistrement.
+import { fetchAnnonces } from './sources/annonces.js';
 import { config } from './config.js';
 import { saveLead, isOptedOut, startRun, endRun, purgeOld } from './db.js';
 import { inZone } from './analyze.js';
@@ -17,6 +18,7 @@ export const ROBOTS = {
     [`${n}/historique`, { groupe: 'ademe', intervalle: 'ademe-historique', nom: `${n} (tout le stock)`, fn: o => fetchAdeme(n, { ...o, mode: 'historique' }) }],
   ]).filter(([k]) => (config.ademe?.robots || Object.keys(ADEME)).includes(k.split('/')[0]))),
   controle: { groupe: 'controle', intervalle: 'controle', nom: 'Contrôleur (revérifie chaque adresse)', fn: o => runControle(o) },
+  annonces: { groupe: 'annonces', intervalle: 'annonces', nom: 'Chercheur d’annonces (biens en vente avec audit)', fn: o => fetchAnnonces(o) },
   google: { groupe: 'recherche', intervalle: 'google', nom: 'Chercheur Google', fn: makeSearchBot('google') },
   brave: { groupe: 'recherche', intervalle: 'brave', nom: 'Chercheur Brave', fn: makeSearchBot('brave') },
   rss: { groupe: 'rss', intervalle: 'rss', nom: 'Alertes Google / RSS', fn: () => fetchRss() },
@@ -47,7 +49,7 @@ export async function runRobot(name, { log = console.log } = {}) {
     }
   } catch (e) { error = e.message; }
   finally { running.delete(name); endRun(runId, { seen, added, updated, error, details: stats }); }
-  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${error ? ` — ${error}` : ''}`);
+  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${stats.cherchees != null ? `, ${stats.annonces} annonces retrouvées sur ${stats.cherchees} biens (${stats.avecNumero} avec numéro)` : ''}${error ? ` — ${error}` : ''}`);
   return { name, seen, added, updated, error, stats };
 }
 

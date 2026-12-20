@@ -62,6 +62,8 @@ export function saveLead(l) {
 }
 
 const TIER_RANK = "CASE tier WHEN 'sur' THEN 0 WHEN 'secondaire' THEN 1 ELSE 2 END";
+// Un numéro de téléphone est connu : publié par la personne (demande, annonce) ou saisi dans la fiche client
+export const PHONE_SQL = "(json_extract(contacts, '$.telephones[0]') IS NOT NULL OR COALESCE(json_extract(contact, '$.telephone'), '') != '')";
 
 /** Recalcule le niveau Sûr / Secondaire / Impossible d'une piste. */
 export function retier(id) {
@@ -138,6 +140,31 @@ export function takeLease(name, owner, ttlMs) {
     .run('lease:' + name, JSON.stringify({ owner, until: now + ttlMs }), owner, now);
   return r.changes > 0;
 }
+// --- Annonces de vente retrouvées pour les maisons / immeubles sous audit ---
+export function auditsSansAnnonce(limit = 15, apresJours = 7) {
+  const avant = new Date(Date.now() - apresJours * 864e5).toISOString();
+  return db.prepare(`SELECT * FROM leads WHERE status != 'ecarte' AND tier != 'impossible'
+      AND data LIKE '%"type":"Audit énergétique"%'
+      AND json_extract(data, '$.annonceTrouvee.url') IS NULL
+      AND COALESCE(json_extract(data, '$.annonceCherchee'), '') < ?
+    ORDER BY COALESCE(json_extract(data, '$.annonceCherchee'), '') , proba DESC LIMIT ?`).all(avant, limit).map(parse);
+}
+export function setAnnonce(id, annonce) {
+  const l = getLead(id);
+  if (!l) return;
+  const data = { ...l.data, annonceCherchee: new Date().toISOString() };
+  let contacts = l.contacts;
+  if (annonce) {
+    data.annonceTrouvee = annonce;
+    if (annonce.telephones?.length || annonce.emails?.length) {
+      contacts = { telephones: [...new Set([...(contacts?.telephones || []), ...(annonce.telephones || [])])].slice(0, 3),
+        emails: [...new Set([...(contacts?.emails || []), ...(annonce.emails || [])])].slice(0, 3), origine: 'publiées par le vendeur dans son annonce' };
+    }
+  }
+  db.prepare('UPDATE leads SET data = ?, contacts = ?, updated_at = ? WHERE id = ?')
+    .run(JSON.stringify(data), contacts ? JSON.stringify(contacts) : null, new Date().toISOString(), id);
+  retier(id);
+}
 export const getState = k => j(db.prepare('SELECT value FROM state WHERE key = ?').get(k)?.value);
 export const setState = (k, v) => db.prepare('INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, JSON.stringify(v));
 
@@ -155,9 +182,11 @@ const parse = r => r && withLinks({ ...r, data: j(r.data), reasons: j(r.reasons)
 const withLinks = l => (l.liens = liensDe(l), l);
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
-export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, limit = 200, offset = 0 } = {}) {
+export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, tel, annonce, limit = 200, offset = 0 } = {}) {
   const w = [], p = {};
   if (kind) { w.push('kind = :kind'); p.kind = kind; }
+  if (tel) w.push(PHONE_SQL);
+  if (annonce) w.push("(json_extract(data, '$.annonceTrouvee.url') IS NOT NULL OR COALESCE(json_extract(contact, '$.annonce'), '') != '' OR json_extract(data, '$.annonce') = 1)");
   if (status) { w.push('status = :status'); p.status = status; } else if (tier !== 'impossible') w.push("status != 'ecarte'");
   if (source) { w.push('(source = :source OR source LIKE :sourceLike)'); p.source = source; p.sourceLike = source + '%'; }
   if (tier) { w.push('tier = :tier'); p.tier = tier; }
@@ -167,14 +196,14 @@ export function listLeads({ kind, status, source, dept, minScore, q, verif, tier
   if (minScore) { w.push('score >= :minScore'); p.minScore = Number(minScore); }
   if (q) { w.push('(title LIKE :q OR text LIKE :q OR address LIKE :q OR city LIKE :q OR notes LIKE :q OR contact LIKE :q)'); p.q = `%${q}%`; }
   const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
-  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${TIER_RANK}, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
+  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${tier === 'impossible' ? '' : PHONE_SQL + ' DESC, '}${TIER_RANK}, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
   const total = db.prepare(`SELECT COUNT(*) n FROM leads ${where}`).get(p).n;
   return { total, leads: rows.map(parse) };
 }
 
 export const getLead = id => parse(db.prepare('SELECT * FROM leads WHERE id = ?').get(id));
 
-const CONTACT_KEYS = ['nom', 'telephone', 'telephone2', 'email', 'moment', 'origine', 'accord', 'adresse'];
+const CONTACT_KEYS = ['nom', 'telephone', 'telephone2', 'email', 'moment', 'origine', 'accord', 'adresse', 'annonce'];
 
 /** Mise à jour depuis le tableau de bord : statut, notes, coordonnées, situation, relance, nouvelle entrée de journal. */
 export function updateLead(id, { status, notes, contact, qualif, relance, journal } = {}) {
@@ -184,6 +213,7 @@ export function updateLead(id, { status, notes, contact, qualif, relance, journa
   if (!old) throw new Error('introuvable');
   const clean = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => (!keys || keys.includes(k)) && v !== undefined)
     .map(([k, v]) => [k, typeof v === 'string' ? v.trim().slice(0, 2000) : v]));
+  if (contact?.annonce && !/^https?:\/\//i.test(String(contact.annonce).trim())) contact.annonce = '';
   const c = contact ? { ...old.contact, ...clean(contact, CONTACT_KEYS) } : null;
   const q = qualif ? Object.fromEntries(Object.entries({ ...old.qualif, ...clean(qualif) }).filter(([, v]) => v !== '' && v !== null)) : null;
   let jr = null;
@@ -205,6 +235,9 @@ export function stats() {
   return {
     total: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte'").get().n,
     chaudes: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND (grade = 'A' OR consent = 1)").get().n,
+    avecNumero: db.prepare(`SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND ${PHONE_SQL}`).get().n,
+    annoncesTrouvees: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").get().n,
+    auditsVente: db.prepare(`SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND data LIKE '%"type":"Audit énergétique"%'`).get().n,
     dernieres24h: db.prepare("SELECT COUNT(*) n FROM leads WHERE found_at > ?").get(new Date(Date.now() - 864e5).toISOString()).n,
     parKind: by('kind'), parSource: by('source'), parStatut: by('status'),
     runs: db.prepare('SELECT * FROM runs ORDER BY id DESC LIMIT 30').all().map(r => ({ ...r, details: j(r.details) })),

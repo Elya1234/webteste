@@ -76,6 +76,8 @@ export function computeTier(lead) {
     p += 12; motifs.push('En vente avec audit : l’acheteur a déjà un plan de travaux');
   }
   if (d.annonce) { p += 5; motifs.push('Annonce immobilière en cours'); }
+  if (d.annonceTrouvee?.url) { p += 4; motifs.push(`Annonce de vente retrouvée${d.annonceTrouvee.particulier ? ' (vendeur particulier)' : ''}`); }
+  if (lead.contacts?.telephones?.length) { p += 6; motifs.push('☎ Numéro publié par la personne elle-même'); }
 
   // 3. Signaux techniques et réglementaires
   if (/avant 19|1976|1981|1991|standard|classique/.test(gen)) { p += 8; motifs.push('Chaudière ancienne'); }

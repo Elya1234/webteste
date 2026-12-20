@@ -37,15 +37,15 @@ export async function allQueries() {
   return qs;
 }
 
-async function serpapi(q) {
-  const p = new URLSearchParams({ engine: 'google', q, hl: 'fr', gl: 'fr', google_domain: 'google.fr', num: '20', tbs: config.recherche?.periodeGoogle || 'qdr:m', api_key: env.serpapiKey });
+export async function serpapi(q, { periode } = {}) {
+  const p = new URLSearchParams({ engine: 'google', q, hl: 'fr', gl: 'fr', google_domain: 'google.fr', num: '20', tbs: periode ?? (config.recherche?.periodeGoogle || 'qdr:m'), api_key: env.serpapiKey });
   const r = await fetch(`https://serpapi.com/search.json?${p}`, { signal: AbortSignal.timeout(60000) });
   const js = await r.json();
   if (!r.ok || js.error) throw new Error(`SerpAPI : ${js.error || r.status}`);
   return (js.organic_results || []).map(x => ({ url: x.link, title: x.title, snippet: x.snippet, date: x.date }));
 }
-async function brave(q) {
-  const p = new URLSearchParams({ q, country: 'fr', search_lang: 'fr', count: '20', freshness: config.recherche?.periodeBrave || 'pm' });
+export async function brave(q, { periode } = {}) {
+  const p = new URLSearchParams({ q, country: 'fr', search_lang: 'fr', count: '20', freshness: periode ?? (config.recherche?.periodeBrave || 'pm') });
   const r = await fetch(`https://api.search.brave.com/res/v1/web/search?${p}`, { headers: { 'X-Subscription-Token': env.braveKey, Accept: 'application/json' }, signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error(`Brave ${r.status}`);
   return ((await r.json()).web?.results || []).map(x => ({ url: x.url, title: x.title, snippet: String(x.description || '').replace(/<[^>]+>/g, ''), date: x.page_age || x.age }));

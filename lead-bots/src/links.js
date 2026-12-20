@@ -22,6 +22,11 @@ export function liensDe(l) {
   const d = l.data || {};
   const docs = (d.documents || []).filter(x => x?.numero);
   // 1. Annonce / demande d'origine (web, Leboncoin via le favori, Reddit, formulaire…)
+  if (l.contact?.annonce) out.push({ type: 'annonce', label: 'Voir l’annonce (lien enregistré dans la fiche)', url: l.contact.annonce });
+  if (d.annonceTrouvee?.url && d.annonceTrouvee.url !== l.contact?.annonce) {
+    const a = d.annonceTrouvee;
+    out.push({ type: 'annonce', label: `Voir l’annonce de vente sur ${a.site || 'le site'} (rapprochement ${a.confiance} : ${(a.motifs || []).join(', ')})`, url: a.url });
+  }
   if (l.url && !String(l.url).includes('observatoire-dpe-audit')) {
     out.push({ type: 'annonce', label: l.kind === 'demande' ? 'Voir la demande d’origine' : 'Voir l’annonce', url: l.url });
   }
@@ -37,12 +42,18 @@ export function liensDe(l) {
     out.push({ type: 'streetview', label: 'Voir la façade (Street View)', url: `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${l.lat},${l.lon}` });
   }
   if (l.address) out.push({ type: 'carte', label: 'Carte', url: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.address)}` });
-  // 4. Bien en vente (audit de vente) : retrouver l'annonce immobilière
+  // 4. Bien en vente (audit de vente) sans annonce retrouvée : recherches prêtes à cliquer
   const enVente = docs.some(x => datasetOf(x).ds === DS.audit) || /vente|à vendre/i.test(l.title || '');
-  if (enVente && l.address) {
-    const rue = l.address.replace(/\b\d{5}\b.*$/, '').trim();
-    const q = `"${rue}" ${l.city || ''} maison OR appartement OR immeuble à vendre`;
-    out.push({ type: 'vente', label: 'Chercher l’annonce de vente', url: `https://www.google.com/search?q=${encodeURIComponent(q)}` });
+  if (enVente && !out.some(x => x.type === 'annonce')) {
+    const surf = Math.round(Number(d.surface_habitable_logement || d.surface_habitable_immeuble || 0));
+    const type = /immeuble/.test(d.type_batiment || d.kind || '') ? 'immeuble' : /appartement/.test(d.type_batiment || '') ? 'appartement' : 'maison';
+    if (surf && l.city) {
+      const base = `${type} "${surf} m²" ${l.city}`;
+      out.push({ type: 'vente', label: `Chercher l’annonce sur Leboncoin (${type} ${surf} m² à ${l.city})`, url: `https://www.google.com/search?q=${encodeURIComponent(`${base} site:leboncoin.fr`)}` });
+      out.push({ type: 'vente2', label: 'Chercher sur tous les sites d’annonces (SeLoger, PAP, Bien’ici…)', url: `https://www.google.com/search?q=${encodeURIComponent(`${base} à vendre (site:seloger.com OR site:pap.fr OR site:bienici.com OR site:logic-immo.com OR site:paruvendu.fr OR site:leboncoin.fr)`)}` });
+    } else if (l.address) {
+      out.push({ type: 'vente', label: 'Chercher l’annonce de vente', url: `https://www.google.com/search?q=${encodeURIComponent(`"${l.address.replace(/\b\d{5}\b.*$/, '').trim()}" ${l.city || ''} à vendre`)}` });
+    }
   }
   return out;
 }

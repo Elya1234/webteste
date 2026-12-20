@@ -20,7 +20,8 @@
     "rss": 30,
     "reddit": 30,
     "websearch": 720,
-    "rapport": 1440
+    "rapport": 1440,
+    "annonces": 30
   },
   "ademe": {
     "actif": true,
@@ -98,5 +99,9 @@
     ]
   },
   "scoreMinimum": 35,
-  "conservationJours": 180
+  "conservationJours": 180,
+  "annonces": {
+    "parPassage": 15,
+    "rechercherDeNouveauApresJours": 7
+  }
 }

@@ -1,0 +1,84 @@
+// Robot « annonces » : pour chaque maison / immeuble qui a un audit de vente (donc mis en vente),
+// retrouve l'annonce immobilière correspondante sur les sites d'annonces, via un moteur de recherche.
+//  - On ne lit jamais les pages des sites d'annonces (Leboncoin, SeLoger… l'interdisent) : seulement
+//    le titre et l'extrait que le moteur de recherche affiche publiquement.
+//  - Rapprochement : même commune + même surface (à 2 m² près), renforcé par l'étiquette DPE et l'énergie.
+//  - Si le vendeur a écrit lui-même un numéro dans le titre / l'extrait, il est repris (« publié par le vendeur »).
+import { env, config } from '../config.js';
+import { auditsSansAnnonce, setAnnonce } from '../db.js';
+import { serpapi, brave } from './search.js';
+import { extractContacts } from '../contacts.js';
+
+export const SITES = ['leboncoin.fr', 'seloger.com', 'pap.fr', 'bienici.com', 'logic-immo.com', 'paruvendu.fr', 'ouestfrance-immo.com', 'superimmo.com', 'avendrealouer.fr', 'figaroimmo.fr'];
+
+const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ');
+
+export function typeMot(d) {
+  const t = norm(d?.type_batiment || d?.kind);
+  return /immeuble/.test(t) ? 'immeuble' : /appartement/.test(t) ? 'appartement' : 'maison';
+}
+export function surfaceOf(d) {
+  const s = Number(d?.surface_habitable_logement || d?.surface_habitable_immeuble || 0);
+  return s > 8 ? Math.round(s) : null;
+}
+
+/** Requête de recherche pour retrouver l'annonce d'un bien. */
+export function queryFor(lead, { sites = SITES } = {}) {
+  const d = lead.data || {};
+  const surf = surfaceOf(d);
+  if (!surf || !lead.city) return null;
+  const filtre = sites.map(x => `site:${x}`).join(' OR ');
+  return `${typeMot(d)} "${surf} m²" ${lead.city} vente (${filtre})`;
+}
+
+/** Note la ressemblance entre un résultat de recherche et le bien (0 = rien à voir). */
+export function matchResult(lead, r) {
+  const d = lead.data || {};
+  const surf = surfaceOf(d);
+  const txt = norm(`${r.title} ${r.snippet}`);
+  const host = (() => { try { return new URL(r.url).hostname.replace(/^www\./, ''); } catch { return ''; } })();
+  if (!SITES.some(x => host.endsWith(x))) return { score: 0 };
+  if (/location|a louer|\/locations?\//.test(txt + norm(r.url)) && !/vente|a vendre/.test(txt)) return { score: 0 };
+  const surfaces = [...txt.matchAll(/(\d{2,4}(?:[.,]\d+)?)\s?m(?:2|²|\s?carres?)/g)].map(m => Number(m[1].replace(',', '.')));
+  const surfOk = surf && surfaces.some(x => Math.abs(x - surf) <= 2);
+  const city = norm(lead.city).replace(/-/g, ' ');
+  const cityOk = city && (txt.replace(/-/g, ' ').includes(city) || (lead.postcode && txt.includes(lead.postcode)));
+  if (!surfOk || !cityOk) return { score: 0 };
+  let score = 60;
+  const motifs = [`surface ${surf} m²`, `commune ${lead.city}`];
+  const lab = String(d.etiquette_dpe || d.classe_bilan_dpe || '').toLowerCase();
+  if (lab && new RegExp(`(dpe|classe|energie|etiquette)\\W{0,12}${lab}\\b`).test(txt)) { score += 20; motifs.push(`DPE ${lab.toUpperCase()}`); }
+  const en = norm(d.type_energie_principale_chauffage);
+  if ((/fioul/.test(en) && /fioul|mazout/.test(txt)) || (/gaz/.test(en) && /\bgaz\b/.test(txt)) || (/gpl|propane/.test(en) && /gpl|propane|citerne/.test(txt))) { score += 10; motifs.push('même chauffage'); }
+  if (typeMot(d) !== 'maison' || /maison|villa|pavillon/.test(txt)) score += 5;
+  const particulier = /particulier|de particulier a particulier|\bpap\b/.test(txt) || host.endsWith('pap.fr');
+  return { score, motifs, particulier, host };
+}
+
+export async function* fetchAnnonces({ stats = {} } = {}) {
+  const engine = env.serpapiKey ? serpapi : env.braveKey ? brave : null;
+  if (!engine) throw new Error('SERPAPI_KEY ou BRAVE_API_KEY absente : robot annonces en attente (le bouton « Chercher l’annonce » reste disponible)');
+  const periode = engine === serpapi ? 'qdr:y' : 'py';
+  const cfg = config.annonces || {};
+  const lots = auditsSansAnnonce(cfg.parPassage ?? 15, cfg.rechercherDeNouveauApresJours ?? 7);
+  stats.cherchees = 0; stats.annonces = 0; stats.avecNumero = 0;
+  for (const lead of lots) {
+    const q = queryFor(lead);
+    if (!q) { setAnnonce(lead.id, null); continue; }
+    stats.cherchees++;
+    let results = [];
+    try { results = await engine(q, { periode }); } catch (e) { stats.erreurs = (stats.erreurs || 0) + 1; if (/401|403|invalid|quota|credits/i.test(e.message)) throw e; continue; }
+    const best = results.map(r => ({ r, m: matchResult(lead, r) })).filter(x => x.m.score >= 60).sort((a, b) => b.m.score - a.m.score)[0];
+    if (!best) { setAnnonce(lead.id, null); continue; }
+    const c = extractContacts(`${best.r.title} ${best.r.snippet}`);
+    setAnnonce(lead.id, {
+      url: best.r.url, titre: best.r.title, extrait: best.r.snippet, site: best.m.host,
+      confiance: best.m.score >= 80 ? 'forte' : 'moyenne', motifs: best.m.motifs, particulier: best.m.particulier,
+      telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString(),
+    });
+    stats.annonces++;
+    if (c?.telephones?.length) stats.avecNumero++;
+    await new Promise(r => setTimeout(r, 1200));
+  }
+  // Rien à créer : le robot complète des pistes existantes.
+}

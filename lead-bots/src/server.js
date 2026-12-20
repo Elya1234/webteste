@@ -81,6 +81,18 @@ const server = createServer(async (req, res) => {
     if (p === '/api/leads' && req.method === 'GET') return send(res, 200, listLeads(Object.fromEntries(url.searchParams)));
     if (p === '/api/stats') return send(res, 200, { ...stats(), robots: Object.fromEntries(Object.entries(ROBOTS).map(([k, r]) => [k, r.nom])), ia: aiEnabled(), zones: config.zones, entreprise: config.entreprise });
     if (p === '/document') return send(res, 200, await documentPage(url.searchParams.get('n'), url.searchParams.get('t')), 'text/html; charset=utf-8');
+    if (p === '/courriers') {
+      const f = Object.fromEntries(url.searchParams); delete f.offset;
+      const { leads } = listLeads({ ...f, limit: Math.min(Number(f.max) || 100, 300) });
+      const lettres = leads.filter(l => l.kind === 'bien' && l.address && l.tier !== 'impossible').map(l => ({ l, o: outreachFor(l) })).filter(x => /Aux occupants|responsable des lieux/.test(x.o.message));
+      return send(res, 200, `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Courriers à imprimer (${lettres.length})</title>
+<style>body{font:12pt Georgia,serif;margin:0;background:#eee}.p{background:#fff;width:21cm;min-height:27cm;margin:1cm auto;padding:2cm;box-sizing:border-box;white-space:pre-wrap;page-break-after:always}
+.bar{font:14px system-ui;background:#10233f;color:#fff;padding:10px 16px;position:sticky;top:0}.bar button{font:inherit;padding:6px 12px;margin-left:10px}
+@media print{.bar{display:none}body{background:#fff}.p{margin:0;width:auto;min-height:0}}</style>
+<div class="bar">${lettres.length} courrier(s) « Aux occupants » pour les pistes affichées <button onclick="print()">Imprimer</button>
+<span style="opacity:.75;margin-left:12px">Pensez à compléter téléphone et n° RGE dans config.json · après envoi, passez les pistes au statut « Contacté ».</span></div>
+${lettres.map(x => `<div class="p">${esc(x.o.message)}</div>`).join('')}</html>`, 'text/html; charset=utf-8');
+    }
     if (p === '/rapport') return send(res, 200, reportHtml(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/html; charset=utf-8');
     if (p === '/rapport.csv') return send(res, 200, reportCsv(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/csv; charset=utf-8', { 'Content-Disposition': 'attachment; filename="rapport-veille-pac.csv"' });
 
