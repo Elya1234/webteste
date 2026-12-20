@@ -57,3 +57,17 @@ export function liensDe(l) {
   }
   return out;
 }
+
+/** Site d'annonces d'une piste (clé courte + nom lisible), ou null. */
+export const SITES_NOMS = { 'leboncoin.fr': 'Leboncoin', 'pap.fr': 'PAP', 'seloger.com': 'SeLoger', 'bienici.com': 'Bien’ici', 'logic-immo.com': 'Logic-Immo',
+  'paruvendu.fr': 'ParuVendu', 'ouestfrance-immo.com': 'Ouest-France Immo', 'superimmo.com': 'Superimmo', 'avendrealouer.fr': 'AVendreALouer', 'figaroimmo.fr': 'Figaro Immo', 'proprietes.lefigaro.fr': 'Figaro Immo' };
+export function siteAnnonce(l) {
+  const d = l.data || {};
+  for (const u of [d.annonceTrouvee?.url, l.contact?.annonce, l.url]) {
+    if (!u) continue;
+    let h = ''; try { h = new URL(u).hostname.replace(/^www\./, ''); } catch { continue; }
+    const k = Object.keys(SITES_NOMS).find(x => h === x || h.endsWith('.' + x));
+    if (k) return { cle: k.split('.')[0], nom: SITES_NOMS[k], url: u };
+  }
+  return null;
+}

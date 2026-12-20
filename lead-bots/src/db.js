@@ -3,8 +3,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { env, config } from './config.js';
-import { computeTier } from './tier.js';
-import { liensDe } from './links.js';
+import { computeTier, vendeur } from './tier.js';
+import { liensDe, siteAnnonce } from './links.js';
 import { extractContacts } from './contacts.js';
 import { ficheClient } from './client.js';
 import { argumentaire } from './argumentaire.js';
@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT);
 `);
 // Colonnes ajoutées en version 2 (migration douce des bases existantes)
 for (const [t, c] of [['leads', 'verification TEXT'], ['leads', 'contacts TEXT'], ['runs', 'mode TEXT'], ['runs', 'details TEXT'], ['runs', 'updated INTEGER DEFAULT 0'],
-  ['leads', 'qualif TEXT'], ['leads', 'contact TEXT'], ['leads', 'journal TEXT'], ['leads', 'relance TEXT'], ['leads', 'tier TEXT'], ['leads', 'proba INTEGER'], ['leads', 'tier_motifs TEXT']]) {
+  ['leads', 'qualif TEXT'], ['leads', 'contact TEXT'], ['leads', 'journal TEXT'], ['leads', 'relance TEXT'], ['leads', 'tier TEXT'], ['leads', 'proba INTEGER'], ['leads', 'tier_motifs TEXT'], ['leads', 'vente TEXT'], ['leads', 'particulier INTEGER']]) {
   try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c}`); } catch {}
 }
 db.exec('CREATE INDEX IF NOT EXISTS leads_found ON leads(found_at); CREATE INDEX IF NOT EXISTS leads_tier ON leads(tier, proba DESC);');
@@ -74,7 +74,9 @@ export function retier(id) {
   const l = getLead(id);
   if (!l) return null;
   const t = computeTier(l);
-  db.prepare('UPDATE leads SET tier = ?, proba = ?, tier_motifs = ? WHERE id = ?').run(t.niveau, t.proba, JSON.stringify(t.motifs), id);
+  const site = siteAnnonce(l), v = vendeur(l);
+  const part = (site || v.annonce) && (v.particulier || site?.cle === 'pap') && !v.agence ? 1 : 0;
+  db.prepare('UPDATE leads SET tier = ?, proba = ?, tier_motifs = ?, vente = ?, particulier = ? WHERE id = ?').run(t.niveau, t.proba, JSON.stringify(t.motifs), site?.cle || null, part, id);
   return t;
 }
 /** Recalcule tout (au démarrage, ou après un changement des règles). */
@@ -208,13 +210,15 @@ const norm = v => String(v).trim().toLowerCase();
 
 const parse = r => r && withLinks({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
   qualif: j(r.qualif) || {}, contact: j(r.contact) || {}, journal: j(r.journal) || [], tier_motifs: j(r.tier_motifs) || [], consent: !!r.consent });
-const withLinks = l => { l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } try { l.client = ficheClient(l); } catch { l.client = null; } return l; };
+const withLinks = l => { l.site = siteAnnonce(l); l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } try { l.client = ficheClient(l); } catch { l.client = null; } return l; };
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
-export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, tel, annonce, limit = 200, offset = 0 } = {}) {
+export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, tel, annonce, particulier, site, limit = 200, offset = 0 } = {}) {
   const w = [], p = {};
   if (kind) { w.push('kind = :kind'); p.kind = kind; }
   if (tel) w.push(PHONE_SQL);
+  if (particulier) w.push('particulier = 1');
+  if (site) { w.push('vente = :site'); p.site = site; }
   if (annonce) w.push("(json_extract(data, '$.annonceTrouvee.url') IS NOT NULL OR COALESCE(json_extract(contact, '$.annonce'), '') != '' OR json_extract(data, '$.annonce') = 1)");
   if (status) { w.push('status = :status'); p.status = status; } else if (tier !== 'impossible') w.push("status != 'ecarte'");
   if (source) { w.push('(source = :source OR source LIKE :sourceLike)'); p.source = source; p.sourceLike = source + '%'; }
@@ -225,7 +229,7 @@ export function listLeads({ kind, status, source, dept, minScore, q, verif, tier
   if (minScore) { w.push('score >= :minScore'); p.minScore = Number(minScore); }
   if (q) { w.push('(title LIKE :q OR text LIKE :q OR address LIKE :q OR city LIKE :q OR notes LIKE :q OR contact LIKE :q)'); p.q = `%${q}%`; }
   const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
-  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${TIER_RANK}, ${PHONE_SQL} DESC, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
+  const rows = db.prepare(`SELECT * FROM leads ${where} ORDER BY ${relance ? 'relance, ' : ''}${TIER_RANK}, ${PHONE_SQL} DESC, COALESCE(particulier, 0) DESC, (vente = 'leboncoin') DESC, (vente IS NOT NULL) DESC, proba DESC, score DESC, found_at DESC LIMIT ${Number(limit)} OFFSET ${Number(offset)}`).all(p);
   const total = db.prepare(`SELECT COUNT(*) n FROM leads ${where}`).get(p).n;
   return { total, leads: rows.map(parse) };
 }
@@ -282,6 +286,8 @@ export function stats() {
   return {
     total: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte'").get().n,
     chaudes: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND (grade = 'A' OR consent = 1)").get().n,
+    particuliers: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND particulier = 1").get().n,
+    parSite: db.prepare("SELECT vente k, COUNT(*) n, SUM(COALESCE(particulier, 0)) p FROM leads WHERE status != 'ecarte' AND vente IS NOT NULL GROUP BY vente ORDER BY n DESC").all(),
     avecNumero: db.prepare(`SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND ${PHONE_SQL}`).get().n,
     annoncesTrouvees: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").get().n,
     auditsVente: db.prepare(`SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND data LIKE '%"type":"Audit énergétique"%'`).get().n,

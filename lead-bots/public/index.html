@@ -92,6 +92,9 @@
 .openann { display:block; text-align:center; background:var(--gold, #c4a052); color:#13294b; font-weight:800; font-size:19px; padding:14px; border-radius:12px; margin:10px 0; text-decoration:none; box-shadow:0 2px 8px #0002 }
   .openann small { display:block; font-weight:500; font-size:12px; opacity:.8 }
   .qlinks a.qann { background:#c4a052; color:#13294b !important; font-weight:700; border-color:#c4a052 }
+.tag.site { background:#fff3e6; color:#9a4a00; border:1px solid #f3c99b; font-weight:700 } .tag.s-leboncoin { background:#ff6e14; color:#fff; border-color:#ff6e14 }
+  .tag.s-pap { background:#1f5fa8; color:#fff; border-color:#1f5fa8 } .tag.part { background:#16a34a; color:#fff; border:1px solid #16a34a; font-weight:700 }
+  .srcline { margin:10px 0 -4px; display:flex; gap:6px; flex-wrap:wrap } .tabs button[data-tier=particulier][aria-pressed=true] { background:#16a34a; border-color:#16a34a }
 </style>
 </head>
 <body>
@@ -111,9 +114,10 @@
   <div class="tabs" id="tabs">
     <button data-tier="prioritaire" aria-pressed="true" title="Vendeurs particuliers avec leur numéro personnel, demandes avec numéro">🔥 Prioritaires</button>
     <button data-tier="sur" aria-pressed="false">✅ Sûrs</button>
-    <button data-tier="annonce" aria-pressed="false" title="Annonces d’agence ou sans numéro personnel">🏢 Annonces agence</button>
+    <button data-tier="annonce" aria-pressed="false" title="Annonces d’agence, ou de particulier sans numéro (particuliers en premier)">🏷 Annonces sans numéro</button>
     <button data-tier="secondaire" aria-pressed="false">🟡 Secondaires</button>
     <button data-tier="impossible" aria-pressed="false">⛔ Impossibles</button>
+    <button data-tier="particulier" aria-pressed="false" title="Annonces de vente publiées par des particuliers (Leboncoin en premier)">👤 Annonces de particuliers</button>
     <button data-tier="tel" aria-pressed="false">☎ Avec numéro</button>
     <button data-tier="relance" aria-pressed="false">📅 À relancer</button>
     <button data-tier="" aria-pressed="false">Toutes</button>
@@ -204,7 +208,7 @@ async function loadStats() {
   $('#kpis').innerHTML = [['pri', t.prioritaire || 0, '🔥 Prioritaires : particuliers avec numéro'], ['sur', t.sur || 0, '✅ Sûrs'], ['ann', t.annonce || 0, '🏢 Annonces agence / sans numéro'], ['sec', t.secondaire || 0, '🟡 Secondaires'], ['imp', t.impossible || 0, '⛔ Impossibles'],
     ['', s.avecNumero, '☎ Avec numéro publié'], ['', s.annoncesTrouvees + ' / ' + s.auditsVente, '🏷 Annonces retrouvées / biens en vente'], ['', s.relances, '📅 Relances du jour'], ['', s.verifies, 'Contrôlés sans PAC'], ['', s.dernieres24h, 'Nouvelles en 24 h'], ['', Object.keys(s.robots).length, 'Robots au travail']]
     .map(([c, n, l]) => `<div class="kpi ${c}"><b>${typeof n === 'string' ? n : Number(n).toLocaleString('fr-FR')}</b><span>${l}</span></div>`).join('');
-  const tabs = { prioritaire: t.prioritaire || 0, sur: t.sur, annonce: t.annonce || 0, secondaire: t.secondaire, impossible: t.impossible, relance: s.relances, tel: s.avecNumero };
+  const tabs = { prioritaire: t.prioritaire || 0, sur: t.sur, annonce: t.annonce || 0, secondaire: t.secondaire, impossible: t.impossible, relance: s.relances, tel: s.avecNumero, particulier: s.particuliers };
   if (state.first) { state.first = false; if (!t.prioritaire && state.tier === 'prioritaire') { state.tier = 'sur'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tier === 'sur'));  loadList(); } }
   document.querySelectorAll('#tabs button').forEach(b => { const n = tabs[b.dataset.tier]; b.textContent = b.textContent.replace(/ \(.*\)$/, '') + (n != null ? ` (${Number(n).toLocaleString('fr-FR')})` : ''); });
   if ($('#runs')) $('#runs').innerHTML = s.runs.map(r => `<tr><td>${esc(s.robots[r.source] || r.source)}</td><td>${ago(r.started_at)}</td><td>${r.finished_at ? (r.details?.controles ? `${r.details.controles} contrôlées, ${r.details.exclus || 0} exclues` : `${r.added} nouv., ${r.updated || 0} compl. / ${r.seen}${r.details?.exclusPac ? ` · ${r.details.exclusPac} PAC écartées` : ''}`) : 'en cours…'}</td><td class="no">${esc(r.error || '')}</td></tr>`).join('') || '<tr><td>Aucun passage pour l’instant.</td></tr>';
@@ -212,7 +216,7 @@ async function loadStats() {
 
 function params() {
   const p = new URLSearchParams({ limit: 50, offset: state.offset });
-  if (state.tier === 'relance') p.set('relance', '1'); else if (state.tier === 'tel') p.set('tel', '1'); else if (state.tier) p.set('tier', state.tier);
+  if (state.tier === 'relance') p.set('relance', '1'); else if (state.tier === 'tel') p.set('tel', '1'); else if (state.tier === 'particulier') p.set('particulier', '1'); else if (state.tier) p.set('tier', state.tier);
   for (const id of ['q', 'kind', 'status', 'source', 'verif']) if ($('#' + id).value) p.set(id, $('#' + id).value);
   return p;
 }
@@ -226,6 +230,8 @@ async function loadList() {
       <div class="pb b-${l.tier}" title="${TIER[l.tier] || ''}">${l.proba ?? '?'}%<small>${TIC[l.tier] || ''}</small></div>
       <div><h3>${l.contact?.nom ? esc(l.contact.nom) + ' — ' : ''}${esc(l.title)}</h3>
         <div class="meta">
+          ${l.site ? `<span class="tag site s-${esc(l.site.cle)}">🏷 Annonce ${esc(l.site.nom)}</span>` : ''}
+          ${l.particulier ? '<span class="tag part">👤 Particulier</span>' : l.site ? '<span class="tag">🏢 Agence / pro</span>' : ''}
           ${l.consent ? '<span class="tag hot">Demande directe</span>' : ''}
           ${l.contact?.telephone ? `<span class="tag ok">☎ ${esc(l.contact.telephone)}</span>` : ''}
           ${l.relance ? `<span class="tag ${l.relance <= today() ? 'hot' : ''}">📅 ${l.relance <= today() ? 'À relancer' : 'Relance'} ${new Date(l.relance).toLocaleDateString('fr-FR')}</span>` : ''}
@@ -233,7 +239,6 @@ async function loadList() {
           ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
           ${l.verification ? `<span class="tag ${VER[l.verification.statut]?.[0] || ''}">${VER[l.verification.statut]?.[1] || ''}</span>` : ''}
           ${l.contacts?.telephones?.length ? `<span class="tag hot">☎ ${esc(l.contacts.telephones[0])} — publié ${/annonce/.test(l.contacts.origine) ? 'dans l’annonce' : 'par la personne'}</span>` : l.contacts ? '<span class="tag hot">✉ Coordonnées publiées</span>' : ''}
-          ${l.data?.annonceTrouvee ? `<span class="tag ok">🏷 Annonce ${esc(l.data.annonceTrouvee.site || '')}${l.data.annonceTrouvee.particulier ? ' · particulier' : ''}</span>` : ''}
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
         </div>
         ${l.arg?.puces?.length ? `<div class="puces">${l.arg.puces.map(x => `<span>${x.icone} ${esc(x.texte)}</span>`).join('')}</div>` : ''}
@@ -277,7 +282,7 @@ async function showLead(id) {
     <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:52px;height:52px">${l.proba}%</div>
       <div><b>${THEAD[l.tier] || ''}</b><br><span style="font-size:13px">Probabilité estimée d'accepter une pompe à chaleur</span></div></div>
     <ul style="margin-top:8px">${(l.tier_motifs || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
-    ${(() => { const a = (l.liens || []).find(x => x.type === 'annonce'); return a ? `<a class="openann" href="${esc(a.url)}" target="_blank" rel="noopener">${l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce'}<small>${esc((() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return ''; } })())} · s’ouvre dans un nouvel onglet</small></a>` : ''; })()}
+    ${(() => { const a = (l.liens || []).find(x => x.type === 'annonce'); return a ? `${l.site ? `<div class="srcline"><span class="tag site s-${esc(l.site.cle)}">🏷 Annonce ${esc(l.site.nom)}</span> ${l.particulier ? '<span class="tag part">👤 Vendue par un particulier</span>' : '<span class="tag">🏢 Agence / pro</span>'}</div>` : ''}<a class="openann" href="${esc(a.url)}" target="_blank" rel="noopener">${l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce'}<small>${esc((() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return ''; } })())} · s’ouvre dans un nouvel onglet</small></a>` : ''; })()}
     <h2>${esc(l.title)}</h2>
     ${clientBox(l)}
     ${l.arg && (l.arg.faiblesses.length || l.arg.arguments.length) ? `<div class="arg">
