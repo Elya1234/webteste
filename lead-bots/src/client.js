@@ -86,6 +86,13 @@ export function ficheClient(l) {
       veut.unshift({ icone: '📞', texte: `Veut être rappelé${c.moment ? ` (${c.moment})` : ''}` });
       dit = { texte: (l.journal || []).find(j => /répondu au courrier/i.test(j.texte))?.texte || 'A laissé son numéro pour une étude gratuite', date: dateFr(l.updated_at), source: 'Formulaire « Étude gratuite »', url: null };
       interet = { niveau: 'fort', label: 'Très intéressé', pourquoi: 'A demandé lui-même à être rappelé pour une PAC' };
+    } else if (d.annonceTrouvee?.url) {
+      const a = d.annonceTrouvee;
+      veut.splice(0, veut.length, { icone: '🏷', texte: `Vend son logement ${a.particulier ? 'lui-même (annonce de particulier)' : 'par une agence'} sur ${a.site}` },
+        ...(a.telephones?.length ? [{ icone: '☎', texte: `Numéro publié dans son annonce : ${a.telephones.join(', ')}` }] : []),
+        { icone: '💡', texte: `Besoin probable : ${l.recommendation || 'pompe à chaleur'} pour mieux vendre (meilleure étiquette)` });
+      dit = { texte: `${a.titre}. ${a.extrait || ''}`.trim(), date: dateFr(a.trouvee_le), source: `Annonce ${a.site}`, url: a.url };
+      interet = { niveau: 'moyen', label: a.particulier ? 'Vendeur particulier : à convaincre' : 'Vend via une agence : passer par l’agence', pourquoi: 'Il vend son bien classé ' + (d.etiquette_dpe || '?') + ' : une PAC chiffrée avec les aides peut l’aider à vendre plus vite ou plus cher' };
     } else {
       const dt = dateFr(d.date_etablissement_dpe || d.date_etablissement_audit);
       dit = { texte: `Aucun message de sa part. Ce qu’on sait vient du diagnostic officiel${dt ? ` du ${dt}` : ''} : chauffage ${en === 'fioul' ? 'au fioul' : en === 'gaz' ? 'au gaz' : en === 'gpl' ? 'au GPL / propane' : String(d.type_energie_principale_chauffage || 'fossile').toLowerCase()}${d.etiquette_dpe ? `, étiquette ${d.etiquette_dpe}` : ''}.`, date: dt, source: 'Base publique ADEME', url: null };

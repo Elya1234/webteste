@@ -183,6 +183,7 @@ async function api(u, o = {}, essais = 4) {
     await new Promise(r => setTimeout(r, 1500 * 2 ** i));
   }
 }
+const toast = msg => { banner(msg); clearTimeout(toast.t); toast.t = setTimeout(() => banner(""), 9000); };
 function banner(msg) {
   let b = document.getElementById('netbanner');
   if (!msg) { if (b) b.remove(); return; }
@@ -284,6 +285,7 @@ async function showLead(id) {
     <div class="meta">${esc(SRC[l.source] || l.source)} · ${ago(l.published_at || l.found_at)}${l.address ? ' · ' + esc(l.address) : ''}</div>
     <div class="row" style="margin-top:8px">
       <button type="button" id="dPrio" class="${d.forcePrioritaire ? '' : 'pri'}">${d.forcePrioritaire ? '✖ Retirer des prioritaires' : '⭐ Mettre en prioritaire'}</button>
+      ${l.kind === 'bien' && !d.annonceTrouvee?.url ? `<button type="button" id="dAnn">🔎 Chercher son annonce et son numéro</button>` : ''}
       ${tel ? `<a class="btn pri" href="tel:${esc(tel)}">☎ Appeler ${esc(tel)}</a>` : ''}
       ${mail ? `<a class="btn" href="mailto:${esc(mail)}">✉ ${esc(mail)}</a>` : ''}
     </div>
@@ -338,6 +340,12 @@ async function showLead(id) {
     <textarea class="msg" id="dMsg">${esc(o.message)}</textarea>
     <div class="row" style="margin-top:6px"><button id="dCopy">Copier le message</button><button id="dPrint">Imprimer</button></div>`;
 
+  if ($('#dAnn')) $('#dAnn').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = '🔎 Recherche en cours… (10 à 30 s)';
+    try { const r = await api('/api/leads/' + enc + '/chercher-annonce', { method: 'POST', body: '{}' }); toast(r.message || 'Terminé'); if (r.trouve) { await refresh(); showLead(id); return; } }
+    catch (err) { toast('Erreur : ' + err.message); }
+    b.disabled = false; b.textContent = '🔎 Chercher son annonce et son numéro';
+  };
   $('#dPrio').onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ priorite: !d.forcePrioritaire }) }); await refresh(); showLead(id); };
   if (innerWidth < 900) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if ($('#copyPitch')) $('#copyPitch').onclick = () => { navigator.clipboard?.writeText(l.arg.texte); $('#copyPitch').textContent = 'Copié ✔'; };

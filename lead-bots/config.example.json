@@ -75,8 +75,9 @@
     "quotaSerpapi": {
       "mois": 240,
       "parJour": {
-        "annonces": 6,
-        "google": 2
+        "annonces": 5,
+        "manuel": 3,
+        "google": 0
       }
     }
   },

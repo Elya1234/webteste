@@ -59,10 +59,42 @@ export function matchResult(lead, r) {
   return { score, motifs, particulier, host };
 }
 
+/** Moteur : SerpAPI (Google) en priorité, puis Brave quand le quota SerpAPI est épuisé. */
+async function chercher(q, usage) {
+  if (env.serpapiKey) {
+    try { return { results: await serpapi(q, { periode: 'qdr:y', usage }), moteur: 'Google' }; }
+    catch (e) { if (!env.braveKey || !/quota/i.test(e.message)) throw e; }
+  }
+  if (env.braveKey) return { results: await brave(q, { periode: 'py' }), moteur: 'Brave' };
+  throw new Error('SERPAPI_KEY ou BRAVE_API_KEY absente');
+}
+
+/** Rapproche les résultats d'un bien et enregistre l'annonce trouvée (ou « rien trouvé »). */
+function enregistrer(lead, results) {
+  const best = results.map(r => ({ r, m: matchResult(lead, r) })).filter(x => x.m.score >= 60).sort((a, b) => b.m.score - a.m.score)[0];
+  if (!best) { setAnnonce(lead.id, null); return null; }
+  const c = extractContacts(`${best.r.title} ${best.r.snippet}`);
+  const annonce = {
+    url: best.r.url, titre: best.r.title, extrait: best.r.snippet, site: best.m.host,
+    confiance: best.m.score >= 80 ? 'forte' : 'moyenne', motifs: best.m.motifs, particulier: best.m.particulier,
+    telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString(),
+  };
+  setAnnonce(lead.id, annonce);
+  return annonce;
+}
+
+/** Bouton « Chercher son annonce » sur une fiche : une recherche, tout de suite. */
+export async function chercherAnnonce(lead) {
+  const q = queryFor(lead);
+  if (!q) return { ok: false, message: 'Surface ou commune inconnue : impossible de retrouver l’annonce automatiquement. Utilisez les liens 🔎 de la fiche.' };
+  const { results, moteur } = await chercher(q, 'manuel');
+  const a = enregistrer(lead, results);
+  if (!a) return { ok: true, trouve: false, message: `Aucune annonce correspondante trouvée sur ${moteur} (${results.length} résultats vérifiés). Le bien est peut-être vendu, ou l’annonce ne donne pas la surface.` };
+  return { ok: true, trouve: true, annonce: a, message: `Annonce trouvée sur ${a.site}${a.particulier ? ' (particulier)' : ''}${a.telephones.length ? ` avec le numéro ${a.telephones.join(', ')}` : ' — pas de numéro visible dans l’extrait : ouvrez l’annonce'}.` };
+}
+
 export async function* fetchAnnonces({ stats = {} } = {}) {
-  const engine = env.serpapiKey ? serpapi : env.braveKey ? brave : null;
-  if (!engine) throw new Error('SERPAPI_KEY ou BRAVE_API_KEY absente : robot annonces en attente (le bouton « Chercher l’annonce » reste disponible)');
-  const periode = engine === serpapi ? 'qdr:y' : 'py';
+  if (!env.serpapiKey && !env.braveKey) throw new Error('SERPAPI_KEY ou BRAVE_API_KEY absente : robot annonces en attente (le bouton « Chercher son annonce » reste disponible)');
   const cfg = config.annonces || {};
   const lots = auditsSansAnnonce(cfg.parPassage ?? 15, cfg.rechercherDeNouveauApresJours ?? 7);
   stats.cherchees = 0; stats.annonces = 0; stats.avecNumero = 0;
@@ -71,17 +103,9 @@ export async function* fetchAnnonces({ stats = {} } = {}) {
     if (!q) { setAnnonce(lead.id, null); continue; }
     stats.cherchees++;
     let results = [];
-    try { results = await engine(q, { periode, usage: 'annonces' }); } catch (e) { stats.erreurs = (stats.erreurs || 0) + 1; if (/401|403|invalid|quota|credits|run out/i.test(e.message)) throw e; continue; }
-    const best = results.map(r => ({ r, m: matchResult(lead, r) })).filter(x => x.m.score >= 60).sort((a, b) => b.m.score - a.m.score)[0];
-    if (!best) { setAnnonce(lead.id, null); continue; }
-    const c = extractContacts(`${best.r.title} ${best.r.snippet}`);
-    setAnnonce(lead.id, {
-      url: best.r.url, titre: best.r.title, extrait: best.r.snippet, site: best.m.host,
-      confiance: best.m.score >= 80 ? 'forte' : 'moyenne', motifs: best.m.motifs, particulier: best.m.particulier,
-      telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString(),
-    });
-    stats.annonces++;
-    if (c?.telephones?.length) stats.avecNumero++;
+    try { ({ results } = await chercher(q, 'annonces')); } catch (e) { stats.erreurs = (stats.erreurs || 0) + 1; if (/401|403|invalid|quota|credits|run out|absente/i.test(e.message)) throw e; continue; }
+    const a = enregistrer(lead, results);
+    if (a) { stats.annonces++; if (a.telephones.length) stats.avecNumero++; }
     await new Promise(r => setTimeout(r, 1200));
   }
   // Rien à créer : le robot complète des pistes existantes.

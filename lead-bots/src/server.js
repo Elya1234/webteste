@@ -12,6 +12,7 @@ import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
 import { outreachFor } from './outreach.js';
 import { postToLead, hash } from './sources/post.js';
 import { aiEnabled } from './ai.js';
+import { chercherAnnonce } from './sources/annonces.js';
 
 const page = name => readFileSync(join(ROOT, 'public', name), 'utf8');
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
@@ -141,6 +142,12 @@ ${lettres.map(x => `<div class="p">${esc(x.o.message)}</div>`).join('')}</html>`
     if (p === '/rapport.csv') return send(res, 200, reportCsv(buildReport({ days: Number(url.searchParams.get('jours')) || 1 })), 'text/csv; charset=utf-8', { 'Content-Disposition': 'attachment; filename="rapport-veille-pac.csv"' });
 
     let m;
+    if ((m = p.match(/^\/api\/leads\/(.+?)\/chercher-annonce$/)) && req.method === 'POST') {
+      const lead = getLead(decodeURIComponent(m[1]));
+      if (!lead) return send(res, 404, { error: 'introuvable' });
+      try { const r = await chercherAnnonce(lead); retier(lead.id); return send(res, 200, r); }
+      catch (e) { return send(res, 200, { ok: false, message: /quota/i.test(e.message) ? `${e.message}. Les liens 🔎 de la fiche restent utilisables gratuitement.` : e.message }); }
+    }
     if ((m = p.match(/^\/api\/leads\/(.+?)(\/outreach)?$/))) {
       const id = decodeURIComponent(m[1]);
       const lead = getLead(id);
