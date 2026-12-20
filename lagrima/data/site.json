@@ -6,15 +6,34 @@
     "slogan": "Chaque pièce compte. Chaque don élève.",
     "description": "Synagogue et communauté — tefila, étude et entraide, au cœur de notre quartier depuis plus de trente ans.",
     "logo": "",
-    "fond": "assets/img/fond.jpg",
+    "fond": "",
     "accent": "#c9a24b"
   },
   "tirelire": {
     "titre": "La Tirelire",
     "sousTitre": "Tsedaka — touchez une pièce pour la glisser dans la tirelire",
-    "montants": [0.2, 0.5, 1, 2, 5, 10, 18, 30, 50, 100],
+    "montants": [
+      0.2,
+      0.5,
+      1,
+      2,
+      5,
+      10,
+      18,
+      30,
+      50,
+      100
+    ],
     "autreMontant": true,
-    "motifs": ["Don libre", "Chabbat & offices", "Hazkara (souvenir)", "Refoua Chelema", "Mariage / Bar Mitsva", "Entretien de la synagogue", "Aide aux familles"],
+    "motifs": [
+      "Don libre",
+      "Chabbat & offices",
+      "Hazkara (souvenir)",
+      "Refoua Chelema",
+      "Mariage / Bar Mitsva",
+      "Entretien de la synagogue",
+      "Aide aux familles"
+    ],
     "lienPaiement": "",
     "texteBouton": "Faire mon don",
     "deductionFiscale": true,
@@ -25,25 +44,86 @@
     "aProposTitre": "Notre maison",
     "aPropos": "Lagrima est une maison de prière ouverte à tous. Offices quotidiens, cours de Torah, fêtes, accompagnement des familles dans les moments de joie comme dans les épreuves : votre soutien fait vivre chacun de ces instants.\n\nChaque don, même le plus modeste, entretient la synagogue, finance les cours et aide les familles de la communauté.",
     "horaires": [
-      { "label": "Cha'harit (semaine)", "valeur": "7h00" },
-      { "label": "Min'ha & Arvit", "valeur": "Coucher du soleil" },
-      { "label": "Vendredi soir", "valeur": "Entrée de Chabbat" },
-      { "label": "Chabbat matin", "valeur": "9h00" },
-      { "label": "Cours de Torah", "valeur": "Mardi 20h30" }
+      {
+        "label": "Cha'harit (semaine)",
+        "valeur": "7h00"
+      },
+      {
+        "label": "Min'ha & Arvit",
+        "valeur": "Coucher du soleil"
+      },
+      {
+        "label": "Vendredi soir",
+        "valeur": "Entrée de Chabbat"
+      },
+      {
+        "label": "Chabbat matin",
+        "valeur": "9h00"
+      },
+      {
+        "label": "Cours de Torah",
+        "valeur": "Mardi 20h30"
+      }
     ],
     "annonce": "Campagne de rénovation du Hekhal : chaque pièce nous rapproche du but."
   },
   "catalogue": {
     "titre": "Catalogue",
     "sousTitre": "La vie de la synagogue en images et en vidéos",
-    "categories": ["Synagogue", "Fêtes", "Communauté"],
+    "categories": [
+      "Synagogue",
+      "Fêtes",
+      "Communauté"
+    ],
     "medias": [
-      { "id": "d1", "type": "image", "src": "assets/img/hekhal.svg", "titre": "Le Hekhal", "texte": "L'arche sainte, cœur de la synagogue.", "categorie": "Synagogue" },
-      { "id": "d2", "type": "image", "src": "assets/img/torah.svg", "titre": "Sefer Torah", "texte": "Dédicacez une lecture ou un rouleau.", "categorie": "Synagogue" },
-      { "id": "d3", "type": "image", "src": "assets/img/chabbat.svg", "titre": "Chabbat", "texte": "Kiddouch offert chaque semaine.", "categorie": "Fêtes" },
-      { "id": "d4", "type": "image", "src": "assets/img/hanoucca.svg", "titre": "Hanoucca", "texte": "Allumage public et fête des enfants.", "categorie": "Fêtes" },
-      { "id": "d5", "type": "image", "src": "assets/img/jerusalem.svg", "titre": "Jérusalem", "texte": "Voyage communautaire.", "categorie": "Communauté" },
-      { "id": "d6", "type": "image", "src": "assets/img/tsedaka.svg", "titre": "Tsedaka", "texte": "L'entraide, pilier de la communauté.", "categorie": "Communauté" }
+      {
+        "id": "d1",
+        "type": "image",
+        "src": "",
+        "titre": "Le Hekhal",
+        "texte": "L'arche sainte, cœur de la synagogue.",
+        "categorie": "Synagogue"
+      },
+      {
+        "id": "d2",
+        "type": "image",
+        "src": "",
+        "titre": "Sefer Torah",
+        "texte": "Dédicacez une lecture ou un rouleau.",
+        "categorie": "Synagogue"
+      },
+      {
+        "id": "d3",
+        "type": "image",
+        "src": "",
+        "titre": "Chabbat",
+        "texte": "Kiddouch offert chaque semaine.",
+        "categorie": "Fêtes"
+      },
+      {
+        "id": "d4",
+        "type": "image",
+        "src": "",
+        "titre": "Hanoucca",
+        "texte": "Allumage public et fête des enfants.",
+        "categorie": "Fêtes"
+      },
+      {
+        "id": "d5",
+        "type": "image",
+        "src": "",
+        "titre": "Jérusalem",
+        "texte": "Voyage communautaire.",
+        "categorie": "Communauté"
+      },
+      {
+        "id": "d6",
+        "type": "image",
+        "src": "",
+        "titre": "Tsedaka",
+        "texte": "L'entraide, pilier de la communauté.",
+        "categorie": "Communauté"
+      }
     ]
   },
   "rib": {

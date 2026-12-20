@@ -94,8 +94,10 @@
     observe(g.querySelectorAll(".tile"));
   }
 
+  var PH = '<span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>Image à venir</span>';
   function fillThumb(el) {
     var src = el.getAttribute("data-src"), type = el.getAttribute("data-type");
+    if (!src) { el.outerHTML = PH; return; }
     var yt = U.youtube(src), vm = U.vimeo(src);
     if (type === "video" && yt) { el.outerHTML = '<img class="yt-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg">'; return; }
     if (type === "video" && vm) { el.outerHTML = '<span class="yt-thumb" style="display:block;background:radial-gradient(circle at 30% 20%,#23397a,#050a18)"></span>'; return; }
@@ -109,6 +111,7 @@
   function openLightbox(i) {
     lbIndex = (i + items.length) % items.length;
     var m = items[lbIndex], box = $("lbMedia");
+    if (!m.src) { if (!$("lightbox").classList.contains("open")) return; box.innerHTML = '<div class="lb-cap"><b>' + esc(m.titre || "") + "</b><span>Image à venir</span></div>"; return; }
     var cap = '<div class="lb-cap"><b>' + esc(m.titre || "") + "</b>" + (m.texte ? "<span>" + esc(m.texte) + "</span>" : "") + "</div>";
     var yt = U.youtube(m.src), vm = U.vimeo(m.src);
     if (m.type === "video" && yt) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Vidéo"></iframe>' + cap;

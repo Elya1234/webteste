@@ -112,7 +112,7 @@
             return '<div class="media"><div class="media-thumb" data-thumb="' + esc(m.src) + '" data-type="' + m.type + '"></div>' +
               '<div class="media-body" style="position:relative">' +
               '<div style="display:flex;gap:6px;justify-content:space-between;align-items:center">' +
-              '<span class="media-badge" style="position:static">' + (m.type === "video" ? (ext ? "Vidéo en ligne" : "Vidéo") : "Photo") + "</span>" +
+              '<span class="media-badge" style="position:static">' + (!m.src ? "Exemple" : m.type === "video" ? (ext ? "Vidéo en ligne" : "Vidéo") : "Photo") + "</span>" +
               '<span style="display:flex;gap:4px">' +
               '<button class="icon-btn" type="button" data-act="m-move" data-i="' + i + '" data-d="-1" aria-label="Avant"' + (i === 0 ? " disabled" : "") + ">" + ICO.left + "</button>" +
               '<button class="icon-btn" type="button" data-act="m-move" data-i="' + i + '" data-d="1" aria-label="Après"' + (i === medias.length - 1 ? " disabled" : "") + ">" + ICO.right + "</button>" +
@@ -201,6 +201,7 @@
     });
     document.querySelectorAll("[data-thumb]").forEach(function (el) {
       var src = el.getAttribute("data-thumb"), type = el.getAttribute("data-type"), yt = U.youtube(src);
+      if (!src) { el.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#f3dc9b;font-size:.8rem;font-weight:700;text-align:center;padding:10px">Emplacement vide<br>— remplacez avec ⇄</div>'; return; }
       if (yt) { el.innerHTML = '<img alt="" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg">'; return; }
       if (U.vimeo(src)) { el.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#f3dc9b;font-weight:800">Vimeo</div>'; return; }
       S.resolve(src).then(function (u) {

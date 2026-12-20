@@ -18,6 +18,8 @@ catégories), horaires, RIB (avec vérification de l'IBAN), contact, mot de pass
 2. Ouvrir `https://votre-site/admin.html` **tout de suite** : la première visite crée le mot de passe administrateur.
 3. Modifier, puis « Enregistrer » : les visiteurs voient les changements immédiatement.
 
+Aucune image n'est fournie : les emplacements du catalogue sont des exemples vides à remplacer depuis l'administration (bouton ⇄), et l'image de fond se choisit dans Général.
+
 Les dossiers `data/private/` (contenu et mot de passe chiffré) et `uploads/` (photos, vidéos) doivent être
 modifiables par PHP. Vidéos lourdes : la limite d'envoi dépend de l'hébergeur (réglage `upload_max_filesize`) ;
 pour les longues vidéos, mieux vaut un lien YouTube.
