@@ -6,6 +6,7 @@ import { env, config } from './config.js';
 import { computeTier } from './tier.js';
 import { liensDe } from './links.js';
 import { extractContacts } from './contacts.js';
+import { ficheClient } from './client.js';
 import { argumentaire } from './argumentaire.js';
 import { isBusinessPage, isForumUrl, estUneAnnonce } from './analyze.js';
 
@@ -207,7 +208,7 @@ const norm = v => String(v).trim().toLowerCase();
 
 const parse = r => r && withLinks({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
   qualif: j(r.qualif) || {}, contact: j(r.contact) || {}, journal: j(r.journal) || [], tier_motifs: j(r.tier_motifs) || [], consent: !!r.consent });
-const withLinks = l => { l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } return l; };
+const withLinks = l => { l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } try { l.client = ficheClient(l); } catch { l.client = null; } return l; };
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, tel, annonce, limit = 200, offset = 0 } = {}) {

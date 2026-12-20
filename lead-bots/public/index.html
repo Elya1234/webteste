@@ -80,6 +80,15 @@
   .mobonly { display:none } @media (max-width:900px) { .mobonly { display:inline-block } }
   .saved { color:var(--sur); font-weight:600 }
   details summary { cursor:pointer; color:var(--navy2); font-weight:600; margin-top:14px }
+.cli { background:#fff; border:2px solid var(--navy); border-radius:12px; padding:12px 14px; margin:10px 0 }
+  .cli h4 { margin:0 0 8px; color:var(--navy) } .cli .suj { display:inline-block; margin-left:6px; font-weight:500; font-size:12px; background:#eef1f6; padding:2px 8px; border-radius:20px }
+  .cli .int { border-left:5px solid; background:#faf8f3; padding:8px 10px; border-radius:8px; margin-bottom:8px } .cli .int small { display:block; color:#555; margin-top:2px }
+  .cli .lbl { font-weight:700; margin:10px 0 4px; font-size:14px } .cli ul.veut { margin:0; padding-left:4px; list-style:none } .cli ul.veut li { margin:3px 0 }
+  .cli blockquote { margin:0; padding:8px 10px; background:#f4f1ea; border-radius:8px; font-style:italic }
+  .cli .tot { background:#e9f6ee; color:#14532d; font-weight:700; padding:6px 10px; border-radius:8px; margin-bottom:6px }
+  .cli table.aides { width:100%; border-collapse:collapse; font-size:14px } .cli table.aides td { border-top:1px solid var(--line); padding:6px 4px; vertical-align:top }
+  .cli table.aides small { display:block; color:var(--mute); font-size:12px } .cli table.aides td.m { text-align:right; white-space:nowrap; font-weight:700; color:#14532d }
+  .kveut { font-size:13px; margin-top:4px }
 </style>
 </head>
 <body>
@@ -224,6 +233,7 @@ async function loadList() {
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
         </div>
         ${l.arg?.puces?.length ? `<div class="puces">${l.arg.puces.map(x => `<span>${x.icone} ${esc(x.texte)}</span>`).join('')}</div>` : ''}
+        ${l.client ? `<div class="kveut">${(INT[l.client.interet?.niveau] || ['❔'])[0]} <b>${esc(l.client.interet?.label || '')}</b> · Veut : ${esc(l.client.veut.slice(0, 2).map(v => v.texte).join(', '))}</div>` : ''}
         <div class="meta" style="margin-top:3px">${esc((l.tier_motifs || []).slice(0, 2).join(' · '))}</div>
         ${quick(l)}
       </div>
@@ -233,6 +243,23 @@ async function loadList() {
 }
 
 const sel = (name, opts, val, empty = '—') => `<select name="${name}"><option value="">${empty}</option>${Object.entries(opts).map(([k, o]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${esc(Array.isArray(o) ? o[0] : o)}</option>`).join('')}</select>`;
+
+const INT = { fort: ['🔥', '#c2410c'], moyen: ['🙂', '#1f8a4c'], faible: ['😐', '#8a6d12'], non: ['⛔', '#9b2c2c'], pro: ['🏢', '#3b5b8c'] };
+function clientBox(l) {
+  const k = l.client; if (!k) return '';
+  const [ic, col] = INT[k.interet?.niveau] || ['❔', '#555'];
+  return `<div class="cli">
+    <h4>🧑 Le client en bref <span class="suj">Sujet : ${esc(k.sujet)}</span></h4>
+    <div class="int" style="border-color:${col};color:${col}">${ic} <b>Intérêt pour une PAC : ${esc(k.interet?.label || '')}</b><small>${esc(k.interet?.pourquoi || '')}</small></div>
+    <div class="lbl">🎯 Ce qu’il veut</div><ul class="veut">${k.veut.map(v => `<li>${v.icone} ${esc(v.texte)}</li>`).join('')}</ul>
+    ${k.dit ? `<div class="lbl">💬 Ce qu’il a dit${k.dit.date ? ` · le ${esc(k.dit.date)}` : ''}${k.dit.source ? ` · ${esc(k.dit.source)}` : ''}</div>
+      <blockquote>« ${esc(k.dit.texte)} »${k.dit.url ? ` <a href="${esc(k.dit.url)}" target="_blank" rel="noopener">Voir le message ↗</a>` : ''}</blockquote>` : ''}
+    <div class="lbl">🏛 Aides de l’État possibles</div>
+    <div class="tot">${esc(k.total)}</div>
+    <table class="aides">${k.aides.map(a => `<tr><td><b>${esc(a.nom)}</b><small>${esc(a.condition)}</small></td><td class="m">${esc(a.montant)}</td></tr>`).join('')}</table>
+    <div class="meta">Montants indicatifs selon les revenus du foyer : à confirmer sur france-renov.gouv.fr avant le devis.</div>
+  </div>`;
+}
 
 async function showLead(id) {
   state.sel = id;
@@ -247,6 +274,7 @@ async function showLead(id) {
       <div><b>${THEAD[l.tier] || ''}</b><br><span style="font-size:13px">Probabilité estimée d'accepter une pompe à chaleur</span></div></div>
     <ul style="margin-top:8px">${(l.tier_motifs || []).map(m => `<li>${esc(m)}</li>`).join('')}</ul>
     <h2>${esc(l.title)}</h2>
+    ${clientBox(l)}
     ${l.arg && (l.arg.faiblesses.length || l.arg.arguments.length) ? `<div class="arg">
       <div class="col faible"><h4>🎯 Ses points faibles</h4>${l.arg.faiblesses.map(x => `<div class="it"><span class="ic">${x.icone}</span><div><b>${esc(x.titre)}</b><small>${esc(x.detail)}</small></div></div>`).join('') || '<small>À découvrir pendant l’échange.</small>'}</div>
       <div class="col plus"><h4>✅ Ce que la PAC lui apporte</h4>${l.arg.arguments.map(x => `<div class="it"><span class="ic">${x.icone}</span><div><b>${esc(x.titre)}</b><small>${esc(x.detail)}</small></div></div>`).join('')}</div>
