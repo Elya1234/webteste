@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { config, env, ROOT } from './config.js';
-import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier } from './db.js';
+import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier, takeLease } from './db.js';
 import { QUESTIONS, NIVEAUX } from './tier.js';
 import { runRobot, ROBOTS } from './run.js';
 import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
@@ -101,7 +101,7 @@ const server = createServer(async (req, res) => {
     if (p === '/api/run' && req.method === 'POST') {
       const { source } = await readBody(req);
       const names = source ? Object.keys(ROBOTS).filter(n => n === source || n.startsWith(source)) : Object.keys(ROBOTS);
-      Promise.all(names.map(n => runRobot(n))).catch(console.error); // en arrière-plan
+      names.forEach(enqueue); // en arrière-plan, l'un après l'autre
       return send(res, 202, { lancés: names });
     }
     if (p === '/api/manual' && req.method === 'POST') {
@@ -132,23 +132,50 @@ const server = createServer(async (req, res) => {
 });
 
 // --- Planification : chaque robot tourne à son rythme -----------------
+// Les robots passent un par un (file d'attente) pour ménager la mémoire de l'hébergement.
+const queue = []; let busy = false;
+function enqueue(name) {
+  if (queue.includes(name)) return;
+  queue.push(name); pump();
+}
+async function pump() {
+  if (busy) return; busy = true;
+  while (queue.length) {
+    const name = queue.shift();
+    try { await runRobot(name); } catch (e) { console.error(`[${name}]`, e.message); }
+  }
+  busy = false;
+}
+const OWNER = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
+let leader = false, scheduled = false;
 function schedule() {
+  if (scheduled) return; scheduled = true;
   const every = config.intervallesMinutes || {};
-  let delay = 3000;
+  let delay = 5000;
   for (const [name, R] of Object.entries(ROBOTS)) {
     const min = Number(every[R.intervalle]);
     if (!min || config[R.groupe]?.actif === false) continue;
-    setTimeout(() => runRobot(name), (delay += 4000)); // démarrages échelonnés
-    setInterval(() => runRobot(name), min * 60e3);
+    setTimeout(() => enqueue(name), (delay += 2000));
+    setInterval(() => leader && enqueue(name), min * 60e3);
   }
   // Rapport écrit chaque jour (et nettoyage RGPD)
-  const daily = () => { try { console.log(`[rapport] ${writeReport()}`); } catch (e) { console.error(e); } purgeOld(); };
+  const daily = () => { if (!leader) return; try { console.log(`[rapport] ${writeReport()}`); } catch (e) { console.error(e); } purgeOld(); };
   setInterval(daily, (Number(every.rapport) || 1440) * 60e3);
 }
+function tryLead() {
+  try {
+    const got = takeLease('robots', OWNER, 120e3);
+    if (got && !leader) {
+      leader = true;
+      console.log(`Processus ${OWNER} : chef des robots`);
+      try { console.log(`Classement Sûr / Secondaire / Impossible : ${retierAll()} pistes recalculées`); } catch (e) { console.error(e.message); }
+      schedule();
+    } else if (!got && leader) { leader = false; queue.length = 0; console.log(`Processus ${OWNER} : n'est plus chef`); }
+  } catch (e) { console.error('[bail]', e.message); }
+}
 
-console.log(`Classement Sûr / Secondaire / Impossible : ${retierAll()} pistes recalculées`);
 server.listen(env.port, () => {
   console.log(`Veille PAC : http://localhost:${env.port}  (IA ${aiEnabled() ? 'activée' : 'non configurée : analyse par règles'})`);
   if (!env.adminPassword) console.warn('⚠ ADMIN_PASSWORD vide : le tableau de bord est ouvert à tous. Renseignez-le avant de mettre en ligne.');
-  if (process.env.NO_SCHEDULE !== '1') schedule();
+  if (process.env.NO_SCHEDULE !== '1') { tryLead(); setInterval(tryLead, 30e3); }
 });

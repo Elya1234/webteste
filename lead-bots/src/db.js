@@ -10,6 +10,7 @@ export const db = new DatabaseSync(env.dbPath);
 
 db.exec(`
 PRAGMA journal_mode = WAL;
+PRAGMA busy_timeout = 15000;
 CREATE TABLE IF NOT EXISTS leads (
   id TEXT PRIMARY KEY,            -- source:identifiant
   source TEXT NOT NULL,           -- dpe, rss, reddit, websearch, site, manuel
@@ -128,6 +129,14 @@ export function leadsToVerify(limit = 40, days = 30) {
       ORDER BY json_extract(verification, '$.controle_le') IS NOT NULL, score DESC LIMIT ?`).all(limitDate, limit).map(parse);
 }
 
+// Bail « chef d'orchestre » : si l'hébergeur lance plusieurs processus, un seul fait tourner les robots.
+export function takeLease(name, owner, ttlMs) {
+  const now = Date.now();
+  const r = db.prepare(`INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value
+    WHERE json_extract(state.value, '$.owner') = ? OR json_extract(state.value, '$.until') < ?`)
+    .run('lease:' + name, JSON.stringify({ owner, until: now + ttlMs }), owner, now);
+  return r.changes > 0;
+}
 export const getState = k => j(db.prepare('SELECT value FROM state WHERE key = ?').get(k)?.value);
 export const setState = (k, v) => db.prepare('INSERT INTO state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(k, JSON.stringify(v));
 
