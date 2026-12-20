@@ -5,13 +5,14 @@ import { join } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { config, env, ROOT } from './config.js';
 import { datasetOf, ademeLineUrl } from './links.js';
-import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier, takeLease, nettoyage } from './db.js';
+import { listLeads, getLead, updateLead, stats, saveLead, addOptout, purgeOld, retierAll, retier, takeLease, nettoyage, getState } from './db.js';
 import { QUESTIONS, NIVEAUX } from './tier.js';
 import { runRobot, ROBOTS } from './run.js';
 import { buildReport, reportHtml, reportCsv, writeReport } from './report.js';
 import { outreachFor } from './outreach.js';
 import { postToLead, hash } from './sources/post.js';
 import { aiEnabled } from './ai.js';
+import { etatRobots, planDuJour } from './sources/maison.js';
 import { chercherAnnonce, matchResult } from './sources/annonces.js';
 
 const page = name => readFileSync(join(ROOT, 'public', name), 'utf8');
@@ -124,6 +125,7 @@ const server = createServer(async (req, res) => {
 
     if (p === '/api/questions') return send(res, 200, { questions: QUESTIONS, niveaux: NIVEAUX });
     if (p === '/api/leads' && req.method === 'GET') return send(res, 200, listLeads(Object.fromEntries(url.searchParams)));
+    if (p === '/api/robots') return send(res, 200, { robots: etatRobots(ROBOTS), conseils: getState('conseils') || planDuJour(), qualite: getState('qualite') });
     if (p === '/api/stats') return send(res, 200, { ...stats(), robots: Object.fromEntries(Object.entries(ROBOTS).map(([k, r]) => [k, r.nom])), ia: aiEnabled(), zones: config.zones, entreprise: config.entreprise });
     if (p === '/document') return send(res, 200, await documentPage(url.searchParams.get('n'), url.searchParams.get('t')), 'text/html; charset=utf-8');
     if (p === '/courriers') {

@@ -10,20 +10,24 @@ import { fetchRss } from './sources/rss.js';
 import { fetchReddit } from './sources/reddit.js';
 import { fetchWebsearch } from './sources/websearch.js';
 import { writeReport } from './report.js';
+import { fetchConseiller, fetchQualite } from './sources/maison.js';
 
 /** Tous les robots. groupe = clé de config (actif / intervalle). */
+const NOMS = { 'dpe-maisons': '🏠 Maisons gaz / fioul', 'dpe-immeubles': '🏢 Immeubles gaz / fioul', 'dpe-collectifs': '🏬 Appartements chauffage collectif', 'audits-vente': '🏷 Maisons en vente (audits)', 'dpe-tertiaire': '🏪 Locaux professionnels' };
 export const ROBOTS = {
   ...Object.fromEntries(Object.keys(ADEME).flatMap(n => [
-    [`${n}/recents`, { groupe: 'ademe', intervalle: 'ademe-recents', nom: `${n} (récents)`, fn: o => fetchAdeme(n, { ...o, mode: 'recents' }) }],
-    [`${n}/historique`, { groupe: 'ademe', intervalle: 'ademe-historique', nom: `${n} (tout le stock)`, fn: o => fetchAdeme(n, { ...o, mode: 'historique' }) }],
+    [`${n}/recents`, { groupe: 'ademe', intervalle: 'ademe-recents', nom: `${NOMS[n] || n} : nouveaux diagnostics`, fn: o => fetchAdeme(n, { ...o, mode: 'recents' }) }],
+    [`${n}/historique`, { groupe: 'ademe', intervalle: 'ademe-historique', nom: `${NOMS[n] || n} : tout le stock`, fn: o => fetchAdeme(n, { ...o, mode: 'historique' }) }],
   ]).filter(([k]) => (config.ademe?.robots || Object.keys(ADEME)).includes(k.split('/')[0]))),
-  controle: { groupe: 'controle', intervalle: 'controle', nom: 'Contrôleur (revérifie chaque adresse)', fn: o => runControle(o) },
-  annonces: { groupe: 'annonces', intervalle: 'annonces', nom: 'Chercheur d’annonces (biens en vente avec audit)', fn: o => fetchAnnonces(o) },
-  google: { groupe: 'recherche', intervalle: 'google', nom: 'Chercheur Google', fn: makeSearchBot('google') },
-  brave: { groupe: 'recherche', intervalle: 'brave', nom: 'Chercheur Brave', fn: makeSearchBot('brave') },
-  rss: { groupe: 'rss', intervalle: 'rss', nom: 'Alertes Google / RSS', fn: () => fetchRss() },
-  reddit: { groupe: 'reddit', intervalle: 'reddit', nom: 'Reddit', fn: () => fetchReddit() },
-  websearch: { groupe: 'websearch', intervalle: 'websearch', nom: 'Recherche IA (Gemini)', fn: () => fetchWebsearch() },
+  conseiller: { groupe: 'conseiller', intervalle: 'conseiller', nom: '🧠 Conseiller : plan du jour', fn: o => fetchConseiller(o) },
+  qualite: { groupe: 'qualite', intervalle: 'qualite', nom: '🧹 Contrôleur qualité : corrige les fiches', fn: o => fetchQualite(o) },
+  controle: { groupe: 'controle', intervalle: 'controle', nom: '🔍 Contrôleur : revérifie qu’il n’y a pas déjà de PAC', fn: o => runControle(o) },
+  annonces: { groupe: 'annonces', intervalle: 'annonces', nom: '🏷 Chercheur d’annonces (Leboncoin, PAP…)', fn: o => fetchAnnonces(o) },
+  google: { groupe: 'recherche', intervalle: 'google', nom: '🌐 Chercheur Google (demandes)', fn: makeSearchBot('google') },
+  brave: { groupe: 'recherche', intervalle: 'brave', nom: '🦁 Chercheur Brave (demandes)', fn: makeSearchBot('brave') },
+  rss: { groupe: 'rss', intervalle: 'rss', nom: '📰 Alertes RSS', fn: () => fetchRss() },
+  reddit: { groupe: 'reddit', intervalle: 'reddit', nom: '💬 Reddit', fn: () => fetchReddit() },
+  websearch: { groupe: 'websearch', intervalle: 'websearch', nom: '✨ Recherche IA Gemini (demandes)', fn: () => fetchWebsearch() },
 };
 const running = new Set();
 
@@ -50,7 +54,7 @@ export async function runRobot(name, { log = console.log } = {}) {
     }
   } catch (e) { error = e.message; }
   finally { running.delete(name); endRun(runId, { seen, added, updated, error, details: stats }); }
-  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${stats.cherchees != null ? `, ${stats.annonces} annonces retrouvées sur ${stats.cherchees} biens (${stats.avecNumero} avec numéro)` : ''}${error ? ` — ${error}` : ''}`);
+  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${stats.cherchees != null ? `, ${stats.annonces} annonces retrouvées sur ${stats.cherchees} biens (${stats.avecNumero} avec numéro)` : ''}${stats.conseils != null ? `, ${stats.conseils} conseils préparés` : ''}${stats.doublons != null ? `, qualité : ${stats.relancesAjoutees} relances ajoutées, ${stats.annoncesAnciennes} annonces anciennes, ${stats.numerosInvalides} numéros invalides, ${stats.doublons} doublons` : ''}${error ? ` — ${error}` : ''}`);
   return { name, seen, added, updated, error, stats };
 }
 

@@ -98,6 +98,11 @@
 .fold { border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0; background:#fff }
   .fold > summary { font-weight:700; cursor:pointer; padding:4px 0 } .fold[open] > summary { margin-bottom:6px }
   .tierhead { display:flex; align-items:center; gap:10px }
+.cons { background:#fff; border:2px solid var(--gold); border-radius:12px; padding:10px 12px; margin-bottom:12px }
+  .cons h4 { margin:0 0 6px; color:var(--navy) } .cons .act { display:flex; gap:10px; align-items:flex-start; padding:7px 4px; border-top:1px solid var(--line); text-decoration:none; color:inherit }
+  .cons .act .ic { font-size:22px; line-height:1 } .cons .act small, .rb small { display:block; color:var(--mute); font-size:12px }
+  .rob { margin-top:6px } .rob summary { font-weight:700; cursor:pointer; padding:6px 0 } .rb { display:flex; gap:8px; padding:4px 0; border-top:1px dashed var(--line); font-size:14px }
+  .kpi.part b { color:#16a34a }
 </style>
 </head>
 <body>
@@ -114,6 +119,7 @@
 </header>
 <main>
   <div class="kpis" id="kpis"></div>
+  <div id="conseils"></div>
   <div class="tabs" id="tabs">
     <button data-tier="prioritaire" aria-pressed="true" title="Vendeurs particuliers avec leur numéro personnel, demandes avec numéro">🔥 Prioritaires</button>
     <button data-tier="sur" aria-pressed="false">✅ Sûrs</button>
@@ -208,9 +214,9 @@ async function loadStats() {
   const s = await api('/api/stats');
   const t = Object.fromEntries(s.parTier.map(x => [x.k, x.n]));
   $('#zone').textContent = 'Zone : ' + ([...(s.zones.departements || []).map(d => 'dép. ' + d), ...(s.zones.codesPostaux || [])].join(', ') || 'France') + (s.ia ? ' · IA activée' : '');
-  $('#kpis').innerHTML = [['pri', t.prioritaire || 0, '🔥 Prioritaires : particuliers avec numéro'], ['sur', t.sur || 0, '✅ Sûrs'], ['ann', t.annonce || 0, '🏢 Annonces agence / sans numéro'], ['sec', t.secondaire || 0, '🟡 Secondaires'], ['imp', t.impossible || 0, '⛔ Impossibles'],
-    ['', s.avecNumero, '☎ Avec numéro publié'], ['', s.annoncesTrouvees + ' / ' + s.auditsVente, '🏷 Annonces retrouvées / biens en vente'], ['', s.relances, '📅 Relances du jour'], ['', s.verifies, 'Contrôlés sans PAC'], ['', s.dernieres24h, 'Nouvelles en 24 h'], ['', Object.keys(s.robots).length, 'Robots au travail']]
-    .map(([c, n, l]) => `<div class="kpi ${c}"><b>${typeof n === 'string' ? n : Number(n).toLocaleString('fr-FR')}</b><span>${l}</span></div>`).join('');
+  $('#kpis').innerHTML = [['pri', t.prioritaire || 0, '🔥 Prioritaires'], ['part', s.particuliers || 0, '👤 Particuliers'], ['sur', t.sur || 0, '✅ Sûrs'], ['', s.relances, '📅 Relances']]
+    .map(([c, n, l]) => `<div class="kpi ${c}"><b>${Number(n).toLocaleString('fr-FR')}</b><span>${l}</span></div>`).join('');
+  loadRobots();
   const tabs = { prioritaire: t.prioritaire || 0, sur: t.sur, annonce: t.annonce || 0, secondaire: t.secondaire, impossible: t.impossible, relance: s.relances, tel: s.avecNumero, particulier: s.particuliers };
   if (state.first) { state.first = false; if (!t.prioritaire && state.tier === 'prioritaire') { state.tier = 'sur'; document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tier === 'sur'));  loadList(); } }
   document.querySelectorAll('#tabs button').forEach(b => { const n = tabs[b.dataset.tier]; b.textContent = b.textContent.replace(/ \(.*\)$/, '') + (n != null ? ` (${Number(n).toLocaleString('fr-FR')})` : ''); });
@@ -403,6 +409,24 @@ $('#btnBm').onclick = () => {
   const code = `(function(){var s=String(getSelection()).slice(0,4000);var t=s||(document.querySelector('[data-qa-id=adview_description_container],article,main')||document.body).innerText.slice(0,4000);open('${location.origin}/capture#'+encodeURIComponent(JSON.stringify({url:location.href,title:document.title,text:t})),'veillepac','width=520,height=640');})()`;
   $('#bm').href = 'javascript:' + code; $('#dlgBm').showModal();
 };
+const ETAT = { ok: ['✅', 'Travaille'], attente: ['⏳', 'Démarre bientôt'], cle: ['🔑', 'Clé manquante'], quota: ['⏸', 'Pause (quota du jour)'], erreur: ['⚠️', 'Problème'] };
+async function loadRobots() {
+  let r; try { r = await api('/api/robots'); } catch { return; }
+  const acts = r.conseils?.actions || [];
+  const ok = r.robots.filter(x => x.etat === 'ok').length;
+  $('#conseils').innerHTML = `<div class="cons"><h4>🤖 Conseils du jour</h4>
+    ${acts.map((a, i) => `<a class="act" data-i="${i}" ${a.lien ? `href="${esc(a.lien)}" target="_blank"` : 'href="#"'}><span class="ic">${a.icone}</span><span><b>${esc(a.titre)}</b><small>${esc(a.detail || '')}</small></span></a>`).join('') || '<small>Rien d’urgent : les robots continuent de chercher.</small>'}
+    <details class="rob"><summary>🤖 Mes robots : ${ok} / ${r.robots.length} au travail</summary>
+      ${r.robots.map(x => `<div class="rb"><span>${ETAT[x.etat][0]}</span><span><b>${esc(x.nom)}</b><small>${ETAT[x.etat][1]}${x.dernier ? ' · ' + ago(x.dernier) : ''}${x.nouveaux ? ` · +${x.nouveaux} fiches` : ''}${x.message && x.etat !== 'ok' ? ' · ' + esc(x.message) : ''}</small></span></div>`).join('')}
+    </details></div>`;
+  document.querySelectorAll('#conseils .act').forEach(el => el.onclick = e => {
+    const a = acts[el.dataset.i]; if (a.lien) return;
+    e.preventDefault(); if (!a.filtre) return;
+    state.tier = a.filtre.tier ?? ''; state.offset = 0;
+    document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x.dataset.tier === state.tier));
+    loadList(); $('#list').scrollIntoView({ behavior: 'smooth' });
+  });
+}
 const refresh = async () => { await loadStats(); await loadList(); };
 api('/api/questions').then(r => { Q = r.questions; refresh(); });
 setInterval(() => { if (!document.querySelector('#fClient:focus-within')) refresh(); }, 60000);

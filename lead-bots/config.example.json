@@ -12,7 +12,7 @@
     "codesPostaux": []
   },
   "intervallesMinutes": {
-    "ademe-recents": 60,
+    "ademe-recents": 30,
     "ademe-historique": 10,
     "controle": 15,
     "google": 720,
@@ -21,7 +21,9 @@
     "reddit": 30,
     "websearch": 720,
     "rapport": 1440,
-    "annonces": 180
+    "annonces": 120,
+    "conseiller": 20,
+    "qualite": 60
   },
   "ademe": {
     "actif": true,
