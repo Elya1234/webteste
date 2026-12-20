@@ -152,5 +152,24 @@
         "default": "à compléter avant mise en ligne"
       }
     ]
+  },
+  {
+    "name": "Veille PAC",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Relie les formulaires du site au tableau de bord de la veille (dossier lead-bots). Laissez vide pour désactiver."
+      },
+      {
+        "type": "url",
+        "id": "lead_api_url",
+        "label": "Adresse du serveur de veille (ex. https://veille.votre-site.fr)"
+      },
+      {
+        "type": "text",
+        "id": "lead_api_token",
+        "label": "Jeton d'envoi (INGEST_TOKEN du serveur)"
+      }
+    ]
   }
 ]

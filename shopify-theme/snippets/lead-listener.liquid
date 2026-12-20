@@ -1,0 +1,26 @@
+{%- comment -%}
+  Envoie aussi à la « Veille PAC » (dossier lead-bots) chaque demande faite sur le site, en plus de l'email Shopify habituel.
+  - Ne fait rien si l'adresse du serveur n'est pas renseignée (Thème > Paramètres > Veille PAC).
+  - N'envoie que les formulaires validés ET dont la case de consentement est cochée.
+  - Le jeton est visible dans la page : c'est un simple filtre anti-spam, pas un secret.
+{%- endcomment -%}
+{%- if settings.lead_api_url != blank -%}
+<script>
+(function () {
+  var API = {{ settings.lead_api_url | append: '/api/ingest/site' | json }}, TOKEN = {{ settings.lead_api_token | json }};
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (e.defaultPrevented || !f.querySelector('input[name="form_type"][value="contact"]')) return;
+    var fields = {}, consent = false;
+    new FormData(f).forEach(function (v, k) {
+      if (/^(form_type|utf8|authenticity_token|website)$/.test(k) || typeof v !== 'string') return;
+      if (/consent/i.test(k) && v) consent = true;
+      fields[k] = fields[k] ? fields[k] + ', ' + v : v;
+    });
+    if (!consent) return;
+    var body = JSON.stringify({ token: TOKEN, page: location.href, fields: fields });
+    try { navigator.sendBeacon(API, new Blob([body], { type: 'text/plain' })); } catch (err) {}
+  });
+})();
+</script>
+{%- endif -%}

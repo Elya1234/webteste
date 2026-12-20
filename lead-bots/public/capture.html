@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Envoi à la veille PAC</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:20px;background:#f4f1ea;color:#1b2333}h1{font-size:18px;color:#13294b}
+.sc{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:10px;color:#fff;font-weight:700;font-size:20px}
+.gA{background:#1f8a4c}.gB{background:#5c9e2e}.gC{background:#c48a12}.gD{background:#9aa0ab}a{color:#13294b}</style></head>
+<body>
+<h1>Envoi à la veille PAC…</h1>
+<div id="out">Analyse en cours…</div>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  try {
+    const data = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    history.replaceState(null, '', location.pathname);
+    const r = await fetch('/api/manual', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(data) }).then(r => r.json());
+    if (!r.lead) throw new Error(r.error || 'erreur');
+    const l = r.lead, esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+    out.innerHTML = `<p><span class="sc g${l.grade}">${l.score}</span> &nbsp;<b>${esc(l.kind === 'bien' ? 'Logement' : 'Demande')}</b> ${r.added ? 'ajoutée' : 'déjà connue'}</p>
+      <p><b>${esc(l.title)}</b></p><ul>${(l.reasons || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p>Solution : ${esc(l.recommendation || '—')}</p><p><a href="/" target="_blank">Ouvrir le tableau de bord</a></p>`;
+  } catch (e) { out.textContent = 'Impossible d’envoyer cette page : ' + e.message; }
+})();
+</script>
+</body></html>

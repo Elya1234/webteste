@@ -1,0 +1,45 @@
+{
+  "entreprise": {
+    "nom": "Hachem Yazour",
+    "telephone": "",
+    "site": "https://www.votre-site.fr",
+    "rge": "RGE QualiPAC (n° à compléter)"
+  },
+  "zones": {
+    "departements": ["69"],
+    "codesPostaux": []
+  },
+  "intervallesMinutes": {
+    "dpe": 360,
+    "rss": 30,
+    "reddit": 30,
+    "websearch": 720
+  },
+  "dpe": {
+    "actif": true,
+    "etiquettes": ["E", "F", "G"],
+    "typesBatiment": ["maison", "immeuble"],
+    "energies": ["Fioul domestique", "Gaz naturel", "GPL", "Propane", "Charbon", "Électricité"],
+    "joursRecents": 60,
+    "maxParPassage": 500
+  },
+  "rss": {
+    "actif": true,
+    "flux": []
+  },
+  "reddit": {
+    "actif": true,
+    "subreddits": ["france", "immobilier", "vosfinances", "AskFrance", "BricolageFR"],
+    "requete": "\"pompe à chaleur\" OR \"pompe a chaleur\" OR PAC OR \"chaudière fioul\" OR \"chaudiere fioul\""
+  },
+  "websearch": {
+    "actif": true,
+    "requetes": [
+      "particulier cherche installateur pompe à chaleur {zone}",
+      "devis pompe à chaleur remplacement chaudière fioul {zone} forum",
+      "recommandation artisan RGE pompe à chaleur {zone}"
+    ]
+  },
+  "scoreMinimum": 35,
+  "conservationJours": 180
+}

@@ -1,0 +1,13 @@
+{
+  "name": "hy-lead-bots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Robots de veille : trouvent les demandes et les logements éligibles à une pompe à chaleur, les notent et les présentent dans un tableau de bord.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "run-once": "node --no-warnings src/run.js",
+    "test": "node --no-warnings --test test/*.test.js"
+  }
+}
