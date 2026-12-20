@@ -1,4 +1,4 @@
-/* Lagrima — couche de données partagée par le site public et l'administration.
+/* Lagriba — couche de données partagée par le site public et l'administration.
  *
  * Deux modes :
  *  - « serveur » : api.php répond (hébergement PHP, ex. Hostinger). Les modifications de l'administrateur
@@ -10,7 +10,7 @@
   "use strict";
 
   var API = "api.php";
-  var DB_NAME = "lagrima", DB_STORE = "kv";
+  var DB_NAME = "lagriba", DB_STORE = "kv";
   var mode = null;            // "serveur" | "demo"
   var blobUrls = {};          // cache idb:id -> objectURL
 
@@ -87,7 +87,7 @@
     if (mode) return Promise.resolve(mode);
     if (location.protocol === "file:") { mode = "demo"; return Promise.resolve(mode); }
     return fetchJSON(API + "?action=ping", { cache: "no-store", credentials: "same-origin" })
-      .then(function (j) { mode = j && j.lagrima ? "serveur" : "demo"; return mode; })
+      .then(function (j) { mode = j && j.lagriba ? "serveur" : "demo"; return mode; })
       .catch(function () { mode = "demo"; return mode; });
   }
 
@@ -209,9 +209,19 @@
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
       });
     },
-    euro: function (n) {
+    LANGS: ["fr", "en", "he"],
+    LOCALE: { fr: "fr-FR", en: "en-IE", he: "he-IL" },
+    /* Texte dans la langue voulue : un texte traduit est un objet { fr, en, he }. */
+    tr: function (v, lang) {
+      if (v == null) return "";
+      if (typeof v !== "object") return String(v);
+      return v[lang] || v.fr || v.en || v.he || "";
+    },
+    euro: function (n, lang) {
       var v = Math.round(Number(n) * 100) / 100;
-      return v.toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + "\u00a0€";
+      return new Intl.NumberFormat(Store.util.LOCALE[lang] || "fr-FR", {
+        style: "currency", currency: "EUR", minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2
+      }).format(v);
     },
     youtube: function (url) {
       var m = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{11})/);
@@ -223,5 +233,5 @@
     }
   };
 
-  global.LagrimaStore = Store;
+  global.LagribaStore = Store;
 })(window);

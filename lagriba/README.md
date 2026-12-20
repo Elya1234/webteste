@@ -1,4 +1,8 @@
-# Lagrima — tirelire de la synagogue
+# Lagriba — tirelire de la synagogue
+
+Site en **trois langues : français, English, עברית** (l'hébreu s'affiche de droite à gauche). Le visiteur change de langue
+en haut de la tirelire ; son choix est retenu. L'administration est elle aussi en trois langues, et chaque texte du site
+se saisit dans les trois langues (sélecteur « Contenu en » en haut de l'administration, avec le nombre de textes à traduire).
 
 Site d'une page en deux parties :
 
@@ -14,7 +18,7 @@ catégories), horaires, RIB (avec vérification de l'IBAN), contact, mot de pass
 
 ## Mise en ligne (hébergement PHP, ex. Hostinger)
 
-1. Envoyer tout le dossier `lagrima/` dans `public_html` (ou un sous-dossier).
+1. Envoyer tout le dossier `lagriba/` dans `public_html` (ou un sous-dossier).
 2. Ouvrir `https://votre-site/admin.html` **tout de suite** : la première visite crée le mot de passe administrateur.
 3. Modifier, puis « Enregistrer » : les visiteurs voient les changements immédiatement.
 
@@ -29,7 +33,7 @@ pour les longues vidéos, mieux vaut un lien YouTube.
 Ouvert localement ou sur un hébergement sans PHP, le site fonctionne en **mode démonstration** : l'administration
 est ouverte sans mot de passe et les modifications (photos et vidéos comprises) restent dans le navigateur.
 
-Essai local : `cd lagrima && php -S localhost:8000` puis http://localhost:8000.
+Essai local : `cd lagriba && php -S localhost:8000` puis http://localhost:8000.
 
 ## Paiement par carte
 

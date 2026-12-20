@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Lagrima — Tirelire de la synagogue</title>
-  <meta name="description" content="Faites un don à la synagogue : glissez une pièce dans la tirelire, découvrez notre catalogue et nos coordonnées bancaires.">
+  <title>Lagriba</title>
+  <meta name="description" content="Lagriba — tsedaka, catalogue, coordonnées bancaires · Tzedakah, gallery, bank details · צדקה, גלריה, פרטי בנק">
   <meta name="theme-color" content="#0a1430">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a1430'/%3E%3Cpath d='M32 12l17 29H15zM32 52L15 23h34z' fill='none' stroke='%23e2c172' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@500;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@500;700&family=Manrope:wght@400;600;700;800&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -21,18 +21,21 @@
 <div class="layout">
 
   <!-- ===================== TIRELIRE ===================== -->
-  <aside class="panel" id="tirelire" aria-label="Tirelire de dons">
+  <aside class="panel" id="tirelire">
     <div class="panel-inner">
       <div class="brand">
         <span id="brandLogo"></span>
         <div class="brand-txt">
           <span class="brand-name" data-bind="general.nom"></span>
-          <span class="brand-he" data-bind="general.hebreu" dir="rtl"></span>
+          <span class="brand-he" data-bind="general.surtitre" dir="rtl"></span>
+        </div>
+        <div class="lang" id="langSwitch" role="group" aria-label="Langue · Language · שפה">
+          <button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="he" lang="he">עב</button>
         </div>
       </div>
 
       <div class="panel-head">
-        <div class="eyebrow">Tsedaka · צדקה</div>
+        <div class="eyebrow" data-i18n="eyebrow"></div>
         <h2 class="panel-title" data-bind="tirelire.titre"></h2>
         <p class="panel-sub" data-bind="tirelire.sousTitre"></p>
       </div>
@@ -76,30 +79,30 @@
           <rect x="92" y="74" width="76" height="3" rx="1.5" fill="#000" opacity=".6"/>
           <path d="M130 22l12 20h-24zM130 50l-12-20h24z" fill="none" stroke="#e7c674" stroke-width="2" stroke-linejoin="round"/>
         </svg>
-        <div class="box-total" aria-live="polite"><span id="boxTotal">0 €</span><small>dans la tirelire</small></div>
+        <div class="box-total" aria-live="polite"><span id="boxTotal">0 €</span><small data-i18n="inBox"></small></div>
       </div>
 
-      <div class="coins" id="coins" role="group" aria-label="Montants"></div>
+      <div class="coins" id="coins" role="group" data-i18n-aria="amounts" dir="ltr"></div>
 
       <form class="custom" id="customForm" autocomplete="off">
-        <label class="sr-only" for="customAmount">Autre montant</label>
-        <input class="field-dark" id="customAmount" inputmode="decimal" placeholder="Autre montant (€)">
-        <button class="btn-ghost" type="submit">Glisser</button>
+        <label class="sr-only" for="customAmount" data-i18n="other"></label>
+        <input class="field-dark" id="customAmount" inputmode="decimal" data-i18n-ph="otherPh">
+        <button class="btn-ghost" type="submit" data-i18n="dropIn"></button>
       </form>
 
-      <div class="motifs" id="motifs" role="group" aria-label="Motif du don"></div>
+      <div class="motifs" id="motifs" role="group" data-i18n-aria="motive"></div>
 
-      <label class="sr-only" for="dedicace">Dédicace</label>
-      <input class="field-dark" id="dedicace" placeholder="Dédicace (facultatif) : leilouy nichmat, refoua…">
+      <label class="sr-only" for="dedicace" data-i18n="dedic"></label>
+      <input class="field-dark" id="dedicace" data-i18n-ph="dedicPh">
 
       <div class="donate-bar">
         <button class="btn-gold" id="donateBtn" disabled></button>
         <div class="donate-meta">
           <span id="taxNote"></span>
-          <button class="link-btn" id="resetBtn" type="button" hidden>Vider la tirelire</button>
+          <button class="link-btn" id="resetBtn" type="button" hidden data-i18n="empty"></button>
         </div>
       </div>
-      <div class="panel-foot">Paiement sécurisé · Reçu fiscal sur demande</div>
+      <div class="panel-foot" data-i18n="secure"></div>
     </div>
   </aside>
 
@@ -108,15 +111,15 @@
     <header class="hero">
       <div class="hero-bg" id="heroBg"></div>
       <div class="hero-inner reveal">
-        <p class="hero-he" data-bind="general.hebreu" dir="rtl"></p>
+        <p class="hero-he" data-bind="general.surtitre" dir="rtl"></p>
         <h1 data-bind="general.nom"></h1>
         <p class="hero-slogan" data-bind="general.slogan"></p>
         <p class="hero-desc" data-bind="general.description"></p>
-        <nav class="hero-cta" aria-label="Rubriques">
-          <a class="pill gold" href="#tirelire" id="ctaDon">Donner</a>
-          <a class="pill" href="#catalogue">Catalogue</a>
-          <a class="pill" href="#rib">Coordonnées bancaires</a>
-          <a class="pill" href="#contact">Contact</a>
+        <nav class="hero-cta">
+          <a class="pill gold" href="#tirelire" id="ctaDon" data-i18n="give"></a>
+          <a class="pill" href="#catalogue" data-bind="catalogue.titre"></a>
+          <a class="pill" href="#rib" data-i18n="bank"></a>
+          <a class="pill" href="#contact" data-i18n="contact"></a>
         </nav>
       </div>
     </header>
@@ -128,14 +131,14 @@
 
     <section class="section" id="apropos">
       <div class="sec-head reveal">
-        <div class="eyebrow">Bienvenue</div>
+        <div class="eyebrow" data-i18n="welcome"></div>
         <h2 class="sec-title" data-bind="infos.aProposTitre"></h2>
         <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
       </div>
       <div class="about-grid">
         <div class="about-text reveal" id="aboutText"></div>
         <div class="card reveal">
-          <h3 class="card-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horaires</h3>
+          <h3 class="card-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="hours"></span></h3>
           <ul class="hours" id="hours"></ul>
         </div>
       </div>
@@ -143,7 +146,7 @@
 
     <section class="section" id="catalogue">
       <div class="sec-head reveal">
-        <div class="eyebrow">Photos &amp; vidéos</div>
+        <div class="eyebrow" data-i18n="media"></div>
         <h2 class="sec-title" data-bind="catalogue.titre"></h2>
         <p class="sec-sub" data-bind="catalogue.sousTitre"></p>
         <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
@@ -154,9 +157,9 @@
 
     <section class="section" id="rib">
       <div class="sec-head reveal">
-        <div class="eyebrow">Virement bancaire</div>
-        <h2 class="sec-title">Nos coordonnées bancaires</h2>
-        <p class="sec-sub">Pour un don par virement, ponctuel ou permanent. Indiquez la référence pour que nous puissions vous remercier et vous adresser votre reçu.</p>
+        <div class="eyebrow" data-i18n="transfer"></div>
+        <h2 class="sec-title" data-i18n="ribTitle"></h2>
+        <p class="sec-sub" data-i18n="ribSub"></p>
         <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
       </div>
       <div class="rib-wrap">
@@ -164,17 +167,17 @@
           <div class="bc-top">
             <div>
               <div class="bc-bank" data-bind="rib.banque"></div>
-              <div class="bc-label" style="margin-top:6px">Relevé d'identité bancaire</div>
+              <div class="bc-label" style="margin-top:6px" data-i18n="ribLabel"></div>
             </div>
             <div class="chip-ico"></div>
           </div>
           <div>
             <div class="bc-label">IBAN</div>
-            <div class="bc-iban" data-bind="rib.iban"></div>
+            <div class="bc-iban" data-bind="rib.iban" dir="ltr"></div>
           </div>
           <div class="bc-bottom">
-            <div><div class="bc-label">Titulaire</div><div class="bc-val" data-bind="rib.titulaire"></div></div>
-            <div style="text-align:right"><div class="bc-label">BIC</div><div class="bc-val" data-bind="rib.bic"></div></div>
+            <div><div class="bc-label" data-i18n="holder"></div><div class="bc-val" data-bind="rib.titulaire"></div></div>
+            <div class="end"><div class="bc-label">BIC</div><div class="bc-val" data-bind="rib.bic" dir="ltr"></div></div>
           </div>
         </div>
         <div class="rib-rows reveal" id="ribRows"></div>
@@ -183,8 +186,8 @@
 
     <section class="section" id="contact">
       <div class="sec-head reveal">
-        <div class="eyebrow">Nous trouver</div>
-        <h2 class="sec-title">Contact</h2>
+        <div class="eyebrow" data-i18n="findUs"></div>
+        <h2 class="sec-title" data-i18n="contact"></h2>
         <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
       </div>
       <div class="contact-grid reveal" id="contactGrid"></div>
@@ -192,15 +195,15 @@
 
     <footer class="footer">
       <span>© <span id="year"></span> <span data-bind="general.nom"></span> · <span class="he">תזכו למצוות</span></span>
-      <a href="admin.html">Administration</a>
+      <a href="admin.html" data-i18n="admin"></a>
     </footer>
   </main>
 </div>
 
 <!-- barre mobile -->
 <div class="mobile-bar" id="mobileBar">
-  <div><small>Tirelire</small><span class="t" id="mbTotal">0 €</span></div>
-  <button class="btn-gold" id="mbBtn">Donner</button>
+  <div><small data-i18n="box"></small><span class="t" id="mbTotal">0 €</span></div>
+  <button class="btn-gold" id="mbBtn" data-i18n="give"></button>
 </div>
 
 <!-- fenêtre de don -->
@@ -208,20 +211,20 @@
   <div class="modal-bg" data-close></div>
   <div class="sheet">
     <div class="sheet-head">
-      <button class="close" data-close aria-label="Fermer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="eyebrow" id="donTitle">Votre don</div>
+      <button class="close" data-close data-i18n-aria="close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="eyebrow" id="donTitle" data-i18n="yourGift"></div>
       <div class="sheet-amount" id="sheetAmount"></div>
       <div class="sheet-note" id="sheetNote"></div>
     </div>
     <div class="sheet-body">
       <a class="option" id="optCard" href="#" target="_blank" rel="noopener">
         <span class="option-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
-        <span><b>Carte bancaire</b><small>Paiement en ligne sécurisé</small></span>
+        <span><b data-i18n="card"></b><small data-i18n="cardSub"></small></span>
         <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
       </a>
       <button class="option" id="optTransfer" type="button">
         <span class="option-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg></span>
-        <span><b>Virement bancaire</b><small>Avec notre RIB</small></span>
+        <span><b data-i18n="transfer"></b><small data-i18n="transferSub"></small></span>
         <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
       </button>
       <div class="transfer" id="transferBox"></div>
@@ -231,11 +234,11 @@
 </div>
 
 <!-- visionneuse -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Visionneuse">
-  <button class="lb-btn lb-close" data-lb="close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <button class="lb-btn lb-prev" data-lb="prev" aria-label="Précédent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+  <button class="lb-btn lb-close" data-lb="close" data-i18n-aria="close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-btn lb-prev" data-lb="prev" data-i18n-aria="prev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
   <div class="lb-media" id="lbMedia"></div>
-  <button class="lb-btn lb-next" data-lb="next" aria-label="Suivant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="lb-btn lb-next" data-lb="next" data-i18n-aria="next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
 </div>
 
 <div class="toast" id="toast" role="status"></div>

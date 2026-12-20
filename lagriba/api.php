@@ -1,5 +1,5 @@
 <?php
-/* Lagrima — petite API pour l'administration (PHP 7.4+, aucun module particulier).
+/* Lagriba — petite API pour l'administration (PHP 7.4+, aucun module particulier).
  *
  *  GET  ?action=ping            le site sait qu'il tourne sur un serveur PHP
  *  GET  ?action=get             contenu publié du site
@@ -27,7 +27,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
-session_name('lagrima_admin');
+session_name('lagriba_admin');
 session_set_cookie_params([
     'lifetime' => 0, 'path' => '/', 'httponly' => true, 'samesite' => 'Strict',
     'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
@@ -73,7 +73,7 @@ function requirePost(): void {
     if ($origin !== '' && parse_url($origin, PHP_URL_HOST) !== $host) fail('Origine refusée', 403);
 }
 function throttle(): void {
-    $f = sys_get_temp_dir() . '/lagrima_' . md5($_SERVER['REMOTE_ADDR'] ?? '') . '.cnt';
+    $f = sys_get_temp_dir() . '/lagriba_' . md5($_SERVER['REMOTE_ADDR'] ?? '') . '.cnt';
     $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
     if (!$d || $d['t'] < time() - 900) $d = ['t' => time(), 'n' => 0];
     $d['n']++;
@@ -88,7 +88,7 @@ $action = $_GET['action'] ?? '';
 
 switch ($action) {
     case 'ping':
-        reply(['lagrima' => true]);
+        reply(['lagriba' => true]);
 
     case 'get':
         reply(['site' => readPrivate(LIVE_FILE)]);
