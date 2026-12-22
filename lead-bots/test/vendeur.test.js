@@ -21,3 +21,12 @@ test('dans le doute : à vérifier', () => {
   assert.equal(T('Maison 92 m² Limas, 4 chambres, jardin'), 'inconnu');
   assert.equal(T('Maison avec PAC 8 kW, sa maison idéale'), 'inconnu');
 });
+
+import { trier } from '../src/sources/particuliers.js';
+test('chasseur : garde les particuliers, rejette agences / appartements / PAC', () => {
+  const R = (title, snippet, url = 'https://www.leboncoin.fr/ad/ventes_immobilieres/123') => trier({ title, snippet, url });
+  assert.equal(R('Maison 100 m² Limas', 'Particulier vend maison, chauffage fioul').ok, true);
+  assert.equal(R('Maison 100 m² Limas', 'Honoraires à la charge de l’acquéreur').ok, false);
+  assert.equal(R('Appartement T3 Lyon', 'particulier vend').ok, false);
+  assert.equal(R('Maison 100 m²', 'particulier, pompe à chaleur récente').ok, false);
+});

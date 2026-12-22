@@ -147,6 +147,7 @@ export function computeTier(lead) {
   }
   if (v2.annonce && !lead.consent && !lead.contact?.accord) {
     motifs.unshift(v2.agence ? '🏢 Annonce d’agence : passer par l’agence' : '🏷️ Annonce sans numéro personnel');
+    if (v2.particulier && !/PAC/.test(lead.data?.type_energie_principale_chauffage || '')) { motifs.unshift('👤 Particulier qui vend lui-même'); return { niveau: 'annonce', proba: Math.max(60, Math.min(85, proba)), motifs, qualifiee: qualified }; }
     if (proba >= 30) return { niveau: 'annonce', proba: Math.max(55, Math.min(80, proba)), motifs, qualifiee: qualified };
   }
   // Sans fiche remplie, on reste prudent : « sûr » demande des signaux forts

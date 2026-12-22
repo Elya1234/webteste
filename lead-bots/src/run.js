@@ -1,5 +1,6 @@
 // Chef d'orchestre : la liste de TOUS les robots, leur lancement, le filtrage et l'enregistrement.
 import { fetchAnnonces } from './sources/annonces.js';
+import { fetchParticuliers } from './sources/particuliers.js';
 import { config } from './config.js';
 import { saveLead, isOptedOut, startRun, endRun, purgeOld } from './db.js';
 import { inZone } from './analyze.js';
@@ -23,6 +24,7 @@ export const ROBOTS = {
   qualite: { groupe: 'qualite', intervalle: 'qualite', nom: '🧹 Contrôleur qualité : corrige les fiches', fn: o => fetchQualite(o) },
   controle: { groupe: 'controle', intervalle: 'controle', nom: '🔍 Contrôleur : revérifie qu’il n’y a pas déjà de PAC', fn: o => runControle(o) },
   annonces: { groupe: 'annonces', intervalle: 'annonces', nom: '🏷 Chercheur d’annonces (Leboncoin, PAP…)', fn: o => fetchAnnonces(o) },
+  particuliers: { groupe: 'particuliers', intervalle: 'particuliers', nom: '👤 Chasseur d’annonces de particuliers', fn: o => fetchParticuliers(o) },
   google: { groupe: 'recherche', intervalle: 'google', nom: '🌐 Chercheur Google (demandes)', fn: makeSearchBot('google') },
   brave: { groupe: 'recherche', intervalle: 'brave', nom: '🦁 Chercheur Brave (demandes)', fn: makeSearchBot('brave') },
   rss: { groupe: 'rss', intervalle: 'rss', nom: '📰 Alertes RSS', fn: () => fetchRss() },
@@ -47,14 +49,14 @@ export async function runRobot(name, { log = console.log } = {}) {
       if ((lead.dept || lead.postcode) && !inZone(lead, config.zones)) { stats.horsZone = (stats.horsZone || 0) + 1; continue; }
       // Les bâtiments ADEME sont tous gardés (déjà filtrés : gaz / fioul, sans PAC) ; la note sert à les classer.
       const ademe = lead.id.startsWith('adr:');
-      if (!ademe && !lead.consent && lead.score < (config.scoreMinimum ?? 35)) { stats.tropFaibles = (stats.tropFaibles || 0) + 1; continue; }
+      if (!ademe && !lead.consent && lead.source !== 'particuliers' && lead.score < (config.scoreMinimum ?? 35)) { stats.tropFaibles = (stats.tropFaibles || 0) + 1; continue; }
       if (isOptedOut(lead.address, lead.url, lead.data?.author && `${lead.source}:${lead.data.author}`)) { stats.opposition = (stats.opposition || 0) + 1; continue; }
       const r = saveLead(lead);
       if (r === 'new') added++; else if (r === 'updated') updated++;
     }
   } catch (e) { error = e.message; }
   finally { running.delete(name); endRun(runId, { seen, added, updated, error, details: stats }); }
-  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${stats.cherchees != null ? `, ${stats.annonces} annonces retrouvées sur ${stats.cherchees} biens (${stats.avecNumero} avec numéro)` : ''}${stats.conseils != null ? `, ${stats.conseils} conseils préparés` : ''}${stats.doublons != null ? `, qualité : ${stats.relancesAjoutees} relances ajoutées, ${stats.annoncesAnciennes} annonces anciennes, ${stats.numerosInvalides} numéros invalides, ${stats.doublons} doublons` : ''}${error ? ` — ${error}` : ''}`);
+  log(`[${name}] ${seen} analysées, ${added} nouvelles, ${updated} complétées${stats.exclusPac ? `, ${stats.exclusPac} écartées (PAC)` : ''}${stats.controles ? `, ${stats.controles} contrôlées (${stats.exclus || 0} exclues)` : ''}${stats.cherchees != null ? `, ${stats.annonces} annonces retrouvées sur ${stats.cherchees} biens (${stats.avecNumero} avec numéro)` : ''}${stats.annoncesVues != null ? `, ${stats.particuliers} annonces de particuliers sur ${stats.annoncesVues} vues` : ''}${stats.conseils != null ? `, ${stats.conseils} conseils préparés` : ''}${stats.doublons != null ? `, qualité : ${stats.relancesAjoutees} relances ajoutées, ${stats.annoncesAnciennes} annonces anciennes, ${stats.numerosInvalides} numéros invalides, ${stats.doublons} doublons` : ''}${error ? ` — ${error}` : ''}`);
   return { name, seen, added, updated, error, stats };
 }
 
