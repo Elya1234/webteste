@@ -4,3 +4,10 @@ DirectoryIndex index.html
   php_value upload_max_filesize 256M
   php_value post_max_size 260M
 </IfModule>
+
+# styles et scripts : toujours vérifier la dernière version
+<IfModule mod_headers.c>
+  <FilesMatch "\.(css|js|html|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
