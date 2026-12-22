@@ -19,6 +19,11 @@
  *  POST ?action=pay-intent      prépare un paiement Stripe (carte, Apple Pay, Google Pay) (public, limité)
  *  POST ?action=pay-done        vérifie le paiement auprès de Stripe et l'enregistre (public)
  *  GET  ?action=dons            liste des dons reçus en ligne (connecté)
+ *
+ *  Tirelire quotidienne personnelle (chaque visiteur a la sienne, ouverte par un lien secret « t ») :
+ *  POST ?action=tl-create       crée une tirelire : pièce du jour, objectif (montant ou date), projet, rappel
+ *  POST ?action=tl-get|tl-coin|tl-fix|tl-set|tl-paid|tl-new   lire, déposer, corriger, régler, déclarer payée, recommencer
+ *  GET  ?action=tl-list         toutes les tirelires (connecté)
  */
 declare(strict_types=1);
 
@@ -28,6 +33,7 @@ const AUTH_FILE   = DATA_DIR . '/private/auth.php';
 const CONFIG_FILE = DATA_DIR . '/private/config.php';
 const BLESS_FILE  = DATA_DIR . '/private/demandes.php';
 const DONS_FILE   = DATA_DIR . '/private/dons.php';
+const TL_FILE     = DATA_DIR . '/private/tirelires.php';
 const UPLOAD_DIR  = __DIR__ . '/uploads';
 const MAX_UPLOAD  = 250 * 1024 * 1024; // 250 Mo (la limite PHP de l'hébergeur s'applique aussi)
 const ALLOWED = [
@@ -143,6 +149,53 @@ function notify(string $subject, string $text): void {
 }
 function checkPassword(string $p): void {
     if (mb_strlen($p) < 8) fail('Le mot de passe doit faire au moins 8 caractères.');
+}
+
+/* ---------- tirelires quotidiennes ---------- */
+function tlLock() {
+    if (!is_dir(dirname(TL_FILE))) mkdir(dirname(TL_FILE), 0750, true);
+    $h = fopen(TL_FILE . '.lock', 'c');
+    flock($h, LOCK_EX);
+    return $h;
+}
+function tlAll(): array { return readPrivate(TL_FILE) ?: []; }
+function tlDay($v): string { $v = (string) $v; return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : date('Y-m-d'); }
+function tlMoney($v, float $min = 0.01, float $max = 100000): float {
+    $n = round((float) str_replace(',', '.', (string) $v), 2);
+    if ($n < $min || $n > $max) fail('Montant invalide.');
+    return $n;
+}
+function tlSettings(array $tl, array $b): array {
+    if (isset($b['nom'])) $tl['nom'] = clean($b['nom'], 80);
+    if (isset($b['piece'])) $tl['piece'] = tlMoney($b['piece'], 0.01, 1000);
+    if (isset($b['mode'])) $tl['mode'] = $b['mode'] === 'date' ? 'date' : 'montant';
+    if (isset($b['objectif'])) $tl['objectif'] = $b['objectif'] === '' || $b['objectif'] === null ? 0 : tlMoney($b['objectif'], 0, 1000000);
+    if (array_key_exists('dateFin', $b)) $tl['dateFin'] = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $b['dateFin']) ? (string) $b['dateFin'] : '';
+    if (isset($b['projet'])) $tl['projet'] = clean($b['projet'], 40);
+    if (isset($b['heure'])) $tl['heure'] = preg_match('/^\d{2}:\d{2}$/', (string) $b['heure']) ? (string) $b['heure'] : '08:00';
+    if (isset($b['tz'])) { $tz = (string) $b['tz']; $tl['tz'] = in_array($tz, timezone_identifiers_list(), true) ? $tz : 'Europe/Paris'; }
+    if (isset($b['langue'])) $tl['langue'] = in_array($b['langue'], ['fr', 'en', 'he'], true) ? $b['langue'] : 'fr';
+    if (array_key_exists('email', $b)) {
+        $e = clean($b['email'], 160);
+        if ($e !== '' && !filter_var($e, FILTER_VALIDATE_EMAIL)) fail('Adresse e-mail invalide.');
+        $tl['email'] = $e;
+    }
+    if ($tl['mode'] === 'montant' && $tl['objectif'] <= 0) fail('Indiquez le montant à atteindre.');
+    if ($tl['mode'] === 'date' && $tl['dateFin'] === '') fail('Indiquez la date à laquelle la tirelire sera remise.');
+    return $tl;
+}
+function tlPublic(array $tl): array { unset($tl['relance']); return $tl; }
+/* ouvre la tirelire du lien secret, applique $fn, enregistre */
+function tlUpdate(callable $fn): void {
+    $t = (string) (body()['t'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9]{24}$/', $t)) fail('Tirelire introuvable.', 404);
+    $h = tlLock();
+    $all = tlAll();
+    if (!isset($all[$t])) fail('Tirelire introuvable.', 404);
+    $all[$t] = $fn($all[$t]);
+    writePrivate(TL_FILE, $all);
+    flock($h, LOCK_UN);
+    reply(['tirelire' => tlPublic($all[$t])]);
 }
 
 $action = $_GET['action'] ?? '';
@@ -320,7 +373,7 @@ switch ($action) {
             'metadata' => [
                 'motif' => clean($b['motif'] ?? '', 200), 'projet' => clean($b['projetId'] ?? '', 40),
                 'projet_nom' => clean($b['projet'] ?? '', 200), 'dedicace' => clean($b['dedicace'] ?? '', 400),
-                'langue' => clean($b['langue'] ?? '', 2),
+                'langue' => clean($b['langue'] ?? '', 2), 'tirelire' => preg_match('/^[A-Za-z0-9]{24}$/', (string) ($b['tirelire'] ?? '')) ? (string) $b['tirelire'] : '',
             ],
         ]);
         reply(['clientSecret' => $pi['client_secret'], 'id' => $pi['id']]);
@@ -345,6 +398,17 @@ switch ($action) {
             'nom' => clean($don['nom'] ?? '', 120), 'email' => clean($don['email'] ?? '', 160),
             'adresse' => clean($don['adresse'] ?? '', 300),
         ];
+        $tk = (string) ($meta['tirelire'] ?? '');
+        if ($tk !== '') {
+            $entry['projet'] = trim('Tirelire quotidienne · ' . $entry['projet']);
+            $h = tlLock(); $all = tlAll();
+            if (isset($all[$tk]) && ($all[$tk]['etat'] ?? '') !== 'payee') {
+                $all[$tk]['etat'] = 'payee';
+                $all[$tk]['paiement'] = ['date' => date('c'), 'via' => 'carte', 'montant' => $entry['montant'], 'ref' => $id, 'verifie' => true];
+                writePrivate(TL_FILE, $all);
+            }
+            flock($h, LOCK_UN);
+        }
         appendPrivate(DONS_FILE, $entry, 20000);
         // la barre de progression du projet avance toute seule
         $pid = (string) ($meta['projet'] ?? '');
@@ -359,6 +423,101 @@ switch ($action) {
             "Montant : {$entry['montant']} €\nProjet : {$entry['projet']}\nMotif : {$entry['motif']}\nDédicace : {$entry['dedicace']}\n" .
             "Reçu fiscal demandé : " . ($entry['recu'] ? 'oui' : 'non') . "\nNom : {$entry['nom']}\nE-mail : {$entry['email']}\nAdresse : {$entry['adresse']}\n");
         reply(['statut' => 'succeeded']);
+
+    case 'tl-create':
+        requirePost();
+        throttle('tlcreate', 12, 3600);
+        $b = body();
+        $tl = tlSettings([
+            'id' => strtoupper(substr(bin2hex(random_bytes(4)), 0, 6)), 'cree' => date('c'), 'debut' => tlDay($b['jour'] ?? ''),
+            'nom' => '', 'piece' => 0.5, 'mode' => 'montant', 'objectif' => 0, 'dateFin' => '', 'projet' => '', 'heure' => '08:00',
+            'tz' => 'Europe/Paris', 'langue' => 'fr', 'email' => '', 'cycle' => 1, 'etat' => 'ouverte', 'pieces' => [], 'corrections' => [], 'historique' => [],
+        ], $b);
+        $t = '';
+        $abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        for ($i = 0; $i < 24; $i++) $t .= $abc[random_int(0, strlen($abc) - 1)];
+        $conf = config();
+        if (empty($conf['siteUrl'])) {
+            $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            $conf['siteUrl'] = ($https ? 'https://' : 'http://') . preg_replace('/[^A-Za-z0-9.:-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) . rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')), '/\\');
+            writePrivate(CONFIG_FILE, $conf);
+        }
+        $h = tlLock(); $all = tlAll();
+        if (count($all) > 20000) fail('Trop de tirelires.', 503);
+        $all[$t] = $tl;
+        writePrivate(TL_FILE, $all);
+        flock($h, LOCK_UN);
+        reply(['t' => $t, 'tirelire' => tlPublic($tl)]);
+
+    case 'tl-get':
+        requirePost();
+        throttle('tlget', 120, 600);
+        tlUpdate(function ($tl) { return $tl; });
+
+    case 'tl-coin':
+        requirePost();
+        throttle('tlcoin', 120, 600);
+        tlUpdate(function ($tl) {
+            $b = body();
+            if (($tl['etat'] ?? '') === 'payee') fail('Cette tirelire est déjà réglée : commencez-en une nouvelle.');
+            if (count($tl['pieces']) >= 3000) fail('La tirelire est pleine.');
+            $tl['pieces'][] = ['j' => tlDay($b['jour'] ?? ''), 'm' => tlMoney($b['montant'] ?? 0, 0.01, 5000),
+                'k' => in_array($b['type'] ?? '', ['jour', 'plus', 'rattrapage'], true) ? $b['type'] : 'plus', 't' => date('c')];
+            return $tl;
+        });
+
+    case 'tl-fix':
+        requirePost();
+        tlUpdate(function ($tl) {
+            $i = (int) (body()['i'] ?? -1);
+            if (($tl['etat'] ?? '') === 'payee') fail('Cette tirelire est déjà réglée.');
+            if (!isset($tl['pieces'][$i])) fail('Pièce introuvable.');
+            $p = array_splice($tl['pieces'], $i, 1)[0];
+            $tl['corrections'][] = ['date' => date('c'), 'retire' => $p];
+            return $tl;
+        });
+
+    case 'tl-set':
+        requirePost();
+        tlUpdate(function ($tl) { return tlSettings($tl, body()); });
+
+    case 'tl-paid':
+        requirePost();
+        tlUpdate(function ($tl) {
+            $via = body()['via'] ?? 'virement';
+            $sum = array_sum(array_column($tl['pieces'], 'm'));
+            $tl['etat'] = 'payee';
+            $tl['paiement'] = ['date' => date('c'), 'via' => in_array($via, ['virement', 'allodons', 'autre'], true) ? $via : 'autre', 'montant' => round($sum, 2), 'verifie' => false];
+            notify('Tirelire quotidienne réglée — ' . number_format($sum, 2, ',', ' ') . ' €',
+                "Tirelire n° {$tl['id']} ({$tl['nom']})\nMontant : " . number_format($sum, 2, ',', ' ') . " €\nMoyen déclaré : {$tl['paiement']['via']}\n(à vérifier sur le compte bancaire)\n");
+            return $tl;
+        });
+
+    case 'tl-new':
+        requirePost();
+        tlUpdate(function ($tl) {
+            $sum = array_sum(array_column($tl['pieces'], 'm'));
+            $tl['historique'][] = ['cycle' => $tl['cycle'], 'debut' => $tl['debut'], 'fin' => date('Y-m-d'), 'total' => round($sum, 2),
+                'jours' => count(array_unique(array_column($tl['pieces'], 'j'))), 'paiement' => $tl['paiement'] ?? null];
+            $tl['historique'] = array_slice($tl['historique'], -100);
+            $tl['cycle']++; $tl['pieces'] = []; $tl['corrections'] = []; $tl['etat'] = 'ouverte'; unset($tl['paiement']);
+            $tl['debut'] = tlDay(body()['jour'] ?? '');
+            if ($tl['mode'] === 'date' && $tl['dateFin'] !== '' && $tl['dateFin'] <= $tl['debut']) $tl['dateFin'] = date('Y-m-d', strtotime($tl['debut'] . ' +30 days'));
+            return $tl;
+        });
+
+    case 'tl-list':
+        requireAdmin();
+        $out = [];
+        foreach (tlAll() as $tl) {
+            $tl['total'] = round(array_sum(array_column($tl['pieces'], 'm')), 2);
+            $tl['jours'] = count(array_unique(array_column($tl['pieces'], 'j')));
+            $tl['dernier'] = $tl['pieces'] ? end($tl['pieces'])['j'] : '';
+            unset($tl['pieces'], $tl['corrections'], $tl['relance']);
+            $out[] = $tl;
+        }
+        usort($out, function ($a, $b) { return strcmp($b['cree'], $a['cree']); });
+        reply(['tirelires' => $out]);
 
     case 'dons':
         requireAdmin();

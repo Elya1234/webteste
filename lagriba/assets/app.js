@@ -3,6 +3,7 @@
   "use strict";
   var S = window.LagribaStore, U = S.util, esc = U.esc;
   var $ = function (id) { return document.getElementById(id); };
+  var ext = null, prevTotal = 0; /* don venant de la tirelire quotidienne */
   var site = null, total = 0, motifIdx = 0, items = [], lbIndex = 0, filter = "*", lang = "fr", projId = "", btype = 0;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -148,6 +149,7 @@
     $("ribbon").hidden = !tr(site.infos.annonce);
     renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
     if (E()) $("ribbon").hidden = false;
+    if (window.LagribaDaily) window.LagribaDaily.render();
     hook();
   }
   function E() { return !!window.LagribaEditing; }
@@ -434,7 +436,10 @@
       .replace(/\{motif\}/g, encodeURIComponent(motifLabel())).replace(/\{dedicace\}/g, encodeURIComponent(dedicace()))
       .replace(/\{langue\}/g, lang).replace(/\{projet\}/g, encodeURIComponent(projet() ? tr(projet().titre) : "")) : "";
   }
-  function reference() { return [site.rib.reference, projet() ? U.tr(projet().titre, "fr") : "", motifIdx ? motifLabel() : "", dedicace()].filter(Boolean).join(" – ").slice(0, 140); }
+  function reference() {
+    if (ext) return [site.rib.reference, ext.ref].filter(Boolean).join(" – ").slice(0, 140);
+    return [site.rib.reference, projet() ? U.tr(projet().titre, "fr") : "", motifIdx ? motifLabel() : "", dedicace()].filter(Boolean).join(" – ").slice(0, 140);
+  }
   function epcQR() {
     if (!window.qrcode || !site.paiement || site.paiement.virementInstantane === false) return "";
     var r = site.rib, iban = String(r.iban || "").replace(/\s/g, "");
@@ -452,7 +457,7 @@
     if (total <= 0) return;
     var tl = site.tirelire, pay = site.paiement || {};
     $("sheetAmount").textContent = euro(total);
-    $("sheetNote").textContent = [projet() ? tr(projet().titre) : "", motifIdx ? motifLabel() : "", dedicace(), tl.deductionFiscale ? t("realCost", euro(realCost())) : ""].filter(Boolean).join(" · ");
+    $("sheetNote").textContent = ext ? ext.note : [projet() ? tr(projet().titre) : "", motifIdx ? motifLabel() : "", dedicace(), tl.deductionFiscale ? t("realCost", euro(realCost())) : ""].filter(Boolean).join(" · ");
     restoreSheet();
     var min = Number(pay.minimumCarte) || 1, stripeOn = !!(pay.stripeActif && pay.clePublique) && S.mode() === "serveur";
     $("stripeBox").hidden = !stripeOn || total < min;
@@ -523,6 +528,7 @@
     try { sessionStorage.setItem("lagriba.donor", JSON.stringify(donor())); } catch (e) { /* privé */ }
     elements.submit().then(function (r) {
       if (r.error) throw r.error;
+      if (ext) return S.pay.intent({ montant: total, motif: "Tirelire quotidienne", projet: ext.projetNom || "", projetId: ext.projetId || "", dedicace: ext.ref, langue: lang, tirelire: ext.token || "" });
       return S.pay.intent({ montant: total, motif: motifLabel(), projet: p ? U.tr(p.titre, "fr") : "", projetId: p ? p.id : "", dedicace: dedicace(), langue: lang });
     }).then(function (j) {
       return stripe.confirmPayment({ elements: elements, clientSecret: j.clientSecret, redirect: "if_required",
@@ -539,6 +545,7 @@
     S.pay.done(id, d).catch(function () { /* le don est payé ; l'enregistrement sera visible dans Stripe */ });
     try { sessionStorage.removeItem("lagriba.donor"); } catch (e) { /* privé */ }
     showPaid(d.recu);
+    if (ext) { var cb = ext.onPaid; ext = null; total = prevTotal; updateTotal(false); if (cb) cb(id); return; }
     total = 0; updateTotal(true);
   }
   var sheetHTML = "";
@@ -553,7 +560,16 @@
     $("sheetBody").innerHTML = sheetHTML; sheetHTML = "";
     elements = null; render();
   }
-  function closeDon() { $("donModal").classList.remove("open"); document.body.style.overflow = ""; }
+  function closeDon() {
+    $("donModal").classList.remove("open"); document.body.style.overflow = "";
+    if (ext) { ext = null; total = prevTotal; updateTotal(false); }
+  }
+  /* la tirelire quotidienne ouvre la même fenêtre de paiement, avec son propre montant */
+  function donate(amount, ctx) {
+    if (!ext) prevTotal = total;
+    ext = ctx; total = Math.round(amount * 100) / 100;
+    openDon();
+  }
 
   /* ---------- divers ---------- */
   var toastT = 0;
@@ -658,7 +674,8 @@
   /* Pont vers le mode modification (assets/edit.js) */
   window.Lagriba = {
     site: function () { return site; }, render: render, lang: function () { return lang; }, setLang: setLang,
-    S: S, U: U, esc: esc, tr: tr, toast: toast, t: t, I18N: I18N
+    S: S, U: U, esc: esc, tr: tr, toast: toast, t: t, I18N: I18N, euro: euro, donate: donate,
+    projets: projets, bump: bump, clink: clink, reduceMotion: reduceMotion
   };
 
   /* Bouton « Modifier le site » : visible seulement pour l'administrateur connecté. */

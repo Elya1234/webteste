@@ -124,6 +124,21 @@
       "Afficher le QR code de virement instantané": "Show the instant transfer QR code",
       "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "The donor scans the code with their bank: IBAN, amount and reference are pre-filled.",
       "Dons reçus en ligne": "Gifts received online",
+      "Tirelires de chaque jour": "Daily tzedakah boxes",
+      "Les tirelires personnelles des donateurs : pièce du jour, montant déjà déposé, objectif et règlement.": "Donors' personal boxes: daily coin, amount dropped so far, goal and payment.",
+      "Aucune tirelire pour l'instant.": "No boxes yet.",
+      "Donateur": "Donor",
+      "Pièce": "Coin",
+      "Déposé": "Dropped",
+      "Objectif": "Goal",
+      "Jours": "Days",
+      "État": "Status",
+      "Dernière pièce": "Last coin",
+      "en cours": "in progress",
+      "réglée (carte)": "paid (card)",
+      "déclarée réglée": "declared paid",
+      "le": "on",
+      "Rappel e-mail": "Email reminder",
       "Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.": "Card, Apple Pay and Google Pay payments confirmed by Stripe.",
       "Aucun don en ligne pour l'instant.": "No online gifts yet.",
       "Exporter (tableur)": "Export (spreadsheet)",
@@ -246,6 +261,21 @@
       "Afficher le QR code de virement instantané": "הצגת קוד QR להעברה מיידית",
       "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "התורם סורק את הקוד באפליקציית הבנק: IBAN, סכום ואסמכתא ממולאים מראש.",
       "Dons reçus en ligne": "תרומות מקוונות שהתקבלו",
+      "Tirelires de chaque jour": "קופות יומיות",
+      "Les tirelires personnelles des donateurs : pièce du jour, montant déjà déposé, objectif et règlement.": "הקופות האישיות של התורמים: מטבע יומי, סכום שהוכנס, יעד ותשלום.",
+      "Aucune tirelire pour l'instant.": "עדיין אין קופות.",
+      "Donateur": "תורם",
+      "Pièce": "מטבע",
+      "Déposé": "הוכנס",
+      "Objectif": "יעד",
+      "Jours": "ימים",
+      "État": "מצב",
+      "Dernière pièce": "מטבע אחרון",
+      "en cours": "פעילה",
+      "réglée (carte)": "שולמה (כרטיס)",
+      "déclarée réglée": "דווחה כשולמה",
+      "le": "ב־",
+      "Rappel e-mail": "תזכורת במייל",
       "Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.": "תשלומים בכרטיס, Apple Pay ו־Google Pay שאושרו על ידי Stripe.",
       "Aucun don en ligne pour l'instant.": "אין תרומות מקוונות עדיין.",
       "Exporter (tableur)": "ייצוא (גיליון)",
@@ -418,7 +448,8 @@
           '<div style="margin-top:14px">' + field("tirelire.lienPaiement", "Autre lien de paiement", { type: "url", ph: "https://…", ltr: true }) + "</div>" +
           '<p class="help">' + esc(T("Si votre service accepte le montant dans le lien, écrivez {montant} (ex. 12.50) ou {montant_centimes} (ex. 1250) : il sera remplacé automatiquement. {motif}, {dedicace} et {langue} fonctionnent aussi.")).replace(/\{(\w+)\}/g, "<code>{$1}</code>") + "</p>") +
         panel("Virement", "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.", toggle("paiement.virementInstantane", "Afficher le QR code de virement instantané")) +
-        '<section class="panel"><h2>' + T("Dons reçus en ligne") + '</h2><p class="desc">' + esc(T("Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.")) + '</p><div id="donsBox" class="desc">' + (srv ? T("Chargement…") : T("Disponible une fois le site installé sur l'hébergement PHP.")) + "</div></section>";
+        '<section class="panel"><h2>' + T("Dons reçus en ligne") + '</h2><p class="desc">' + esc(T("Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.")) + '</p><div id="donsBox" class="desc">' + (srv ? T("Chargement…") : T("Disponible une fois le site installé sur l'hébergement PHP.")) + "</div></section>" +
+        '<section class="panel"><h2>' + T("Tirelires de chaque jour") + '</h2><p class="desc">' + esc(T("Les tirelires personnelles des donateurs : pièce du jour, montant déjà déposé, objectif et règlement.")) + '</p><div id="tlBox" class="desc">' + T("Chargement…") + "</div></section>";
     },
 
     catalogue: function () {
@@ -552,6 +583,23 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dons-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
+  function loadTl() {
+    S.tl.list().then(function (l) {
+      var box = $("tlBox"); if (!box) return;
+      l = l || [];
+      if (!l.length) { box.textContent = T("Aucune tirelire pour l'instant."); return; }
+      box.className = "";
+      var sum = function (x) { return x.total != null ? x.total : (x.pieces || []).reduce(function (a, p) { return a + p.m; }, 0); };
+      var state = function (x) { return x.etat !== "payee" ? T("en cours") : (x.paiement && x.paiement.verifie ? T("réglée (carte)") : T("déclarée réglée")) + (x.paiement ? " " + T("le") + " " + fmtDate(x.paiement.date) : ""); };
+      box.innerHTML = '<div class="table-wrap"><table class="dons"><thead><tr><th>N°</th><th>' + T("Donateur") + "</th><th>" + T("Pièce") + "</th><th>" + T("Déposé") + "</th><th>" + T("Objectif") + "</th><th>" + T("Jours") + "</th><th>" + T("État") + "</th></tr></thead><tbody>" +
+        l.map(function (x) {
+          var goal = x.mode === "date" ? (x.dateFin || "") : U.euro(x.objectif || 0, ui);
+          return '<tr><td dir="ltr"><b>' + esc(x.id) + (x.cycle > 1 ? " · " + x.cycle : "") + "</b></td><td>" + esc(x.nom || "—") + (x.email ? '<br><small dir="ltr">' + esc(x.email) + "</small>" : "") +
+            '</td><td dir="ltr">' + esc(U.euro(x.piece || 0, ui)) + '</td><td dir="ltr"><b>' + esc(U.euro(sum(x), ui)) + "</b></td><td>" + esc(goal) + "</td><td>" + esc(String(x.jours != null ? x.jours : "")) +
+            (x.dernier ? "<br><small>" + esc(x.dernier) + "</small>" : "") + "</td><td>" + esc(state(x)) + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }).catch(function (e) { var b = $("tlBox"); if (b) b.textContent = e.message; });
+  }
   function pkCheck() {
     var c = $("pkCheck"); if (!c) return;
     var v = String(site.paiement && site.paiement.clePublique || "");
@@ -614,7 +662,7 @@
     if (current === "rib") ribPreview();
     if (current === "catalogue") bindDrop();
     if (current === "beracha") { if (demandes.length) drawDemandes(); loadDemandes(); }
-    if (current === "paiement") { pkCheck(); loadDons(); }
+    if (current === "paiement") { pkCheck(); loadDons(); loadTl(); }
     if (current === "beracha" || current === "paiement") loadPrivate();
     if (location.hash.slice(1) !== current) history.replaceState(null, "", "#" + current);
   }

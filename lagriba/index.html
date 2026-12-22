@@ -40,6 +40,13 @@
         <p class="panel-sub" data-bind="tirelire.sousTitre"></p>
       </div>
 
+      <div class="ptabs" role="tablist" id="ptabs">
+        <button type="button" role="tab" id="tabBtnDon" aria-selected="true" data-tab="don">Don immédiat</button>
+        <button type="button" role="tab" id="tabBtnJour" aria-selected="false" data-tab="jour"><span>Ma tirelire de chaque jour</span></button>
+      </div>
+
+      <div id="tabDon">
+
       <div class="box-stage" id="boxStage">
         <svg class="box" id="box" viewBox="0 0 260 300" aria-hidden="true">
           <defs>
@@ -108,6 +115,8 @@
           <button class="link-btn" id="resetBtn" type="button" hidden data-i18n="empty"></button>
         </div>
       </div>
+      </div>
+      <div id="tabJour" class="tl" hidden></div>
       <div class="panel-foot" data-i18n="secure"></div>
     </div>
   </aside>
@@ -327,5 +336,6 @@
 <script src="assets/store.js"></script>
 <script src="assets/edit.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/quotidien.js"></script>
 </body>
 </html>

@@ -54,6 +54,21 @@ En mode modification, on voit le site exactement comme les visiteurs :
 Tout s'enregistre automatiquement. Les demandes de bénédiction, les dons et les clés de paiement restent dans
 `admin.html` (lien « Dons, demandes & paiement » dans la barre).
 
+## Ma tirelire de chaque jour
+
+Dans la tirelire, l'onglet « Ma tirelire de chaque jour » permet à chaque donateur d'ouvrir **sa propre tirelire** :
+il choisit sa pièce du jour (0,20 €, 0,50 €…), quand la remettre (un montant à atteindre ou une date) et pour quel projet.
+Chaque jour, il y dépose sa pièce (une pièce déposée ne s'enlève plus, sauf avec « Corriger »). Les jours oubliés
+peuvent être rattrapés. Une fois pleine, « Payer la totalité » ouvre la même fenêtre de paiement que les dons
+(Apple Pay / carte si Stripe est activé, Allodons, virement instantané).
+
+- La tirelire est gardée sur le serveur (`data/private/tirelires.php`) et s'ouvre par un lien secret
+  (`?tirelire=…`, bouton « Autre appareil ») ; l'appareil s'en souvient.
+- Rappel quotidien : ajout au calendrier du téléphone (fonctionne sans internet), ou e-mail chaque jour à l'heure choisie.
+  L'e-mail est envoyé par `rappels.php`, lancé chaque heure par une tâche planifiée de l'hébergement :
+  `php /home/…/public_html/rappels.php`.
+- Administration › Paiement & dons › « Tirelires de chaque jour » : liste des tirelires, montants, état du règlement.
+
 ## Paiement direct : carte, Apple Pay, Google Pay (Stripe)
 
 Le donateur paie **sans quitter le site**, dans la fenêtre de don.

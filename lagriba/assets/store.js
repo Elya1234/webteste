@@ -213,6 +213,52 @@
       }
     },
 
+    /* Tirelire quotidienne personnelle. Serveur : api.php ; sans serveur : gardée sur l'appareil. */
+    tl: (function () {
+      var LS = "lagriba.tl.demo";
+      function local(fn) {
+        var all; try { all = JSON.parse(localStorage.getItem(LS) || "{}"); } catch (e) { all = {}; }
+        return new Promise(function (ok, ko) {
+          try { var r = fn(all); localStorage.setItem(LS, JSON.stringify(all)); ok(r); } catch (e) { ko(e); }
+        });
+      }
+      function op(action, data) {
+        if (mode === "serveur") return post(action, data);
+        return local(function (all) {
+          var t = data.t, tl = all[t];
+          if (action === "tl-create") {
+            t = "D" + Math.random().toString(36).slice(2, 14) + Date.now().toString(36) + "xxxxxxxxxxxx"; t = t.replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
+            tl = all[t] = { id: t.slice(1, 7).toUpperCase(), cree: new Date().toISOString(), debut: data.jour, cycle: 1, etat: "ouverte", pieces: [], corrections: [], historique: [] };
+            ["nom", "piece", "mode", "objectif", "dateFin", "projet", "heure", "tz", "langue", "email"].forEach(function (k) { if (data[k] !== undefined) tl[k] = data[k]; });
+            return { t: t, tirelire: tl };
+          }
+          if (!tl) { var e = new Error("Tirelire introuvable."); e.status = 404; throw e; }
+          if (action === "tl-coin") tl.pieces.push({ j: data.jour, m: Math.round(Number(data.montant) * 100) / 100, k: data.type || "plus", t: new Date().toISOString() });
+          if (action === "tl-fix") tl.corrections.push({ date: new Date().toISOString(), retire: tl.pieces.splice(data.i, 1)[0] });
+          if (action === "tl-set") ["nom", "piece", "mode", "objectif", "dateFin", "projet", "heure", "email"].forEach(function (k) { if (data[k] !== undefined) tl[k] = data[k]; });
+          if (action === "tl-paid") { tl.etat = "payee"; tl.paiement = { date: new Date().toISOString(), via: data.via, montant: tl.pieces.reduce(function (a, p) { return a + p.m; }, 0) }; }
+          if (action === "tl-new") {
+            tl.historique.push({ cycle: tl.cycle, debut: tl.debut, total: tl.pieces.reduce(function (a, p) { return a + p.m; }, 0), paiement: tl.paiement || null });
+            tl.cycle++; tl.pieces = []; tl.corrections = []; tl.etat = "ouverte"; delete tl.paiement; tl.debut = data.jour;
+          }
+          return { tirelire: tl };
+        });
+      }
+      return {
+        create: function (d) { return op("tl-create", d); },
+        get: function (t) { return op("tl-get", { t: t }); },
+        coin: function (t, montant, type, jour) { return op("tl-coin", { t: t, montant: montant, type: type, jour: jour }); },
+        fix: function (t, i) { return op("tl-fix", { t: t, i: i }); },
+        set: function (t, d) { var x = { t: t }; Object.keys(d).forEach(function (k) { x[k] = d[k]; }); return op("tl-set", x); },
+        paid: function (t, via) { return op("tl-paid", { t: t, via: via }); },
+        renew: function (t, jour) { return op("tl-new", { t: t, jour: jour }); },
+        list: function () {
+          if (mode !== "serveur") return local(function (all) { return Object.keys(all).map(function (k) { var x = all[k]; return x; }); });
+          return fetchJSON(API + "?action=tl-list&t=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { return j.tirelires; });
+        }
+      };
+    })(),
+
     /* Réglages privés, jamais publiés dans le contenu du site (clé secrète, e-mail de notification). */
     config: {
       get: function () {
