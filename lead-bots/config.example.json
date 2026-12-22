@@ -24,7 +24,7 @@
     "annonces": 120,
     "conseiller": 20,
     "qualite": 60,
-    "particuliers": 180
+    "particuliers": 90
   },
   "ademe": {
     "actif": true,
@@ -78,9 +78,9 @@
     "quotaSerpapi": {
       "mois": 240,
       "parJour": {
-        "annonces": 2,
-        "particuliers": 3,
-        "manuel": 3,
+        "annonces": 0,
+        "particuliers": 7,
+        "manuel": 1,
         "google": 0
       }
     }

@@ -105,6 +105,8 @@
   .kpi.part b { color:#16a34a }
 .tag.pro { background:#e8edf5; color:#2c4a75; border:1px solid #c4d0e3; font-weight:700 } .tag.unk { background:#fff7db; color:#8a6d12; border:1px solid #f0dc9a; font-weight:700 }
   .preuve { width:100%; font-size:12px; color:var(--mute); margin-top:2px } .vbtn { width:100%; display:flex; gap:6px; margin-top:4px } .vbtn button { font-size:13px; padding:5px 9px }
+.mline { font-size:13px; margin-top:4px } .chok { color:#b45309 } .chko { color:#b91c1c } .chunk { color:#8a6d12 }
+  .mbox { border:2px solid #e7d9b0; background:#fffaf0; border-radius:12px; padding:10px 12px; margin:10px 0; display:grid; gap:5px } .mh { font-weight:800 }
 </style>
 </head>
 <body>
@@ -181,7 +183,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const STAT = { nouveau:'Nouveau', a_contacter:'À contacter', contacte:'Contacté', rdv:'Rendez-vous', devis:'Devis envoyé', gagne:'Gagné', perdu:'Perdu', ecarte:'Écarté' };
-const SRC = { site:'Site', 'dpe-maisons':'Maison (DPE)', 'dpe-immeubles':'Immeuble (DPE)', 'dpe-collectifs':'Chaufferie collective', 'audits-vente':'EN VENTE (audit)', 'dpe-tertiaire':'Local pro', web:'Google / Brave', reddit:'Reddit', rss:'Alerte / RSS', websearch:'Recherche IA', manuel:'Ajout manuel' };
+const SRC = { particuliers:'👤 Annonce de particulier', site:'Site', 'dpe-maisons':'Maison (DPE)', 'dpe-immeubles':'Immeuble (DPE)', 'dpe-collectifs':'Chaufferie collective', 'audits-vente':'EN VENTE (audit)', 'dpe-tertiaire':'Local pro', web:'Google / Brave', reddit:'Reddit', rss:'Alerte / RSS', websearch:'Recherche IA', manuel:'Ajout manuel' };
 const VER = { confirme:['ok','✔ Gaz / fioul, sans PAC'], a_controler:['','… Contrôle en attente'], a_verifier:['hot','? Chauffage à vérifier'], exclu:['red','✘ Exclu'] };
 const TIER = { prioritaire:'Prioritaire', sur:'Sûr', annonce:'Annonce agence / sans numéro', secondaire:'Secondaire', impossible:'Impossible' };
 const TIC = { prioritaire:'🔥', sur:'✅', annonce:'🏢', secondaire:'🟡', impossible:'⛔' };
@@ -252,6 +254,7 @@ async function loadList() {
           ${l.status !== 'nouveau' ? `<span class="tag ok">${STAT[l.status]}</span>` : ''}
           ${l.city || l.postcode || l.dept ? `<span>📍 ${esc(l.city || l.postcode || 'dép. ' + l.dept)}</span>` : ''}
         </div>
+        ${maisonLigne(l)}
         ${l.arg?.puces?.length ? `<div class="puces">${l.arg.puces.slice(0, 3).map(x => `<span>${x.icone} ${esc(x.texte)}</span>`).join('')}</div>` : ''}
         ${k ? `<div class="kveut">${ic} <b>${esc(k.interet?.label || '')}</b></div>` : ''}
         ${quick(l)}
@@ -270,6 +273,32 @@ function vbadge(l, long) {
     <div class="vbtn"><button type="button" data-v="particulier">👤 C’est un particulier</button><button type="button" data-v="agence">🏢 C’est un pro</button></div>` : ''}`;
 }
 const INT = { fort: ['🔥', '#c2410c'], moyen: ['🙂', '#1f8a4c'], faible: ['😐', '#8a6d12'], non: ['⛔', '#9b2c2c'], pro: ['🏢', '#3b5b8c'] };
+function maison(l) {
+  const d = l.data || {}, m = d.maison || {}, x = d.dpeProbable || {};
+  if (l.kind !== 'bien' && !d.annonce) return null;
+  const c1 = x.statut === 'trouve' ? x.candidats[0] : null;
+  const ch = d.type_energie_principale_chauffage;
+  const chauffage = c1 ? { v: ch || c1.chauffage, src: 'diagnostic officiel ADEME', ok: true }
+    : x.statut === 'plusieurs' ? { v: [...new Set(x.candidats.map(c => c.chauffage))].join(' ou '), src: `${x.candidats.length} maisons possibles (ADEME)`, ok: true }
+    : m.chauffage ? { v: m.chauffage, src: 'écrit dans l’annonce', ok: m.chauffage !== 'PAC' }
+    : ch && l.id.startsWith('adr:') ? { v: ch, src: 'diagnostic officiel ADEME', ok: true }
+    : ch ? { v: ch, src: 'annonce', ok: true } : null;
+  const surf = m.surface || Number(d.surface_habitable_logement) || null;
+  return { ville: [l.city || m.ville, l.postcode || m.postcode].filter(Boolean).join(' '), adresse: c1?.adresse || (l.id.startsWith('adr:') ? l.address : null),
+    plusieurs: x.statut === 'plusieurs' ? x.candidats : null, surface: surf, pieces: m.pieces, prix: m.prix, dpe: m.dpe || d.etiquette_dpe || c1?.dpe, annee: c1?.annee || d.periode_construction, chauffage };
+}
+function maisonLigne(l) {
+  const m = maison(l); if (!m) return '';
+  return `<div class="mline">${m.chauffage ? `<b class="${m.chauffage.ok ? 'chok' : 'chko'}">🔥 ${esc(m.chauffage.v)}</b>` : '<b class="chunk">❔ Chauffage ?</b>'}${m.surface ? ` · 📐 ${m.surface} m²` : ''}${m.pieces ? ` · 🚪 ${m.pieces} p.` : ''}${m.prix ? ` · 💶 ${m.prix.toLocaleString('fr-FR')} €` : ''}${m.dpe ? ` · 🏷 DPE ${esc(m.dpe)}` : ''}</div>`;
+}
+function maisonBox(l) {
+  const m = maison(l); if (!m) return '';
+  return `<div class="mbox"><div class="mh">🏠 La maison</div>
+    <div>📍 <b>${esc(m.ville || '?')}</b>${m.adresse ? `<br><span class="meta">Adresse probable : ${esc(m.adresse)}</span>` : ''}</div>
+    ${m.plusieurs ? `<div class="meta">Maisons possibles (même surface, diagnostics ADEME) :<br>${m.plusieurs.map(c => `• ${esc(c.adresse)} — ${esc(c.chauffage || '?')}${c.dpe ? ', DPE ' + esc(c.dpe) : ''}`).join('<br>')}</div>` : ''}
+    <div>${m.chauffage ? `🔥 Chauffage : <b class="${m.chauffage.ok ? 'chok' : 'chko'}">${esc(m.chauffage.v)}</b> <span class="meta">(${esc(m.chauffage.src)})</span>` : '❔ Chauffage <b>non indiqué</b> <span class="meta">: à demander au vendeur (aucun diagnostic officiel trouvé pour cette surface)</span>'}</div>
+    <div>${[m.surface && `📐 ${m.surface} m²`, m.pieces && `🚪 ${m.pieces} pièces`, m.prix && `💶 ${m.prix.toLocaleString('fr-FR')} €`, m.dpe && `🏷 DPE ${esc(m.dpe)}`, m.annee && `📅 ${esc(m.annee)}`].filter(Boolean).join(' · ') || ''}</div></div>`;
+}
 function clientBox(l) {
   const k = l.client; if (!k) return '';
   const [ic, col] = INT[k.interet?.niveau] || ['❔', '#555'];
@@ -303,6 +332,7 @@ async function showLead(id) {
     </div>
     <h2>${esc(l.title)}</h2>
     <div class="meta">${esc(SRC[l.source] || l.source)} · ${ago(l.published_at || l.found_at)}${l.address ? ' · ' + esc(l.address) : ''}</div>
+    ${maisonBox(l)}
     ${clientBox(l)}
 
 

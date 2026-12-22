@@ -197,7 +197,7 @@ export function listingToDpe(text) {
     etiquette_dpe: lab ? lab[1].toUpperCase() : null,
     type_energie_principale_chauffage: energy,
     type_generateur_chauffage_principal: energy === 'Électricité' ? 'Convecteur électrique' : energy === 'Électricité (PAC)' ? 'Pompe à chaleur' : (/chaudiere/.test(t) ? 'Chaudière' : ''),
-    type_batiment: /immeuble|copropriete entiere|immeuble de rapport/.test(t) ? 'immeuble' : /appartement|\bt[1-6]\b|\bf[1-6]\b/.test(t) ? 'appartement' : 'maison',
+    type_batiment: /immeuble|copropriete entiere|immeuble de rapport/.test(t) ? 'immeuble' : /appartement|\bt[1-6]\b|\bf[1-6]\b/.test(t) && !/\bmaison\b|\bvilla\b|pavillon/.test(t) ? 'appartement' : 'maison',
     type_installation_chauffage: /chauffage collectif/.test(t) ? 'collectif' : 'individuel',
     surface_habitable_logement: surf ? Number(surf[1]) : null,
     periode_construction: y ? (y < 1948 ? 'avant 1948' : y <= 1974 ? '1948-1974' : String(y)) : '',

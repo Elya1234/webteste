@@ -155,6 +155,21 @@ export function auditsSansAnnonce(limit = 15, apresJours = 7) {
       AND COALESCE(json_extract(data, '$.annonceCherchee'), '') < ?
     ORDER BY COALESCE(json_extract(data, '$.annonceCherchee'), '') , proba DESC LIMIT ?`).all(avant, limit).map(parse);
 }
+/** Maisons ADEME (gaz / fioul, sans PAC) d'une commune : pour retrouver le chauffage et l'adresse d'une annonce. */
+export function ademeCommune({ postcode, city }) {
+  if (!postcode && !city) return [];
+  const rows = postcode
+    ? db.prepare("SELECT * FROM leads WHERE id LIKE 'adr:%' AND postcode = ? LIMIT 5000").all(postcode)
+    : db.prepare("SELECT * FROM leads WHERE id LIKE 'adr:%' AND city = ? COLLATE NOCASE LIMIT 5000").all(city);
+  return rows.map(parse);
+}
+
+export function setData(id, data, { city, postcode, verification } = {}) {
+  db.prepare('UPDATE leads SET data = ?, city = COALESCE(?, city), postcode = COALESCE(?, postcode), verification = COALESCE(?, verification) WHERE id = ?')
+    .run(JSON.stringify(data), city || null, postcode || null, verification ? JSON.stringify(verification) : null, id);
+  retier(id);
+}
+
 export function setAnnonce(id, annonce) {
   const l = getLead(id);
   if (!l) return;
