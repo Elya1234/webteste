@@ -73,6 +73,8 @@ export function computeTier(lead) {
     if (/pac/.test(energy)) return impossible('Déjà chauffé par pompe à chaleur');
   }
   if (lead.status === 'gagne') return { niveau: 'sur', proba: 100, motifs: ['Gagné : chantier signé'] };
+  const tDpe = Date.parse(d.date_etablissement_dpe || '');
+  if (!q.chauffage && !Number.isNaN(tDpe) && Date.now() - tDpe > 3 * 31557600000) motifs.push(`⚠️ Diagnostic de ${new Date(tDpe).getFullYear()} : vérifier qu’aucune PAC n’a été posée depuis`);
 
   // 2. Base selon l'origine
   let p;
@@ -147,7 +149,9 @@ export function computeTier(lead) {
   }
   if (v2.annonce && !lead.consent && !lead.contact?.accord) {
     motifs.unshift(v2.agence ? '🏢 Annonce d’agence : passer par l’agence' : '🏷️ Annonce sans numéro personnel');
-    if (v2.particulier && !/PAC/.test(lead.data?.type_energie_principale_chauffage || '')) { motifs.unshift('👤 Particulier qui vend lui-même'); return { niveau: 'annonce', proba: Math.max(60, Math.min(85, proba)), motifs, qualifiee: qualified }; }
+    // Particulier : mis en avant SEULEMENT si le chauffage gaz / fioul est confirmé (sinon il a peut-être déjà une PAC)
+    if (v2.particulier && v.statut !== 'confirme' && !q.chauffage) { motifs.unshift('❔ Chauffage non vérifié : il a peut-être déjà une pompe à chaleur'); return { niveau: 'secondaire', proba: Math.min(proba, 40), motifs, qualifiee: qualified }; }
+    if (v2.particulier) { motifs.unshift('👤 Particulier qui vend lui-même'); return { niveau: 'annonce', proba: Math.max(60, Math.min(85, proba)), motifs, qualifiee: qualified }; }
     if (proba >= 30) return { niveau: 'annonce', proba: Math.max(55, Math.min(80, proba)), motifs, qualifiee: qualified };
   }
   // Sans fiche remplie, on reste prudent : « sûr » demande des signaux forts

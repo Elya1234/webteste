@@ -60,7 +60,7 @@ export function infosAnnonce(texte, ville) {
   let postcode = cp?.[1] || (arr ? `690${String(arr[1]).padStart(2, '0')}` : null);
   if (arr || /^690\d\d$/.test(postcode || '')) ville = `Lyon ${Number((postcode || '').slice(-2)) || arr?.[1]}e`;
   else { const vm = texte.match(/([A-ZÉÈ][\p{L}' -]{2,40}?)\s*\((69\d{3})\)/u); if (vm) ville = vm[1].trim().replace(/^.*m²\s*/, ''); }
-  return { v: 2, ville, postcode, surface: surf ? Number(surf[1]) : null, pieces: pieces ? Number(pieces[1] || pieces[2] || pieces[3]) : null,
+  return { v: 3, ville, postcode, surface: surf ? Number(surf[1]) : null, pieces: pieces ? Number(pieces[1] || pieces[2] || pieces[3]) : null,
     prix: prix ? Number(prix[1].replace(/\D/g, '')) : null, dpe: dpe ? dpe[1].toUpperCase() : null, chauffage: ch };
 }
 
@@ -72,7 +72,7 @@ export function croiserAdeme(info) {
     const d = l.data || {}, s = Number(d.surface_habitable_logement || 0);
     return sameCity(l) && /maison/i.test(d.type_batiment || 'maison') && s && Math.abs(s - info.surface) <= 2 && (!info.dpe || !d.etiquette_dpe || d.etiquette_dpe === info.dpe);
   });
-  const fiche = l => ({ id: l.id, adresse: [l.address, l.postcode, l.city].filter(Boolean).join(' '), chauffage: l.data?.type_energie_principale_chauffage || null, dpe: l.data?.etiquette_dpe || null, surface: Number(l.data?.surface_habitable_logement) || null, annee: l.data?.periode_construction || l.data?.annee_construction || null });
+  const fiche = l => ({ id: l.id, adresse: l.address && l.postcode && String(l.address).includes(l.postcode) ? l.address : [l.address, l.postcode, l.city].filter(Boolean).join(' '), date: l.data?.date_etablissement_dpe || l.published_at || null, chauffage: l.data?.type_energie_principale_chauffage || null, dpe: l.data?.etiquette_dpe || null, surface: Number(l.data?.surface_habitable_logement) || null, annee: l.data?.periode_construction || l.data?.annee_construction || null });
   if (c.length === 1) return { statut: 'trouve', candidats: [fiche(c[0])] };
   if (c.length > 1 && c.length <= 4) return { statut: 'plusieurs', candidats: c.map(fiche) };
   return { statut: c.length ? 'trop' : 'aucun', nombre: c.length, candidats: [] };
@@ -83,17 +83,36 @@ export function completerAnciennes() {
   let n = 0;
   for (const l of listLeads({ source: 'particuliers', limit: 500 }).leads) {
     const d = l.data || {};
-    if (d.maison?.v === 2 && d.dpeProbable) continue;
+    if (d.maison?.v === 3 && d.dpeProbable && d.chauffageVerif) continue;
     const info = infosAnnonce(`${l.title} ${l.text}`, l.address || l.city);
     const ville = info.ville;
     const croise = croiserAdeme(info);
-    const c1 = croise.statut === 'trouve' ? croise.candidats[0] : null;
-    const data = { ...d, maison: info, dpeProbable: croise, type_batiment: 'maison', surface_habitable_logement: info.surface,
-      ...(c1 ? { type_energie_principale_chauffage: c1.chauffage, etiquette_dpe: info.dpe || c1.dpe } : info.chauffage ? { type_energie_principale_chauffage: info.chauffage } : {}) };
-    setData(l.id, data, { city: ville, postcode: info.postcode, verification: c1 ? { statut: 'confirme', controles: [`Chauffage ${String(c1.chauffage).toLowerCase()} d’après le diagnostic officiel (ADEME)`] } : null });
+    const vc = verifChauffage(info, croise);
+    const data = { ...d, maison: info, dpeProbable: croise, chauffageVerif: vc.statut, type_batiment: 'maison', surface_habitable_logement: info.surface,
+      type_energie_principale_chauffage: vc.statut === 'confirme' ? vc.chauffage : null, etiquette_dpe: info.dpe || null };
+    setData(l.id, data, { city: ville, postcode: info.postcode, verification: vc.statut === 'exclu' ? { statut: 'exclu', motif: vc.motif } : { statut: vc.statut, controles: vc.controles } });
     n++;
   }
   return n;
+}
+
+/**
+ * Le chauffage est-il VRAIMENT gaz / fioul, sans PAC ? Confirmé seulement si :
+ *  - l'annonce l'écrit elle-même (gaz / fioul, sans parler de PAC), ou
+ *  - UNE seule maison correspond dans les diagnostics officiels ET ce diagnostic a moins de 3 ans
+ *    (un diagnostic plus ancien peut dater d'avant l'installation d'une PAC).
+ * Sinon : « à vérifier » — la maison n'est PAS mise en avant.
+ */
+export function verifChauffage(info, croise, now = Date.now()) {
+  if (info.chauffage === 'PAC') return { statut: 'exclu', motif: 'L’annonce parle d’une pompe à chaleur' };
+  if (info.chauffage === 'Gaz' || info.chauffage === 'Fioul') return { statut: 'confirme', chauffage: info.chauffage, controles: [`Chauffage ${info.chauffage.toLowerCase()} écrit dans l’annonce`, 'L’annonce ne parle pas de pompe à chaleur'] };
+  const c1 = croise.statut === 'trouve' ? croise.candidats[0] : null;
+  if (c1) {
+    const t = Date.parse(c1.date || ''), age = Number.isNaN(t) ? null : (now - t) / 31557600000;
+    if (age != null && age <= 3) return { statut: 'confirme', chauffage: c1.chauffage, controles: [`Chauffage ${String(c1.chauffage).toLowerCase()} d’après le diagnostic officiel du ${new Date(t).toLocaleDateString('fr-FR')}`, 'Aucune pompe à chaleur dans ce diagnostic récent'] };
+    return { statut: 'a_verifier', chauffage: c1.chauffage, controles: [`Diagnostic officiel ${age != null ? `de ${new Date(t).getFullYear()}` : 'sans date'} : ${String(c1.chauffage).toLowerCase()} à l’époque, une PAC a pu être installée depuis`] };
+  }
+  return { statut: 'a_verifier', controles: [croise.statut === 'trop' ? `${croise.nombre} maisons de cette surface dans la commune : impossible de savoir laquelle` : 'Chauffage non écrit dans l’annonce et aucun diagnostic officiel ne correspond', 'Il a peut-être déjà une pompe à chaleur : à vérifier avant tout'] };
 }
 
 export async function* fetchParticuliers({ stats = {} } = {}) {
@@ -121,11 +140,14 @@ export async function* fetchParticuliers({ stats = {} } = {}) {
       const info = infosAnnonce(`${r.title} ${r.snippet}`, Q.ville);
       if (!info.postcode && Q.ville === 'Lyon') info.ville = null;
       const croise = croiserAdeme(info);
-      if (croise.statut === 'trouve') stats.chauffageTrouve = (stats.chauffageTrouve || 0) + 1;
+      const vc = verifChauffage(info, croise);
+      if (vc.statut === 'exclu') { stats.rejets['déjà une PAC'] = (stats.rejets['déjà une PAC'] || 0) + 1; continue; }
+      if (vc.statut === 'confirme') stats.chauffageConfirme = (stats.chauffageConfirme || 0) + 1;
       const lead = await postToLead({ source: 'particuliers', externalId: id, title: r.title, text: r.snippet, url: r.url, location: Q.ville, forceListing: true,
-        extra: { requete: Q.q, domaine: tri.host, maison: info, dpeProbable: croise, ...(croise.statut === 'trouve' ? { type_energie_principale_chauffage: croise.candidats[0].chauffage, etiquette_dpe: info.dpe || croise.candidats[0].dpe } : info.chauffage ? { type_energie_principale_chauffage: info.chauffage } : {}), type_batiment: 'maison', surface_habitable_logement: info.surface, annonceTrouvee: { url: r.url, titre: r.title, extrait: r.snippet, site: tri.host, confiance: 'forte', particulier: true, vendeur: tri.vendeur, telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString() } } });
+        extra: { requete: Q.q, domaine: tri.host, maison: info, dpeProbable: croise, chauffageVerif: vc.statut, ...(vc.statut === 'confirme' ? { type_energie_principale_chauffage: vc.chauffage } : { type_energie_principale_chauffage: null }), etiquette_dpe: info.dpe || null, type_batiment: 'maison', surface_habitable_logement: info.surface, annonceTrouvee: { url: r.url, titre: r.title, extrait: r.snippet, site: tri.host, confiance: 'forte', particulier: true, vendeur: tri.vendeur, telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString() } } });
       lead.city = info.ville || Q.ville; if (info.postcode) { lead.postcode = info.postcode; lead.dept = '69'; }
-      if (croise.statut === 'trouve') { lead.verification = { statut: 'confirme', controles: [`Chauffage ${String(croise.candidats[0].chauffage).toLowerCase()} d’après le diagnostic officiel (ADEME) de la maison de ${info.surface} m² à ${Q.ville}`, 'Aucune pompe à chaleur dans le diagnostic'] }; lead.score = Math.max(lead.score, 70); lead.grade = 'A'; }
+      lead.verification = { statut: vc.statut, controles: vc.controles };
+      if (vc.statut === 'confirme') { lead.score = Math.max(lead.score, 70); lead.grade = 'A'; }
       if (c?.telephones?.length) lead.contacts = { ...(lead.contacts || {}), telephones: c.telephones };
       yield lead;
     }

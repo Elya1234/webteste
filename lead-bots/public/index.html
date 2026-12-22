@@ -278,7 +278,11 @@ function maison(l) {
   if (l.kind !== 'bien' && !d.annonce) return null;
   const c1 = x.statut === 'trouve' ? x.candidats[0] : null;
   const ch = d.type_energie_principale_chauffage;
-  const chauffage = c1 ? { v: ch || c1.chauffage, src: 'diagnostic officiel ADEME', ok: true }
+  const qc = { pac: ['Pompe à chaleur', false], gaz: ['Gaz', true], fioul: ['Fioul', true], gpl: ['GPL', true], electrique: ['Électrique', false], bois: ['Bois', false] }[l.qualif?.chauffage];
+  const nonVerif = l.source === 'particuliers' && l.verification?.statut !== 'confirme';
+  const chauffage = qc ? { v: qc[0], src: 'confirmé par vous', ok: qc[1] }
+    : nonVerif ? null
+    : c1 ? { v: ch || c1.chauffage, src: 'diagnostic officiel ADEME', ok: true }
     : x.statut === 'plusieurs' ? { v: [...new Set(x.candidats.map(c => c.chauffage))].join(' ou '), src: `${x.candidats.length} maisons possibles (ADEME)`, ok: true }
     : m.chauffage ? { v: m.chauffage, src: 'écrit dans l’annonce', ok: m.chauffage !== 'PAC' }
     : ch && l.id.startsWith('adr:') ? { v: ch, src: 'diagnostic officiel ADEME', ok: true }
@@ -289,14 +293,15 @@ function maison(l) {
 }
 function maisonLigne(l) {
   const m = maison(l); if (!m) return '';
-  return `<div class="mline">${m.chauffage ? `<b class="${m.chauffage.ok ? 'chok' : 'chko'}">🔥 ${esc(m.chauffage.v)}</b>` : '<b class="chunk">❔ Chauffage ?</b>'}${m.surface ? ` · 📐 ${m.surface} m²` : ''}${m.pieces ? ` · 🚪 ${m.pieces} p.` : ''}${m.prix ? ` · 💶 ${m.prix.toLocaleString('fr-FR')} €` : ''}${m.dpe ? ` · 🏷 DPE ${esc(m.dpe)}` : ''}</div>`;
+  return `<div class="mline">${m.chauffage ? `<b class="${m.chauffage.ok ? 'chok' : 'chko'}">🔥 ${esc(m.chauffage.v)}</b>` : '<b class="chunk">❔ Chauffage non vérifié (PAC possible)</b>'}${m.surface ? ` · 📐 ${m.surface} m²` : ''}${m.pieces ? ` · 🚪 ${m.pieces} p.` : ''}${m.prix ? ` · 💶 ${m.prix.toLocaleString('fr-FR')} €` : ''}${m.dpe ? ` · 🏷 DPE ${esc(m.dpe)}` : ''}</div>`;
 }
 function maisonBox(l) {
   const m = maison(l); if (!m) return '';
   return `<div class="mbox"><div class="mh">🏠 La maison</div>
     <div>📍 <b>${esc(m.ville || '?')}</b>${m.adresse ? `<br><span class="meta">Adresse probable : ${esc(m.adresse)}</span>` : ''}</div>
     ${m.plusieurs ? `<div class="meta">Maisons possibles (même surface, diagnostics ADEME) :<br>${m.plusieurs.map(c => `• ${esc(c.adresse)} — ${esc(c.chauffage || '?')}${c.dpe ? ', DPE ' + esc(c.dpe) : ''}`).join('<br>')}</div>` : ''}
-    <div>${m.chauffage ? `🔥 Chauffage : <b class="${m.chauffage.ok ? 'chok' : 'chko'}">${esc(m.chauffage.v)}</b> <span class="meta">(${esc(m.chauffage.src)})</span>` : `❔ Chauffage <b>non indiqué</b> <span class="meta">: à demander au vendeur ${(l.data?.dpeProbable?.statut === 'trop') ? `(${l.data.dpeProbable.nombre} maisons gaz / fioul de cette surface dans la commune : impossible de savoir laquelle)` : '(aucun diagnostic gaz / fioul trouvé pour cette surface : chauffage peut-être électrique ou bois)'}</span>`}</div>
+    <div>${m.chauffage ? `🔥 Chauffage : <b class="${m.chauffage.ok ? 'chok' : 'chko'}">${esc(m.chauffage.v)}</b> <span class="meta">(${esc(m.chauffage.src)})</span>` : `❔ Chauffage <b>non vérifié</b> : <b class="chko">il a peut-être déjà une PAC</b><br><span class="meta">${esc((l.verification?.controles || []).join(' · '))}</span>`}</div>
+    <div class="vbtn chbtn"><button type="button" data-ch="pac">🔥 Il a déjà une PAC</button><button type="button" data-ch="gaz">✅ Gaz, pas de PAC</button><button type="button" data-ch="fioul">✅ Fioul, pas de PAC</button></div>
     <div>${[m.surface && `📐 ${m.surface} m²`, m.pieces && `🚪 ${m.pieces} pièces`, m.prix && `💶 ${m.prix.toLocaleString('fr-FR')} €`, m.dpe && `🏷 DPE ${esc(m.dpe)}`, m.annee && `📅 ${esc(m.annee)}`].filter(Boolean).join(' · ') || ''}</div></div>`;
 }
 function clientBox(l) {
@@ -401,7 +406,8 @@ async function showLead(id) {
     catch (err) { toast('Erreur : ' + err.message); }
     b.disabled = false; b.textContent = '🔎 Chercher son annonce et son numéro';
   };
-  document.querySelectorAll('#detail .vbtn button').forEach(b => b.onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ qualif: { vendeur: b.dataset.v } }) }); toast(b.dataset.v === 'particulier' ? '👤 Noté : particulier' : '🏢 Noté : professionnel'); await refresh(); showLead(id); });
+  document.querySelectorAll('#detail .chbtn button').forEach(b => b.onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ qualif: { chauffage: b.dataset.ch } }) }); toast(b.dataset.ch === 'pac' ? '🔥 Noté : déjà une PAC, retirée de la liste' : '✅ Noté : chauffage confirmé'); await refresh(); showLead(id); });
+  document.querySelectorAll('#detail .vbtn:not(.chbtn) button').forEach(b => b.onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ qualif: { vendeur: b.dataset.v } }) }); toast(b.dataset.v === 'particulier' ? '👤 Noté : particulier' : '🏢 Noté : professionnel'); await refresh(); showLead(id); });
   $('#dPrio').onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ priorite: !d.forcePrioritaire }) }); await refresh(); showLead(id); };
   if (innerWidth < 900) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if ($('#copyPitch')) $('#copyPitch').onclick = () => { navigator.clipboard?.writeText(l.arg.texte); $('#copyPitch').textContent = 'Copié ✔'; };

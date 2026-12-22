@@ -75,7 +75,7 @@ export function retier(id) {
   if (!l) return null;
   const t = computeTier(l);
   const site = siteAnnonce(l), v = vendeur(l);
-  const part = !(site || v.annonce) ? null : v.particulier ? 1 : v.agence ? -1 : 0;
+  const part = !(site || v.annonce) ? null : v.particulier ? (t.niveau === 'secondaire' || t.niveau === 'impossible' ? 0 : 1) : v.agence ? -1 : 0;
   db.prepare('UPDATE leads SET tier = ?, proba = ?, tier_motifs = ?, vente = ?, particulier = ? WHERE id = ?').run(t.niveau, t.proba, JSON.stringify(t.motifs), site?.cle || null, part, id);
   return t;
 }

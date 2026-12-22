@@ -30,3 +30,13 @@ test('chasseur : garde les particuliers, rejette agences / appartements / PAC', 
   assert.equal(R('Appartement T3 Lyon', 'particulier vend').ok, false);
   assert.equal(R('Maison 100 m²', 'particulier, pompe à chaleur récente').ok, false);
 });
+
+import { verifChauffage } from '../src/sources/particuliers.js';
+test('chauffage : confirmé seulement si écrit ou diagnostic récent', () => {
+  const now = Date.parse('2026-12-22');
+  assert.equal(verifChauffage({ chauffage: 'Gaz' }, { statut: 'aucun' }, now).statut, 'confirme');
+  assert.equal(verifChauffage({ chauffage: 'PAC' }, { statut: 'aucun' }, now).statut, 'exclu');
+  assert.equal(verifChauffage({}, { statut: 'trouve', candidats: [{ chauffage: 'Gaz', date: '2025-06-01' }] }, now).statut, 'confirme');
+  assert.equal(verifChauffage({}, { statut: 'trouve', candidats: [{ chauffage: 'Gaz', date: '2019-06-01' }] }, now).statut, 'a_verifier');
+  assert.equal(verifChauffage({}, { statut: 'trop', nombre: 20 }, now).statut, 'a_verifier');
+});
