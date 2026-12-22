@@ -296,7 +296,7 @@ function maisonBox(l) {
   return `<div class="mbox"><div class="mh">🏠 La maison</div>
     <div>📍 <b>${esc(m.ville || '?')}</b>${m.adresse ? `<br><span class="meta">Adresse probable : ${esc(m.adresse)}</span>` : ''}</div>
     ${m.plusieurs ? `<div class="meta">Maisons possibles (même surface, diagnostics ADEME) :<br>${m.plusieurs.map(c => `• ${esc(c.adresse)} — ${esc(c.chauffage || '?')}${c.dpe ? ', DPE ' + esc(c.dpe) : ''}`).join('<br>')}</div>` : ''}
-    <div>${m.chauffage ? `🔥 Chauffage : <b class="${m.chauffage.ok ? 'chok' : 'chko'}">${esc(m.chauffage.v)}</b> <span class="meta">(${esc(m.chauffage.src)})</span>` : '❔ Chauffage <b>non indiqué</b> <span class="meta">: à demander au vendeur (aucun diagnostic officiel trouvé pour cette surface)</span>'}</div>
+    <div>${m.chauffage ? `🔥 Chauffage : <b class="${m.chauffage.ok ? 'chok' : 'chko'}">${esc(m.chauffage.v)}</b> <span class="meta">(${esc(m.chauffage.src)})</span>` : `❔ Chauffage <b>non indiqué</b> <span class="meta">: à demander au vendeur ${(l.data?.dpeProbable?.statut === 'trop') ? `(${l.data.dpeProbable.nombre} maisons gaz / fioul de cette surface dans la commune : impossible de savoir laquelle)` : '(aucun diagnostic gaz / fioul trouvé pour cette surface : chauffage peut-être électrique ou bois)'}</span>`}</div>
     <div>${[m.surface && `📐 ${m.surface} m²`, m.pieces && `🚪 ${m.pieces} pièces`, m.prix && `💶 ${m.prix.toLocaleString('fr-FR')} €`, m.dpe && `🏷 DPE ${esc(m.dpe)}`, m.annee && `📅 ${esc(m.annee)}`].filter(Boolean).join(' · ') || ''}</div></div>`;
 }
 function clientBox(l) {

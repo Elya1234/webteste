@@ -52,17 +52,22 @@ export function infosAnnonce(texte, ville) {
   const cp = texte.match(/\b(69\d{3})\b/);
   const surf = t.match(/(\d{2,4})(?:[.,]\d+)?\s?m(?:2|²|\s?carres?)/);
   const pieces = t.match(/(\d{1,2})\s?pieces?\b|\bt(\d)\b|\bf(\d)\b/);
-  const prix = texte.match(/(\d{2,3}[ .\u202f\u00a0]?\d{3})\s?(?:€|euros?)/i) || texte.match(/\b(\d{2,3}[.\u202f\u00a0 ]\d{3})(?![\d)])/);
+  const prix = texte.match(/(\d{1,3}(?:[ .\u202f\u00a0]?\d{3}){1,2})\s?(?:€|euros?)/i) || texte.match(/\b(\d{1,3}(?:[.\u202f\u00a0 ]\d{3}){1,2})(?![\d)])/);
   const dpe = t.match(/(?:dpe|classe energie|etiquette)\W{0,12}([a-g])\b/);
   const ch = /fioul|mazout/.test(t) ? 'Fioul' : /\bgaz\b|chaudiere gaz/.test(t) ? 'Gaz' : /pompe a chaleur|\bpac\b/.test(t) ? 'PAC' : /electrique|radiateurs?/.test(t) ? 'Électrique' : /\bbois\b|poele|granules/.test(t) ? 'Bois' : null;
-  return { ville, postcode: cp?.[1] || null, surface: surf ? Number(surf[1]) : null, pieces: pieces ? Number(pieces[1] || pieces[2] || pieces[3]) : null,
+  // La vraie commune de l'annonce (« Lyon 3E (69003) », « Bron (69500) ») plutôt que celle de la recherche
+  const arr = t.match(/\blyon\s?(\d{1,2})\s?(?:e|er|eme)\b/);
+  let postcode = cp?.[1] || (arr ? `690${String(arr[1]).padStart(2, '0')}` : null);
+  if (arr || /^690\d\d$/.test(postcode || '')) ville = `Lyon ${Number((postcode || '').slice(-2)) || arr?.[1]}e`;
+  else { const vm = texte.match(/([A-ZÉÈ][\p{L}' -]{2,40}?)\s*\((69\d{3})\)/u); if (vm) ville = vm[1].trim().replace(/^.*m²\s*/, ''); }
+  return { v: 2, ville, postcode, surface: surf ? Number(surf[1]) : null, pieces: pieces ? Number(pieces[1] || pieces[2] || pieces[3]) : null,
     prix: prix ? Number(prix[1].replace(/\D/g, '')) : null, dpe: dpe ? dpe[1].toUpperCase() : null, chauffage: ch };
 }
 
 /** Croise l'annonce avec les diagnostics officiels (ADEME) de la commune : même surface (±2 m²), et même DPE si connu. */
 export function croiserAdeme(info) {
   if (!info.surface) return { statut: 'inconnu', candidats: [] };
-  const sameCity = l => !info.ville || !l.city || norm(l.city).replace(/-/g, ' ').startsWith(norm(info.ville).replace(/-/g, ' ').split(' ')[0]);
+  const sameCity = l => !!info.postcode || !info.ville || !l.city || norm(l.city).replace(/-/g, ' ').startsWith(norm(info.ville).replace(/-/g, ' ').split(' ')[0]);
   const c = ademeCommune(info).filter(l => {
     const d = l.data || {}, s = Number(d.surface_habitable_logement || 0);
     return sameCity(l) && /maison/i.test(d.type_batiment || 'maison') && s && Math.abs(s - info.surface) <= 2 && (!info.dpe || !d.etiquette_dpe || d.etiquette_dpe === info.dpe);
@@ -70,7 +75,7 @@ export function croiserAdeme(info) {
   const fiche = l => ({ id: l.id, adresse: [l.address, l.postcode, l.city].filter(Boolean).join(' '), chauffage: l.data?.type_energie_principale_chauffage || null, dpe: l.data?.etiquette_dpe || null, surface: Number(l.data?.surface_habitable_logement) || null, annee: l.data?.periode_construction || l.data?.annee_construction || null });
   if (c.length === 1) return { statut: 'trouve', candidats: [fiche(c[0])] };
   if (c.length > 1 && c.length <= 4) return { statut: 'plusieurs', candidats: c.map(fiche) };
-  return { statut: c.length ? 'trop' : 'aucun', candidats: [] };
+  return { statut: c.length ? 'trop' : 'aucun', nombre: c.length, candidats: [] };
 }
 
 /** Annonces déjà enregistrées sans fiche « maison » : on complète (commune, surface, chauffage via ADEME). */
@@ -78,9 +83,9 @@ export function completerAnciennes() {
   let n = 0;
   for (const l of listLeads({ source: 'particuliers', limit: 500 }).leads) {
     const d = l.data || {};
-    if (d.maison && d.dpeProbable) continue;
-    const ville = l.city || l.address || (d.requete || '').split(' ').slice(-1)[0];
-    const info = infosAnnonce(`${l.title} ${l.text}`, ville);
+    if (d.maison?.v === 2 && d.dpeProbable) continue;
+    const info = infosAnnonce(`${l.title} ${l.text}`, l.address || l.city);
+    const ville = info.ville;
     const croise = croiserAdeme(info);
     const c1 = croise.statut === 'trouve' ? croise.candidats[0] : null;
     const data = { ...d, maison: info, dpeProbable: croise, type_batiment: 'maison', surface_habitable_logement: info.surface,
@@ -119,7 +124,7 @@ export async function* fetchParticuliers({ stats = {} } = {}) {
       if (croise.statut === 'trouve') stats.chauffageTrouve = (stats.chauffageTrouve || 0) + 1;
       const lead = await postToLead({ source: 'particuliers', externalId: id, title: r.title, text: r.snippet, url: r.url, location: Q.ville, forceListing: true,
         extra: { requete: Q.q, domaine: tri.host, maison: info, dpeProbable: croise, ...(croise.statut === 'trouve' ? { type_energie_principale_chauffage: croise.candidats[0].chauffage, etiquette_dpe: info.dpe || croise.candidats[0].dpe } : info.chauffage ? { type_energie_principale_chauffage: info.chauffage } : {}), type_batiment: 'maison', surface_habitable_logement: info.surface, annonceTrouvee: { url: r.url, titre: r.title, extrait: r.snippet, site: tri.host, confiance: 'forte', particulier: true, vendeur: tri.vendeur, telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString() } } });
-      lead.city = Q.ville; if (info.postcode) { lead.postcode = info.postcode; lead.dept = '69'; }
+      lead.city = info.ville || Q.ville; if (info.postcode) { lead.postcode = info.postcode; lead.dept = '69'; }
       if (croise.statut === 'trouve') { lead.verification = { statut: 'confirme', controles: [`Chauffage ${String(croise.candidats[0].chauffage).toLowerCase()} d’après le diagnostic officiel (ADEME) de la maison de ${info.surface} m² à ${Q.ville}`, 'Aucune pompe à chaleur dans le diagnostic'] }; lead.score = Math.max(lead.score, 70); lead.grade = 'A'; }
       if (c?.telephones?.length) lead.contacts = { ...(lead.contacts || {}), telephones: c.telephones };
       yield lead;
