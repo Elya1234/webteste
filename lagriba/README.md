@@ -9,8 +9,10 @@ Site d'une page en deux parties :
 - **à gauche, la Tirelire** : le visiteur touche des pièces (0,20 €, 0,50 €, 1 €, 2 €, 5 €, 10 €, 18 €, 30 €, 50 €, 100 €…),
   elles tombent dans la boîte de tsedaka et le total s'additionne. Il choisit un motif, ajoute une dédicace, puis paie
   par carte (lien de paiement) ou par virement (RIB avec boutons « Copier » et référence préremplie) ;
-- **à droite, les informations** : présentation, horaires, catalogue photos et vidéos (filtres, visionneuse),
-  coordonnées bancaires, contact.
+- **à droite, les informations** : **Nos actions** (Talmud Torah, gan, école de filles, kollel, construction de la
+  synagogue, Sefer Torah, entretien, aide aux familles — chaque carte a sa photo et un bouton « Je soutiens » qui fléche
+  le don vers ce projet), présentation, horaires, catalogue photos et vidéos (filtres, visionneuse), formulaire
+  **« Demander une bénédiction »** (prénoms, demande, coordonnées, rappel par téléphone), coordonnées bancaires, contact.
 
 `admin.html` : l'administration. On y change **tout** : textes, montants des pièces, motifs, lien de paiement,
 déduction fiscale, logo, image de fond, couleur, photos et vidéos (glisser-déposer, liens YouTube/Vimeo, ordre,
@@ -22,7 +24,9 @@ catégories), horaires, RIB (avec vérification de l'IBAN), contact, mot de pass
 2. Ouvrir `https://votre-site/admin.html` **tout de suite** : la première visite crée le mot de passe administrateur.
 3. Modifier, puis « Enregistrer » : les visiteurs voient les changements immédiatement.
 
-Aucune image n'est fournie : les emplacements du catalogue sont des exemples vides à remplacer depuis l'administration (bouton ⇄), et l'image de fond se choisit dans Général.
+Les photos et vidéos des institutions sont dans `assets/photos/` et `assets/videos/` (réduites, sans données GPS).
+Tout se remplace depuis l'administration. Quand l'administrateur est connecté, un bouton doré **« Modifier le site »**
+apparaît sur le site public : il ouvre directement la rubrique que l'on regarde.
 
 Les dossiers `data/private/` (contenu et mot de passe chiffré) et `uploads/` (photos, vidéos) doivent être
 modifiables par PHP. Vidéos lourdes : la limite d'envoi dépend de l'hébergeur (réglage `upload_max_filesize`) ;
@@ -35,8 +39,41 @@ est ouverte sans mot de passe et les modifications (photos et vidéos comprises)
 
 Essai local : `cd lagriba && php -S localhost:8000` puis http://localhost:8000.
 
-## Paiement par carte
+## Paiement direct : carte, Apple Pay, Google Pay (Stripe)
 
-Créer une page de paiement chez Stripe (Payment Links), HelloAsso, PayPal, SumUp… et coller le lien dans
-Administration › Tirelire & dons. `{montant}` dans le lien est remplacé par le total de la tirelire (ex. `12.50`),
+Le donateur paie **sans quitter le site**, dans la fenêtre de don.
+
+1. Créer un compte gratuit sur https://stripe.com au nom de l'association (IBAN de l'association pour recevoir les fonds).
+2. Stripe › Développeurs › Clés API : copier la **clé publique** (`pk_live_…`) et la **clé secrète** (`sk_live_…`).
+3. Administration › Paiement & dons : coller la clé publique, enregistrer la clé secrète (elle reste sur le serveur,
+   dans `data/private/config.php`, et n'est jamais envoyée aux visiteurs), cocher « Activer le paiement direct », Enregistrer.
+4. **Apple Pay** : Stripe › Paramètres › Moyens de paiement › Domaines : ajouter le domaine du site. Google Pay et
+   Link fonctionnent sans réglage. Le site doit être en **https**.
+
+Les dons payés apparaissent dans Administration › Paiement & dons (export tableur pour les reçus) ; la barre de progression
+du projet choisi avance toute seule. Option « reçu fiscal (Cerfa) » : nom, e-mail et adresse sont enregistrés avec le don.
+
+Essai sans argent réel : utiliser les clés `pk_test_…` / `sk_test_…` et la carte 4242 4242 4242 4242.
+
+## Allodons
+
+Le lien Allodons de l'association (reçu Cerfa automatique) est proposé dans la fenêtre de don. Allodons n'autorise pas
+l'affichage de sa page à l'intérieur d'un autre site : le bouton l'ouvre dans un nouvel onglet.
+
+## Virement instantané
+
+La fenêtre de don affiche un **QR code SEPA** : le donateur le scanne avec l'application de sa banque, et l'IBAN, le montant
+et la référence (projet, motif, dédicace) sont préremplis. Il choisit « virement instantané » pour un transfert en quelques secondes.
+
+## Bénédictions et notifications
+
+Les demandes arrivent dans Administration › Bénédictions (badge rouge = demandes non traitées, bouton « traitée »).
+L'e-mail de notification (rubrique Bénédictions) reçoit chaque nouvelle demande et chaque don en ligne ; il n'est jamais
+affiché sur le site. Les demandes sont gardées dans `data/private/demandes.php`, protégé.
+
+## Autre lien de paiement
+
+Administration › Paiement & dons › « Autre lien de paiement » (HelloAsso, PayPal, SumUp…).
+
+`{montant}` dans le lien est remplacé par le total de la tirelire (ex. `12.50`),
 `{montant_centimes}` par `1250`.

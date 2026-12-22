@@ -1,79 +1,1058 @@
 {
-  "version": 2,
-  "general": {
-    "nom": { "fr": "Lagriba", "en": "Lagriba", "he": "לגריבה" },
-    "surtitre": { "fr": "בית הכנסת", "en": "בית הכנסת", "he": "בית הכנסת" },
-    "slogan": { "fr": "Chaque pièce compte. Chaque don élève.", "en": "Every coin counts. Every gift uplifts.", "he": "כל מטבע נחשב. כל תרומה מרוממת." },
-    "description": { "fr": "Synagogue et communauté — tefila, étude et entraide, au cœur de notre quartier.", "en": "Synagogue and community — prayer, study and kindness, at the heart of our neighbourhood.", "he": "בית כנסת וקהילה — תפילה, לימוד וחסד, בלב השכונה שלנו." },
-    "logo": "",
-    "fond": "",
-    "accent": "#c9a24b",
-    "langueParDefaut": "fr"
+ "version": 3,
+ "general": {
+  "nom": {
+   "fr": "Lagriba",
+   "en": "Lagriba",
+   "he": "לגריבה"
   },
-  "tirelire": {
-    "titre": { "fr": "La Tirelire", "en": "The Tzedakah Box", "he": "קופת הצדקה" },
-    "sousTitre": { "fr": "Touchez une pièce pour la glisser dans la tirelire", "en": "Tap a coin to drop it into the box", "he": "געו במטבע כדי להכניס אותו לקופה" },
-    "montants": [0.2, 0.5, 1, 2, 5, 10, 18, 30, 50, 100],
-    "autreMontant": true,
-    "motifs": [
-      { "fr": "Don libre", "en": "General gift", "he": "תרומה כללית" },
-      { "fr": "Chabbat & offices", "en": "Shabbat & services", "he": "שבת ותפילות" },
-      { "fr": "Hazkara (souvenir)", "en": "Hazkarah (memorial)", "he": "אזכרה" },
-      { "fr": "Refoua Chelema", "en": "Refuah Shelemah", "he": "רפואה שלמה" },
-      { "fr": "Mariage / Bar Mitsva", "en": "Wedding / Bar Mitzvah", "he": "חתונה / בר מצווה" },
-      { "fr": "Entretien de la synagogue", "en": "Synagogue upkeep", "he": "אחזקת בית הכנסת" },
-      { "fr": "Aide aux familles", "en": "Help for families", "he": "עזרה למשפחות" }
-    ],
-    "lienPaiement": "",
-    "texteBouton": { "fr": "Faire mon don", "en": "Give now", "he": "לתרומה" },
-    "deductionFiscale": true,
-    "tauxDeduction": 66,
-    "merci": { "fr": "Tizkou lemitsvot ! Que votre générosité vous apporte bénédiction et réussite.", "en": "Tizku leMitzvot! May your generosity bring you blessing and success.", "he": "תזכו למצוות! יהי רצון שנדיבותכם תביא לכם ברכה והצלחה." }
+  "surtitre": {
+   "fr": "מוסדות יתד התשובה · צפת",
+   "en": "מוסדות יתד התשובה · צפת",
+   "he": "מוסדות יתד התשובה · צפת"
   },
-  "infos": {
-    "aProposTitre": { "fr": "Notre maison", "en": "Our home", "he": "הבית שלנו" },
-    "aPropos": {
-      "fr": "Lagriba est une maison de prière ouverte à tous. Offices quotidiens, cours de Torah, fêtes, accompagnement des familles dans les moments de joie comme dans les épreuves : votre soutien fait vivre chacun de ces instants.\n\nChaque don, même le plus modeste, entretient la synagogue, finance les cours et aide les familles de la communauté.",
-      "en": "Lagriba is a house of prayer open to all. Daily services, Torah classes, festivals, and support for families in times of joy and of hardship: your support brings each of these moments to life.\n\nEvery gift, even the smallest, maintains the synagogue, funds our classes and helps the families of our community.",
-      "he": "לגריבה היא בית תפילה הפתוח לכולם. תפילות יומיות, שיעורי תורה, חגים וליווי משפחות ברגעי שמחה וברגעים קשים: התמיכה שלכם מחיה כל אחד מהרגעים האלה.\n\nכל תרומה, גם הקטנה ביותר, מסייעת באחזקת בית הכנסת, במימון השיעורים ובעזרה למשפחות הקהילה."
-    },
-    "horaires": [
-      { "label": { "fr": "Cha'harit (semaine)", "en": "Shacharit (weekdays)", "he": "שחרית (ימי חול)" }, "valeur": { "fr": "7h00", "en": "7:00 am", "he": "7:00" } },
-      { "label": { "fr": "Min'ha & Arvit", "en": "Mincha & Arvit", "he": "מנחה וערבית" }, "valeur": { "fr": "Coucher du soleil", "en": "Sunset", "he": "שקיעה" } },
-      { "label": { "fr": "Vendredi soir", "en": "Friday evening", "he": "ערב שבת" }, "valeur": { "fr": "Entrée de Chabbat", "en": "Shabbat begins", "he": "כניסת שבת" } },
-      { "label": { "fr": "Chabbat matin", "en": "Shabbat morning", "he": "שבת בבוקר" }, "valeur": { "fr": "9h00", "en": "9:00 am", "he": "9:00" } },
-      { "label": { "fr": "Cours de Torah", "en": "Torah class", "he": "שיעור תורה" }, "valeur": { "fr": "Mardi 20h30", "en": "Tuesday 8:30 pm", "he": "יום שלישי 20:30" } }
-    ],
-    "annonce": { "fr": "Campagne de rénovation du Hekhal : chaque pièce nous rapproche du but.", "en": "Hekhal renovation campaign: every coin brings us closer to our goal.", "he": "מבצע שיפוץ ההיכל: כל מטבע מקרב אותנו למטרה." }
+  "slogan": {
+   "fr": "Chaque pièce bâtit la Torah de demain.",
+   "en": "Every coin builds tomorrow's Torah.",
+   "he": "כל מטבע בונה את התורה של מחר."
   },
-  "catalogue": {
-    "titre": { "fr": "Catalogue", "en": "Gallery", "he": "גלריה" },
-    "sousTitre": { "fr": "La vie de la synagogue en images et en vidéos", "en": "Synagogue life in pictures and videos", "he": "חיי בית הכנסת בתמונות ובסרטונים" },
-    "categories": [
-      { "id": "syn", "nom": { "fr": "Synagogue", "en": "Synagogue", "he": "בית הכנסת" } },
-      { "id": "fetes", "nom": { "fr": "Fêtes", "en": "Festivals", "he": "חגים" } },
-      { "id": "com", "nom": { "fr": "Communauté", "en": "Community", "he": "קהילה" } }
-    ],
-    "medias": [
-      { "id": "d1", "type": "image", "src": "", "categorie": "syn", "titre": { "fr": "Le Hekhal", "en": "The Hekhal", "he": "ההיכל" }, "texte": { "fr": "L'arche sainte, cœur de la synagogue.", "en": "The Holy Ark, heart of the synagogue.", "he": "ארון הקודש, לב בית הכנסת." } },
-      { "id": "d2", "type": "image", "src": "", "categorie": "syn", "titre": { "fr": "Sefer Torah", "en": "Sefer Torah", "he": "ספר תורה" }, "texte": { "fr": "Dédicacez une lecture ou un rouleau.", "en": "Dedicate a reading or a scroll.", "he": "הקדישו עלייה לתורה או ספר תורה." } },
-      { "id": "d3", "type": "image", "src": "", "categorie": "fetes", "titre": { "fr": "Chabbat", "en": "Shabbat", "he": "שבת" }, "texte": { "fr": "Kiddouch offert chaque semaine.", "en": "Kiddush every week.", "he": "קידוש בכל שבוע." } },
-      { "id": "d4", "type": "image", "src": "", "categorie": "fetes", "titre": { "fr": "Hanoucca", "en": "Hanukkah", "he": "חנוכה" }, "texte": { "fr": "Allumage public et fête des enfants.", "en": "Public candle lighting and children's party.", "he": "הדלקת נרות ומסיבת ילדים." } },
-      { "id": "d5", "type": "image", "src": "", "categorie": "com", "titre": { "fr": "Jérusalem", "en": "Jerusalem", "he": "ירושלים" }, "texte": { "fr": "Voyage communautaire.", "en": "Community trip.", "he": "טיול קהילתי." } },
-      { "id": "d6", "type": "image", "src": "", "categorie": "com", "titre": { "fr": "Tsedaka", "en": "Tzedakah", "he": "צדקה" }, "texte": { "fr": "L'entraide, pilier de la communauté.", "en": "Kindness, pillar of the community.", "he": "החסד, עמוד התווך של הקהילה." } }
-    ]
+  "description": {
+   "fr": "Talmud Torah, jardins d'enfants, kollel et synagogue à Safed, ville sainte. Donnez, aidez, et recevez une bénédiction.",
+   "en": "Talmud Torah, kindergartens, kollel and synagogue in the holy city of Safed. Give, help, and receive a blessing.",
+   "he": "תלמוד תורה, גני ילדים, כולל ובית כנסת בעיר הקודש צפת. תרמו, עזרו וקבלו ברכה."
   },
-  "rib": {
-    "titulaire": "ASSOCIATION CULTUELLE LAGRIBA",
-    "iban": "FR76 0000 0000 0000 0000 0000 000",
-    "bic": "XXXXFRPPXXX",
-    "banque": "Votre banque",
-    "reference": "DON LAGRIBA"
+  "logo": "assets/photos/logo.jpg",
+  "fond": "assets/photos/kollel-2.jpg",
+  "accent": "#c9a24b",
+  "langueParDefaut": "fr"
+ },
+ "tirelire": {
+  "titre": {
+   "fr": "La Tirelire",
+   "en": "The Tzedakah Box",
+   "he": "קופת הצדקה"
   },
-  "contact": {
-    "adresse": "Adresse de la synagogue",
-    "telephone": "",
-    "email": "",
-    "carte": ""
+  "sousTitre": {
+   "fr": "Touchez une pièce pour la glisser dans la tirelire",
+   "en": "Tap a coin to drop it into the box",
+   "he": "געו במטבע כדי להכניס אותו לקופה"
+  },
+  "montants": [
+   0.2,
+   0.5,
+   1,
+   2,
+   5,
+   10,
+   18,
+   30,
+   50,
+   100
+  ],
+  "autreMontant": true,
+  "motifs": [
+   {
+    "fr": "Don libre",
+    "en": "General gift",
+    "he": "תרומה כללית"
+   },
+   {
+    "fr": "Talmud Torah",
+    "en": "Talmud Torah",
+    "he": "תלמוד תורה"
+   },
+   {
+    "fr": "Kollel",
+    "en": "Kollel",
+    "he": "כולל"
+   },
+   {
+    "fr": "Refoua Chelema",
+    "en": "Refuah Shelemah",
+    "he": "רפואה שלמה"
+   },
+   {
+    "fr": "Leilouy Nichmat",
+    "en": "In memory (Leilui Nishmat)",
+    "he": "לעילוי נשמת"
+   },
+   {
+    "fr": "Hatsla'ha & Parnassa",
+    "en": "Success & livelihood",
+    "he": "הצלחה ופרנסה"
+   },
+   {
+    "fr": "Aide aux familles",
+    "en": "Help for families",
+    "he": "עזרה למשפחות"
+   }
+  ],
+  "lienPaiement": "",
+  "texteBouton": {
+   "fr": "Faire mon don",
+   "en": "Give now",
+   "he": "לתרומה"
+  },
+  "deductionFiscale": true,
+  "tauxDeduction": 66,
+  "merci": {
+   "fr": "Tizkou lemitsvot ! Que votre générosité vous apporte bénédiction et réussite.",
+   "en": "Tizku leMitzvot! May your generosity bring you blessing and success.",
+   "he": "תזכו למצוות! יהי רצון שנדיבותכם תביא לכם ברכה והצלחה."
   }
+ },
+ "projets": {
+  "titre": {
+   "fr": "Nos actions",
+   "en": "Our projects",
+   "he": "הפעילות שלנו"
+  },
+  "sousTitre": {
+   "fr": "Choisissez ce que vous voulez soutenir : votre don y est entièrement dédié.",
+   "en": "Choose what you want to support: your gift goes entirely to it.",
+   "he": "בחרו מה ברצונכם לתמוך: התרומה מוקדשת כולה למטרה."
+  },
+  "liste": [
+   {
+    "id": "tt",
+    "photo": "assets/photos/tt-cour-2.jpg",
+    "titre": {
+     "fr": "Talmud Torah — nos élèves",
+     "en": "Talmud Torah — our pupils",
+     "he": "תלמוד תורה — התלמידים שלנו"
+    },
+    "texte": {
+     "fr": "Repas, fournitures, transport et enseignants pour les enfants du Talmud Torah.",
+     "en": "Meals, supplies, transport and teachers for the Talmud Torah children.",
+     "he": "ארוחות, ציוד, הסעות ומלמדים לילדי התלמוד תורה."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "gan",
+    "photo": "assets/photos/gan-classe-1.jpg",
+    "titre": {
+     "fr": "Jardins d'enfants",
+     "en": "Kindergartens",
+     "he": "גני ילדים"
+    },
+    "texte": {
+     "fr": "Des gans chaleureux pour les tout-petits : matériel, jeux et éducatrices.",
+     "en": "Warm kindergartens for the little ones: equipment, toys and teachers.",
+     "he": "גנים חמים לקטנטנים: ציוד, משחקים וגננות."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "filles",
+    "photo": "assets/photos/ecole-batiment-2.jpg",
+    "titre": {
+     "fr": "École de filles",
+     "en": "Girls' school",
+     "he": "בית ספר לבנות"
+    },
+    "texte": {
+     "fr": "Soutenez l'éducation des jeunes filles : classes, enseignantes et activités.",
+     "en": "Support the education of girls: classrooms, teachers and activities.",
+     "he": "תמכו בחינוך הבנות: כיתות, מורות ופעילויות."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "kollel",
+    "photo": "assets/photos/kollel-1.jpg",
+    "titre": {
+     "fr": "Kollel & Beit Midrash",
+     "en": "Kollel & Beit Midrash",
+     "he": "כולל ובית מדרש"
+    },
+    "texte": {
+     "fr": "Bourses pour les avrékhim qui étudient la Torah jour et nuit.",
+     "en": "Stipends for the young scholars who study Torah day and night.",
+     "he": "מלגות לאברכים העוסקים בתורה יומם ולילה."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "synagogue",
+    "photo": "assets/photos/chantier-2.jpg",
+    "titre": {
+     "fr": "Construction de la synagogue",
+     "en": "Building the synagogue",
+     "he": "בניית בית הכנסת"
+    },
+    "texte": {
+     "fr": "« Ici sera construite une synagogue » : participez à chaque étage, chaque pierre.",
+     "en": "“Here a synagogue will be built”: take part in every floor, every stone.",
+     "he": "„כאן יבנה בית כנסת”: היו שותפים בכל קומה ובכל אבן."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "sefer",
+    "photo": "assets/photos/sefer-torah-1.jpg",
+    "titre": {
+     "fr": "Sefer Torah",
+     "en": "Sefer Torah",
+     "he": "ספר תורה"
+    },
+    "texte": {
+     "fr": "Écrivez une lettre ou dédiez un Sefer Torah en mémoire ou en l'honneur d'un proche.",
+     "en": "Write a letter or dedicate a Sefer Torah in memory or in honour of a loved one.",
+     "he": "כתבו אות או הקדישו ספר תורה לעילוי נשמת או לכבוד יקיריכם."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "hekhal",
+    "photo": "assets/photos/synagogue-arche.jpg",
+    "titre": {
+     "fr": "Entretien de la synagogue",
+     "en": "Synagogue upkeep",
+     "he": "אחזקת בית הכנסת"
+    },
+    "texte": {
+     "fr": "Lumière, chauffage, livres saints : la maison de prière ouverte à tous.",
+     "en": "Light, heating, holy books: a house of prayer open to all.",
+     "he": "תאורה, חימום וספרי קודש: בית תפילה הפתוח לכל."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
+    "id": "familles",
+    "photo": "assets/photos/evenement-1.jpg",
+    "titre": {
+     "fr": "Aide aux familles",
+     "en": "Help for families",
+     "he": "עזרה למשפחות"
+    },
+    "texte": {
+     "fr": "Paniers de fête, aide d'urgence et accompagnement des familles en difficulté.",
+     "en": "Holiday food baskets, emergency help and support for families in need.",
+     "he": "סלי חג, עזרה דחופה וליווי משפחות במצוקה."
+    },
+    "objectif": 0,
+    "collecte": 0
+   }
+  ]
+ },
+ "beracha": {
+  "actif": true,
+  "photo": "assets/photos/beracha-1.jpg",
+  "titre": {
+   "fr": "Demander une bénédiction",
+   "en": "Ask for a blessing",
+   "he": "בקשת ברכה"
+  },
+  "texte": {
+   "fr": "Transmettez vos prénoms et votre demande : ils seront remis à nos Rabbanim pour une bénédiction et une prière. Vous pouvez aussi demander à être rappelé.",
+   "en": "Send us your names and your request: they will be given to our Rabbis for a blessing and a prayer. You can also ask to be called back.",
+   "he": "שלחו את שמותיכם ובקשתכם: הם יימסרו לרבנים שלנו לברכה ולתפילה. אפשר גם לבקש שיחזרו אליכם."
+  },
+  "types": [
+   {
+    "fr": "Refoua Chelema",
+    "en": "Refuah Shelemah",
+    "he": "רפואה שלמה"
+   },
+   {
+    "fr": "Parnassa",
+    "en": "Livelihood",
+    "he": "פרנסה"
+   },
+   {
+    "fr": "Zivoug (mariage)",
+    "en": "Finding a match",
+    "he": "זיווג הגון"
+   },
+   {
+    "fr": "Enfants",
+    "en": "Children",
+    "he": "זרע של קיימא"
+   },
+   {
+    "fr": "Réussite",
+    "en": "Success",
+    "he": "הצלחה"
+   },
+   {
+    "fr": "Protection",
+    "en": "Protection",
+    "he": "שמירה"
+   },
+   {
+    "fr": "Autre",
+    "en": "Other",
+    "he": "אחר"
+   }
+  ],
+  "merci": {
+   "fr": "Votre demande a bien été transmise. Que Hachem exauce vos prières !",
+   "en": "Your request has been sent. May Hashem answer your prayers!",
+   "he": "בקשתכם נמסרה. יהי רצון שה׳ ימלא משאלות לבכם לטובה!"
+  }
+ },
+ "paiement": {
+  "stripeActif": false,
+  "clePublique": "",
+  "allodons": "https://www.allodons.fr/yatedh-com",
+  "virementInstantane": true,
+  "recuFiscal": true,
+  "minimumCarte": 1
+ },
+ "infos": {
+  "aProposTitre": {
+   "fr": "Les institutions Yeted Hatchouva",
+   "en": "The Yeted HaTeshuvah institutions",
+   "he": "מוסדות יתד התשובה"
+  },
+  "aPropos": {
+   "fr": "Au cœur de Safed, ville sainte, les institutions Yeted Hatchouva accueillent chaque jour des centaines d'enfants et d'étudiants : Talmud Torah, jardins d'enfants, kollel d'avrékhim et synagogue ouverte à tous.\n\nVotre don fait vivre ces lieux d'étude et de prière : repas et fournitures des élèves, bourses des avrékhim, écriture de Sifré Torah, construction de la nouvelle synagogue et aide aux familles dans le besoin.",
+   "en": "In the heart of the holy city of Safed, the Yeted HaTeshuvah institutions welcome hundreds of children and students every day: Talmud Torah, kindergartens, a kollel for young scholars and a synagogue open to all.\n\nYour gift keeps these places of study and prayer alive: pupils' meals and supplies, kollel stipends, the writing of Sifrei Torah, the building of the new synagogue and help for families in need.",
+   "he": "בלב עיר הקודש צפת, מוסדות יתד התשובה מקבלים מדי יום מאות ילדים ולומדים: תלמוד תורה, גני ילדים, כולל אברכים ובית כנסת הפתוח לכל.\n\nהתרומה שלכם מחיה את מקומות התורה והתפילה: ארוחות וציוד לתלמידים, מלגות לאברכים, כתיבת ספרי תורה, בניית בית הכנסת החדש ועזרה למשפחות נזקקות."
+  },
+  "horaires": [
+   {
+    "label": {
+     "fr": "Cha'harit (semaine)",
+     "en": "Shacharit (weekdays)",
+     "he": "שחרית (ימי חול)"
+    },
+    "valeur": {
+     "fr": "7h00",
+     "en": "7:00 am",
+     "he": "7:00"
+    }
+   },
+   {
+    "label": {
+     "fr": "Min'ha & Arvit",
+     "en": "Mincha & Arvit",
+     "he": "מנחה וערבית"
+    },
+    "valeur": {
+     "fr": "Coucher du soleil",
+     "en": "Sunset",
+     "he": "שקיעה"
+    }
+   },
+   {
+    "label": {
+     "fr": "Vendredi soir",
+     "en": "Friday evening",
+     "he": "ערב שבת"
+    },
+    "valeur": {
+     "fr": "Entrée de Chabbat",
+     "en": "Shabbat begins",
+     "he": "כניסת שבת"
+    }
+   },
+   {
+    "label": {
+     "fr": "Chabbat matin",
+     "en": "Shabbat morning",
+     "he": "שבת בבוקר"
+    },
+    "valeur": {
+     "fr": "9h00",
+     "en": "9:00 am",
+     "he": "9:00"
+    }
+   },
+   {
+    "label": {
+     "fr": "Cours de Torah",
+     "en": "Torah class",
+     "he": "שיעור תורה"
+    },
+    "valeur": {
+     "fr": "Mardi 20h30",
+     "en": "Tuesday 8:30 pm",
+     "he": "יום שלישי 20:30"
+    }
+   }
+  ],
+  "annonce": {
+   "fr": "Construction de la nouvelle synagogue : chaque pièce pose une pierre.",
+   "en": "Building the new synagogue: every coin lays a stone.",
+   "he": "בניית בית הכנסת החדש: כל מטבע מניח אבן."
+  }
+ },
+ "catalogue": {
+  "titre": {
+   "fr": "Catalogue",
+   "en": "Gallery",
+   "he": "גלריה"
+  },
+  "sousTitre": {
+   "fr": "La vie des institutions en photos et en vidéos",
+   "en": "Life at the institutions in photos and videos",
+   "he": "חיי המוסדות בתמונות ובסרטונים"
+  },
+  "categories": [
+   {
+    "id": "tt",
+    "nom": {
+     "fr": "Talmud Torah",
+     "en": "Talmud Torah",
+     "he": "תלמוד תורה"
+    }
+   },
+   {
+    "id": "gan",
+    "nom": {
+     "fr": "Jardins d'enfants",
+     "en": "Kindergartens",
+     "he": "גני ילדים"
+    }
+   },
+   {
+    "id": "etude",
+    "nom": {
+     "fr": "Kollel & étude",
+     "en": "Kollel & study",
+     "he": "כולל ולימוד"
+    }
+   },
+   {
+    "id": "syn",
+    "nom": {
+     "fr": "Synagogue & Torah",
+     "en": "Synagogue & Torah",
+     "he": "בית הכנסת והתורה"
+    }
+   },
+   {
+    "id": "constr",
+    "nom": {
+     "fr": "Construction",
+     "en": "Construction",
+     "he": "בנייה"
+    }
+   },
+   {
+    "id": "evt",
+    "nom": {
+     "fr": "Événements & Rabbanim",
+     "en": "Events & Rabbis",
+     "he": "אירועים ורבנים"
+    }
+   }
+  ],
+  "medias": [
+   {
+    "id": "p1",
+    "type": "video",
+    "src": "assets/videos/enfants-cour.mp4",
+    "categorie": "tt",
+    "titre": {
+     "fr": "La cour du Talmud Torah",
+     "en": "The Talmud Torah yard",
+     "he": "חצר התלמוד תורה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p2",
+    "type": "image",
+    "src": "assets/photos/tt-cour-2.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Rassemblement dans la cour",
+     "en": "Gathering in the yard",
+     "he": "כינוס בחצר"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p3",
+    "type": "image",
+    "src": "assets/photos/tt-classe-2.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "En classe",
+     "en": "In class",
+     "he": "בכיתה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p4",
+    "type": "image",
+    "src": "assets/photos/tt-ceremonie.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Cérémonie des élèves",
+     "en": "Pupils' ceremony",
+     "he": "טקס התלמידים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p5",
+    "type": "image",
+    "src": "assets/photos/tt-classe-1.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Visite des classes",
+     "en": "Visiting the classes",
+     "he": "ביקור בכיתות"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p6",
+    "type": "image",
+    "src": "assets/photos/tt-cour-1.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Récréation",
+     "en": "Break time",
+     "he": "הפסקה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p7",
+    "type": "image",
+    "src": "assets/photos/tt-petits.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Les plus petits",
+     "en": "The youngest ones",
+     "he": "הקטנטנים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p8",
+    "type": "image",
+    "src": "assets/photos/lag-baomer.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Lag BaOmer",
+     "en": "Lag BaOmer",
+     "he": "ל״ג בעומר"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p9",
+    "type": "image",
+    "src": "assets/photos/ecole-batiment.jpg",
+    "categorie": "tt",
+    "titre": {
+     "fr": "Le bâtiment de l'école",
+     "en": "The school building",
+     "he": "בניין בית הספר"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p10",
+    "type": "image",
+    "src": "assets/photos/gan-classe-1.jpg",
+    "categorie": "gan",
+    "titre": {
+     "fr": "Une classe du gan",
+     "en": "A kindergarten class",
+     "he": "כיתת גן"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p11",
+    "type": "image",
+    "src": "assets/photos/gan-1.jpg",
+    "categorie": "gan",
+    "titre": {
+     "fr": "La cour du gan",
+     "en": "The kindergarten yard",
+     "he": "חצר הגן"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p12",
+    "type": "image",
+    "src": "assets/photos/gan-enseigne.jpg",
+    "categorie": "gan",
+    "titre": {
+     "fr": "Le gan « Shoshanim LeDavid »",
+     "en": "The “Shoshanim LeDavid” kindergarten",
+     "he": "מעון „שושנים לדוד”"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p13",
+    "type": "image",
+    "src": "assets/photos/gan-classe-2.jpg",
+    "categorie": "gan",
+    "titre": {
+     "fr": "Prêts à accueillir les enfants",
+     "en": "Ready to welcome the children",
+     "he": "מוכנים לקבל את הילדים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p14",
+    "type": "video",
+    "src": "assets/videos/etude.mp4",
+    "categorie": "etude",
+    "titre": {
+     "fr": "L'étude au Beit Midrash",
+     "en": "Study in the Beit Midrash",
+     "he": "לימוד בבית המדרש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p15",
+    "type": "image",
+    "src": "assets/photos/kollel-1.jpg",
+    "categorie": "etude",
+    "titre": {
+     "fr": "Le Beit Midrash",
+     "en": "The Beit Midrash",
+     "he": "בית המדרש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p16",
+    "type": "image",
+    "src": "assets/photos/kollel-3.jpg",
+    "categorie": "etude",
+    "titre": {
+     "fr": "Étude en 'havrouta",
+     "en": "Studying in chavruta",
+     "he": "לימוד בחברותא"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p17",
+    "type": "image",
+    "src": "assets/photos/chiour.jpg",
+    "categorie": "etude",
+    "titre": {
+     "fr": "Le chiour du Rav",
+     "en": "The Rav's class",
+     "he": "שיעור הרב"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p18",
+    "type": "image",
+    "src": "assets/photos/kollel-4.jpg",
+    "categorie": "etude",
+    "titre": {
+     "fr": "Le kollel",
+     "en": "The kollel",
+     "he": "הכולל"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p19",
+    "type": "video",
+    "src": "assets/videos/beit-midrash.mp4",
+    "categorie": "etude",
+    "titre": {
+     "fr": "La bibliothèque du Beit Midrash",
+     "en": "The Beit Midrash library",
+     "he": "ספריית בית המדרש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p20",
+    "type": "image",
+    "src": "assets/photos/hekhal-1.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "Le Hekhal",
+     "en": "The Holy Ark",
+     "he": "ארון הקודש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p21",
+    "type": "image",
+    "src": "assets/photos/inauguration.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "Inauguration de la synagogue",
+     "en": "Synagogue inauguration",
+     "he": "חנוכת בית הכנסת"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p22",
+    "type": "image",
+    "src": "assets/photos/sefer-torah-1.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "Écriture du Sefer Torah",
+     "en": "Writing the Sefer Torah",
+     "he": "כתיבת ספר תורה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p23",
+    "type": "image",
+    "src": "assets/photos/synagogue-arche.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "La synagogue",
+     "en": "The synagogue",
+     "he": "בית הכנסת"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p24",
+    "type": "image",
+    "src": "assets/photos/hekhal-2.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "L'arche sainte",
+     "en": "The holy ark",
+     "he": "ארון הקודש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p25",
+    "type": "image",
+    "src": "assets/photos/synagogue-facade.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "Devant la synagogue",
+     "en": "In front of the synagogue",
+     "he": "מול בית הכנסת"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p26",
+    "type": "image",
+    "src": "assets/photos/tefillin.jpg",
+    "categorie": "syn",
+    "titre": {
+     "fr": "Écriture des téfilines",
+     "en": "Writing tefillin",
+     "he": "כתיבת תפילין"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p27",
+    "type": "image",
+    "src": "assets/photos/chantier-2.jpg",
+    "categorie": "constr",
+    "titre": {
+     "fr": "« Ici sera construite une synagogue »",
+     "en": "“Here a synagogue will be built”",
+     "he": "„כאן יבנה בית כנסת”"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p28",
+    "type": "image",
+    "src": "assets/photos/premiere-pierre.jpg",
+    "categorie": "constr",
+    "titre": {
+     "fr": "La pose de la première pierre",
+     "en": "Laying the cornerstone",
+     "he": "הנחת אבן הפינה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p29",
+    "type": "image",
+    "src": "assets/photos/chantier-4.jpg",
+    "categorie": "constr",
+    "titre": {
+     "fr": "Visite du chantier",
+     "en": "Visiting the building site",
+     "he": "סיור באתר הבנייה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p30",
+    "type": "image",
+    "src": "assets/photos/chantier-1.jpg",
+    "categorie": "constr",
+    "titre": {
+     "fr": "Le chantier avance",
+     "en": "The work is progressing",
+     "he": "הבנייה מתקדמת"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p31",
+    "type": "video",
+    "src": "assets/videos/rabbanim-cour.mp4",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Visite des Rabbanim",
+     "en": "The Rabbis' visit",
+     "he": "ביקור הרבנים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p32",
+    "type": "image",
+    "src": "assets/photos/evenement-1.jpg",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Soirée des institutions",
+     "en": "Institutions' evening",
+     "he": "ערב המוסדות"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p33",
+    "type": "image",
+    "src": "assets/photos/rassemblement.jpg",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Grand rassemblement",
+     "en": "Great gathering",
+     "he": "כינוס רב משתתפים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p34",
+    "type": "image",
+    "src": "assets/photos/evenement-2.jpg",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Hiloula",
+     "en": "Hilula",
+     "he": "הילולא"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p35",
+    "type": "image",
+    "src": "assets/photos/beracha-1.jpg",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Bénédiction",
+     "en": "Blessing",
+     "he": "ברכה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p36",
+    "type": "image",
+    "src": "assets/photos/rabbanim-4.jpg",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Nos Rabbanim à Safed",
+     "en": "Our Rabbis in Safed",
+     "he": "רבנינו בצפת"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "p37",
+    "type": "image",
+    "src": "assets/photos/kever-ari-1.jpg",
+    "categorie": "evt",
+    "titre": {
+     "fr": "Au tombeau du Ari",
+     "en": "At the Ari's tomb",
+     "he": "בציון האר״י הקדוש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   }
+  ]
+ },
+ "rib": {
+  "titulaire": "ASSOCIATION YETED HATCHOUVA",
+  "iban": "FR33 3000 2028 7100 0007 2974 E96",
+  "bic": "CRLYFRPP",
+  "banque": "LCL – Crédit Lyonnais",
+  "reference": "DON YETED HATCHOUVA"
+ },
+ "contact": {
+  "adresse": "19, avenue Claude Monet, 13014 Marseille",
+  "telephone": "",
+  "email": "",
+  "carte": ""
+ }
 }

@@ -95,6 +95,12 @@
       <label class="sr-only" for="dedicace" data-i18n="dedic"></label>
       <input class="field-dark" id="dedicace" data-i18n-ph="dedicPh">
 
+      <div class="cause" id="cause" hidden>
+        <span class="cause-img" id="causeImg"></span>
+        <span class="cause-txt"><small data-i18n="forCause"></small><b id="causeName"></b></span>
+        <button type="button" class="cause-x" id="causeClear" data-i18n-aria="removeCause"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+
       <div class="donate-bar">
         <button class="btn-gold" id="donateBtn" disabled></button>
         <div class="donate-meta">
@@ -117,9 +123,10 @@
         <p class="hero-desc" data-bind="general.description"></p>
         <nav class="hero-cta">
           <a class="pill gold" href="#tirelire" id="ctaDon" data-i18n="give"></a>
+          <a class="pill" href="#projets" data-bind="projets.titre"></a>
+          <a class="pill" href="#beracha" id="ctaBeracha" data-bind="beracha.titre"></a>
           <a class="pill" href="#catalogue" data-bind="catalogue.titre"></a>
           <a class="pill" href="#rib" data-i18n="bank"></a>
-          <a class="pill" href="#contact" data-i18n="contact"></a>
         </nav>
       </div>
     </header>
@@ -128,6 +135,16 @@
       <span class="ribbon-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l18-7v16L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3"/></svg></span>
       <span data-bind="infos.annonce"></span>
     </div>
+
+    <section class="section" id="projets">
+      <div class="sec-head reveal">
+        <div class="eyebrow" data-i18n="giveHelp"></div>
+        <h2 class="sec-title" data-bind="projets.titre"></h2>
+        <p class="sec-sub" data-bind="projets.sousTitre"></p>
+        <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
+      </div>
+      <div class="projects" id="projectList"></div>
+    </section>
 
     <section class="section" id="apropos">
       <div class="sec-head reveal">
@@ -153,6 +170,42 @@
       </div>
       <div class="filters" id="filters"></div>
       <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section class="section beracha" id="beracha">
+      <div class="beracha-grid">
+        <div class="beracha-visual reveal">
+          <div class="beracha-photo" id="berachaPhoto"></div>
+          <blockquote dir="rtl" lang="he">יְבָרֶכְךָ ה׳ וְיִשְׁמְרֶךָ</blockquote>
+        </div>
+        <div class="beracha-form-wrap reveal">
+          <div class="eyebrow" data-i18n="berachaEyebrow"></div>
+          <h2 class="sec-title" data-bind="beracha.titre"></h2>
+          <p class="sec-sub" data-bind="beracha.texte"></p>
+          <form class="bform" id="berachaForm" novalidate>
+            <div class="bgrid">
+              <label class="bf"><span data-i18n="bName"></span><input name="nom" required maxlength="120" autocomplete="name" data-i18n-ph="bNamePh"></label>
+              <label class="bf"><span data-i18n="bMother"></span><input name="mere" maxlength="120" data-i18n-ph="bMotherPh"></label>
+            </div>
+            <div class="bf"><span data-i18n="bType"></span><div class="btypes" id="berachaTypes" role="radiogroup"></div></div>
+            <label class="bf"><span data-i18n="bMsg"></span><textarea name="message" rows="3" maxlength="2000" data-i18n-ph="bMsgPh"></textarea></label>
+            <div class="bgrid">
+              <label class="bf"><span data-i18n="phone"></span><input name="telephone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></label>
+              <label class="bf"><span data-i18n="email"></span><input name="email" type="email" maxlength="160" autocomplete="email" dir="ltr"></label>
+            </div>
+            <label class="bcheck"><input type="checkbox" name="rappel"><span data-i18n="bCall"></span></label>
+            <label class="bcheck"><input type="checkbox" name="accord" required><span data-i18n="bConsent"></span></label>
+            <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <p class="berr" id="berachaErr" role="alert"></p>
+            <button class="btn-dark bsend" type="submit" id="berachaBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg><span data-i18n="bSend"></span></button>
+          </form>
+          <div class="bdone" id="berachaDone" hidden>
+            <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>
+            <p id="berachaMerci"></p>
+            <button class="link-btn dark" type="button" id="berachaAgain" data-i18n="bAgain"></button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="rib">
@@ -216,7 +269,29 @@
       <div class="sheet-amount" id="sheetAmount"></div>
       <div class="sheet-note" id="sheetNote"></div>
     </div>
-    <div class="sheet-body">
+    <div class="sheet-body" id="sheetBody">
+      <div class="stripe-box" id="stripeBox" hidden>
+        <div class="express" id="expressEl"></div>
+        <div class="or" id="orCard"><span data-i18n="orCard"></span></div>
+        <div id="paymentEl" class="payment-el"></div>
+        <div class="recu" id="recuBox">
+          <label class="bcheck"><input type="checkbox" id="recuChk"><span data-i18n="wantReceipt"></span></label>
+          <div class="recu-fields" id="recuFields" hidden>
+            <input class="pf" id="recuNom" autocomplete="name" data-i18n-ph="fullName">
+            <input class="pf" id="recuEmail" type="email" autocomplete="email" dir="ltr" data-i18n-ph="email">
+            <input class="pf" id="recuAdresse" autocomplete="street-address" data-i18n-ph="postalAddress">
+          </div>
+        </div>
+        <p class="pay-err" id="payErr" role="alert"></p>
+        <button class="btn-gold" type="button" id="payBtn"></button>
+        <p class="pay-secure"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n="secureStripe"></span></p>
+      </div>
+      <p class="pay-min" id="payMin" hidden></p>
+      <a class="option" id="optAllo" href="#" target="_blank" rel="noopener">
+        <span class="option-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></span>
+        <span><b data-i18n="allo"></b><small data-i18n="alloSub"></small></span>
+        <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
       <a class="option" id="optCard" href="#" target="_blank" rel="noopener">
         <span class="option-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
         <span><b data-i18n="card"></b><small data-i18n="cardSub"></small></span>
@@ -243,6 +318,12 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<a class="edit-fab" id="editFab" href="admin.html" hidden>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+  <span data-i18n="editSite"></span>
+</a>
+
+<script src="assets/qrcode.js"></script>
 <script src="assets/store.js"></script>
 <script src="assets/app.js"></script>
 </body>

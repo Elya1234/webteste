@@ -77,6 +77,13 @@
     });
   }
 
+  function post(action, data) {
+    return fetchJSON(API + "?action=" + action, {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(data || {})
+    });
+  }
+
   var defaults = null;
   function loadDefaults() {
     if (defaults) return Promise.resolve(defaults);
@@ -169,6 +176,50 @@
         blobUrls[url] = URL.createObjectURL(b);
         return blobUrls[url];
       });
+    },
+
+    /* Demandes de bénédiction : sur le serveur, ou dans ce navigateur en mode démo. */
+    bless: {
+      send: function (d) {
+        if (mode === "serveur") return post("bless", d);
+        return idbGet("demandes").then(function (l) {
+          l = l || [];
+          var x = {}; Object.keys(d).forEach(function (k) { x[k] = d[k]; });
+          x.id = Date.now().toString(36); x.date = new Date().toISOString(); x.traite = false;
+          l.unshift(x); return idbSet("demandes", l);
+        });
+      },
+      list: function () {
+        if (mode === "serveur") return fetchJSON(API + "?action=demandes&t=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { return j.demandes; });
+        return idbGet("demandes").then(function (l) { return l || []; });
+      },
+      update: function (id, traite) {
+        if (mode === "serveur") return post("demande-maj", { id: id, traite: traite });
+        return idbGet("demandes").then(function (l) { (l || []).forEach(function (d) { if (d.id === id) d.traite = traite; }); return idbSet("demandes", l || []); });
+      },
+      remove: function (id) {
+        if (mode === "serveur") return post("demande-suppr", { id: id });
+        return idbGet("demandes").then(function (l) { return idbSet("demandes", (l || []).filter(function (d) { return d.id !== id; })); });
+      }
+    },
+
+    /* Paiement en ligne (Stripe) et dons reçus : uniquement avec le serveur. */
+    pay: {
+      intent: function (d) { return post("pay-intent", d); },
+      done: function (id, donateur) { return post("pay-done", { id: id, donateur: donateur || {} }); },
+      dons: function () {
+        if (mode !== "serveur") return Promise.resolve([]);
+        return fetchJSON(API + "?action=dons&t=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { return j.dons; });
+      }
+    },
+
+    /* Réglages privés, jamais publiés dans le contenu du site (clé secrète, e-mail de notification). */
+    config: {
+      get: function () {
+        if (mode !== "serveur") return Promise.resolve({ stripe: false, notifEmail: "", demo: true });
+        return fetchJSON(API + "?action=config&t=" + Date.now(), { cache: "no-store", credentials: "same-origin" });
+      },
+      save: function (d) { return post("config-save", d); }
     },
 
     /* Authentification (mode serveur). En mode démo, l'administration est ouverte. */

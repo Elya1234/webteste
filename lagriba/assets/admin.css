@@ -207,3 +207,33 @@ html[lang="he"] .f > span, html[lang="he"] .side-brand small, html[lang="he"] .m
 .thumb-empty svg { width: 30px; height: 30px; }
 .help { margin: 12px 0 0; }
 @media (max-width: 1100px) { .topbar { flex-wrap: wrap; } .clang { order: 5; margin-inline-start: 0; } }
+
+/* ---------- nos actions ---------- */
+.proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.proj-card { display: grid; gap: 12px; padding: 16px; border-radius: 16px; border: 1px solid var(--line, rgba(0,0,0,.1)); background: rgba(255,255,255,.02); }
+.proj-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.proj-head .f { flex: 1; min-width: 0; }
+
+/* ---------- demandes de bénédiction ---------- */
+.dem-list { display: grid; gap: 10px; }
+.dem { padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(201, 162, 75, .35); background: rgba(201, 162, 75, .06); }
+.dem.done { opacity: .55; border-color: rgba(128, 128, 128, .25); background: transparent; }
+.dem-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dem-top b { font-size: 1.05rem; }
+.dem-top span { opacity: .75; }
+.dem-top small { margin-inline-start: auto; opacity: .6; }
+.dem-top .tag { font-style: normal; font-size: .75rem; padding: 2px 10px; }
+.dem-top .tag.call { background: #1f7a4d; color: #fff; border-color: #1f7a4d; }
+.dem p { margin: 8px 0 0; white-space: pre-wrap; }
+.dem-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 10px; font-size: .9rem; }
+.dem-foot a { color: inherit; }
+.dem-foot .switch { margin-inline-start: auto; }
+.nav-badge { margin-inline-start: auto; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: #c0392b; color: #fff; font-style: normal; font-size: .72rem; font-weight: 800; display: inline-grid; place-items: center; }
+
+/* ---------- dons reçus ---------- */
+.dons-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.table-wrap { overflow-x: auto; }
+table.dons { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.dons th { text-align: start; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; opacity: .65; padding: 8px 10px; border-bottom: 1px solid rgba(128, 128, 128, .3); }
+table.dons td { padding: 10px; border-bottom: 1px solid rgba(128, 128, 128, .15); vertical-align: top; }
+table.dons small { opacity: .7; }

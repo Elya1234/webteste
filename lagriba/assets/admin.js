@@ -68,7 +68,72 @@
       "Revenir au départ": "Start over", "Efface toutes les modifications et remet le contenu d'origine. Les fichiers déjà envoyés ne sont pas supprimés.": "Erases every change and restores the original content. Files already uploaded are not deleted.",
       "Tout remettre à zéro": "Reset everything", "Remettre tout le contenu d'origine ? Cette action efface vos modifications.": "Restore all the original content? This erases your changes.",
       "Des modifications ne sont pas enregistrées. Se déconnecter quand même ?": "Some changes are not saved. Sign out anyway?",
-      "Impossible de charger l'administration : ": "Unable to load the administration: ", "Menu": "Menu", "Nouvelle catégorie": "New category"
+      "Impossible de charger l'administration : ": "Unable to load the administration: ", "Menu": "Menu", "Nouvelle catégorie": "New category",
+      "Nos actions": "Our projects",
+      "Bénédictions": "Blessings",
+      "Paiement & dons": "Payment & gifts",
+      "Projets": "Projects",
+      "Chaque projet devient une carte avec un bouton « Je soutiens » : le don est alors fléché vers ce projet.": "Each project becomes a card with a “Support this” button: the gift is then earmarked for that project.",
+      "+ Ajouter un projet": "+ Add a project",
+      "Photo du projet": "Project photo",
+      "Objectif (€)": "Goal (€)",
+      "Déjà collecté (€)": "Already raised (€)",
+      "0 = pas de barre de progression. Les dons par carte s'ajoutent automatiquement.": "0 = no progress bar. Card gifts are added automatically.",
+      "Supprimer ce projet ?": "Delete this project?",
+      "Titre de la rubrique": "Section title",
+      "Demandes reçues": "Requests received",
+      "Les demandes envoyées par les visiteurs. Cochez « traitée » une fois la bénédiction transmise.": "Requests sent by visitors. Tick “handled” once the blessing has been passed on.",
+      "Aucune demande pour l'instant.": "No requests yet.",
+      "Chargement…": "Loading…",
+      "traitée": "handled",
+      "À rappeler": "Call back",
+      "Supprimer cette demande ?": "Delete this request?",
+      "Fils / fille de": "Son / daughter of",
+      "Formulaire": "Form",
+      "Afficher le formulaire de bénédiction": "Show the blessing form",
+      "Photo d'illustration": "Illustration photo",
+      "Types de demande": "Request types",
+      "+ Ajouter un type": "+ Add a type",
+      "Notification par e-mail": "Email notification",
+      "Recevez un e-mail à chaque nouvelle demande et à chaque don en ligne. Cette adresse n'est jamais affichée sur le site.": "Receive an email for every new request and every online gift. This address is never shown on the site.",
+      "E-mail de notification": "Notification email",
+      "Enregistrer l'adresse": "Save address",
+      "Adresse enregistrée ✓": "Address saved ✓",
+      "Disponible une fois le site installé sur l'hébergement PHP.": "Available once the site is installed on PHP hosting.",
+      "Paiement direct sur le site": "Direct payment on the site",
+      "Carte bancaire, Apple Pay et Google Pay sans quitter le site, grâce à Stripe. Créez un compte gratuit sur stripe.com (au nom de l'association), puis collez vos deux clés ci-dessous.": "Card, Apple Pay and Google Pay without leaving the site, through Stripe. Create a free account on stripe.com (in the association's name), then paste your two keys below.",
+      "Activer le paiement direct": "Enable direct payment",
+      "Clé publique (pk_live_…)": "Publishable key (pk_live_…)",
+      "Clé secrète (sk_live_…)": "Secret key (sk_live_…)",
+      "La clé secrète reste sur le serveur, elle n'est jamais publiée.": "The secret key stays on the server; it is never published.",
+      "Enregistrer la clé secrète": "Save secret key",
+      "Clé secrète enregistrée ✓": "Secret key saved ✓",
+      "Clé secrète configurée": "Secret key configured",
+      "mode test": "test mode",
+      "mode réel": "live mode",
+      "Aucune clé secrète": "No secret key",
+      "Apple Pay : dans Stripe, ouvrez Paramètres → Moyens de paiement → Domaines, et ajoutez l'adresse de votre site. Google Pay fonctionne tout seul.": "Apple Pay: in Stripe, open Settings → Payment methods → Domains and add your site's address. Google Pay works on its own.",
+      "Montant minimum par carte (€)": "Minimum card amount (€)",
+      "Proposer un reçu fiscal (Cerfa)": "Offer a tax receipt (Cerfa)",
+      "Le donateur peut demander un reçu : nom, e-mail et adresse sont enregistrés avec le don.": "The donor can ask for a receipt: name, email and address are saved with the gift.",
+      "Allodons": "Allodons",
+      "Votre page Allodons, avec reçu Cerfa automatique. Laissez vide pour masquer ce choix.": "Your Allodons page, with automatic Cerfa receipt. Leave empty to hide this option.",
+      "Lien Allodons": "Allodons link",
+      "Autre lien de paiement": "Other payment link",
+      "Virement": "Transfer",
+      "Afficher le QR code de virement instantané": "Show the instant transfer QR code",
+      "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "The donor scans the code with their bank: IBAN, amount and reference are pre-filled.",
+      "Dons reçus en ligne": "Gifts received online",
+      "Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.": "Card, Apple Pay and Google Pay payments confirmed by Stripe.",
+      "Aucun don en ligne pour l'instant.": "No online gifts yet.",
+      "Exporter (tableur)": "Export (spreadsheet)",
+      "Reçu demandé": "Receipt requested",
+      "Total": "Total",
+      "Date": "Date",
+      "Montant": "Amount",
+      "Projet": "Project",
+      "Donateur": "Donor",
+      "Clé publique invalide (elle commence par pk_live_ ou pk_test_)": "Invalid publishable key (it starts with pk_live_ or pk_test_)"
     },
     he: {
       "Espace administrateur": "אזור ניהול", "Mot de passe": "סיסמה", "Confirmer le mot de passe": "אימות סיסמה", "Se connecter": "כניסה",
@@ -126,7 +191,71 @@
       "Revenir au départ": "חזרה להתחלה", "Efface toutes les modifications et remet le contenu d'origine. Les fichiers déjà envoyés ne sont pas supprimés.": "מוחק את כל השינויים ומחזיר את התוכן המקורי. קבצים שהועלו אינם נמחקים.",
       "Tout remettre à zéro": "איפוס הכול", "Remettre tout le contenu d'origine ? Cette action efface vos modifications.": "להחזיר את כל התוכן המקורי? פעולה זו מוחקת את השינויים.",
       "Des modifications ne sont pas enregistrées. Se déconnecter quand même ?": "יש שינויים שלא נשמרו. לצאת בכל זאת?",
-      "Impossible de charger l'administration : ": "לא ניתן לטעון את הניהול: ", "Menu": "תפריט", "Nouvelle catégorie": "קטגוריה חדשה"
+      "Impossible de charger l'administration : ": "לא ניתן לטעון את הניהול: ", "Menu": "תפריט", "Nouvelle catégorie": "קטגוריה חדשה",
+      "Nos actions": "הפעילות שלנו",
+      "Bénédictions": "ברכות",
+      "Paiement & dons": "תשלום ותרומות",
+      "Projets": "פרויקטים",
+      "Chaque projet devient une carte avec un bouton « Je soutiens » : le don est alors fléché vers ce projet.": "כל פרויקט הופך לכרטיס עם כפתור „אני תומך”: התרומה מיועדת אז לפרויקט זה.",
+      "+ Ajouter un projet": "+ הוספת פרויקט",
+      "Photo du projet": "תמונת הפרויקט",
+      "Objectif (€)": "יעד (€)",
+      "Déjà collecté (€)": "נאסף עד כה (€)",
+      "0 = pas de barre de progression. Les dons par carte s'ajoutent automatiquement.": "0 = ללא פס התקדמות. תרומות בכרטיס מתווספות אוטומטית.",
+      "Supprimer ce projet ?": "למחוק את הפרויקט?",
+      "Demandes reçues": "בקשות שהתקבלו",
+      "Les demandes envoyées par les visiteurs. Cochez « traitée » une fois la bénédiction transmise.": "בקשות שנשלחו על ידי מבקרים. סמנו „טופל” לאחר שהברכה הועברה.",
+      "Aucune demande pour l'instant.": "אין בקשות עדיין.",
+      "Chargement…": "טוען…",
+      "traitée": "טופל",
+      "À rappeler": "לחזור אליו",
+      "Supprimer cette demande ?": "למחוק את הבקשה?",
+      "Fils / fille de": "בן / בת",
+      "Formulaire": "טופס",
+      "Afficher le formulaire de bénédiction": "הצגת טופס הברכה",
+      "Photo d'illustration": "תמונה",
+      "Types de demande": "סוגי בקשה",
+      "+ Ajouter un type": "+ הוספת סוג",
+      "Notification par e-mail": "התראה בדוא״ל",
+      "Recevez un e-mail à chaque nouvelle demande et à chaque don en ligne. Cette adresse n'est jamais affichée sur le site.": "קבלו דוא״ל על כל בקשה חדשה ועל כל תרומה מקוונת. הכתובת לעולם אינה מוצגת באתר.",
+      "E-mail de notification": "דוא״ל להתראות",
+      "Enregistrer l'adresse": "שמירת הכתובת",
+      "Adresse enregistrée ✓": "הכתובת נשמרה ✓",
+      "Disponible une fois le site installé sur l'hébergement PHP.": "זמין לאחר התקנת האתר באחסון PHP.",
+      "Paiement direct sur le site": "תשלום ישיר באתר",
+      "Carte bancaire, Apple Pay et Google Pay sans quitter le site, grâce à Stripe. Créez un compte gratuit sur stripe.com (au nom de l'association), puis collez vos deux clés ci-dessous.": "כרטיס אשראי, Apple Pay ו־Google Pay בלי לצאת מהאתר, באמצעות Stripe. פתחו חשבון חינמי ב־stripe.com (על שם העמותה) והדביקו את שני המפתחות למטה.",
+      "Activer le paiement direct": "הפעלת תשלום ישיר",
+      "Clé publique (pk_live_…)": "מפתח ציבורי (pk_live_…)",
+      "Clé secrète (sk_live_…)": "מפתח סודי (sk_live_…)",
+      "La clé secrète reste sur le serveur, elle n'est jamais publiée.": "המפתח הסודי נשאר בשרת ולעולם אינו מתפרסם.",
+      "Enregistrer la clé secrète": "שמירת המפתח הסודי",
+      "Clé secrète enregistrée ✓": "המפתח הסודי נשמר ✓",
+      "Clé secrète configurée": "מפתח סודי מוגדר",
+      "mode test": "מצב בדיקה",
+      "mode réel": "מצב אמיתי",
+      "Aucune clé secrète": "אין מפתח סודי",
+      "Apple Pay : dans Stripe, ouvrez Paramètres → Moyens de paiement → Domaines, et ajoutez l'adresse de votre site. Google Pay fonctionne tout seul.": "Apple Pay: ב־Stripe פתחו הגדרות ← אמצעי תשלום ← דומיינים, והוסיפו את כתובת האתר. Google Pay עובד מעצמו.",
+      "Montant minimum par carte (€)": "סכום מינימלי בכרטיס (€)",
+      "Proposer un reçu fiscal (Cerfa)": "הצעת קבלה לצורכי מס (Cerfa)",
+      "Le donateur peut demander un reçu : nom, e-mail et adresse sont enregistrés avec le don.": "התורם יכול לבקש קבלה: שם, דוא״ל וכתובת נשמרים עם התרומה.",
+      "Allodons": "Allodons",
+      "Votre page Allodons, avec reçu Cerfa automatique. Laissez vide pour masquer ce choix.": "דף ה־Allodons שלכם, עם קבלה אוטומטית. השאירו ריק כדי להסתיר.",
+      "Lien Allodons": "קישור Allodons",
+      "Autre lien de paiement": "קישור תשלום אחר",
+      "Virement": "העברה",
+      "Afficher le QR code de virement instantané": "הצגת קוד QR להעברה מיידית",
+      "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "התורם סורק את הקוד באפליקציית הבנק: IBAN, סכום ואסמכתא ממולאים מראש.",
+      "Dons reçus en ligne": "תרומות מקוונות שהתקבלו",
+      "Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.": "תשלומים בכרטיס, Apple Pay ו־Google Pay שאושרו על ידי Stripe.",
+      "Aucun don en ligne pour l'instant.": "אין תרומות מקוונות עדיין.",
+      "Exporter (tableur)": "ייצוא (גיליון)",
+      "Reçu demandé": "התבקשה קבלה",
+      "Total": "סה״כ",
+      "Date": "תאריך",
+      "Montant": "סכום",
+      "Projet": "פרויקט",
+      "Donateur": "תורם",
+      "Clé publique invalide (elle commence par pk_live_ ou pk_test_)": "מפתח ציבורי לא תקין (מתחיל ב־pk_live_ או pk_test_)"
     }
   };
   function T(s) { return ui === "fr" ? s : ((DICT[ui] && DICT[ui][s]) || s); }
@@ -138,6 +267,9 @@
     infos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
     rib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/></svg>',
     contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    projets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+    beracha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v3M5.6 5.6l2.1 2.1M3 12h3M18.4 5.6l-2.1 2.1M21 12h-3"/><path d="M7 21a5 5 0 0 1 10 0"/><circle cx="12" cy="13" r="3"/></svg>',
+    paiement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>',
     reglages: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
     up: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg>',
     down: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>',
@@ -148,7 +280,7 @@
     upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
     swap: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>'
   };
-  var SECTIONS = [["general", "Général"], ["tirelire", "Tirelire & dons"], ["catalogue", "Catalogue"], ["infos", "Informations"], ["rib", "RIB"], ["contact", "Contact"], ["reglages", "Sécurité & sauvegarde"]];
+  var SECTIONS = [["general", "Général"], ["tirelire", "Tirelire & dons"], ["projets", "Nos actions"], ["beracha", "Bénédictions"], ["paiement", "Paiement & dons"], ["catalogue", "Catalogue"], ["infos", "Informations"], ["rib", "RIB"], ["contact", "Contact"], ["reglages", "Sécurité & sauvegarde"]];
 
   /* ---------- chemins dans les données ---------- */
   function getP(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, site); }
@@ -205,7 +337,7 @@
       (getP(path) ? '<button class="btn sm danger" type="button" data-act="img-clear" data-path="' + path + '">' + T("Retirer") + "</button>" : "") +
       "</div></div>" + (help ? "<small>" + esc(T(help)) + "</small>" : "") + "</div>";
   }
-  var LISTS = { motifs: "tirelire.motifs", categories: "catalogue.categories", horaires: "infos.horaires", medias: "catalogue.medias" };
+  var LISTS = { motifs: "tirelire.motifs", categories: "catalogue.categories", horaires: "infos.horaires", medias: "catalogue.medias", projets: "projets.liste", btypes: "beracha.types" };
 
   /* ---------- pages ---------- */
   var PAGES = {
@@ -242,12 +374,51 @@
         panel("Textes", "",
           '<div class="grid2">' + field("tirelire.titre", "Titre", { tr: true }) + field("tirelire.texteBouton", "Texte du bouton", { tr: true }) +
           field("tirelire.sousTitre", "Sous-titre", { tr: true, wide: true }) + field("tirelire.merci", "Message de remerciement", { tr: true, area: true, rows: 2, wide: true }) + "</div>") +
-        panel("Paiement par carte", "Collez le lien de votre page de paiement (Stripe, HelloAsso, PayPal, SumUp, Lydia…). Sans lien, seul le virement est proposé.",
-          field("tirelire.lienPaiement", "Lien de paiement", { type: "url", ph: "https://…", ltr: true }) +
-          '<p class="help">' + esc(T("Si votre service accepte le montant dans le lien, écrivez {montant} (ex. 12.50) ou {montant_centimes} (ex. 1250) : il sera remplacé automatiquement. {motif}, {dedicace} et {langue} fonctionnent aussi.")).replace(/\{(\w+)\}/g, "<code>{$1}</code>") + "</p>") +
         panel("Déduction fiscale", "Affiche le coût réel du don après réduction d'impôt.",
           '<div class="grid2" style="align-items:end">' + toggle("tirelire.deductionFiscale", "Afficher le coût après déduction") +
           field("tirelire.tauxDeduction", "Taux de réduction (%)", { type: "number", num: true, min: 0, max: 100 }) + "</div>");
+    },
+
+    projets: function () {
+      var l = (site.projets && site.projets.liste) || [];
+      return panel("Titre de la rubrique", "", '<div class="grid2">' + field("projets.titre", "Titre", { tr: true }) + field("projets.sousTitre", "Sous-titre", { tr: true }) + "</div>") +
+        '<section class="panel"><h2>' + T("Projets") + " (" + l.length + ')</h2><p class="desc">' + esc(T("Chaque projet devient une carte avec un bouton « Je soutiens » : le don est alors fléché vers ce projet.")) + "</p>" +
+        '<div class="proj-grid">' + l.map(function (x, i) {
+          var p = "projets.liste." + i;
+          return '<div class="proj-card"><div class="proj-head">' + imagePick(p + ".photo", "Photo du projet") + tools("projets", i, l.length) + "</div>" +
+            field(p + ".titre", "Titre", { tr: true }) + field(p + ".texte", "Texte", { tr: true, area: true, rows: 3 }) +
+            '<div class="grid2">' + field(p + ".objectif", "Objectif (€)", { type: "number", num: true, min: 0 }) + field(p + ".collecte", "Déjà collecté (€)", { type: "number", num: true, min: 0 }) + "</div>" +
+            '<p class="help">' + esc(T("0 = pas de barre de progression. Les dons par carte s'ajoutent automatiquement.")) + "</p></div>";
+        }).join("") + '</div><button class="btn" type="button" data-act="add" data-kind="projets" style="margin-top:14px">' + T("+ Ajouter un projet") + "</button></section>";
+    },
+
+    beracha: function () {
+      var types = (site.beracha && site.beracha.types) || [];
+      return '<section class="panel"><h2>' + T("Demandes reçues") + '</h2><p class="desc">' + esc(T("Les demandes envoyées par les visiteurs. Cochez « traitée » une fois la bénédiction transmise.")) + '</p><div id="demandesBox" class="desc">' + T("Chargement…") + "</div></section>" +
+        panel("Formulaire", "", '<div style="margin-bottom:14px">' + toggle("beracha.actif", "Afficher le formulaire de bénédiction") + "</div>" +
+          '<div class="grid2">' + field("beracha.titre", "Titre", { tr: true, wide: true }) + field("beracha.texte", "Texte", { tr: true, area: true, rows: 3, wide: true }) +
+          field("beracha.merci", "Message de remerciement", { tr: true, area: true, rows: 2, wide: true }) + imagePick("beracha.photo", "Photo d'illustration") + "</div>") +
+        panel("Types de demande", "", '<div class="rows">' + types.map(function (x, i) {
+          return '<div class="row one">' + input("beracha.types." + i, { tr: true }) + tools("btypes", i, types.length) + "</div>";
+        }).join("") + '</div><button class="btn" type="button" data-act="add" data-kind="btypes" style="margin-top:12px">' + T("+ Ajouter un type") + "</button>") +
+        privatePanel("notif");
+    },
+
+    paiement: function () {
+      var srv = S.mode() === "serveur";
+      return panel("Paiement direct sur le site", "Carte bancaire, Apple Pay et Google Pay sans quitter le site, grâce à Stripe. Créez un compte gratuit sur stripe.com (au nom de l'association), puis collez vos deux clés ci-dessous.",
+        '<div style="margin-bottom:14px">' + toggle("paiement.stripeActif", "Activer le paiement direct") + "</div>" +
+        '<div class="grid2">' + field("paiement.clePublique", "Clé publique (pk_live_…)", { cls: "mono", ltr: true, ph: "pk_live_…", wide: true, help: '<span class="check" id="pkCheck"></span>' }) + "</div>" +
+        privatePanel("stripe") +
+        '<p class="help">' + esc(T("Apple Pay : dans Stripe, ouvrez Paramètres → Moyens de paiement → Domaines, et ajoutez l'adresse de votre site. Google Pay fonctionne tout seul.")) + "</p>" +
+        '<div class="grid2" style="align-items:end;margin-top:14px">' + field("paiement.minimumCarte", "Montant minimum par carte (€)", { type: "number", num: true, min: 1 }) +
+        '<div>' + toggle("paiement.recuFiscal", "Proposer un reçu fiscal (Cerfa)") + '<p class="help">' + esc(T("Le donateur peut demander un reçu : nom, e-mail et adresse sont enregistrés avec le don.")) + "</p></div></div>") +
+        panel("Allodons", "Votre page Allodons, avec reçu Cerfa automatique. Laissez vide pour masquer ce choix.",
+          field("paiement.allodons", "Lien Allodons", { type: "url", ltr: true, ph: "https://www.allodons.fr/…" }) +
+          '<div style="margin-top:14px">' + field("tirelire.lienPaiement", "Autre lien de paiement", { type: "url", ph: "https://…", ltr: true }) + "</div>" +
+          '<p class="help">' + esc(T("Si votre service accepte le montant dans le lien, écrivez {montant} (ex. 12.50) ou {montant_centimes} (ex. 1250) : il sera remplacé automatiquement. {motif}, {dedicace} et {langue} fonctionnent aussi.")).replace(/\{(\w+)\}/g, "<code>{$1}</code>") + "</p>") +
+        panel("Virement", "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.", toggle("paiement.virementInstantane", "Afficher le QR code de virement instantané")) +
+        '<section class="panel"><h2>' + T("Dons reçus en ligne") + '</h2><p class="desc">' + esc(T("Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.")) + '</p><div id="donsBox" class="desc">' + (srv ? T("Chargement…") : T("Disponible une fois le site installé sur l'hébergement PHP.")) + "</div></section>";
     },
 
     catalogue: function () {
@@ -319,6 +490,76 @@
     }
   };
 
+  /* ---------- réglages privés (stockés sur le serveur, jamais dans le contenu public) ---------- */
+  var priv = null;
+  function privatePanel(kind) {
+    var srv = S.mode() === "serveur";
+    if (kind === "notif") {
+      return panel("Notification par e-mail", "Recevez un e-mail à chaque nouvelle demande et à chaque don en ligne. Cette adresse n'est jamais affichée sur le site.",
+        srv ? '<form class="add-row" id="notifForm"><input class="in" type="email" dir="ltr" id="notifIn" placeholder="' + esc(T("E-mail de notification")) + '" value="' + esc(priv ? priv.notifEmail : "") + '"><button class="btn" type="submit">' + T("Enregistrer l'adresse") + "</button></form>"
+          : '<p class="help">' + esc(T("Disponible une fois le site installé sur l'hébergement PHP.")) + "</p>");
+    }
+    if (!srv) return '<p class="help">' + esc(T("Disponible une fois le site installé sur l'hébergement PHP.")) + "</p>";
+    var st = priv && priv.stripe ? T("Clé secrète configurée") + " ••••" + esc(priv.stripeFin) + " · " + T(priv.stripeMode === "live" ? "mode réel" : "mode test") : T("Aucune clé secrète");
+    return '<label class="f" style="margin-top:14px"><span>' + T("Clé secrète (sk_live_…)") + '</span><form class="add-row" id="skForm"><input class="in mono" type="password" dir="ltr" id="skIn" autocomplete="off" placeholder="sk_live_…"><button class="btn" type="submit">' + T("Enregistrer la clé secrète") + "</button></form>" +
+      '<small><span class="check ' + (priv && priv.stripe ? "ok" : "") + '" id="skState">' + st + "</span> — " + esc(T("La clé secrète reste sur le serveur, elle n'est jamais publiée.")) + "</small></label>";
+  }
+  function loadPrivate() {
+    if (S.mode() !== "serveur" || priv) return;
+    S.config.get().then(function (c) { priv = c; if (current === "beracha" || current === "paiement") render(true); }).catch(function () {});
+  }
+  function fmtDate(iso) { try { return new Date(iso).toLocaleString(U.LOCALE[ui], { dateStyle: "short", timeStyle: "short" }); } catch (e) { return iso; } }
+  var demandes = [];
+  function loadDemandes() {
+    S.bless.list().then(function (l) { demandes = l || []; drawDemandes(); renderNav(); }).catch(function (e) { var b = $("demandesBox"); if (b) b.textContent = e.message; });
+  }
+  function drawDemandes() {
+    var box = $("demandesBox"); if (!box) return;
+    if (!demandes.length) { box.textContent = T("Aucune demande pour l'instant."); return; }
+    box.className = "dem-list";
+    box.innerHTML = demandes.map(function (d) {
+      return '<div class="dem' + (d.traite ? " done" : "") + '"><div class="dem-top"><b>' + esc(d.nom) + "</b>" + (d.mere ? " <span>" + T("Fils / fille de") + " " + esc(d.mere) + "</span>" : "") +
+        (d.type ? '<em class="tag">' + esc(d.type) + "</em>" : "") + (d.rappel ? '<em class="tag call">☎ ' + T("À rappeler") + "</em>" : "") + '<small>' + esc(fmtDate(d.date)) + "</small></div>" +
+        (d.message ? "<p>" + esc(d.message) + "</p>" : "") +
+        '<div class="dem-foot">' + (d.telephone ? '<a href="tel:' + esc(d.telephone.replace(/[^\d+]/g, "")) + '" dir="ltr">' + esc(d.telephone) + "</a>" : "") +
+        (d.email ? '<a href="mailto:' + esc(d.email) + '" dir="ltr">' + esc(d.email) + "</a>" : "") +
+        '<label class="switch sm"><input type="checkbox" data-dem="' + esc(d.id) + '"' + (d.traite ? " checked" : "") + "><i></i><span>" + T("traitée") + "</span></label>" +
+        '<button class="icon-btn danger" type="button" data-act="dem-del" data-id="' + esc(d.id) + '" aria-label="' + T("Supprimer") + '">' + ICO.del + "</button></div></div>";
+    }).join("");
+  }
+  var dons = [];
+  function loadDons() {
+    if (S.mode() !== "serveur") return;
+    S.pay.dons().then(function (l) { dons = l || []; drawDons(); }).catch(function (e) { var b = $("donsBox"); if (b) b.textContent = e.message; });
+  }
+  function drawDons() {
+    var box = $("donsBox"); if (!box) return;
+    if (!dons.length) { box.textContent = T("Aucun don en ligne pour l'instant."); return; }
+    var sum = dons.reduce(function (a, d) { return a + (Number(d.montant) || 0); }, 0);
+    box.className = "";
+    box.innerHTML = '<div class="dons-head"><b>' + T("Total") + " : " + esc(U.euro(sum, ui)) + " · " + dons.length + '</b><button class="btn sm" type="button" data-act="dons-csv">' + T("Exporter (tableur)") + "</button></div>" +
+      '<div class="table-wrap"><table class="dons"><thead><tr><th>' + T("Date") + "</th><th>" + T("Montant") + "</th><th>" + T("Projet") + "</th><th>" + T("Donateur") + "</th><th>" + T("Reçu demandé") + "</th></tr></thead><tbody>" +
+      dons.map(function (d) {
+        return "<tr><td>" + esc(fmtDate(d.date)) + '</td><td dir="ltr"><b>' + esc(U.euro(d.montant, ui)) + "</b></td><td>" + esc([d.projet, d.motif].filter(Boolean).join(" · ")) + (d.dedicace ? "<br><small>" + esc(d.dedicace) + "</small>" : "") +
+          "</td><td>" + esc(d.nom || "") + (d.email ? '<br><small dir="ltr">' + esc(d.email) + "</small>" : "") + (d.adresse ? "<br><small>" + esc(d.adresse) + "</small>" : "") + "</td><td>" + (d.recu ? "✓" : "") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+  function donsCsv() {
+    var cols = ["date", "montant", "moyen", "projet", "motif", "dedicace", "recu", "nom", "email", "adresse", "id"];
+    var q = function (v) { v = v == null ? "" : String(v); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = [cols.join(";")].concat(dons.map(function (d) { return cols.map(function (c) { return q(c === "montant" ? String(d.montant).replace(".", ",") : c === "recu" ? (d.recu ? "oui" : "non") : d[c]); }).join(";"); }));
+    var blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dons-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function pkCheck() {
+    var c = $("pkCheck"); if (!c) return;
+    var v = String(site.paiement && site.paiement.clePublique || "");
+    var ok = /^pk_(live|test)_[A-Za-z0-9]{10,}$/.test(v);
+    c.className = "check " + (v ? (ok ? "ok" : "ko") : "");
+    c.textContent = v ? (ok ? "✓ " + T(v.indexOf("_live_") > 0 ? "mode réel" : "mode test") : T("Clé publique invalide (elle commence par pk_live_ ou pk_test_)")) : "";
+  }
+
   /* ---------- affichage ---------- */
   function applyUiLang() {
     document.documentElement.lang = ui;
@@ -338,7 +579,8 @@
   }
   function renderNav() {
     $("nav").innerHTML = SECTIONS.map(function (s) {
-      return '<button class="nav-btn" type="button" data-sec="' + s[0] + '"' + (s[0] === current ? ' aria-current="true"' : "") + ">" + ICO[s[0]] + T(s[1]) + "</button>";
+      var n = s[0] === "beracha" ? demandes.filter(function (d) { return !d.traite; }).length : 0;
+      return '<button class="nav-btn" type="button" data-sec="' + s[0] + '"' + (s[0] === current ? ' aria-current="true"' : "") + ">" + ICO[s[0]] + T(s[1]) + (n ? '<i class="nav-badge">' + n + "</i>" : "") + "</button>";
     }).join("");
   }
   function render(keepScroll) {
@@ -371,6 +613,10 @@
     });
     if (current === "rib") ribPreview();
     if (current === "catalogue") bindDrop();
+    if (current === "beracha") { if (demandes.length) drawDemandes(); loadDemandes(); }
+    if (current === "paiement") { pkCheck(); loadDons(); }
+    if (current === "beracha" || current === "paiement") loadPrivate();
+    if (location.hash.slice(1) !== current) history.replaceState(null, "", "#" + current);
   }
 
   function ibanValid(iban) {
@@ -463,6 +709,7 @@
     setDirty(true);
     if (p.indexOf("general.nom") === 0) $("sideName").textContent = U.tr(site.general.nom, ui) || "Lagriba";
     if (p.indexOf("rib.") === 0 && current === "rib") ribPreview();
+    if (p === "paiement.clePublique") pkCheck();
     if (p === "general.accent") document.querySelectorAll(".sw").forEach(function (s) { s.classList.toggle("on", s.getAttribute("data-c") === v); });
     clearTimeout(missT); missT = setTimeout(renderLangBar, 400);
   }
@@ -499,13 +746,22 @@
         save(true).then(function () { S.removeMedia(m.src); render(true); toast(T("Média supprimé")); });
         return;
       }
+      if (kind === "projets" && !confirm(T("Supprimer ce projet ?") + "\n" + (U.tr(list[i].titre, clang) || ""))) return;
       list.splice(i, 1); setDirty(true); render(true);
     }
+    else if (a === "dem-del") {
+      if (!confirm(T("Supprimer cette demande ?"))) return;
+      var id = b.getAttribute("data-id");
+      S.bless.remove(id).then(function () { demandes = demandes.filter(function (d) { return d.id !== id; }); drawDemandes(); renderNav(); }).catch(function (er) { toast(er.message, true); });
+    }
+    else if (a === "dons-csv") donsCsv();
     else if (a === "add") {
       if (!list) { setP(LISTS[kind], []); list = getP(LISTS[kind]); }
       if (kind === "motifs") list.push(emptyTr(""));
       else if (kind === "categories") list.push({ id: "c" + Date.now().toString(36), nom: emptyTr("") });
       else if (kind === "horaires") list.push({ label: emptyTr(""), valeur: emptyTr("") });
+      else if (kind === "projets") list.push({ id: "p" + Date.now().toString(36), photo: "", titre: emptyTr(""), texte: emptyTr(""), objectif: 0, collecte: 0 });
+      else if (kind === "btypes") list.push(emptyTr(""));
       setDirty(true); render(true);
       var rows = document.querySelectorAll(".rows .row"); if (rows.length) rows[rows.length - 1].querySelector(".in").focus();
     }
@@ -541,6 +797,14 @@
       setDirty(true); render(true); toast(T("Vidéo ajoutée — pensez à lui donner un titre"));
       return;
     }
+    if (f.id === "skForm" || f.id === "notifForm") {
+      e.preventDefault();
+      var data = f.id === "skForm" ? { stripeSecret: $("skIn").value.trim() } : { notifEmail: $("notifIn").value.trim() };
+      S.config.save(data).then(function () {
+        priv = null; toast(T(f.id === "skForm" ? "Clé secrète enregistrée ✓" : "Adresse enregistrée ✓")); loadPrivate();
+      }).catch(function (er) { toast(er.message, true); if (er.status === 401) showGate("login", T("Votre session a expiré. Reconnectez-vous, vos modifications seront gardées.")); });
+      return;
+    }
     if (f.id === "pwForm") {
       e.preventDefault();
       S.auth.change($("pwOld").value, $("pwNew").value).then(function () { f.reset(); toast(T("Mot de passe changé ✓")); }).catch(function (er) { toast(er.message, true); });
@@ -567,6 +831,12 @@
         m.src = url; m.type = /^video\//.test(file.type) ? "video" : "image"; setDirty(true);
         return save(true).then(function () { S.removeMedia(prev); render(true); toast(T("Fichier remplacé ✓")); });
       }).catch(function (er) { toast(er.message, true); });
+      return;
+    }
+    var dem = el.getAttribute && el.getAttribute("data-dem");
+    if (dem) {
+      var on = el.checked;
+      S.bless.update(dem, on).then(function () { demandes.forEach(function (d) { if (d.id === dem) d.traite = on; }); drawDemandes(); renderNav(); }).catch(function (er) { toast(er.message, true); });
       return;
     }
     if (el.id === "importIn" && el.files[0]) {
@@ -597,6 +867,9 @@
   }
   function openApp() {
     $("gate").hidden = true; $("app").hidden = false;
+    var h = location.hash.slice(1); if (PAGES[h]) current = h;
+    try { localStorage.setItem("lagriba.admin", "1"); } catch (er) { /* privé */ }
+    S.bless.list().then(function (l) { demandes = l || []; renderNav(); }).catch(function () {});
     $("logoutBtn").hidden = S.mode() !== "serveur";
     render();
   }
@@ -621,11 +894,13 @@
   $("menuBtn").addEventListener("click", function () { $("side").classList.toggle("open"); });
   $("logoutBtn").addEventListener("click", function () {
     if (dirty && !confirm(T("Des modifications ne sont pas enregistrées. Se déconnecter quand même ?"))) return;
+    try { localStorage.removeItem("lagriba.admin"); } catch (er) { /* privé */ }
     S.auth.logout().then(function () { dirty = false; location.reload(); });
   });
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !$("app").hidden) { e.preventDefault(); if (dirty) save(); }
   });
+  window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (PAGES[h] && h !== current && !$("app").hidden) { current = h; render(); } });
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
   applyUiLang();

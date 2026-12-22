@@ -3,7 +3,7 @@
   "use strict";
   var S = window.LagribaStore, U = S.util, esc = U.esc;
   var $ = function (id) { return document.getElementById(id); };
-  var site = null, total = 0, motifIdx = 0, items = [], lbIndex = 0, filter = "*", lang = "fr";
+  var site = null, total = 0, motifIdx = 0, items = [], lbIndex = 0, filter = "*", lang = "fr", projId = "", btype = 0;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- textes de l'interface ---------- */
@@ -22,7 +22,18 @@
       yourGift: "Votre don", card: "Carte bancaire", cardSub: "Paiement en ligne sécurisé", transferSub: "Avec notre RIB",
       transferHint: "Faites le virement depuis votre application bancaire, en indiquant la référence ci-dessus.", realCost: "coût réel {x}",
       add: "Ajouter {x}", enterAmount: "Indiquez un montant, par exemple 25", tooHigh: "Montant trop élevé",
-      close: "Fermer", prev: "Précédent", next: "Suivant", loadError: "Impossible de charger le site : ", video: "Vidéo"
+      close: "Fermer", prev: "Précédent", next: "Suivant", loadError: "Impossible de charger le site : ", video: "Vidéo",
+      forCause: "Mon don pour", removeCause: "Retirer ce projet", giveHelp: "Donner · Aider", support: "Je soutiens", collected: "{x} collectés", goalOf: "sur {x}",
+      berachaEyebrow: "Bénédiction · ברכה", bName: "Prénom(s)", bNamePh: "Ex. David ben Sarah", bMother: "Fils / fille de (prénom de la mère)", bMotherPh: "Ex. Sarah",
+      bType: "Votre demande", bMsg: "Message (facultatif)", bMsgPh: "Quelques mots pour les Rabbanim…", bCall: "Je souhaite être rappelé(e) par téléphone",
+      bConsent: "J'accepte que ces informations soient transmises aux Rabbanim de l'institution.", bSend: "Envoyer ma demande", bAgain: "Faire une autre demande",
+      bNameReq: "Indiquez au moins un prénom.", bPhoneReq: "Indiquez votre numéro pour être rappelé(e).", bConsentReq: "Merci de cocher l'accord de transmission.", bSending: "Envoi…",
+      orCard: "ou par carte bancaire", wantReceipt: "Je souhaite un reçu fiscal (Cerfa)", fullName: "Nom et prénom", postalAddress: "Adresse postale complète",
+      secureStripe: "Paiement sécurisé et crypté · Apple Pay · Google Pay · Carte", pay: "Payer {x}", paying: "Paiement en cours…", payMin: "Paiement par carte à partir de {x} — ou par virement ci-dessous.",
+      receiptReq: "Pour le reçu fiscal, indiquez votre nom, votre e-mail et votre adresse.", paidTitle: "Merci pour votre don !", paidReceipt: "Votre reçu fiscal vous sera adressé par e-mail.",
+      allo: "Allodons", alloSub: "Don en ligne avec reçu Cerfa automatique", otherPay: "Autre moyen de paiement", instant: "Virement instantané",
+      qrHint: "Scannez ce code avec l'application de votre banque : le virement est pré-rempli. Choisissez « virement instantané » pour qu'il arrive en quelques secondes.",
+      editSite: "Modifier le site", payFail: "Le paiement n'a pas abouti."
     },
     en: {
       eyebrow: "Tzedakah · צדקה", inBox: "in the box", amounts: "Amounts", other: "Other amount", otherPh: "Other amount (€)", dropIn: "Drop in",
@@ -38,7 +49,18 @@
       yourGift: "Your gift", card: "Card payment", cardSub: "Secure online payment", transferSub: "Using our bank details",
       transferHint: "Make the transfer from your banking app, quoting the reference above.", realCost: "real cost {x}",
       add: "Add {x}", enterAmount: "Enter an amount, for example 25", tooHigh: "Amount too high",
-      close: "Close", prev: "Previous", next: "Next", loadError: "Unable to load the site: ", video: "Video"
+      close: "Close", prev: "Previous", next: "Next", loadError: "Unable to load the site: ", video: "Video",
+      forCause: "My gift for", removeCause: "Remove this project", giveHelp: "Give · Help", support: "Support this", collected: "{x} raised", goalOf: "of {x}",
+      berachaEyebrow: "Blessing · ברכה", bName: "First name(s)", bNamePh: "e.g. David ben Sarah", bMother: "Son / daughter of (mother's name)", bMotherPh: "e.g. Sarah",
+      bType: "Your request", bMsg: "Message (optional)", bMsgPh: "A few words for the Rabbis…", bCall: "I would like to be called back",
+      bConsent: "I agree that this information is passed on to the institution's Rabbis.", bSend: "Send my request", bAgain: "Make another request",
+      bNameReq: "Please enter at least one first name.", bPhoneReq: "Please enter your phone number to be called back.", bConsentReq: "Please tick the consent box.", bSending: "Sending…",
+      orCard: "or by card", wantReceipt: "I would like a tax receipt (Cerfa)", fullName: "Full name", postalAddress: "Full postal address",
+      secureStripe: "Secure, encrypted payment · Apple Pay · Google Pay · Card", pay: "Pay {x}", paying: "Processing…", payMin: "Card payments start at {x} — or use a bank transfer below.",
+      receiptReq: "For the tax receipt, please enter your name, email and address.", paidTitle: "Thank you for your gift!", paidReceipt: "Your tax receipt will be sent to you by email.",
+      allo: "Allodons", alloSub: "Online gift with an automatic Cerfa receipt", otherPay: "Other payment method", instant: "Instant transfer",
+      qrHint: "Scan this code with your banking app: the transfer is pre-filled. Choose “instant transfer” so it arrives within seconds.",
+      editSite: "Edit the site", payFail: "The payment did not go through."
     },
     he: {
       eyebrow: "צדקה", inBox: "בקופה", amounts: "סכומים", other: "סכום אחר", otherPh: "סכום אחר (€)", dropIn: "הכנסה",
@@ -54,7 +76,18 @@
       yourGift: "התרומה שלך", card: "כרטיס אשראי", cardSub: "תשלום מקוון מאובטח", transferSub: "באמצעות פרטי הבנק שלנו",
       transferHint: "בצעו את ההעברה מאפליקציית הבנק וציינו את האסמכתא שלמעלה.", realCost: "עלות בפועל {x}",
       add: "הוספת {x}", enterAmount: "נא להזין סכום, למשל 25", tooHigh: "הסכום גבוה מדי",
-      close: "סגירה", prev: "הקודם", next: "הבא", loadError: "לא ניתן לטעון את האתר: ", video: "סרטון"
+      close: "סגירה", prev: "הקודם", next: "הבא", loadError: "לא ניתן לטעון את האתר: ", video: "סרטון",
+      forCause: "התרומה שלי עבור", removeCause: "הסרת הפרויקט", giveHelp: "לתרום · לעזור", support: "אני תומך", collected: "נאספו {x}", goalOf: "מתוך {x}",
+      berachaEyebrow: "ברכה", bName: "שם (שמות)", bNamePh: "למשל דוד בן שרה", bMother: "בן / בת (שם האם)", bMotherPh: "למשל שרה",
+      bType: "הבקשה שלך", bMsg: "הודעה (לא חובה)", bMsgPh: "כמה מילים לרבנים…", bCall: "אבקש שיחזרו אליי בטלפון",
+      bConsent: "אני מסכים/ה שהפרטים יימסרו לרבני המוסד.", bSend: "שליחת הבקשה", bAgain: "בקשה נוספת",
+      bNameReq: "נא לציין לפחות שם אחד.", bPhoneReq: "נא לציין מספר טלפון כדי שנחזור אליך.", bConsentReq: "נא לסמן את ההסכמה.", bSending: "שולח…",
+      orCard: "או בכרטיס אשראי", wantReceipt: "אבקש קבלה לצורכי מס (Cerfa)", fullName: "שם מלא", postalAddress: "כתובת מלאה",
+      secureStripe: "תשלום מאובטח ומוצפן · Apple Pay · Google Pay · כרטיס", pay: "תשלום {x}", paying: "מעבד…", payMin: "תשלום בכרטיס החל מ־{x} — או בהעברה בנקאית למטה.",
+      receiptReq: "לקבלה נא לציין שם, דוא״ל וכתובת.", paidTitle: "תודה על תרומתך!", paidReceipt: "הקבלה תישלח אליך בדוא״ל.",
+      allo: "Allodons", alloSub: "תרומה מקוונת עם קבלה אוטומטית", otherPay: "אמצעי תשלום אחר", instant: "העברה מיידית",
+      qrHint: "סרקו את הקוד באפליקציית הבנק: ההעברה ממולאת מראש. בחרו „העברה מיידית” כדי שתגיע תוך שניות.",
+      editSite: "עריכת האתר", payFail: "התשלום לא הושלם."
     }
   };
   function t(k, x) { var s = (I18N[lang] && I18N[lang][k]) || I18N.fr[k] || k; return x != null ? s.replace("{x}", x) : s; }
@@ -68,6 +101,8 @@
     phone: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
     mail: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
     star: '<svg class="brand-mark" viewBox="0 0 64 64"><path d="M32 6l22 38H10zM32 58L10 20h44z" fill="none" stroke="#e2c172" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+    heart: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>',
+    check: '<svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>',
     image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>'
   };
 
@@ -107,11 +142,11 @@
     applyAccent(site.general.accent);
 
     S.resolve(site.general.fond).then(function (u) { $("heroBg").style.backgroundImage = u ? "url('" + u.replace(/'/g, "%27") + "')" : ""; });
-    if (site.general.logo) S.resolve(site.general.logo).then(function (u) { $("brandLogo").innerHTML = '<img class="brand-logo" alt="" src="' + esc(u) + '">'; });
+    if (site.general.logo) S.resolve(site.general.logo).then(function (u) { $("brandLogo").innerHTML = '<span class="brand-logo"><img alt="" src="' + esc(u) + '"></span>'; });
     else $("brandLogo").innerHTML = ICON.star;
 
     $("ribbon").hidden = !tr(site.infos.annonce);
-    renderCoins(); renderMotifs(); renderAbout(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
+    renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
   }
 
   function applyAccent(hex) {
@@ -147,6 +182,80 @@
     var h = site.infos.horaires || [];
     $("hours").innerHTML = h.length ? h.map(function (r) { return "<li><span>" + esc(tr(r.label)) + "</span><b>" + esc(tr(r.valeur)) + "</b></li>"; }).join("")
       : "<li><span>" + esc(t("hoursSoon")) + "</span></li>";
+  }
+
+  /* ---------- nos actions ---------- */
+  function projets() { return (site.projets && site.projets.liste) || []; }
+  function projet() { return projets().filter(function (p) { return p.id === projId; })[0] || null; }
+  function bgImg(el, src) {
+    if (!src) return;
+    S.resolve(src).then(function (u) { if (u) el.style.backgroundImage = "url('" + u.replace(/'/g, "%27") + "')"; });
+  }
+  function renderProjects() {
+    var list = projets();
+    $("projets").hidden = !list.length;
+    $("projectList").innerHTML = list.map(function (p) {
+      var goal = Number(p.objectif) || 0, got = Number(p.collecte) || 0, pct = goal ? Math.min(100, Math.round(got / goal * 100)) : 0;
+      return '<article class="project reveal' + (p.id === projId ? " on" : "") + '">' +
+        '<div class="project-img" data-bg="' + esc(p.photo || "") + '">' + (p.photo ? "" : '<span class="ph">' + ICON.image + esc(t("soon")) + "</span>") + "</div>" +
+        '<div class="project-body"><h3>' + esc(tr(p.titre)) + "</h3><p>" + esc(tr(p.texte)) + "</p>" +
+        (goal ? '<div class="progress"><i style="width:' + pct + '%"></i></div><div class="progress-txt"><b>' + esc(t("collected", euro(got))) + "</b><span>" + esc(t("goalOf", euro(goal))) + " · " + pct + "%</span></div>"
+          : got ? '<div class="progress-txt"><b>' + esc(t("collected", euro(got))) + "</b></div>" : "") +
+        '<button class="btn-support" type="button" data-proj="' + esc(p.id) + '">' + ICON.heart + "<span>" + esc(t("support")) + "</span></button></div></article>";
+    }).join("");
+    $("projectList").querySelectorAll("[data-bg]").forEach(function (el) { bgImg(el, el.getAttribute("data-bg")); });
+    observe($("projectList").querySelectorAll(".reveal"));
+  }
+  function renderCause() {
+    var p = projet();
+    $("cause").hidden = !p;
+    if (!p) return;
+    $("causeName").textContent = tr(p.titre);
+    $("causeImg").style.backgroundImage = "";
+    bgImg($("causeImg"), p.photo);
+  }
+  function chooseProject(id) {
+    projId = id;
+    renderCause();
+    document.querySelectorAll(".project").forEach(function (el) { el.classList.toggle("on", !!el.querySelector('[data-proj="' + id + '"]')); });
+    var panel = $("tirelire");
+    if (innerWidth <= 900) panel.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    else panel.scrollTo({ top: panel.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+    panel.classList.remove("glow"); void panel.offsetWidth; panel.classList.add("glow");
+    $("cause").classList.remove("pop"); void $("cause").offsetWidth; $("cause").classList.add("pop");
+    bump();
+  }
+
+  /* ---------- bénédiction ---------- */
+  function renderBeracha() {
+    var b = site.beracha || {};
+    $("beracha").hidden = b.actif === false;
+    $("ctaBeracha").hidden = b.actif === false;
+    $("berachaPhoto").style.backgroundImage = "";
+    bgImg($("berachaPhoto"), b.photo);
+    var types = b.types || [];
+    if (btype >= types.length) btype = 0;
+    $("berachaTypes").innerHTML = types.map(function (x, i) {
+      return '<button type="button" class="btype" role="radio" aria-checked="' + (i === btype) + '" data-bt="' + i + '">' + esc(tr(x)) + "</button>";
+    }).join("");
+    $("berachaMerci").textContent = tr(b.merci);
+  }
+  function sendBeracha(e) {
+    e.preventDefault();
+    var f = $("berachaForm"), err = $("berachaErr"), v = function (n) { return f.elements[n].value.trim(); };
+    err.textContent = "";
+    if (!v("nom")) { err.textContent = t("bNameReq"); f.elements.nom.focus(); return; }
+    if (f.elements.rappel.checked && !v("telephone")) { err.textContent = t("bPhoneReq"); f.elements.telephone.focus(); return; }
+    if (!f.elements.accord.checked) { err.textContent = t("bConsentReq"); return; }
+    var types = (site.beracha && site.beracha.types) || [];
+    var btn = $("berachaBtn"); btn.disabled = true; btn.lastChild.textContent = t("bSending");
+    S.bless.send({
+      nom: v("nom"), mere: v("mere"), type: types[btype] ? U.tr(types[btype], "fr") + (lang !== "fr" ? " / " + tr(types[btype]) : "") : "",
+      message: v("message"), telephone: v("telephone"), email: v("email"), rappel: f.elements.rappel.checked, accord: true, site: v("site"), langue: lang
+    }).then(function () {
+      f.reset(); f.hidden = true; $("berachaDone").hidden = false;
+    }).catch(function (er) { err.textContent = er.message; })
+      .then(function () { btn.disabled = false; btn.lastChild.textContent = t("bSend"); });
   }
 
   /* ---------- catalogue ---------- */
@@ -315,23 +424,126 @@
     var u = site.tirelire.lienPaiement || "";
     return u ? u.replace(/\{montant\}/g, total.toFixed(2)).replace(/\{montant_centimes\}/g, String(Math.round(total * 100)))
       .replace(/\{motif\}/g, encodeURIComponent(motifLabel())).replace(/\{dedicace\}/g, encodeURIComponent(dedicace()))
-      .replace(/\{langue\}/g, lang) : "";
+      .replace(/\{langue\}/g, lang).replace(/\{projet\}/g, encodeURIComponent(projet() ? tr(projet().titre) : "")) : "";
   }
-  function reference() { return [site.rib.reference, motifLabel(), dedicace()].filter(Boolean).join(" – ").slice(0, 140); }
+  function reference() { return [site.rib.reference, projet() ? U.tr(projet().titre, "fr") : "", motifIdx ? motifLabel() : "", dedicace()].filter(Boolean).join(" – ").slice(0, 140); }
+  function epcQR() {
+    if (!window.qrcode || !site.paiement || site.paiement.virementInstantane === false) return "";
+    var r = site.rib, iban = String(r.iban || "").replace(/\s/g, "");
+    if (!iban) return "";
+    try {
+      window.qrcode.stringToBytes = window.qrcode.stringToBytesFuncs["UTF-8"];
+      var q = window.qrcode(0, "M");
+      q.addData(["BCD", "002", "1", "SCT", String(r.bic || "").replace(/\s/g, ""), String(r.titulaire || "").slice(0, 70), iban,
+        "EUR" + total.toFixed(2), "", "", reference().slice(0, 140)].join("\n"), "Byte");
+      q.make();
+      return '<div class="qr"><div class="qr-code">' + q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + '</div><div><b>' + esc(t("instant")) + "</b><p>" + esc(t("qrHint")) + "</p></div></div>";
+    } catch (e) { return ""; }
+  }
   function openDon() {
     if (total <= 0) return;
-    var tl = site.tirelire;
+    var tl = site.tirelire, pay = site.paiement || {};
     $("sheetAmount").textContent = euro(total);
-    $("sheetNote").textContent = [motifLabel(), dedicace(), tl.deductionFiscale ? t("realCost", euro(realCost())) : ""].filter(Boolean).join(" · ");
+    $("sheetNote").textContent = [projet() ? tr(projet().titre) : "", motifIdx ? motifLabel() : "", dedicace(), tl.deductionFiscale ? t("realCost", euro(realCost())) : ""].filter(Boolean).join(" · ");
+    restoreSheet();
+    var min = Number(pay.minimumCarte) || 1, stripeOn = !!(pay.stripeActif && pay.clePublique) && S.mode() === "serveur";
+    $("stripeBox").hidden = !stripeOn || total < min;
+    $("payMin").hidden = !stripeOn || total >= min;
+    $("payMin").textContent = t("payMin", euro(min));
+    $("recuBox").hidden = pay.recuFiscal === false;
+    $("payErr").textContent = "";
+    $("payBtn").textContent = t("pay", euro(total));
+    if (stripeOn && total >= min) setupStripe();
+    var allo = $("optAllo"); allo.hidden = !pay.allodons; if (pay.allodons) allo.href = pay.allodons;
     var url = payUrl(), card = $("optCard");
     card.hidden = !url; if (url) card.href = url;
+    card.querySelector("b").textContent = stripeOn ? t("otherPay") : t("card");
     var r = site.rib, tb = $("transferBox");
-    tb.innerHTML = ribRow(t("amount"), euro(total)) + ribRow(t("holder"), r.titulaire) + ribRow("IBAN", r.iban, true) + ribRow("BIC", r.bic, true) +
+    tb.innerHTML = epcQR() + ribRow(t("amount"), euro(total)) + ribRow(t("holder"), r.titulaire) + ribRow("IBAN", r.iban, true) + ribRow("BIC", r.bic, true) +
       ribRow(t("reference"), reference()) + '<p class="hint">' + esc(t("transferHint")) + "</p>";
-    tb.classList.toggle("show", !url);
+    tb.classList.toggle("show", !url && !stripeOn && !pay.allodons);
     $("thanks").textContent = "";
     $("donModal").classList.add("open"); document.body.style.overflow = "hidden";
-    setTimeout(function () { (url ? card : $("optTransfer")).focus(); }, 60);
+  }
+
+  /* ---------- paiement direct : Stripe (carte, Apple Pay, Google Pay) ---------- */
+  var stripe = null, elements = null, stripeLang = "";
+  function loadStripeJs() {
+    if (window.Stripe) return Promise.resolve();
+    return new Promise(function (ok, ko) {
+      var sc = document.createElement("script"); sc.src = "https://js.stripe.com/v3/"; sc.onload = ok; sc.onerror = function () { ko(new Error("Stripe")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function cents() { return Math.round(total * 100); }
+  function setupStripe() {
+    if (elements && stripeLang === lang) { elements.update({ amount: cents() }); return; }
+    loadStripeJs().then(function () {
+      stripe = stripe || window.Stripe(site.paiement.clePublique);
+      stripeLang = lang;
+      $("expressEl").innerHTML = ""; $("paymentEl").innerHTML = "";
+      $("expressEl").hidden = true; $("orCard").hidden = true;
+      elements = stripe.elements({
+        mode: "payment", amount: cents(), currency: "eur", locale: lang,
+        appearance: { theme: "stripe", variables: { colorPrimary: "#0a1430", colorText: "#1b1d29", borderRadius: "12px", fontFamily: "Manrope, system-ui, sans-serif" } },
+        fonts: [{ cssSrc: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" }]
+      });
+      var express = elements.create("expressCheckout", { buttonHeight: 50, buttonType: { applePay: "donate", googlePay: "donate" }, buttonTheme: { applePay: "black", googlePay: "black" } });
+      express.on("ready", function (ev) { var has = ev.availablePaymentMethods && Object.keys(ev.availablePaymentMethods).some(function (k) { return ev.availablePaymentMethods[k]; }); $("orCard").hidden = !has; $("expressEl").hidden = !has; });
+      express.on("loaderror", function () { $("expressEl").hidden = true; $("orCard").hidden = true; });
+      express.on("click", function (ev) { if (!checkReceipt()) return; ev.resolve(); });
+      express.on("confirm", function () { confirmPay(); });
+      express.mount("#expressEl");
+      var pe = elements.create("payment", { layout: "tabs", wallets: { applePay: "never", googlePay: "never" } });
+      pe.on("loaderror", function () { $("stripeBox").hidden = true; elements = null; $("transferBox").classList.add("show"); });
+      pe.mount("#paymentEl");
+    }).catch(function () { $("stripeBox").hidden = true; });
+  }
+  function donor() {
+    return { recu: $("recuChk").checked, nom: $("recuNom").value.trim(), email: $("recuEmail").value.trim(), adresse: $("recuAdresse").value.trim() };
+  }
+  function checkReceipt() {
+    var d = donor();
+    if (d.recu && (!d.nom || !d.adresse || !/^\S+@\S+\.\S+$/.test(d.email))) { $("payErr").textContent = t("receiptReq"); return false; }
+    $("payErr").textContent = ""; return true;
+  }
+  function confirmPay() {
+    if (!elements || !checkReceipt()) return;
+    var btn = $("payBtn"), err = $("payErr");
+    btn.disabled = true; btn.textContent = t("paying"); err.textContent = "";
+    var p = projet();
+    try { sessionStorage.setItem("lagriba.donor", JSON.stringify(donor())); } catch (e) { /* privé */ }
+    elements.submit().then(function (r) {
+      if (r.error) throw r.error;
+      return S.pay.intent({ montant: total, motif: motifLabel(), projet: p ? U.tr(p.titre, "fr") : "", projetId: p ? p.id : "", dedicace: dedicace(), langue: lang });
+    }).then(function (j) {
+      return stripe.confirmPayment({ elements: elements, clientSecret: j.clientSecret, redirect: "if_required",
+        confirmParams: { return_url: location.origin + location.pathname + "?lang=" + lang } });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      if (r.paymentIntent && r.paymentIntent.status === "succeeded") return paid(r.paymentIntent.id);
+      throw new Error(t("payFail"));
+    }).catch(function (e) { err.textContent = (e && e.message) || t("payFail"); })
+      .then(function () { btn.disabled = false; btn.textContent = t("pay", euro(total)); });
+  }
+  function paid(id) {
+    var d; try { d = JSON.parse(sessionStorage.getItem("lagriba.donor") || "{}"); } catch (e) { d = {}; }
+    S.pay.done(id, d).catch(function () { /* le don est payé ; l'enregistrement sera visible dans Stripe */ });
+    try { sessionStorage.removeItem("lagriba.donor"); } catch (e) { /* privé */ }
+    showPaid(d.recu);
+    total = 0; updateTotal(true);
+  }
+  var sheetHTML = "";
+  function showPaid(recu) {
+    if (!sheetHTML) sheetHTML = $("sheetBody").innerHTML;
+    $("sheetBody").innerHTML = '<div class="paid">' + ICON.check + "<h3>" + esc(t("paidTitle")) + "</h3><p>" + esc(tr(site.tirelire.merci)) + "</p>" +
+      (recu ? "<small>" + esc(t("paidReceipt")) + "</small>" : "") + "</div>";
+    if (!$("donModal").classList.contains("open")) { $("sheetAmount").textContent = ""; $("sheetNote").textContent = ""; $("donModal").classList.add("open"); document.body.style.overflow = "hidden"; }
+  }
+  function restoreSheet() {
+    if (!sheetHTML) return;
+    $("sheetBody").innerHTML = sheetHTML; sheetHTML = "";
+    elements = null; render();
   }
   function closeDon() { $("donModal").classList.remove("open"); document.body.style.overflow = ""; }
 
@@ -380,8 +592,21 @@
       if (innerWidth > 900) { e.preventDefault(); var c = document.querySelector(".coin"); if (c) { c.focus(); bump(); } }
     });
     $("donModal").addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeDon(); });
-    $("optTransfer").addEventListener("click", function () { $("transferBox").classList.toggle("show"); });
-    $("optCard").addEventListener("click", function () { $("thanks").textContent = tr(site.tirelire.merci); });
+    $("donModal").addEventListener("click", function (e) {
+      if (e.target.closest("#optTransfer")) $("transferBox").classList.toggle("show");
+      if (e.target.closest("#optCard") || e.target.closest("#optAllo")) $("thanks").textContent = tr(site.tirelire.merci);
+      if (e.target.closest("#payBtn")) confirmPay();
+    });
+    $("donModal").addEventListener("change", function (e) { if (e.target.id === "recuChk") $("recuFields").hidden = !e.target.checked; });
+    $("projectList").addEventListener("click", function (e) { var b = e.target.closest("[data-proj]"); if (b) chooseProject(b.getAttribute("data-proj")); });
+    $("causeClear").addEventListener("click", function () { projId = ""; renderCause(); document.querySelectorAll(".project.on").forEach(function (el) { el.classList.remove("on"); }); });
+    $("berachaTypes").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-bt]"); if (!b) return;
+      btype = Number(b.getAttribute("data-bt"));
+      $("berachaTypes").querySelectorAll(".btype").forEach(function (x) { x.setAttribute("aria-checked", String(x === b)); });
+    });
+    $("berachaForm").addEventListener("submit", sendBeracha);
+    $("berachaAgain").addEventListener("click", function () { $("berachaDone").hidden = true; $("berachaForm").hidden = false; });
     $("filters").addEventListener("click", function (e) { var b = e.target.closest(".filter"); if (b) { filter = b.getAttribute("data-f"); renderGallery(); } });
     $("gallery").addEventListener("click", function (e) {
       var tile = e.target.closest(".tile"); if (!tile) return;
@@ -422,12 +647,37 @@
     if (io) new IntersectionObserver(function (es) { $("mobileBar").classList.toggle("show", !es[0].isIntersecting); }).observe($("donateBtn"));
   }
 
+  /* Bouton « Modifier le site » : visible seulement pour l'administrateur connecté. */
+  function editButton() {
+    var show = function () {
+      var fab = $("editFab"), map = { tirelire: "tirelire", projets: "projets", beracha: "beracha", apropos: "infos", catalogue: "catalogue", rib: "rib", contact: "contact" };
+      fab.hidden = false;
+      var upd = function () {
+        var sec = "general", y = innerHeight * .4;
+        Object.keys(map).forEach(function (id) { var el = $(id); if (!el || el.hidden) return; var r = el.getBoundingClientRect(); if (r.top < y && r.bottom > y) sec = map[id]; });
+        fab.href = "admin.html#" + sec;
+      };
+      upd(); addEventListener("scroll", upd, { passive: true });
+    };
+    if (S.mode() === "serveur") S.auth.status().then(function (st) { if (st.connecte) show(); }).catch(function () {});
+    else { try { if (localStorage.getItem("lagriba.admin") === "1") show(); } catch (e) { /* privé */ } }
+  }
+  /* Retour d'une page de validation bancaire (3D Secure) */
+  function stripeReturn() {
+    var q = new URLSearchParams(location.search), id = q.get("payment_intent");
+    if (!id) return;
+    history.replaceState(null, "", location.pathname + (q.get("lang") ? "?lang=" + q.get("lang") : ""));
+    if (q.get("redirect_status") === "succeeded") paid(id); else toast(t("payFail"));
+  }
+
   S.load().then(function (data) {
     site = data;
     total = parseAmount((function () { try { return sessionStorage.getItem("lagriba.total"); } catch (e) { return ""; } })());
     setLang(pickLang(), false);
     bind();
     observe(document.querySelectorAll(".reveal"));
+    editButton();
+    stripeReturn();
   }).catch(function (e) {
     document.body.insertAdjacentHTML("afterbegin", '<p style="padding:20px;color:#900">' + esc(t("loadError") + e.message) + "</p>");
   }).then(function () { setTimeout(function () { $("loader").classList.add("done"); }, 250); });
