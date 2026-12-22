@@ -10,6 +10,7 @@ import { serpapi, brave } from './search.js';
 import { extractContacts } from '../contacts.js';
 
 import { estUneAnnonce } from '../analyze.js';
+import { typeVendeur } from '../vendeur.js';
 export { estUneAnnonce };
 
 export const SITES = ['leboncoin.fr', 'seloger.com', 'pap.fr', 'bienici.com', 'logic-immo.com', 'paruvendu.fr', 'ouestfrance-immo.com', 'superimmo.com', 'avendrealouer.fr', 'figaroimmo.fr'];
@@ -66,8 +67,8 @@ export function matchResult(lead, r) {
   const en = norm(d.type_energie_principale_chauffage);
   if ((/fioul/.test(en) && /fioul|mazout/.test(txt)) || (/gaz/.test(en) && /\bgaz\b/.test(txt)) || (/gpl|propane/.test(en) && /gpl|propane|citerne/.test(txt))) { score += 10; motifs.push('même chauffage'); }
   if (typeMot(d) !== 'maison' || /maison|villa|pavillon/.test(txt)) score += 5;
-  const particulier = /particulier|de particulier a particulier|\bpap\b/.test(txt) || host.endsWith('pap.fr');
-  return { score, motifs, particulier, host };
+  const vendeur = typeVendeur({ texte: `${r.title} ${r.snippet}`, host });
+  return { score: score + (vendeur.type === 'particulier' ? 5 : 0), motifs, particulier: vendeur.type === 'particulier', vendeur, host };
 }
 
 /** Moteur : SerpAPI (Google) en priorité, puis Brave quand le quota SerpAPI est épuisé. */
@@ -87,7 +88,7 @@ function enregistrer(lead, results) {
   const c = extractContacts(`${best.r.title} ${best.r.snippet}`);
   const annonce = {
     url: best.r.url, titre: best.r.title, extrait: best.r.snippet, site: best.m.host,
-    confiance: best.m.score >= 80 ? 'forte' : 'moyenne', motifs: best.m.motifs, particulier: best.m.particulier,
+    confiance: best.m.score >= 80 ? 'forte' : 'moyenne', motifs: best.m.motifs, particulier: best.m.particulier, vendeur: best.m.vendeur,
     telephones: c?.telephones || [], emails: c?.emails || [], trouvee_le: new Date().toISOString(),
   };
   setAnnonce(lead.id, annonce);

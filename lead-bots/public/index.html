@@ -103,6 +103,8 @@
   .cons .act .ic { font-size:22px; line-height:1 } .cons .act small, .rb small { display:block; color:var(--mute); font-size:12px }
   .rob { margin-top:6px } .rob summary { font-weight:700; cursor:pointer; padding:6px 0 } .rb { display:flex; gap:8px; padding:4px 0; border-top:1px dashed var(--line); font-size:14px }
   .kpi.part b { color:#16a34a }
+.tag.pro { background:#e8edf5; color:#2c4a75; border:1px solid #c4d0e3; font-weight:700 } .tag.unk { background:#fff7db; color:#8a6d12; border:1px solid #f0dc9a; font-weight:700 }
+  .preuve { width:100%; font-size:12px; color:var(--mute); margin-top:2px } .vbtn { width:100%; display:flex; gap:6px; margin-top:4px } .vbtn button { font-size:13px; padding:5px 9px }
 </style>
 </head>
 <body>
@@ -243,7 +245,7 @@ async function loadList() {
       <div><h3>${l.contact?.nom ? esc(l.contact.nom) + ' — ' : ''}${esc(l.title)}</h3>
         <div class="meta">
           ${l.site ? `<span class="tag site s-${esc(l.site.cle)}">🏷 ${esc(l.site.nom)}</span>` : ''}
-          ${l.particulier ? '<span class="tag part">👤 Particulier</span>' : l.site ? '<span class="tag">🏢 Agence</span>' : ''}
+          ${vbadge(l)}
           ${tel ? `<span class="tag hot">☎ ${esc(tel)}</span>` : ''}
           ${l.consent ? '<span class="tag hot">✋ Demande directe</span>' : ''}
           ${l.relance ? `<span class="tag ${l.relance <= today() ? 'hot' : ''}">📅 ${new Date(l.relance).toLocaleDateString('fr-FR')}</span>` : ''}
@@ -261,6 +263,12 @@ async function loadList() {
 
 const sel = (name, opts, val, empty = '—') => `<select name="${name}"><option value="">${empty}</option>${Object.entries(opts).map(([k, o]) => `<option value="${k}" ${k === val ? 'selected' : ''}>${esc(Array.isArray(o) ? o[0] : o)}</option>`).join('')}</select>`;
 
+function vbadge(l, long) {
+  const v = l.vendeur; if (!v) return '';
+  const lab = { particulier: ['part', long ? '👤 Particulier' : '👤 Particulier'], pro: ['pro', '🏢 Pro / agence'], inconnu: ['unk', '❔ À vérifier'] }[v.type];
+  return `<span class="tag ${lab[0]}" title="${esc(v.preuves.join(' · '))}">${lab[1]}</span>${long ? `<div class="preuve">🔎 ${esc(v.preuves.join(' · '))}</div>
+    <div class="vbtn"><button type="button" data-v="particulier">👤 C’est un particulier</button><button type="button" data-v="agence">🏢 C’est un pro</button></div>` : ''}`;
+}
 const INT = { fort: ['🔥', '#c2410c'], moyen: ['🙂', '#1f8a4c'], faible: ['😐', '#8a6d12'], non: ['⛔', '#9b2c2c'], pro: ['🏢', '#3b5b8c'] };
 function clientBox(l) {
   const k = l.client; if (!k) return '';
@@ -285,8 +293,8 @@ async function showLead(id) {
   const tel = c.telephone || d.telephone, mail = c.email || d.email;
   $('#detail').innerHTML = `
     <button type="button" class="mobonly" onclick="document.querySelector('.lead.sel')?.scrollIntoView({block:'center'})" style="margin-bottom:8px">← Retour à la liste</button>
-    <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:46px;height:46px">${l.proba}%</div><b>${l.tier === 'annonce' && l.particulier ? '👤 PARTICULIER SANS NUMÉRO' : l.tier === 'annonce' ? '🏢 AGENCE' : (THEAD[l.tier] || '')}</b></div>
-    ${(() => { const a = (l.liens || []).find(x => x.type === 'annonce'); return a ? `${l.site ? `<div class="srcline"><span class="tag site s-${esc(l.site.cle)}">🏷 Annonce ${esc(l.site.nom)}</span> ${l.particulier ? '<span class="tag part">👤 Vendue par un particulier</span>' : '<span class="tag">🏢 Agence / pro</span>'}</div>` : ''}<a class="openann" href="${esc(a.url)}" target="_blank" rel="noopener">${l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce'}<small>${esc((() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return ''; } })())} · s’ouvre dans un nouvel onglet</small></a>` : ''; })()}
+    <div class="tierhead ${l.tier}"><div class="pb" style="background:#ffffff33;width:46px;height:46px">${l.proba}%</div><b>${l.tier === 'annonce' && l.vendeur?.type === 'particulier' ? '👤 PARTICULIER SANS NUMÉRO' : l.tier === 'annonce' && l.vendeur?.type === 'pro' ? '🏢 PRO / AGENCE' : l.tier === 'annonce' ? '❔ VENDEUR À VÉRIFIER' : (THEAD[l.tier] || '')}</b></div>
+    ${(() => { const a = (l.liens || []).find(x => x.type === 'annonce'); return a ? `${l.site ? `<div class="srcline"><span class="tag site s-${esc(l.site.cle)}">🏷 Annonce ${esc(l.site.nom)}</span> ${vbadge(l, true)}</div>` : ''}<a class="openann" href="${esc(a.url)}" target="_blank" rel="noopener">${l.kind === 'demande' ? '💬 Ouvrir son message' : '🏷 Ouvrir l’annonce'}<small>${esc((() => { try { return new URL(a.url).hostname.replace(/^www\./, ''); } catch { return ''; } })())} · s’ouvre dans un nouvel onglet</small></a>` : ''; })()}
     <div class="row" style="margin:8px 0">
       <button type="button" id="dPrio" class="${d.forcePrioritaire ? '' : 'pri'}">${d.forcePrioritaire ? '✖ Retirer des prioritaires' : '⭐ Mettre en prioritaire'}</button>
       ${l.kind === 'bien' && !d.annonceTrouvee?.url ? `<button type="button" id="dAnn">🔎 Chercher son annonce et son numéro</button>` : ''}
@@ -363,6 +371,7 @@ async function showLead(id) {
     catch (err) { toast('Erreur : ' + err.message); }
     b.disabled = false; b.textContent = '🔎 Chercher son annonce et son numéro';
   };
+  document.querySelectorAll('#detail .vbtn button').forEach(b => b.onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ qualif: { vendeur: b.dataset.v } }) }); toast(b.dataset.v === 'particulier' ? '👤 Noté : particulier' : '🏢 Noté : professionnel'); await refresh(); showLead(id); });
   $('#dPrio').onclick = async () => { await api('/api/leads/' + enc, { method:'PATCH', body: JSON.stringify({ priorite: !d.forcePrioritaire }) }); await refresh(); showLead(id); };
   if (innerWidth < 900) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   if ($('#copyPitch')) $('#copyPitch').onclick = () => { navigator.clipboard?.writeText(l.arg.texte); $('#copyPitch').textContent = 'Copié ✔'; };

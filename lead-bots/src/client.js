@@ -88,11 +88,12 @@ export function ficheClient(l) {
       interet = { niveau: 'fort', label: 'Très intéressé', pourquoi: 'A demandé lui-même à être rappelé pour une PAC' };
     } else if (d.annonceTrouvee?.url) {
       const a = d.annonceTrouvee;
-      veut.splice(0, veut.length, { icone: '🏷', texte: `${a.particulier ? 'Vend lui-même' : 'Vend par une agence'} (${a.site})` },
+      const vt = l.vendeur?.type || (a.particulier ? 'particulier' : 'inconnu');
+      veut.splice(0, veut.length, { icone: '🏷', texte: `${vt === 'particulier' ? 'Vend lui-même' : vt === 'pro' ? 'Vend par un pro / une agence' : 'Vendeur à vérifier'} (${a.site})` },
         ...(a.telephones?.length ? [{ icone: '☎', texte: `Son numéro : ${a.telephones.join(', ')}` }] : []),
         { icone: '💡', texte: 'PAC = meilleure étiquette, vente plus facile' });
       dit = { texte: `${a.titre}. ${a.extrait || ''}`.trim(), date: dateFr(a.trouvee_le), source: `Annonce ${a.site}`, url: a.url };
-      interet = { niveau: 'moyen', label: a.particulier ? 'Particulier qui vend : à convaincre' : 'Agence : le propriétaire décide', pourquoi: `Bien classé ${d.etiquette_dpe || '?'} : une PAC avec aides l’aide à vendre` };
+      interet = { niveau: 'moyen', label: vt === 'particulier' ? 'Particulier qui vend : à convaincre' : vt === 'pro' ? 'Pro / agence : le propriétaire décide' : 'Vendeur à vérifier', pourquoi: `Bien classé ${d.etiquette_dpe || '?'} : une PAC avec aides l’aide à vendre` };
     } else {
       const dt = dateFr(d.date_etablissement_dpe || d.date_etablissement_audit);
       dit = { texte: `Aucun message de sa part. Ce qu’on sait vient du diagnostic officiel${dt ? ` du ${dt}` : ''} : chauffage ${en === 'fioul' ? 'au fioul' : en === 'gaz' ? 'au gaz' : en === 'gpl' ? 'au GPL / propane' : String(d.type_energie_principale_chauffage || 'fossile').toLowerCase()}${d.etiquette_dpe ? `, étiquette ${d.etiquette_dpe}` : ''}.`, date: dt, source: 'Base publique ADEME', url: null };

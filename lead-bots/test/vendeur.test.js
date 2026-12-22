@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { typeVendeur } from '../src/vendeur.js';
+
+const T = (texte, host = 'leboncoin.fr', nom = '') => typeVendeur({ texte, host, nom }).type;
+
+test('particulier : preuves claires', () => {
+  assert.equal(T('Particulier vend maison 92 m², pas d’agence'), 'particulier');
+  assert.equal(T('Maison 100 m², agences s’abstenir'), 'particulier');
+  assert.equal(T('Vente maison 92 m² Lyon 4e', 'pap.fr'), 'particulier');
+  assert.equal(T('Maison 92 m², 4 chambres', 'leboncoin.fr', 'Philippe M.'), 'particulier');
+});
+test('pro : agence, mandataire, société, honoraires', () => {
+  assert.equal(T('Maison 92 m². Honoraires à la charge de l’acquéreur. Réf. 12345'), 'pro');
+  assert.equal(T('Belle maison - iad France - Philippe Martin conseiller immobilier'), 'pro');
+  assert.equal(T('Maison 92 m², SARL Durand Habitat'), 'pro');
+  assert.equal(T('Maison 92 m²', 'leboncoin.fr', 'Limas Immobilier'), 'pro');
+  assert.equal(T('Particulier ? Non : agence Orpi Limas'), 'pro');
+});
+test('dans le doute : à vérifier', () => {
+  assert.equal(T('Maison 92 m² Limas, 4 chambres, jardin'), 'inconnu');
+  assert.equal(T('Maison avec PAC 8 kW, sa maison idéale'), 'inconnu');
+});

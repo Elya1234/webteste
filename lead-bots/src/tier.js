@@ -1,3 +1,4 @@
+import { typeVendeur } from './vendeur.js';
 // Classement de chaque piste en trois niveaux, avec une probabilité d'accepter une pompe à chaleur :
 //   « sur »         très probable : à traiter en premier
 //   « secondaire »  possible, mais moins chaud ou plus long à décider
@@ -35,20 +36,22 @@ export const QUESTIONS = {
 export const NIVEAUX = { prioritaire: '🔥 Prioritaire', sur: '✅ Sûr', annonce: '🏢 Annonce agence / sans numéro', secondaire: '🟡 Secondaire', impossible: '⛔ Impossible' };
 export const ORDRE = ['prioritaire', 'sur', 'annonce', 'secondaire', 'impossible'];
 
-const AGENCE = /\bagence\b|agences|immobili[eè]re?\b|mandataire|mandat\b|honoraires|\biad\b|safti|capifrance|century ?21|\borpi\b|laforet|guy hoquet|stephane plaza|\bera\b|square habitat|nexity|foncia|optimhome|megagence|proprietes privees|efficity|\bbsk\b|\bl adresse\b|\bpro\b|professionnel/;
-const PARTICULIER = /particulier|sans agence|pas d.agence|aucun frais d.agence|de particulier a particulier|\bpap\b|vend(s|ons) (ma|notre)|je vends|nous vendons/;
 
 /** Qui publie l'annonce, et le numéro est-il personnel ? */
 export function vendeur(lead) {
   const d = lead.data || {}, q = lead.qualif || {}, a = d.annonceTrouvee || {};
   const annonce = !!(d.annonce || a.url || lead.contact?.annonce);
-  const t = strip(`${lead.title} ${lead.text} ${a.titre || ''} ${a.extrait || ''} ${a.site || ''}`);
+  const host = (() => { try { return new URL(a.url || lead.contact?.annonce || lead.url || '').hostname; } catch { return ''; } })();
+  const texte = annonce ? `${a.titre || ''} ${a.extrait || ''} ${d.annonce ? `${lead.title} ${lead.text}` : ''}` : `${lead.title} ${lead.text}`;
+  const auto = typeVendeur({ texte, host, nom: a.vendeur_nom || d.vendeur_nom || '' });
+  // Votre choix dans la fiche l'emporte toujours
+  const type = q.vendeur === 'particulier' ? 'particulier' : q.vendeur === 'agence' ? 'pro' : auto.type;
+  const preuves = q.vendeur ? ['indiqué par vous dans la fiche'] : auto.preuves;
   const phones = [...(lead.contacts?.telephones || []), ...(q.vendeur === 'particulier' && lead.contact?.telephone ? [lead.contact.telephone] : [])];
-  const agence = q.vendeur === 'agence' || (q.vendeur !== 'particulier' && AGENCE.test(t));
-  const particulier = q.vendeur === 'particulier' || a.particulier || (!agence && PARTICULIER.test(t));
+  const particulier = type === 'particulier', agence = type === 'pro';
   const mobile = phones.some(p => /^0[67]/.test(String(p).replace(/\D/g, '').replace(/^33/, '0')));
   const numeroPerso = phones.length > 0 && (particulier || (mobile && !agence));
-  return { annonce, particulier: particulier && !agence, agence, numeroPerso, phones };
+  return { annonce, particulier, agence, type, preuves, numeroPerso, phones };
 }
 
 /** Calcule { niveau, proba, motifs } pour une piste. */

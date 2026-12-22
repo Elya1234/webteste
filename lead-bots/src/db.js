@@ -75,7 +75,7 @@ export function retier(id) {
   if (!l) return null;
   const t = computeTier(l);
   const site = siteAnnonce(l), v = vendeur(l);
-  const part = (site || v.annonce) && (v.particulier || site?.cle === 'pap') && !v.agence ? 1 : 0;
+  const part = !(site || v.annonce) ? null : v.particulier ? 1 : v.agence ? -1 : 0;
   db.prepare('UPDATE leads SET tier = ?, proba = ?, tier_motifs = ?, vente = ?, particulier = ? WHERE id = ?').run(t.niveau, t.proba, JSON.stringify(t.motifs), site?.cle || null, part, id);
   return t;
 }
@@ -210,7 +210,7 @@ const norm = v => String(v).trim().toLowerCase();
 
 const parse = r => r && withLinks({ ...r, data: j(r.data), reasons: j(r.reasons), eligibility: j(r.eligibility), verification: j(r.verification), contacts: j(r.contacts),
   qualif: j(r.qualif) || {}, contact: j(r.contact) || {}, journal: j(r.journal) || [], tier_motifs: j(r.tier_motifs) || [], consent: !!r.consent });
-const withLinks = l => { l.site = siteAnnonce(l); l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } try { l.client = ficheClient(l); } catch { l.client = null; } return l; };
+const withLinks = l => { l.site = siteAnnonce(l); try { const v = vendeur(l); l.vendeur = v.annonce || l.site ? { type: v.type, preuves: v.preuves } : null; } catch { l.vendeur = null; } l.liens = liensDe(l); try { l.arg = argumentaire(l); } catch { l.arg = null; } try { l.client = ficheClient(l); } catch { l.client = null; } return l; };
 const j = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 
 export function listLeads({ kind, status, source, dept, minScore, q, verif, tier, relance, tel, annonce, particulier, site, limit = 200, offset = 0 } = {}) {
@@ -287,7 +287,7 @@ export function stats() {
     total: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte'").get().n,
     chaudes: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND (grade = 'A' OR consent = 1)").get().n,
     particuliers: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND particulier = 1").get().n,
-    parSite: db.prepare("SELECT vente k, COUNT(*) n, SUM(COALESCE(particulier, 0)) p FROM leads WHERE status != 'ecarte' AND vente IS NOT NULL GROUP BY vente ORDER BY n DESC").all(),
+    parSite: db.prepare("SELECT vente k, COUNT(*) n, SUM(particulier = 1) p FROM leads WHERE status != 'ecarte' AND vente IS NOT NULL GROUP BY vente ORDER BY n DESC").all(),
     avecNumero: db.prepare(`SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND ${PHONE_SQL}`).get().n,
     annoncesTrouvees: db.prepare("SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND json_extract(data, '$.annonceTrouvee.url') IS NOT NULL").get().n,
     auditsVente: db.prepare(`SELECT COUNT(*) n FROM leads WHERE status != 'ecarte' AND data LIKE '%"type":"Audit énergétique"%'`).get().n,
