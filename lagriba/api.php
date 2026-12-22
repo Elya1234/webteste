@@ -5,6 +5,7 @@
  *  GET  ?action=get             contenu publié du site
  *  GET  ?action=me              état de la connexion administrateur
  *  POST ?action=setup           crée le mot de passe (seulement s'il n'existe pas encore)
+ *  POST ?action=cle             ouvre l'administration avec le lien secret (sans mot de passe)
  *  POST ?action=login|logout|password
  *  POST ?action=save            enregistre le contenu (connecté)
  *  POST ?action=reset           revient au contenu de départ (connecté)
@@ -74,7 +75,7 @@ function body(): array {
 function isAdmin(): bool { return !empty($_SESSION['admin']) && ($_SESSION['exp'] ?? 0) > time(); }
 function requireAdmin(): void {
     if (!isAdmin()) fail('Session expirée : reconnectez-vous.', 401);
-    $_SESSION['exp'] = time() + 4 * 3600;
+    $_SESSION['exp'] = max((int) ($_SESSION['exp'] ?? 0), time() + 4 * 3600);
 }
 function requirePost(): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Méthode non autorisée', 405);
@@ -166,13 +167,23 @@ switch ($action) {
         $_SESSION['admin'] = true; $_SESSION['exp'] = time() + 4 * 3600;
         reply(['connecte' => true]);
 
+    case 'cle':
+        requirePost();
+        throttle('cle', 30, 900);
+        $auth = readPrivate(AUTH_FILE);
+        $k = (string) (body()['cle'] ?? '');
+        if (!$auth || empty($auth['cle']) || strlen($k) < 20 || !hash_equals((string) $auth['cle'], $k)) { usleep(400000); fail('Lien de modification invalide.', 401); }
+        session_regenerate_id(true);
+        $_SESSION['admin'] = true; $_SESSION['exp'] = time() + 30 * 24 * 3600;
+        reply(['connecte' => true]);
+
     case 'login':
         requirePost();
         throttle('login', 10, 900);
         $auth = readPrivate(AUTH_FILE);
         if (!$auth) fail("Aucun mot de passe n'est encore créé.", 409);
         $p = (string) (body()['motDePasse'] ?? '');
-        if (!password_verify($p, $auth['hash'])) { usleep(400000); fail('Mot de passe incorrect.', 401); }
+        if (empty($auth['hash']) || !password_verify($p, (string) $auth['hash'])) { usleep(400000); fail('Mot de passe incorrect.', 401); }
         session_regenerate_id(true);
         $_SESSION['admin'] = true; $_SESSION['exp'] = time() + 4 * 3600;
         reply(['connecte' => true]);
@@ -187,9 +198,9 @@ switch ($action) {
         requirePost(); requireAdmin();
         $b = body();
         $auth = readPrivate(AUTH_FILE);
-        if (!$auth || !password_verify((string) ($b['ancien'] ?? ''), $auth['hash'])) fail('Ancien mot de passe incorrect.', 401);
+        if (!$auth || empty($auth['hash']) || !password_verify((string) ($b['ancien'] ?? ''), (string) $auth['hash'])) fail('Ancien mot de passe incorrect.', 401);
         checkPassword((string) ($b['nouveau'] ?? ''));
-        writePrivate(AUTH_FILE, ['hash' => password_hash((string) $b['nouveau'], PASSWORD_DEFAULT)]);
+        writePrivate(AUTH_FILE, ['hash' => password_hash((string) $b['nouveau'], PASSWORD_DEFAULT)] + $auth);
         reply([]);
 
     case 'save':

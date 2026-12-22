@@ -224,6 +224,11 @@
 
     /* Authentification (mode serveur). En mode démo, l'administration est ouverte. */
     auth: {
+      /* lien secret « ?modifier=… » : ouvre l'administration sans mot de passe */
+      cle: function (k) {
+        if (mode !== "serveur") return Promise.resolve({ connecte: true });
+        return post("cle", { cle: k });
+      },
       status: function () {
         if (mode !== "serveur") return Promise.resolve({ connecte: true, configure: true, demo: true });
         return fetchJSON(API + "?action=me", { cache: "no-store", credentials: "same-origin" });

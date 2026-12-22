@@ -906,7 +906,10 @@
   applyUiLang();
   S.load().then(function (data) {
     site = data;
-    return S.auth.status();
+    var k; try { k = localStorage.getItem("lagriba.cle"); } catch (e) { /* privé */ }
+    var q = (location.search.match(/[?&]modifier=([\w-]{20,})/) || [])[1];
+    if (q) { k = q; try { localStorage.setItem("lagriba.cle", q); } catch (e) { /* privé */ } history.replaceState(null, "", location.pathname + location.hash); }
+    return (k ? S.auth.cle(k).catch(function () {}) : Promise.resolve()).then(function () { return S.auth.status(); });
   }).then(function (st) {
     if (st.connecte) openApp(); else showGate(st.configure ? "login" : "setup");
   }).catch(function (e) {

@@ -147,7 +147,11 @@
 
     $("ribbon").hidden = !tr(site.infos.annonce);
     renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
+    if (E()) $("ribbon").hidden = false;
+    hook();
   }
+  function E() { return !!window.LagribaEditing; }
+  function hook() { if (window.LagribaEditHook) window.LagribaEditHook(); }
 
   function applyAccent(hex) {
     if (!/^#[0-9a-f]{6}$/i.test(hex || "")) return;
@@ -158,11 +162,11 @@
   }
 
   function renderCoins() {
-    $("coins").innerHTML = (site.tirelire.montants || []).map(function (v) {
+    $("coins").innerHTML = (site.tirelire.montants || []).map(function (v, i) {
       v = Number(v); if (!(v > 0)) return "";
       var cls = v < 1 ? "cent" : v <= 2 ? "bi" : "big";
       var label = v < 1 ? Math.round(v * 100) + "<sup>c</sup>" : (v % 1 ? v.toFixed(2).replace(".", lang === "fr" ? "," : ".") : v) + "<sup>€</sup>";
-      return '<button class="coin ' + cls + '" type="button" data-v="' + v + '" aria-label="' + esc(t("add", euro(v))) + '"><span>' + label + "</span></button>";
+      return '<button class="coin ' + cls + '" type="button" data-li="tirelire.montants:' + i + '" data-v="' + v + '" aria-label="' + esc(t("add", euro(v))) + '"><span>' + label + "</span></button>";
     }).join("");
     $("customForm").hidden = site.tirelire.autreMontant === false;
   }
@@ -172,15 +176,16 @@
   function renderMotifs() {
     if (motifIdx >= motifs().length) motifIdx = 0;
     $("motifs").innerHTML = motifs().map(function (m, i) {
-      return '<button type="button" class="chip" aria-pressed="' + (i === motifIdx) + '" data-m="' + i + '">' + esc(tr(m)) + "</button>";
+      return '<button type="button" class="chip" aria-pressed="' + (i === motifIdx) + '" data-li="tirelire.motifs:' + i + '" data-m="' + i + '">' + esc(tr(m)) + "</button>";
     }).join("");
   }
 
   function renderAbout() {
+    $("aboutText").setAttribute("data-e", "infos.aPropos"); $("aboutText").setAttribute("data-multi", "");
     $("aboutText").innerHTML = String(tr(site.infos.aPropos)).split(/\n\s*\n/).filter(Boolean)
       .map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join("");
     var h = site.infos.horaires || [];
-    $("hours").innerHTML = h.length ? h.map(function (r) { return "<li><span>" + esc(tr(r.label)) + "</span><b>" + esc(tr(r.valeur)) + "</b></li>"; }).join("")
+    $("hours").innerHTML = h.length ? h.map(function (r, i) { return '<li data-li="infos.horaires:' + i + '"><span data-e="infos.horaires.' + i + '.label">' + esc(tr(r.label)) + '</span><b data-e="infos.horaires.' + i + '.valeur">' + esc(tr(r.valeur)) + "</b></li>"; }).join("")
       : "<li><span>" + esc(t("hoursSoon")) + "</span></li>";
   }
 
@@ -196,15 +201,17 @@
     $("projets").hidden = !list.length;
     $("projectList").innerHTML = list.map(function (p) {
       var goal = Number(p.objectif) || 0, got = Number(p.collecte) || 0, pct = goal ? Math.min(100, Math.round(got / goal * 100)) : 0;
-      return '<article class="project reveal' + (p.id === projId ? " on" : "") + '">' +
-        '<div class="project-img" data-bg="' + esc(p.photo || "") + '">' + (p.photo ? "" : '<span class="ph">' + ICON.image + esc(t("soon")) + "</span>") + "</div>" +
-        '<div class="project-body"><h3>' + esc(tr(p.titre)) + "</h3><p>" + esc(tr(p.texte)) + "</p>" +
+      var i = list.indexOf(p);
+      return '<article class="project reveal' + (p.id === projId ? " on" : "") + '" data-li="projets.liste:' + i + '">' +
+        '<div class="project-img" data-img="projets.liste.' + i + '.photo" data-bg="' + esc(p.photo || "") + '">' + (p.photo ? "" : '<span class="ph">' + ICON.image + esc(t("soon")) + "</span>") + "</div>" +
+        '<div class="project-body"><h3 data-e="projets.liste.' + i + '.titre">' + esc(tr(p.titre)) + '</h3><p data-e="projets.liste.' + i + '.texte">' + esc(tr(p.texte)) + "</p>" +
         (goal ? '<div class="progress"><i style="width:' + pct + '%"></i></div><div class="progress-txt"><b>' + esc(t("collected", euro(got))) + "</b><span>" + esc(t("goalOf", euro(goal))) + " · " + pct + "%</span></div>"
           : got ? '<div class="progress-txt"><b>' + esc(t("collected", euro(got))) + "</b></div>" : "") +
         '<button class="btn-support" type="button" data-proj="' + esc(p.id) + '">' + ICON.heart + "<span>" + esc(t("support")) + "</span></button></div></article>";
     }).join("");
     $("projectList").querySelectorAll("[data-bg]").forEach(function (el) { bgImg(el, el.getAttribute("data-bg")); });
     observe($("projectList").querySelectorAll(".reveal"));
+    hook();
   }
   function renderCause() {
     var p = projet();
@@ -236,7 +243,7 @@
     var types = b.types || [];
     if (btype >= types.length) btype = 0;
     $("berachaTypes").innerHTML = types.map(function (x, i) {
-      return '<button type="button" class="btype" role="radio" aria-checked="' + (i === btype) + '" data-bt="' + i + '">' + esc(tr(x)) + "</button>";
+      return '<button type="button" class="btype" role="radio" aria-checked="' + (i === btype) + '" data-li="beracha.types:' + i + '" data-bt="' + i + '">' + esc(tr(x)) + "</button>";
     }).join("");
     $("berachaMerci").textContent = tr(b.merci);
   }
@@ -272,10 +279,10 @@
     })).join("") : "";
     items = all.filter(function (m) { return filter === "*" || m.categorie === filter; });
     var g = $("gallery");
-    if (!items.length) { g.innerHTML = '<div class="empty">' + esc(t("emptyCat")) + "</div>"; return; }
+    if (!items.length) { g.innerHTML = '<div class="empty">' + esc(t("emptyCat")) + "</div>"; hook(); return; }
     g.innerHTML = items.map(function (m, i) {
       var cat = catName(m.categorie), text = tr(m.texte);
-      return '<button class="tile" type="button" data-i="' + i + '" aria-label="' + esc(tr(m.titre) || t("video")) + '">' +
+      return '<button class="tile" type="button" data-li="catalogue.medias:' + all.indexOf(m) + '" data-i="' + i + '" aria-label="' + esc(tr(m.titre) || t("video")) + '">' +
         '<span class="tile-media" data-src="' + esc(m.src) + '" data-type="' + esc(m.type) + '"></span>' +
         (m.type === "video" ? '<span class="play">' + ICON.play + "</span>" : "") +
         '<span class="tile-cap">' + (cat ? '<span class="tile-cat">' + esc(cat) + "</span>" : "") +
@@ -284,6 +291,7 @@
     }).join("");
     g.querySelectorAll(".tile-media").forEach(fillThumb);
     observe(g.querySelectorAll(".tile"));
+    hook();
   }
 
   function fillThumb(el) {
@@ -320,24 +328,24 @@
   function closeLightbox() { $("lightbox").classList.remove("open"); $("lbMedia").innerHTML = ""; document.body.style.overflow = ""; }
 
   /* ---------- RIB & contact ---------- */
-  function ribRow(k, v, mono) {
-    if (!v) return "";
-    return '<div class="rib-row"><div><div class="k">' + esc(k) + '</div><div class="v' + (mono ? ' mono" dir="ltr' : "") + '">' + esc(v) + "</div></div>" +
+  function ribRow(k, v, mono, path) {
+    if (!v && !(path && E())) return "";
+    return '<div class="rib-row"><div><div class="k">' + esc(k) + '</div><div class="v' + (mono ? ' mono" dir="ltr' : "") + '"' + (path ? ' data-e="' + path + '"' : "") + ">" + esc(v) + "</div></div>" +
       '<button class="copy" type="button" data-copy="' + esc(v) + '">' + ICON.copy + esc(t("copy")) + "</button></div>";
   }
   function renderRib() {
     var r = site.rib;
-    $("ribRows").innerHTML = ribRow(t("holder"), r.titulaire) + ribRow("IBAN", r.iban, true) + ribRow("BIC", r.bic, true) +
-      ribRow(t("ref"), r.reference) + '<button class="btn-dark" type="button" id="copyAll">' + ICON.copy + " " + esc(t("copyAll")) + "</button>";
+    $("ribRows").innerHTML = ribRow(t("holder"), r.titulaire, false, "rib.titulaire") + ribRow("IBAN", r.iban, true, "rib.iban") + ribRow("BIC", r.bic, true, "rib.bic") +
+      ribRow(t("ref"), r.reference, false, "rib.reference") + '<button class="btn-dark" type="button" id="copyAll">' + ICON.copy + " " + esc(t("copyAll")) + "</button>";
   }
   function renderContact() {
-    var c = site.contact, out = "";
-    if (c.adresse) {
+    var c = site.contact, out = "", ed = E();
+    if (c.adresse || ed) {
       var map = c.carte || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(c.adresse));
-      out += '<a class="card contact-item" href="' + esc(map) + '" target="_blank" rel="noopener"><span class="contact-ico">' + ICON.pin + '</span><span><span class="k">' + esc(t("address")) + '</span><span class="v">' + esc(c.adresse) + "</span></span></a>";
+      out += '<a class="card contact-item" href="' + esc(map) + '" target="_blank" rel="noopener"><span class="contact-ico">' + ICON.pin + '</span><span><span class="k">' + esc(t("address")) + '</span><span class="v" data-e="contact.adresse">' + esc(c.adresse || "") + "</span></span></a>";
     }
-    if (c.telephone) out += '<a class="card contact-item" href="tel:' + esc(c.telephone.replace(/[^\d+]/g, "")) + '"><span class="contact-ico">' + ICON.phone + '</span><span><span class="k">' + esc(t("phone")) + '</span><span class="v" dir="ltr">' + esc(c.telephone) + "</span></span></a>";
-    if (c.email) out += '<a class="card contact-item" href="mailto:' + esc(c.email) + '"><span class="contact-ico">' + ICON.mail + '</span><span><span class="k">' + esc(t("email")) + '</span><span class="v" dir="ltr">' + esc(c.email) + "</span></span></a>";
+    if (c.telephone || ed) out += '<a class="card contact-item" href="tel:' + esc(String(c.telephone || "").replace(/[^\d+]/g, "")) + '"><span class="contact-ico">' + ICON.phone + '</span><span><span class="k">' + esc(t("phone")) + '</span><span class="v" dir="ltr" data-e="contact.telephone">' + esc(c.telephone || "") + "</span></span></a>";
+    if (c.email || ed) out += '<a class="card contact-item" href="mailto:' + esc(c.email || "") + '"><span class="contact-ico">' + ICON.mail + '</span><span><span class="k">' + esc(t("email")) + '</span><span class="v" dir="ltr" data-e="contact.email">' + esc(c.email || "") + "</span></span></a>";
     $("contactGrid").innerHTML = out;
     $("contact").hidden = !out;
   }
@@ -647,8 +655,15 @@
     if (io) new IntersectionObserver(function (es) { $("mobileBar").classList.toggle("show", !es[0].isIntersecting); }).observe($("donateBtn"));
   }
 
+  /* Pont vers le mode modification (assets/edit.js) */
+  window.Lagriba = {
+    site: function () { return site; }, render: render, lang: function () { return lang; }, setLang: setLang,
+    S: S, U: U, esc: esc, tr: tr, toast: toast, t: t, I18N: I18N
+  };
+
   /* Bouton « Modifier le site » : visible seulement pour l'administrateur connecté. */
   function editButton() {
+    if (window.LagribaEditBoot) { window.LagribaEditBoot(); return; }
     var show = function () {
       var fab = $("editFab"), map = { tirelire: "tirelire", projets: "projets", beracha: "beracha", apropos: "infos", catalogue: "catalogue", rib: "rib", contact: "contact" };
       fab.hidden = false;

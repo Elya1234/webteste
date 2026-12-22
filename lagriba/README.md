@@ -39,6 +39,21 @@ est ouverte sans mot de passe et les modifications (photos et vidéos comprises)
 
 Essai local : `cd lagriba && php -S localhost:8000` puis http://localhost:8000.
 
+## Modifier directement sur le site (sans mot de passe)
+
+L'administrateur ouvre le site avec son **lien de modification secret** : `https://adresse-du-site/?modifier=CLÉ`.
+La clé est dans `data/private/auth.php` (`{"cle": "…"}`, au moins 20 caractères). Le lien est mémorisé sur l'appareil :
+ensuite, un bouton doré « Modifier le site » apparaît sur ce téléphone ou cet ordinateur.
+
+En mode modification, on voit le site exactement comme les visiteurs :
+- cliquer sur n'importe quel texte pour l'écrire (dans la langue choisie dans la barre du bas) ;
+- « Changer la photo » sur chaque image (fond, logo, projets, bénédiction) ;
+- sur chaque projet, photo du catalogue, pièce, motif ou horaire : ✎ modifier, ‹ › déplacer, 🗑 supprimer ;
+- « + Ajouter… » sous chaque liste (projets, photos et vidéos, pièces, motifs, types de bénédiction, horaires).
+
+Tout s'enregistre automatiquement. Les demandes de bénédiction, les dons et les clés de paiement restent dans
+`admin.html` (lien « Dons, demandes & paiement » dans la barre).
+
 ## Paiement direct : carte, Apple Pay, Google Pay (Stripe)
 
 Le donateur paie **sans quitter le site**, dans la fenêtre de don.
