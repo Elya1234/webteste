@@ -114,6 +114,22 @@
   },
   "liste": [
    {
+    "id": "ghriba-jerusalem",
+    "photo": "assets/photos/archives/premiere-pierre.jpg",
+    "titre": {
+     "fr": "La Ghriba à Jérusalem",
+     "en": "La Ghriba in Jerusalem",
+     "he": "אלגריבה ירושלים"
+    },
+    "texte": {
+     "fr": "Une synagogue et un centre du patrimoine juif tunisien à Jérusalem. La première pierre a été posée par les rabbanim Raphaël Cohen et Meïr Mazouz.",
+     "en": "A synagogue and a centre of Tunisian Jewish heritage in Jerusalem. The first stone was laid by Rabbis Raphael Cohen and Meir Mazouz.",
+     "he": "בית כנסת ומרכז למורשת יהדות תוניסיה בירושלים. אבן הפינה הונחה בידי הרבנים רפאל כהן ומאיר מאזוז."
+    },
+    "objectif": 0,
+    "collecte": 0
+   },
+   {
     "id": "tt",
     "photo": "assets/photos/tt-cour-2.jpg",
     "titre": {
@@ -399,6 +415,38 @@
   },
   "categories": [
    {
+    "id": "rav",
+    "nom": {
+     "fr": "Le rav Raphaël Cohen",
+     "en": "Rav Raphael Cohen",
+     "he": "הרב רפאל כהן"
+    }
+   },
+   {
+    "id": "films",
+    "nom": {
+     "fr": "Films & témoignages",
+     "en": "Films & testimonies",
+     "he": "סרטים ועדויות"
+    }
+   },
+   {
+    "id": "ghriba",
+    "nom": {
+     "fr": "La Ghriba · Djerba",
+     "en": "La Ghriba · Djerba",
+     "he": "אלגריבה · ג׳רבה"
+    }
+   },
+   {
+    "id": "tele",
+    "nom": {
+     "fr": "Dans les médias",
+     "en": "In the media",
+     "he": "בתקשורת"
+    }
+   },
+   {
     "id": "tt",
     "nom": {
      "fr": "Talmud Torah",
@@ -448,6 +496,624 @@
    }
   ],
   "medias": [
+   {
+    "id": "v-ovadia",
+    "type": "video",
+    "src": "assets/videos/ovadia-raphael.mp4",
+    "poster": "assets/photos/archives/film-ovadia.jpg",
+    "categorie": "films",
+    "titre": {
+     "fr": "Le rav Ovadia Yossef et le rav Raphaël Cohen",
+     "en": "Rav Ovadia Yosef and Rav Raphael Cohen",
+     "he": "הרב עובדיה יוסף והרב רפאל כהן"
+    },
+    "texte": {
+     "fr": "Enregistrement d’archives · 22 s · Son original en hébreu.",
+     "en": "Archive recording · 22 s · Original Hebrew sound.",
+     "he": "הקלטת ארכיון · 22 שניות · בעברית."
+    }
+   },
+   {
+    "id": "v-kanievsky",
+    "type": "video",
+    "src": "assets/videos/kanievsky.mp4",
+    "poster": "assets/photos/archives/film-kanievsky.jpg",
+    "categorie": "films",
+    "titre": {
+     "fr": "Un échange avec le rav Haïm Kanievsky",
+     "en": "A conversation with Rav Chaim Kanievsky",
+     "he": "שיחה עם הרב חיים קנייבסקי"
+    },
+    "texte": {
+     "fr": "Extrait d’archives · 12 s · Sous-titres hébreux.",
+     "en": "Archive excerpt · 12 s · Hebrew subtitles.",
+     "he": "קטע ארכיון · 12 שניות."
+    }
+   },
+   {
+    "id": "v-david-yossef",
+    "type": "video",
+    "src": "assets/videos/david-yossef.mp4",
+    "poster": "assets/photos/archives/film-david-yossef.jpg",
+    "categorie": "films",
+    "titre": {
+     "fr": "La bénédiction du grand rabbin séfarade d’Israël",
+     "en": "The blessing of Israel's Sephardi Chief Rabbi",
+     "he": "ברכת הראשון לציון"
+    },
+    "texte": {
+     "fr": "Rav David Yossef · 1 min 52 · En hébreu. Lors d’un rassemblement de Yated HaTeshuva autour du 7 adar, il évoque avec affection le rav Raphaël Cohen, l’estime que lui portait son père le rav Ovadia Yossef, et bénit les participants.",
+     "en": "Rav David Yosef · 1 min 52 · In Hebrew. At a Yated HaTeshuva gathering around 7 Adar, he speaks warmly of Rav Raphael Cohen and the esteem his father Rav Ovadia Yosef held for him, and blesses the participants.",
+     "he": "הרב דוד יוסף · 1:52 · בכינוס של יתד התשובה סביב ז׳ באדר הוא מדבר בחיבה על הרב רפאל כהן ועל הערכת אביו, הרב עובדיה יוסף, ומברך את המשתתפים."
+    }
+   },
+   {
+    "id": "v-safed",
+    "type": "video",
+    "src": "assets/videos/safed.mp4",
+    "poster": "assets/photos/archives/film-safed.jpg",
+    "categorie": "films",
+    "titre": {
+     "fr": "Yated HaTeshuva à Safed",
+     "en": "Yated HaTeshuva in Safed",
+     "he": "יתד התשובה בצפת"
+    },
+    "texte": {
+     "fr": "39 s · Le travail de transmission de la Torah et la vie de la communauté.",
+     "en": "39 s · Torah transmission and community life.",
+     "he": "39 שניות · הפצת תורה וחיי הקהילה."
+    }
+   },
+   {
+    "id": "v-jerusalem",
+    "type": "video",
+    "src": "assets/videos/jerusalem-v7.mp4",
+    "poster": "assets/photos/archives/film-jerusalem.jpg",
+    "categorie": "ghriba",
+    "titre": {
+     "fr": "La Ghriba à Jérusalem",
+     "en": "La Ghriba in Jerusalem",
+     "he": "אלגריבה ירושלים"
+    },
+    "texte": {
+     "fr": "3 min 03 · Fêtes tunisiennes, chœur Pirchei Yerushalayim, allumage par le rav Meïr Mazouz et chant de Moshe Louk. Les vues d’archives ne montrent pas l’état actuel du chantier.",
+     "en": "3 min 03 · Tunisian celebrations, the Pirchei Yerushalayim choir, a candle lit by Rav Meir Mazouz and Moshe Louk singing. Archive views do not show the current state of the works.",
+     "he": "3:03 · חגיגות תוניסאיות, מקהלת פרחי ירושלים, הדלקה בידי הרב מאיר מאזוז ושירת משה לוק. צילומי הארכיון אינם מציגים את מצב העבודות כיום."
+    }
+   },
+   {
+    "id": "v-hafla",
+    "type": "video",
+    "src": "assets/videos/hafla-tunisie-djerba.mp4",
+    "poster": "assets/photos/archives/film-hafla.jpg",
+    "categorie": "ghriba",
+    "titre": {
+     "fr": "De la fête tunisienne à la tradition de Djerba",
+     "en": "From the Tunisian feast to the Djerba tradition",
+     "he": "מהחפלה התוניסאית למסורת ג׳רבה"
+    },
+    "texte": {
+     "fr": "46 s · Fête tunisienne, Moshe Louk, puis les bougies de Lag Baomer selon la tradition de Djerba.",
+     "en": "46 s · A Tunisian feast, Moshe Louk, then Lag BaOmer candles in the Djerba tradition.",
+     "he": "46 שניות · חפלה תוניסאית, משה לוק והדלקת ל״ג בעומר כמסורת ג׳רבה."
+    }
+   },
+   {
+    "id": "v-ch20",
+    "type": "video",
+    "src": "assets/videos/raphael-chaine-20.mp4",
+    "poster": "assets/photos/archives/film-chaine-20.jpg",
+    "categorie": "tele",
+    "titre": {
+     "fr": "Le rav Raphaël Cohen sur la Chaîne 20",
+     "en": "Rav Raphael Cohen on Channel 20",
+     "he": "הרב רפאל כהן בערוץ 20"
+    },
+    "texte": {
+     "fr": "28 s · La hiloula de Lag Baomer selon la tradition de Djerba, en Israël.",
+     "en": "28 s · The Lag BaOmer hilula in the Djerba tradition, in Israel.",
+     "he": "28 שניות · הילולת ל״ג בעומר כמסורת ג׳רבה בישראל."
+    }
+   },
+   {
+    "id": "v-paris",
+    "type": "video",
+    "src": "assets/videos/paris-arc-mobile.mp4",
+    "poster": "assets/photos/archives/film-paris.jpg",
+    "categorie": "tele",
+    "titre": {
+     "fr": "David Cohen devant l’Arc de triomphe",
+     "en": "David Cohen at the Arc de Triomphe",
+     "he": "דוד כהן מול שער הניצחון"
+    },
+    "texte": {
+     "fr": "24 s · À l’approche de Pessa’h, le souhait de voir les Juifs du monde entier se retrouver à Jérusalem.",
+     "en": "24 s · Before Passover, the wish to see Jews from all over the world gather in Jerusalem.",
+     "he": "24 שניות · לקראת פסח, המשאלה לראות את יהודי העולם מתאחדים בירושלים."
+    }
+   },
+   {
+    "id": "v-ch14-jer",
+    "type": "video",
+    "src": "assets/videos/david-chaine-14-jerusalem.mp4",
+    "poster": "assets/photos/archives/film-chaine-14-jerusalem.jpg",
+    "categorie": "tele",
+    "titre": {
+     "fr": "David Cohen sur la Chaîne 14 : la Journée de Jérusalem",
+     "en": "David Cohen on Channel 14: Jerusalem Day",
+     "he": "דוד כהן בערוץ 14: יום ירושלים"
+    },
+    "texte": {
+     "fr": "3 min 12 · La tradition selon laquelle la porte conservée à la Ghriba de Djerba serait celle du Temple.",
+     "en": "3 min 12 · The tradition that the door kept at the Djerba Ghriba came from the Temple.",
+     "he": "3:12 · המסורת שלפיה הדלת השמורה באלגריבה בג׳רבה היא מבית המקדש."
+    }
+   },
+   {
+    "id": "v-ch14-ticha",
+    "type": "video",
+    "src": "assets/videos/david-chaine-14-ticha.mp4",
+    "poster": "assets/photos/archives/film-chaine-14-ticha.jpg",
+    "categorie": "tele",
+    "titre": {
+     "fr": "David Cohen sur la Chaîne 14 : Ticha Beav",
+     "en": "David Cohen on Channel 14: Tisha B'Av",
+     "he": "דוד כהן בערוץ 14: תשעה באב"
+    },
+    "texte": {
+     "fr": "2 min 36 · Le sens de Ticha Beav et le centre du patrimoine juif tunisien à Jérusalem.",
+     "en": "2 min 36 · The meaning of Tisha B'Av and the Tunisian Jewish heritage centre in Jerusalem.",
+     "he": "2:36 · משמעות תשעה באב והמרכז למורשת יהדות תוניסיה בירושלים."
+    }
+   },
+   {
+    "id": "a-hanoucca",
+    "type": "image",
+    "src": "assets/photos/archives/hanoucca.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Allumage de Hanoucca",
+     "en": "Lighting the Hanukkah candles",
+     "he": "הדלקת נרות חנוכה"
+    },
+    "texte": {
+     "fr": "Devant un portrait du rav Ovadia Yossef.",
+     "en": "In front of a portrait of Rav Ovadia Yosef.",
+     "he": "מול דיוקן הרב עובדיה יוסף."
+    }
+   },
+   {
+    "id": "a-pierre",
+    "type": "image",
+    "src": "assets/photos/archives/premiere-pierre.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "La première pierre de La Ghriba de Jérusalem",
+     "en": "The first stone of La Ghriba of Jerusalem",
+     "he": "אבן הפינה לאלגריבה ירושלים"
+    },
+    "texte": {
+     "fr": "Les rabbanim Raphaël Cohen et Meïr Mazouz.",
+     "en": "Rabbis Raphael Cohen and Meir Mazouz.",
+     "he": "הרבנים רפאל כהן ומאיר מאזוז."
+    }
+   },
+   {
+    "id": "a-torah",
+    "type": "image",
+    "src": "assets/photos/archives/torah.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Avec un Sefer Torah",
+     "en": "With a Torah scroll",
+     "he": "עם ספר תורה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-ovadia-lecture",
+    "type": "image",
+    "src": "assets/photos/archives/ovadia-lecture.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Au micro, auprès du rav Ovadia Yossef",
+     "en": "At the microphone, beside Rav Ovadia Yosef",
+     "he": "ליד הרב עובדיה יוסף"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-ovadia-parole",
+    "type": "image",
+    "src": "assets/photos/archives/ovadia-parole.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Le rav Ovadia Yossef prend la parole",
+     "en": "Rav Ovadia Yosef speaking",
+     "he": "הרב עובדיה יוסף נושא דברים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-ovadia-micro",
+    "type": "image",
+    "src": "assets/photos/archives/ovadia-micro.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Aux côtés du rav Ovadia Yossef",
+     "en": "Beside Rav Ovadia Yosef",
+     "he": "לצד הרב עובדיה יוסף"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-ovadia-main",
+    "type": "image",
+    "src": "assets/photos/archives/ovadia-main.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Baiser la main du rav Ovadia Yossef",
+     "en": "Kissing the hand of Rav Ovadia Yosef",
+     "he": "נשיקת יד הרב עובדיה יוסף"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-siyoum",
+    "type": "image",
+    "src": "assets/photos/archives/siyoum-mazouz.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Siyoum du Talmud avec le rav Meïr Mazouz",
+     "en": "Talmud siyum with Rav Meir Mazouz",
+     "he": "סיום הש״ס עם הרב מאיר מאזוז"
+    },
+    "texte": {
+     "fr": "Tichri 5785. Photo : Yishaï Yerushalmi.",
+     "en": "Tishrei 5785. Photo: Yishai Yerushalmi.",
+     "he": "תשרי תשפ״ה. צילום: ישי ירושלמי."
+    }
+   },
+   {
+    "id": "a-scene",
+    "type": "image",
+    "src": "assets/photos/archives/rabbanim-scene.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Les rabbanim Raphaël Cohen, Meïr Mazouz et Shlomo Amar",
+     "en": "Rabbis Raphael Cohen, Meir Mazouz and Shlomo Amar",
+     "he": "הרבנים רפאל כהן, מאיר מאזוז ושלמה עמאר"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-portrait",
+    "type": "image",
+    "src": "assets/photos/archives/portrait-rav.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Le rav Raphaël Cohen",
+     "en": "Rav Raphael Cohen",
+     "he": "הרב רפאל כהן"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-livre",
+    "type": "image",
+    "src": "assets/photos/archives/maguid-harakia.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Remise du livre Maguid HaRakia au rav Meïr Mazouz",
+     "en": "Presenting Maguid HaRakia to Rav Meir Mazouz",
+     "he": "הגשת הספר מגיד הרקיע לרב מאיר מאזוז"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-hiloula",
+    "type": "image",
+    "src": "assets/photos/archives/hiloula-moche.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Hiloula de Moché Rabbénou, 5785",
+     "en": "Hilula of Moshe Rabbenu, 5785",
+     "he": "הילולת משה רבנו, תשפ״ה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-consul",
+    "type": "image",
+    "src": "assets/photos/archives/consul.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Rencontre avec le consul Roni Lévy et Moché Halperin",
+     "en": "Meeting with Consul Roni Levy and Moshe Halperin",
+     "he": "פגישה עם הקונסול רוני לוי ומשה הלפרין"
+    },
+    "texte": {
+     "fr": "Au sujet du projet de quatre synagogues à Jérusalem.",
+     "en": "About the project of four synagogues in Jerusalem.",
+     "he": "בנושא פרויקט ארבעה בתי כנסת בירושלים."
+    }
+   },
+   {
+    "id": "a-hamets",
+    "type": "image",
+    "src": "assets/photos/archives/hamets-safed.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Brûlage du hamets à Safed",
+     "en": "Burning the chametz in Safed",
+     "he": "ביעור חמץ בצפת"
+    },
+    "texte": {
+     "fr": "Devant le paysage de Safed.",
+     "en": "Overlooking Safed.",
+     "he": "מול נופי צפת."
+    }
+   },
+   {
+    "id": "a-prenom",
+    "type": "image",
+    "src": "assets/photos/archives/annonce-prenom.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Au moment de l’annonce du prénom",
+     "en": "Announcing the name",
+     "he": "בעת קריאת השם"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-mazouz",
+    "type": "image",
+    "src": "assets/photos/archives/avec-mazouz.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Aux côtés du rav Meïr Mazouz",
+     "en": "Beside Rav Meir Mazouz",
+     "he": "לצד הרב מאיר מאזוז"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-arche",
+    "type": "image",
+    "src": "assets/photos/archives/arche-sainte.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Devant l’arche sainte",
+     "en": "Before the Holy Ark",
+     "he": "מול ארון הקודש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-accueil",
+    "type": "image",
+    "src": "assets/photos/archives/accueil.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Accueil des participants",
+     "en": "Welcoming participants",
+     "he": "קבלת פני המשתתפים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-soucca",
+    "type": "image",
+    "src": "assets/photos/archives/soucca.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Dans la soucca",
+     "en": "In the sukkah",
+     "he": "בסוכה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-bibliotheque",
+    "type": "image",
+    "src": "assets/photos/archives/bibliotheque.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Devant la bibliothèque",
+     "en": "By the library",
+     "he": "ליד ארון הספרים"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-table",
+    "type": "image",
+    "src": "assets/photos/archives/table-fleurie.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Rassemblement",
+     "en": "A gathering",
+     "he": "כינוס"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-sourire",
+    "type": "image",
+    "src": "assets/photos/archives/sourire.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Rencontre",
+     "en": "A meeting",
+     "he": "מפגש"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-rencontre",
+    "type": "image",
+    "src": "assets/photos/archives/rencontre.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Échange",
+     "en": "A conversation",
+     "he": "שיחה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-ronde",
+    "type": "image",
+    "src": "assets/photos/archives/ronde.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Dans la joie",
+     "en": "In joy",
+     "he": "בשמחה"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-colonnes",
+    "type": "image",
+    "src": "assets/photos/archives/colonnes-bleues.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Moment d’étude",
+     "en": "A moment of study",
+     "he": "רגע של לימוד"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-seau",
+    "type": "image",
+    "src": "assets/photos/archives/seau.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Avec un rabbin",
+     "en": "With a rabbi",
+     "he": "עם רב"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-recueil",
+    "type": "image",
+    "src": "assets/photos/archives/recueillement.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Recueillement",
+     "en": "Contemplation",
+     "he": "התבודדות"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "id": "a-tefilines",
+    "type": "image",
+    "src": "assets/photos/archives/tefilines.jpg",
+    "categorie": "rav",
+    "titre": {
+     "fr": "Talit et téfilines",
+     "en": "Tallit and tefillin",
+     "he": "טלית ותפילין"
+    },
+    "texte": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
    {
     "id": "p1",
     "type": "video",
@@ -1054,5 +1720,251 @@
   "telephone": "",
   "email": "",
   "carte": ""
+ },
+ "ghriba": {
+  "actif": true,
+  "surtitre": {
+   "fr": "De Safed à Jérusalem",
+   "en": "From Safed to Jerusalem",
+   "he": "מצפת לירושלים"
+  },
+  "titre": {
+   "fr": "Le rav Raphaël Cohen et La Ghriba de Jérusalem",
+   "en": "Rav Raphael Cohen and La Ghriba of Jerusalem",
+   "he": "הרב רפאל כהן ואלגריבה ירושלים"
+  },
+  "texte": {
+   "fr": "Le rav Raphaël Cohen a fondé Yated HaTeshuva à Safed. Découvrez ce travail et le projet de La Ghriba à Jérusalem.",
+   "en": "Rav Raphael Cohen founded Yated HaTeshuva in Safed. Discover this work and the La Ghriba project in Jerusalem.",
+   "he": "הרב רפאל כהן ייסד את יתד התשובה בצפת. גלו את הפעילות ואת פרויקט אלגריבה בירושלים."
+  },
+  "film": {
+   "src": "assets/videos/principal.mp4",
+   "poster": "assets/photos/archives/film-principal.jpg",
+   "titre": {
+    "fr": "Le rav Raphaël Cohen, de Safed à Jérusalem",
+    "en": "Rav Raphael Cohen, from Safed to Jerusalem",
+    "he": "הרב רפאל כהן, מצפת לירושלים"
+   },
+   "texte": {
+    "fr": "3 min 02 · Images d’archives et reconstitutions · Avec l’enregistrement complet du rav Ovadia Yossef pour Yated HaTeshuva, en hébreu.",
+    "en": "3 min 02 · Archive footage and reconstructions · With the full recording of Rav Ovadia Yosef for Yated HaTeshuva, in Hebrew.",
+    "he": "3:02 דקות · צילומי ארכיון ושחזורים · כולל ההקלטה המלאה של הרב עובדיה יוסף ליתד התשובה."
+   }
+  },
+  "chiffres": [
+   {
+    "valeur": {
+     "fr": "43 ans",
+     "en": "43 years",
+     "he": "43 שנה"
+    },
+    "label": {
+     "fr": "de transmission",
+     "en": "of transmission",
+     "he": "של מסירת תורה"
+    }
+   },
+   {
+    "valeur": {
+     "fr": "14 à 15",
+     "en": "14 to 15",
+     "he": "14–15"
+    },
+    "label": {
+     "fr": "institutions et initiatives",
+     "en": "institutions and initiatives",
+     "he": "מוסדות ויוזמות"
+    }
+   },
+   {
+    "valeur": {
+     "fr": "Safed · Jérusalem",
+     "en": "Safed · Jerusalem",
+     "he": "צפת · ירושלים"
+    },
+    "label": {
+     "fr": "deux villes saintes",
+     "en": "two holy cities",
+     "he": "שתי ערי קודש"
+    }
+   }
+  ],
+  "institutionsTitre": {
+   "fr": "Les institutions en un coup d’œil",
+   "en": "The institutions at a glance",
+   "he": "המוסדות במבט אחד"
+  },
+  "institutionsNote": {
+   "fr": "Cette sélection donne un aperçu des institutions et initiatives. Elle ne constitue pas un inventaire complet.",
+   "en": "This selection gives an overview of the institutions and initiatives. It is not a complete list.",
+   "he": "מבחר זה מציג סקירה של המוסדות והיוזמות, ואינו רשימה מלאה."
+  },
+  "institutions": [
+   {
+    "logo": "assets/photos/logos/yated.jpg",
+    "nom": {
+     "fr": "Yated HaTeshuva à Safed",
+     "en": "Yated HaTeshuva in Safed",
+     "he": "יתד התשובה – צפת"
+    },
+    "hebreu": "יתד התשובה",
+    "detail": {
+     "fr": "Les institutions fondées par le rav Raphaël Cohen.",
+     "en": "The institutions founded by Rav Raphael Cohen.",
+     "he": "המוסדות שייסד הרב רפאל כהן."
+    }
+   },
+   {
+    "logo": "assets/photos/logos/kanfei-yona.jpg",
+    "nom": {
+     "fr": "Kanfei Yona",
+     "en": "Kanfei Yona",
+     "he": "כנפי יונה"
+    },
+    "hebreu": "כנפי יונה",
+    "detail": {
+     "fr": "Lycée Beit Yaakov à Safed",
+     "en": "Beit Yaakov high school in Safed",
+     "he": "תיכון בית יעקב בצפת"
+    }
+   },
+   {
+    "logo": "assets/photos/logos/shoshanim-ledavid.jpg",
+    "nom": {
+     "fr": "Shoshanim LeDavid",
+     "en": "Shoshanim LeDavid",
+     "he": "שושנים לדוד"
+    },
+    "hebreu": "שושנים לדוד",
+    "detail": {
+     "fr": "",
+     "en": "",
+     "he": ""
+    }
+   },
+   {
+    "logo": "assets/photos/logos/keter-hahen.jpg",
+    "nom": {
+     "fr": "Keter HaHen",
+     "en": "Keter HaHen",
+     "he": "כתר החן"
+    },
+    "hebreu": "כתר החן",
+    "detail": {
+     "fr": "Séminaire Beit Yaakov",
+     "en": "Beit Yaakov seminary",
+     "he": "סמינר בית יעקב"
+    }
+   },
+   {
+    "logo": "assets/photos/logos/maorot-avi.jpg",
+    "nom": {
+     "fr": "Institut Maorot Avi",
+     "en": "Maorot Avi Institute",
+     "he": "מכון מאורות אבי"
+    },
+    "hebreu": "מכון מאורות אבי",
+    "detail": {
+     "fr": "Publication et réédition d’ouvrages des maîtres séfarades.",
+     "en": "Publishing and reissuing the works of Sephardic masters.",
+     "he": "הוצאה לאור והדפסה מחודשת של ספרי חכמי ספרד."
+    }
+   },
+   {
+    "logo": "assets/photos/logos/yad-israel.jpg",
+    "nom": {
+     "fr": "Yad Israël",
+     "en": "Yad Israel",
+     "he": "יד ישראל"
+    },
+    "hebreu": "יד ישראל",
+    "detail": {
+     "fr": "Œuvres d’entraide à Safed et à Jérusalem, sous la présidence du rav Raphaël Cohen.",
+     "en": "Mutual-aid charities in Safed and Jerusalem, chaired by Rav Raphael Cohen.",
+     "he": "מפעלי חסד בצפת ובירושלים, בנשיאות הרב רפאל כהן."
+    }
+   },
+   {
+    "logo": "assets/photos/logos/pirhei-kehouna.jpg",
+    "nom": {
+     "fr": "Pirhei Kehouna",
+     "en": "Pirchei Kehuna",
+     "he": "פרחי כהונה"
+    },
+    "hebreu": "פרחי כהונה",
+    "detail": {
+     "fr": "Talmud Torah au cœur de l’ancien quartier juif de Safed.",
+     "en": "Talmud Torah in the heart of Safed's old Jewish quarter.",
+     "he": "תלמוד תורה בלב העיר העתיקה של צפת."
+    }
+   },
+   {
+    "logo": "assets/photos/logos/otzarot.png",
+    "nom": {
+     "fr": "Otzarot",
+     "en": "Otzarot",
+     "he": "אוצרות"
+    },
+    "hebreu": "אוצרות",
+    "detail": {
+     "fr": "Revue consacrée au patrimoine juif de Tunisie et de Djerba.",
+     "en": "A journal devoted to the Jewish heritage of Tunisia and Djerba.",
+     "he": "כתב עת למורשת יהדות תוניסיה וג׳רבה."
+    }
+   },
+   {
+    "logo": "assets/photos/logos/beit-ehad.jpg",
+    "nom": {
+     "fr": "Beit Ehad à Jérusalem",
+     "en": "Beit Ehad in Jerusalem",
+     "he": "בית אחד – ירושלים"
+    },
+    "hebreu": "בית אחד - ירושלים",
+    "detail": {
+     "fr": "Union des communautés de Tunis et de Djerba.",
+     "en": "Union of the communities of Tunis and Djerba.",
+     "he": "איגוד קהילות תוניס וג׳רבה."
+    }
+   }
+  ],
+  "partenaireTitre": {
+   "fr": "Devenir partenaire",
+   "en": "Become a partner",
+   "he": "הצטרפו כשותפים"
+  },
+  "partenaireTexte": {
+   "fr": "Le projet de La Ghriba à Jérusalem cherche un partenaire pour l’aider à mener les travaux et à préparer l’ouverture. L’expérience acquise à Safed donne un point de départ à cette démarche.\n\nLa première étape est un échange sur les travaux, leur calendrier et la manière d’y prendre part.",
+   "en": "The La Ghriba project in Jerusalem is looking for a partner to help carry out the works and prepare the opening. The experience gained in Safed is the starting point.\n\nThe first step is a conversation about the works, their schedule and how to take part.",
+   "he": "פרויקט אלגריבה בירושלים מחפש שותף שיסייע בביצוע העבודות ובהכנת הפתיחה. הניסיון שנצבר בצפת הוא נקודת המוצא.\n\nהצעד הראשון הוא שיחה על העבודות, לוח הזמנים ואופן ההשתתפות."
+  },
+  "montants": [
+   52,
+   520,
+   720
+  ],
+  "devise": "₪",
+  "mois": 60,
+  "montantsNote": {
+   "fr": "Par mois, pendant 60 mois, en shekels israéliens.",
+   "en": "Per month, for 60 months, in Israeli shekels.",
+   "he": "לחודש, במשך 60 חודשים, בשקלים."
+  },
+  "contactNom": "David Cohen",
+  "whatsapp": "https://wa.me/972587630000",
+  "email": "e580126415@gmail.com",
+  "contactTexte": {
+   "fr": "Pour parler du projet, d’un partenariat ou d’un virement depuis l’étranger.",
+   "en": "To talk about the project, a partnership or a transfer from abroad.",
+   "he": "לשיחה על הפרויקט, על שותפות או על העברה מחו״ל."
+  },
+  "allodons": "https://www.allodons.fr/la-ghriba",
+  "banque": {
+   "beneficiaire": "Comité pour la construction de la synagogue La Ghriba et d’un centre spirituel et culturel du judaïsme tunisien",
+   "beneficiaireHe": "הוועד להקמת ביהכנ'ס אלגריבה ומרכז רוחני תרבותי ליהדות תוניסיה",
+   "banque": "Discount (11)",
+   "agence": "Safed (098)",
+   "compte": "5403504"
+  }
  }
 }

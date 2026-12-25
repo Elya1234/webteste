@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Frank+Ruhl+Libre:wght@500;700&family=Manrope:wght@400;600;700;800&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=20261222c">
+  <link rel="stylesheet" href="assets/style.css?v=20261225a">
 </head>
 <body>
 
@@ -134,6 +134,7 @@
           <a class="pill gold" href="#tirelire" id="ctaDon" data-i18n="give"></a>
           <a class="pill" href="#projets" data-bind="projets.titre"></a>
           <a class="pill" href="#beracha" id="ctaBeracha" data-bind="beracha.titre"></a>
+          <a class="pill" href="#ghriba" data-i18n="ghNav"></a>
           <a class="pill" href="#catalogue" data-bind="catalogue.titre"></a>
           <a class="pill" href="#rib" data-i18n="bank"></a>
         </nav>
@@ -168,6 +169,16 @@
           <ul class="hours" id="hours"></ul>
         </div>
       </div>
+    </section>
+
+    <section class="section ghriba" id="ghriba" hidden>
+      <div class="sec-head reveal">
+        <div class="eyebrow" data-bind="ghriba.surtitre"></div>
+        <h2 class="sec-title" data-bind="ghriba.titre"></h2>
+        <p class="sec-sub" data-bind="ghriba.texte"></p>
+        <svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg>
+      </div>
+      <div id="ghribaBody"></div>
     </section>
 
     <section class="section" id="catalogue">
@@ -332,10 +343,10 @@
   <span data-i18n="editSite"></span>
 </a>
 
-<script src="assets/qrcode.js?v=20261222c"></script>
-<script src="assets/store.js?v=20261222c"></script>
-<script src="assets/edit.js?v=20261222c"></script>
-<script src="assets/app.js?v=20261222c"></script>
-<script src="assets/quotidien.js?v=20261222c"></script>
+<script src="assets/qrcode.js?v=20261225a"></script>
+<script src="assets/store.js?v=20261225a"></script>
+<script src="assets/edit.js?v=20261225a"></script>
+<script src="assets/app.js?v=20261225a"></script>
+<script src="assets/quotidien.js?v=20261225a"></script>
 </body>
 </html>

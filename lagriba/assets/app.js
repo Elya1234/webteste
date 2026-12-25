@@ -18,6 +18,7 @@
       transfer: "Virement bancaire", ribTitle: "Nos coordonnées bancaires",
       ribSub: "Pour un don par virement, ponctuel ou permanent. Indiquez la référence pour que nous puissions vous remercier et vous adresser votre reçu.",
       ribLabel: "Relevé d'identité bancaire", holder: "Titulaire", ref: "Référence à indiquer", reference: "Référence", amount: "Montant", bankName: "Banque",
+      mainFilm: "Film principal", ghProject: "La Ghriba à Jérusalem", waWrite: "Écrire à {x} sur WhatsApp", ghAllodons: "Don en ligne · AlloDons (€)", ghBankTitle: "Virement en Israël", branch: "Agence", account: "Compte", ghNav: "Safed · Jérusalem",
       copy: "Copier", copied: "Copié dans le presse-papiers", copyFail: "Copie impossible", copyAll: "Copier toutes les coordonnées",
       findUs: "Nous trouver", address: "Adresse", phone: "Téléphone", email: "E-mail", admin: "Administration", box: "Tirelire",
       yourGift: "Votre don", card: "Carte bancaire", cardSub: "Paiement en ligne sécurisé", transferSub: "Avec notre RIB",
@@ -45,6 +46,7 @@
       transfer: "Bank transfer", ribTitle: "Our bank details",
       ribSub: "For a one-off or standing-order gift by bank transfer. Please add the reference so we can thank you and send your receipt.",
       ribLabel: "Bank account details", holder: "Account holder", ref: "Payment reference", reference: "Reference", amount: "Amount", bankName: "Bank",
+      mainFilm: "Main film", ghProject: "La Ghriba in Jerusalem", waWrite: "Message {x} on WhatsApp", ghAllodons: "Give online · AlloDons (€)", ghBankTitle: "Transfer in Israel", branch: "Branch", account: "Account", ghNav: "Safed · Jerusalem",
       copy: "Copy", copied: "Copied to clipboard", copyFail: "Unable to copy", copyAll: "Copy all details",
       findUs: "Find us", address: "Address", phone: "Phone", email: "Email", admin: "Admin", box: "Box",
       yourGift: "Your gift", card: "Card payment", cardSub: "Secure online payment", transferSub: "Using our bank details",
@@ -72,6 +74,7 @@
       transfer: "העברה בנקאית", ribTitle: "פרטי החשבון שלנו",
       ribSub: "לתרומה בהעברה בנקאית, חד־פעמית או קבועה. נא לציין את האסמכתא כדי שנוכל להודות לכם ולשלוח קבלה.",
       ribLabel: "פרטי חשבון בנק", holder: "שם בעל החשבון", ref: "אסמכתא לציון", reference: "אסמכתא", amount: "סכום", bankName: "בנק",
+      mainFilm: "הסרט המרכזי", ghProject: "אלגריבה ירושלים", waWrite: "כתבו ל{x} בוואטסאפ", ghAllodons: "תרומה מקוונת · AlloDons (€)", ghBankTitle: "העברה בנקאית בישראל", branch: "סניף", account: "חשבון", ghNav: "צפת · ירושלים",
       copy: "העתקה", copied: "הועתק", copyFail: "ההעתקה נכשלה", copyAll: "העתקת כל הפרטים",
       findUs: "איך מגיעים", address: "כתובת", phone: "טלפון", email: "דוא״ל", admin: "ניהול", box: "קופה",
       yourGift: "התרומה שלך", card: "כרטיס אשראי", cardSub: "תשלום מקוון מאובטח", transferSub: "באמצעות פרטי הבנק שלנו",
@@ -96,6 +99,7 @@
   function euro(n) { return U.euro(n, lang); }
 
   var ICON = {
+    chat: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.6 7.3L3 20.5l1.8-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg>',
     play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>',
     copy: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
     pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -147,7 +151,7 @@
     else $("brandLogo").innerHTML = ICON.star;
 
     $("ribbon").hidden = !tr(site.infos.annonce);
-    renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
+    renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGhriba(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
     if (E()) $("ribbon").hidden = false;
     if (window.LagribaDaily) window.LagribaDaily.render();
     hook();
@@ -189,6 +193,69 @@
     var h = site.infos.horaires || [];
     $("hours").innerHTML = h.length ? h.map(function (r, i) { return '<li data-li="infos.horaires:' + i + '"><span data-e="infos.horaires.' + i + '.label">' + esc(tr(r.label)) + '</span><b data-e="infos.horaires.' + i + '.valeur">' + esc(tr(r.valeur)) + "</b></li>"; }).join("")
       : "<li><span>" + esc(t("hoursSoon")) + "</span></li>";
+  }
+
+  /* ---------- De Safed à Jérusalem ---------- */
+  function renderGhriba() {
+    var g = site.ghriba, sec = $("ghriba");
+    if (!sec) return;
+    sec.hidden = !g || (g.actif === false && !E());
+    if (!g) return;
+    var P = "ghriba.";
+    var film = g.film || {};
+    var h = '<div class="gh-film reveal">' +
+      '<div class="gh-player" id="ghPlayer" data-img="ghriba.film.poster" data-bg="' + esc(film.poster || "") + '">' +
+      (film.src ? '<button type="button" class="gh-play" id="ghPlay" aria-label="' + esc(t("video")) + '">' + ICON.play + "</button>" : "") + "</div>" +
+      '<div class="gh-film-cap"><span class="eyebrow">' + esc(t("mainFilm")) + '</span><h3 data-e="ghriba.film.titre">' + esc(tr(film.titre)) + '</h3><p data-e="ghriba.film.texte">' + esc(tr(film.texte)) + "</p></div></div>";
+    var ch = g.chiffres || [];
+    if (ch.length) h += '<div class="gh-stats reveal">' + ch.map(function (c, i) {
+      return '<div class="gh-stat"><b data-e="ghriba.chiffres.' + i + '.valeur">' + esc(tr(c.valeur)) + '</b><span data-e="ghriba.chiffres.' + i + '.label">' + esc(tr(c.label)) + "</span></div>";
+    }).join("") + "</div>";
+    var ins = g.institutions || [];
+    h += '<h3 class="gh-h3 reveal" data-e="ghriba.institutionsTitre">' + esc(tr(g.institutionsTitre)) + "</h3>" +
+      '<div class="gh-inst" id="institList">' + ins.map(function (x, i) {
+        return '<article class="gh-card reveal" data-li="ghriba.institutions:' + i + '"><div class="gh-logo" data-img="ghriba.institutions.' + i + '.logo">' +
+          (x.logo ? '<img alt="" loading="lazy" data-src="' + esc(x.logo) + '">' : '<span class="ph">' + ICON.image + "</span>") + "</div>" +
+          '<h4 data-e="ghriba.institutions.' + i + '.nom">' + esc(tr(x.nom)) + "</h4>" +
+          ((x.hebreu && x.hebreu !== tr(x.nom)) || E() ? '<span class="gh-he" dir="rtl" lang="he" data-e="ghriba.institutions.' + i + '.hebreu">' + esc(x.hebreu || "") + "</span>" : "") +
+          (tr(x.detail) || E() ? '<p data-e="ghriba.institutions.' + i + '.detail">' + esc(tr(x.detail)) + "</p>" : "") + "</article>";
+      }).join("") + "</div>" +
+      '<p class="gh-note reveal" data-e="ghriba.institutionsNote">' + esc(tr(g.institutionsNote)) + "</p>";
+    var b = g.banque || {}, cur = g.devise || "₪";
+    h += '<div class="gh-partner reveal"><div class="gh-partner-txt"><div class="eyebrow" style="color:var(--gold)">' + esc(t("ghProject")) + "</div>" +
+      '<h3 data-e="ghriba.partenaireTitre">' + esc(tr(g.partenaireTitre)) + '</h3><div class="gh-ptext" data-e="ghriba.partenaireTexte" data-multi>' +
+      String(tr(g.partenaireTexte)).split(/\n\s*\n/).filter(Boolean).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
+      '<div class="gh-amounts" dir="ltr">' + (g.montants || []).map(function (m) { return '<span class="gh-amount"><b>' + esc(String(m)) + "</b><small>" + esc(cur) + "</small></span>"; }).join("") + "</div>" +
+      '<p class="gh-small" data-e="ghriba.montantsNote">' + esc(tr(g.montantsNote)) + "</p>" +
+      '<div class="gh-actions">' +
+      (g.whatsapp ? '<a class="pill gold" target="_blank" rel="noopener" href="' + esc(g.whatsapp) + '">' + ICON.chat + "<span>" + esc(t("waWrite", g.contactNom || "")) + "</span></a>" : "") +
+      (g.allodons ? '<a class="pill ghost-light" target="_blank" rel="noopener" href="' + esc(g.allodons) + '"><span>' + esc(t("ghAllodons")) + "</span></a>" : "") +
+      "</div>" +
+      '<p class="gh-small"><span data-e="ghriba.contactTexte">' + esc(tr(g.contactTexte)) + "</span>" + (g.email ? ' <a dir="ltr" href="mailto:' + esc(g.email) + '">' + esc(g.email) + "</a>" : "") + "</p></div>" +
+      '<div class="gh-bank"><div class="bc-label">' + esc(t("ghBankTitle")) + "</div>" +
+      '<div class="gh-bank-row"><span>' + esc(t("holder")) + '</span><b data-e="ghriba.banque.beneficiaire">' + esc(b.beneficiaire || "") + "</b>" +
+      (b.beneficiaireHe ? '<b class="gh-he" dir="rtl" lang="he" data-e="ghriba.banque.beneficiaireHe">' + esc(b.beneficiaireHe) + "</b>" : "") + "</div>" +
+      '<div class="gh-bank-grid"><div><span>' + esc(t("bankName")) + '</span><b dir="ltr" data-e="ghriba.banque.banque">' + esc(b.banque || "") + "</b></div>" +
+      "<div><span>" + esc(t("branch")) + '</span><b dir="ltr" data-e="ghriba.banque.agence">' + esc(b.agence || "") + "</b></div>" +
+      "<div><span>" + esc(t("account")) + '</span><b dir="ltr" class="mono" data-e="ghriba.banque.compte">' + esc(b.compte || "") + "</b>" +
+      '<button type="button" class="gh-copy" data-copy="' + esc(b.compte || "") + '">' + esc(t("copy")) + "</button></div></div></div></div>";
+    $("ghribaBody").innerHTML = h;
+    bgImg($("ghPlayer"), film.poster);
+    $("ghribaBody").querySelectorAll("img[data-src]").forEach(function (im) { S.resolve(im.getAttribute("data-src")).then(function (u) { im.src = u; }); });
+    var play = $("ghPlay");
+    if (play) play.addEventListener("click", function (e) {
+      e.stopPropagation();
+      S.resolve(film.src).then(function (u) {
+        $("ghPlayer").innerHTML = '<video controls autoplay playsinline' + (film.poster ? ' poster="' + esc(film.poster) + '"' : "") + ' src="' + esc(u) + '"></video>';
+      });
+    });
+    $("ghribaBody").querySelectorAll("[data-copy]").forEach(function (bt) {
+      bt.addEventListener("click", function () {
+        var v = bt.getAttribute("data-copy");
+        (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { toast(t("copied")); }, function () { toast(v); });
+      });
+    });
+    observe($("ghribaBody").querySelectorAll(".reveal"));
   }
 
   /* ---------- nos actions ---------- */
@@ -285,7 +352,7 @@
     g.innerHTML = items.map(function (m, i) {
       var cat = catName(m.categorie), text = tr(m.texte);
       return '<button class="tile" type="button" data-li="catalogue.medias:' + all.indexOf(m) + '" data-i="' + i + '" aria-label="' + esc(tr(m.titre) || t("video")) + '">' +
-        '<span class="tile-media" data-src="' + esc(m.src) + '" data-type="' + esc(m.type) + '"></span>' +
+        '<span class="tile-media" data-src="' + esc(m.src) + '" data-type="' + esc(m.type) + '"' + (m.poster ? ' data-poster="' + esc(m.poster) + '"' : "") + "></span>" +
         (m.type === "video" ? '<span class="play">' + ICON.play + "</span>" : "") +
         '<span class="tile-cap">' + (cat ? '<span class="tile-cat">' + esc(cat) + "</span>" : "") +
         '<span class="tile-title">' + esc(tr(m.titre)) + "</span>" +
@@ -302,6 +369,8 @@
     var yt = U.youtube(src), vm = U.vimeo(src);
     if (type === "video" && yt) { el.outerHTML = '<img class="yt-thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg">'; return; }
     if (type === "video" && vm) { el.outerHTML = '<span class="ph">' + ICON.play + "Vimeo</span>"; return; }
+    var poster = el.getAttribute("data-poster");
+    if (type === "video" && poster) { S.resolve(poster).then(function (u) { if (el.parentNode) el.outerHTML = '<img loading="lazy" alt="" src="' + esc(u) + '">'; }); return; }
     S.resolve(src).then(function (u) {
       if (!el.parentNode) return;
       el.outerHTML = type === "video" ? '<video muted playsinline preload="metadata" src="' + esc(u) + '#t=0.5"></video>' : '<img loading="lazy" alt="" src="' + esc(u) + '">';
@@ -320,7 +389,7 @@
       if (m.type === "video" && yt) box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&rel=0&hl=' + lang + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="' + esc(t("video")) + '"></iframe>' + cap;
       else if (m.type === "video" && vm) box.innerHTML = '<iframe src="https://player.vimeo.com/video/' + vm + '?autoplay=1" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="' + esc(t("video")) + '"></iframe>' + cap;
       else S.resolve(m.src).then(function (u) {
-        box.innerHTML = (m.type === "video" ? '<video controls autoplay playsinline src="' + esc(u) + '"></video>' : '<img alt="' + esc(tr(m.titre)) + '" src="' + esc(u) + '">') + cap;
+        box.innerHTML = (m.type === "video" ? '<video controls autoplay playsinline' + (m.poster ? ' poster="' + esc(m.poster) + '"' : "") + ' src="' + esc(u) + '"></video>' : '<img alt="' + esc(tr(m.titre)) + '" src="' + esc(u) + '">') + cap;
       });
     }
     var many = items.length > 1;

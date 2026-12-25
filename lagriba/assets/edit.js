@@ -15,7 +15,7 @@
       edit: "Modifier le site", photo: "Changer la photo", bg: "Changer l'image de fond", logo: "Changer le logo",
       del: "Supprimer", left: "Avant", right: "Après", modify: "Modifier", sendFail: "Envoi impossible : ",
       confirmDel: "Supprimer cet élément ?", tip: "Cliquez sur un texte pour l'écrire. Les changements s'enregistrent tout seuls.",
-      add: { projectList: "Ajouter un projet", gallery: "Ajouter des photos ou vidéos", coins: "Ajouter une pièce", motifs: "Ajouter un motif", berachaTypes: "Ajouter un type", hours: "Ajouter un horaire" },
+      add: { projectList: "Ajouter un projet", gallery: "Ajouter des photos ou vidéos", coins: "Ajouter une pièce", motifs: "Ajouter un motif", berachaTypes: "Ajouter un type", hours: "Ajouter un horaire", institList: "Ajouter une institution" },
       amount: "Montant en euros (ex. 5 ou 0,50) :", label: "Texte :", newProject: "Nouveau projet", newText: "Nouveau",
       title: "Titre", text: "Texte", goal: "Objectif (€)", collected: "Déjà collecté (€)", category: "Catégorie", newCat: "+ Nouvelle catégorie…",
       catName: "Nom de la nouvelle catégorie :", replace: "Remplacer la photo / vidéo", close: "Fermer", uploading: "Envoi en cours… ",
@@ -27,7 +27,7 @@
       edit: "Edit the site", photo: "Change photo", bg: "Change background", logo: "Change logo",
       del: "Delete", left: "Before", right: "After", modify: "Edit", sendFail: "Upload failed: ",
       confirmDel: "Delete this item?", tip: "Click any text to type. Changes are saved automatically.",
-      add: { projectList: "Add a project", gallery: "Add photos or videos", coins: "Add a coin", motifs: "Add a purpose", berachaTypes: "Add a type", hours: "Add a time" },
+      add: { projectList: "Add a project", gallery: "Add photos or videos", coins: "Add a coin", motifs: "Add a purpose", berachaTypes: "Add a type", hours: "Add a time", institList: "Add an institution" },
       amount: "Amount in euros (e.g. 5 or 0.50):", label: "Text:", newProject: "New project", newText: "New",
       title: "Title", text: "Text", goal: "Goal (€)", collected: "Already raised (€)", category: "Category", newCat: "+ New category…",
       catName: "Name of the new category:", replace: "Replace photo / video", close: "Close", uploading: "Uploading… ",
@@ -39,7 +39,7 @@
       edit: "עריכת האתר", photo: "החלפת תמונה", bg: "החלפת רקע", logo: "החלפת לוגו",
       del: "מחיקה", left: "לפני", right: "אחרי", modify: "עריכה", sendFail: "ההעלאה נכשלה: ",
       confirmDel: "למחוק פריט זה?", tip: "לחצו על טקסט כדי לכתוב. השינויים נשמרים אוטומטית.",
-      add: { projectList: "הוספת פרויקט", gallery: "הוספת תמונות או סרטונים", coins: "הוספת מטבע", motifs: "הוספת מטרה", berachaTypes: "הוספת סוג", hours: "הוספת שעה" },
+      add: { projectList: "הוספת פרויקט", gallery: "הוספת תמונות או סרטונים", coins: "הוספת מטבע", motifs: "הוספת מטרה", berachaTypes: "הוספת סוג", hours: "הוספת שעה", institList: "הוספת מוסד" },
       amount: "סכום באירו (למשל 5 או 0.50):", label: "טקסט:", newProject: "פרויקט חדש", newText: "חדש",
       title: "כותרת", text: "טקסט", goal: "יעד (€)", collected: "נאסף עד כה (€)", category: "קטגוריה", newCat: "+ קטגוריה חדשה…",
       catName: "שם הקטגוריה החדשה:", replace: "החלפת תמונה / סרטון", close: "סגירה", uploading: "מעלה… ",
@@ -61,7 +61,7 @@
   function parts(path) { return path.split("."); }
   function getP(path) { return parts(path).reduce(function (o, k) { return o == null ? o : o[k]; }, site()); }
   function parentOf(path) { var p = parts(path), k = p.pop(); return { obj: p.length ? getP(p.join(".")) : site(), key: k }; }
-  var PLAIN = /^(rib|contact)\.|\.(photo|src|id|categorie|type)$/;
+  var PLAIN = /^(rib|contact|ghriba\.banque)\.|\.(photo|src|id|categorie|type|poster|logo|hebreu|contactNom|email|whatsapp|allodons)$/;
   function setP(path, val) {
     var p = parentOf(path); if (!p.obj) return;
     var cur = p.obj[p.key], l = L.lang();
@@ -152,7 +152,7 @@
   }
 
   /* ---------- listes ---------- */
-  var CONTAINERS = { projectList: "projets.liste", gallery: "catalogue.medias", coins: "tirelire.montants", motifs: "tirelire.motifs", berachaTypes: "beracha.types", hours: "infos.horaires" };
+  var CONTAINERS = { projectList: "projets.liste", gallery: "catalogue.medias", coins: "tirelire.montants", motifs: "tirelire.motifs", berachaTypes: "beracha.types", hours: "infos.horaires", institList: "ghriba.institutions" };
   var POPUP = { "projets.liste": 1, "catalogue.medias": 1 };
   function toolbar(el) {
     if (el.querySelector(":scope > .ed-tb")) return;
@@ -199,6 +199,8 @@
     } else if (lp === "tirelire.motifs" || lp === "beracha.types") {
       var s = prompt(T("label"), ""); if (!s) return;
       a.push(blank(s));
+    } else if (lp === "ghriba.institutions") {
+      a.push({ logo: "", nom: blank(T("newText")), hebreu: "", detail: blank("") });
     } else if (lp === "infos.horaires") {
       a.push({ label: blank(T("newText")), valeur: blank("…") });
     } else if (lp === "projets.liste") {
