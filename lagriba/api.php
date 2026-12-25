@@ -23,7 +23,13 @@
  *  Tirelire quotidienne personnelle (chaque visiteur a la sienne, ouverte par un lien secret « t ») :
  *  POST ?action=tl-create       crée une tirelire : pièce du jour, objectif (montant ou date), projet, rappel
  *  POST ?action=tl-get|tl-coin|tl-fix|tl-set|tl-paid|tl-new   lire, déposer, corriger, régler, déclarer payée, recommencer
+ *  POST ?action=tl-find         retrouver ses tirelires depuis n'importe quel appareil : téléphone + code secret
+ *  POST ?action=tl-journal      tout l'historique des pièces de sa tirelire (tous les jours, toutes les tirelires remplies)
  *  GET  ?action=tl-list         toutes les tirelires (connecté)
+ *  GET  ?action=tl-detail&t=…   le journal complet d'une tirelire (connecté)
+ *  GET  ?action=tl-feed         les dernières pièces déposées, en direct (connecté)
+ *
+ *  Tout est enregistré dans la base de données (db.php) : MySQL sur l'hébergeur, sinon SQLite.
  */
 declare(strict_types=1);
 
@@ -33,7 +39,7 @@ const AUTH_FILE   = DATA_DIR . '/private/auth.php';
 const CONFIG_FILE = DATA_DIR . '/private/config.php';
 const BLESS_FILE  = DATA_DIR . '/private/demandes.php';
 const DONS_FILE   = DATA_DIR . '/private/dons.php';
-const TL_FILE     = DATA_DIR . '/private/tirelires.php';
+require __DIR__ . '/db.php';
 const UPLOAD_DIR  = __DIR__ . '/uploads';
 const MAX_UPLOAD  = 250 * 1024 * 1024; // 250 Mo (la limite PHP de l'hébergeur s'applique aussi)
 const ALLOWED = [
@@ -135,11 +141,11 @@ function stripe(string $method, string $path, array $params = []): array {
     if ($code >= 400) fail('Paiement refusé : ' . ($j['error']['message'] ?? 'erreur Stripe'), 402);
     return $j;
 }
-function appendPrivate(string $file, array $entry, int $keep = 5000): void {
-    $list = readPrivate($file) ?: [];
-    array_unshift($list, $entry);
-    writePrivate($file, array_slice($list, 0, $keep));
+function dbFail(Throwable $e): void {
+    error_log('Lagriba base de données : ' . $e->getMessage());
+    fail("La base de données ne répond pas. Réessayez dans un instant.", 503);
 }
+set_exception_handler(function (Throwable $e) { if ($e instanceof PDOException) dbFail($e); error_log((string) $e); fail('Erreur du serveur.', 500); });
 function notify(string $subject, string $text): void {
     $to = (string) (config()['notifEmail'] ?? '');
     if (!filter_var($to, FILTER_VALIDATE_EMAIL) || !function_exists('mail')) return;
@@ -152,13 +158,6 @@ function checkPassword(string $p): void {
 }
 
 /* ---------- tirelires quotidiennes ---------- */
-function tlLock() {
-    if (!is_dir(dirname(TL_FILE))) mkdir(dirname(TL_FILE), 0750, true);
-    $h = fopen(TL_FILE . '.lock', 'c');
-    flock($h, LOCK_EX);
-    return $h;
-}
-function tlAll(): array { return readPrivate(TL_FILE) ?: []; }
 function tlDay($v): string { $v = (string) $v; return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : date('Y-m-d'); }
 function tlMoney($v, float $min = 0.01, float $max = 100000): float {
     $n = round((float) str_replace(',', '.', (string) $v), 2);
@@ -174,6 +173,11 @@ function tlSettings(array $tl, array $b): array {
     if (isset($b['projet'])) $tl['projet'] = clean($b['projet'], 40);
     if (isset($b['heure'])) $tl['heure'] = preg_match('/^\d{2}:\d{2}$/', (string) $b['heure']) ? (string) $b['heure'] : '08:00';
     if (isset($b['tz'])) { $tz = (string) $b['tz']; $tl['tz'] = in_array($tz, timezone_identifiers_list(), true) ? $tz : 'Europe/Paris'; }
+    if (array_key_exists('telephone', $b)) {
+        $tel = clean($b['telephone'], 32);
+        if ($tel !== '' && tel9($tel) === '') fail('Numéro de téléphone invalide.');
+        $tl['telephone'] = $tel;
+    }
     if (isset($b['langue'])) $tl['langue'] = in_array($b['langue'], ['fr', 'en', 'he'], true) ? $b['langue'] : 'fr';
     if (array_key_exists('email', $b)) {
         $e = clean($b['email'], 160);
@@ -184,18 +188,30 @@ function tlSettings(array $tl, array $b): array {
     if ($tl['mode'] === 'date' && $tl['dateFin'] === '') fail('Indiquez la date à laquelle la tirelire sera remise.');
     return $tl;
 }
-function tlPublic(array $tl): array { unset($tl['relance']); return $tl; }
-/* ouvre la tirelire du lien secret, applique $fn, enregistre */
-function tlUpdate(callable $fn): void {
+function tlPublic(array $tl): array { unset($tl['relance'], $tl['_token'], $tl['_hash']); return $tl; }
+/* code secret pour retrouver sa tirelire : 4 à 6 chiffres. null = pas de changement */
+function tlCode(array $b): ?string {
+    if (!isset($b['code']) || $b['code'] === '') return null;
+    $c = (string) $b['code'];
+    if (!preg_match('/^\d{4,6}$/', $c)) fail('Le code secret doit avoir de 4 à 6 chiffres.');
+    return password_hash($c, PASSWORD_DEFAULT);
+}
+function tlToken(): string {
     $t = (string) (body()['t'] ?? '');
     if (!preg_match('/^[A-Za-z0-9]{24}$/', $t)) fail('Tirelire introuvable.', 404);
-    $h = tlLock();
-    $all = tlAll();
-    if (!isset($all[$t])) fail('Tirelire introuvable.', 404);
-    $all[$t] = $fn($all[$t]);
-    writePrivate(TL_FILE, $all);
-    flock($h, LOCK_UN);
-    reply(['tirelire' => tlPublic($all[$t])]);
+    return $t;
+}
+/* ouvre la tirelire du lien secret, applique $fn ($tl, $token), enregistre — le tout dans une transaction */
+function tlUpdate(callable $fn, ?string $codeHash = null): void {
+    $t = tlToken();
+    $tl = dbTx(function () use ($t, $fn, $codeHash) {
+        $tl = tlLoad($t, true);
+        if (!$tl) fail('Tirelire introuvable.', 404);
+        $tl = $fn($tl, $t);
+        tlStore($t, $tl, false, $codeHash);
+        return tlLoad($t);
+    });
+    reply(['tirelire' => tlPublic($tl)]);
 }
 
 $action = $_GET['action'] ?? '';
@@ -333,7 +349,7 @@ switch ($action) {
         if ($d['rappel'] && $d['telephone'] === '') fail('Indiquez un numéro de téléphone pour être rappelé.');
         if ($d['email'] !== '' && !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) fail('Adresse e-mail invalide.');
         if (empty($b['accord'])) fail('Merci d\'accepter la transmission de vos informations.');
-        appendPrivate(BLESS_FILE, $d);
+        regAdd('demande', $d);
         notify('Nouvelle demande de bénédiction — ' . $d['nom'],
             "Prénom : {$d['nom']}\nFils/fille de : {$d['mere']}\nDemande : {$d['type']}\nMessage : {$d['message']}\n" .
             "Téléphone : {$d['telephone']}\nE-mail : {$d['email']}\nÀ rappeler : " . ($d['rappel'] ? 'oui' : 'non') . "\n");
@@ -341,22 +357,14 @@ switch ($action) {
 
     case 'demandes':
         requireAdmin();
-        reply(['demandes' => readPrivate(BLESS_FILE) ?: []]);
+        reply(['demandes' => regList('demande')]);
 
     case 'demande-maj':
     case 'demande-suppr':
         requirePost(); requireAdmin();
         $id = (string) (body()['id'] ?? '');
-        $list = readPrivate(BLESS_FILE) ?: [];
-        $out = [];
-        foreach ($list as $d) {
-            if (($d['id'] ?? '') === $id) {
-                if ($action === 'demande-suppr') continue;
-                $d['traite'] = !empty(body()['traite']);
-            }
-            $out[] = $d;
-        }
-        writePrivate(BLESS_FILE, $out);
+        if ($action === 'demande-suppr') regDelete('demande', $id);
+        else if ($d = regGet('demande', $id)) { $d['traite'] = !empty(body()['traite']); regUpdate('demande', $d); }
         reply([]);
 
     case 'pay-intent':
@@ -386,8 +394,7 @@ switch ($action) {
         if (!preg_match('/^pi_[A-Za-z0-9]{8,}$/', $id)) fail('Paiement inconnu.');
         $pi = stripe('GET', 'payment_intents/' . $id);
         if (($pi['status'] ?? '') !== 'succeeded') reply(['statut' => $pi['status'] ?? 'inconnu']);
-        $dons = readPrivate(DONS_FILE) ?: [];
-        foreach ($dons as $d) if (($d['id'] ?? '') === $id) reply(['statut' => 'succeeded', 'deja' => true]);
+        if (regGet('don', $id)) reply(['statut' => 'succeeded', 'deja' => true]);
         $don = $b['donateur'] ?? [];
         $meta = $pi['metadata'] ?? [];
         $entry = [
@@ -401,15 +408,17 @@ switch ($action) {
         $tk = (string) ($meta['tirelire'] ?? '');
         if ($tk !== '') {
             $entry['projet'] = trim('Tirelire quotidienne · ' . $entry['projet']);
-            $h = tlLock(); $all = tlAll();
-            if (isset($all[$tk]) && ($all[$tk]['etat'] ?? '') !== 'payee') {
-                $all[$tk]['etat'] = 'payee';
-                $all[$tk]['paiement'] = ['date' => date('c'), 'via' => 'carte', 'montant' => $entry['montant'], 'ref' => $id, 'verifie' => true];
-                writePrivate(TL_FILE, $all);
-            }
-            flock($h, LOCK_UN);
+            dbTx(function () use ($tk, $entry, $id) {
+                $tl = tlLoad($tk, true);
+                if ($tl && ($tl['etat'] ?? '') !== 'payee') {
+                    $tl['etat'] = 'payee';
+                    $tl['paiement'] = ['date' => date('c'), 'via' => 'carte', 'montant' => $entry['montant'], 'ref' => $id, 'verifie' => true];
+                    tlStore($tk, $tl, false);
+                }
+            });
+            $entry['tirelire'] = $tk;
         }
-        appendPrivate(DONS_FILE, $entry, 20000);
+        regAdd('don', $entry);
         // la barre de progression du projet avance toute seule
         $pid = (string) ($meta['projet'] ?? '');
         if ($pid !== '') {
@@ -431,8 +440,11 @@ switch ($action) {
         $tl = tlSettings([
             'id' => strtoupper(substr(bin2hex(random_bytes(4)), 0, 6)), 'cree' => date('c'), 'debut' => tlDay($b['jour'] ?? ''),
             'nom' => '', 'piece' => 0.5, 'mode' => 'montant', 'objectif' => 0, 'dateFin' => '', 'projet' => '', 'heure' => '08:00',
-            'tz' => 'Europe/Paris', 'langue' => 'fr', 'email' => '', 'cycle' => 1, 'etat' => 'ouverte', 'pieces' => [], 'corrections' => [], 'historique' => [],
+            'tz' => 'Europe/Paris', 'langue' => 'fr', 'email' => '', 'telephone' => '', 'cycle' => 1, 'etat' => 'ouverte', 'pieces' => [], 'corrections' => [], 'historique' => [],
         ], $b);
+        $hash = tlCode($b);
+        if ($hash !== null && $tl['telephone'] === '') fail('Indiquez votre numéro de téléphone avec le code secret.');
+        if ($hash === null && $tl['telephone'] !== '') fail('Choisissez un code secret de 4 chiffres pour protéger votre tirelire.');
         $t = '';
         $abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
         for ($i = 0; $i < 24; $i++) $t .= $abc[random_int(0, strlen($abc) - 1)];
@@ -442,12 +454,9 @@ switch ($action) {
             $conf['siteUrl'] = ($https ? 'https://' : 'http://') . preg_replace('/[^A-Za-z0-9.:-]/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) . rtrim(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')), '/\\');
             writePrivate(CONFIG_FILE, $conf);
         }
-        $h = tlLock(); $all = tlAll();
-        if (count($all) > 20000) fail('Trop de tirelires.', 503);
-        $all[$t] = $tl;
-        writePrivate(TL_FILE, $all);
-        flock($h, LOCK_UN);
-        reply(['t' => $t, 'tirelire' => tlPublic($tl)]);
+        if (tlCount() > 50000) fail('Trop de tirelires.', 503);
+        dbTx(function () use ($t, $tl, $hash) { tlStore($t, $tl, true, $hash); });
+        reply(['t' => $t, 'tirelire' => tlPublic(tlLoad($t))]);
 
     case 'tl-get':
         requirePost();
@@ -457,29 +466,67 @@ switch ($action) {
     case 'tl-coin':
         requirePost();
         throttle('tlcoin', 120, 600);
-        tlUpdate(function ($tl) {
+        tlUpdate(function ($tl, $t) {
             $b = body();
             if (($tl['etat'] ?? '') === 'payee') fail('Cette tirelire est déjà réglée : commencez-en une nouvelle.');
             if (count($tl['pieces']) >= 3000) fail('La tirelire est pleine.');
-            $tl['pieces'][] = ['j' => tlDay($b['jour'] ?? ''), 'm' => tlMoney($b['montant'] ?? 0, 0.01, 5000),
+            $p = ['j' => tlDay($b['jour'] ?? ''), 'm' => tlMoney($b['montant'] ?? 0, 0.01, 5000),
                 'k' => in_array($b['type'] ?? '', ['jour', 'plus', 'rattrapage'], true) ? $b['type'] : 'plus', 't' => date('c')];
+            $p['id'] = pieceAdd($t, $tl, $p);   // inscrite pour toujours dans le journal
+            $tl['pieces'][] = $p;
             return $tl;
         });
 
     case 'tl-fix':
         requirePost();
-        tlUpdate(function ($tl) {
+        tlUpdate(function ($tl, $t) {
             $i = (int) (body()['i'] ?? -1);
             if (($tl['etat'] ?? '') === 'payee') fail('Cette tirelire est déjà réglée.');
             if (!isset($tl['pieces'][$i])) fail('Pièce introuvable.');
             $p = array_splice($tl['pieces'], $i, 1)[0];
+            if (!empty($p['id'])) pieceRetire($t, (int) $p['id']);  // reste visible dans le journal, marquée « retirée »
             $tl['corrections'][] = ['date' => date('c'), 'retire' => $p];
             return $tl;
         });
 
     case 'tl-set':
         requirePost();
-        tlUpdate(function ($tl) { return tlSettings($tl, body()); });
+        $b = body();
+        $hash = tlCode($b);
+        tlUpdate(function ($tl) use ($b, $hash) {
+            $tl = tlSettings($tl, $b);
+            if ($hash !== null && ($tl['telephone'] ?? '') === '') fail('Indiquez votre numéro de téléphone avec le code secret.');
+            return $tl;
+        }, $hash);
+
+    case 'tl-find':
+        requirePost();
+        throttle('tlfind', 8, 900);
+        $b = body();
+        $k = tel9((string) ($b['telephone'] ?? ''));
+        $code = (string) ($b['code'] ?? '');
+        if ($k === '' || !preg_match('/^\d{4,6}$/', $code)) fail('Indiquez votre numéro de téléphone et votre code secret.');
+        // au plus 10 essais par jour pour un même numéro, quel que soit l'appareil
+        $f = sys_get_temp_dir() . '/lagriba_find_' . md5($k) . '.cnt';
+        $n = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+        if (!$n || $n['t'] < time() - 86400) $n = ['t' => time(), 'n' => 0];
+        if ($n['n'] >= 10) fail('Trop d\'essais pour ce numéro. Réessayez demain, ou demandez de l\'aide à la synagogue.', 429);
+        $found = [];
+        foreach (tlRows('tel9 = ?', [$k]) as $tl) {
+            if ($tl['_hash'] !== '' && password_verify($code, $tl['_hash'])) {
+                $found[] = ['t' => $tl['_token'], 'id' => $tl['id'], 'nom' => $tl['nom'] ?? '', 'cree' => $tl['cree'], 'etat' => $tl['etat'],
+                    'total' => round(array_sum(array_column($tl['pieces'] ?? [], 'm')), 2), 'cycle' => $tl['cycle'] ?? 1];
+            }
+        }
+        if (!$found) { $n['n']++; file_put_contents($f, json_encode($n)); fail('Aucune tirelire ne correspond à ce numéro et ce code.', 404); }
+        reply(['tirelires' => $found]);
+
+    case 'tl-journal':
+        requirePost();
+        throttle('tljournal', 120, 600);
+        $t = tlToken();
+        if (!tlLoad($t)) fail('Tirelire introuvable.', 404);
+        reply(['pieces' => piecesOf($t)]);
 
     case 'tl-paid':
         requirePost();
@@ -509,19 +556,31 @@ switch ($action) {
     case 'tl-list':
         requireAdmin();
         $out = [];
-        foreach (tlAll() as $tl) {
+        foreach (tlRows() as $tl) {
+            $tl['t'] = $tl['_token'];
+            unset($tl['_token'], $tl['_hash']);
             $tl['total'] = round(array_sum(array_column($tl['pieces'], 'm')), 2);
             $tl['jours'] = count(array_unique(array_column($tl['pieces'], 'j')));
             $tl['dernier'] = $tl['pieces'] ? end($tl['pieces'])['j'] : '';
             unset($tl['pieces'], $tl['corrections'], $tl['relance']);
             $out[] = $tl;
         }
-        usort($out, function ($a, $b) { return strcmp($b['cree'], $a['cree']); });
-        reply(['tirelires' => $out]);
+        reply(['tirelires' => $out, 'base' => dbIsMysql() ? 'MySQL' : 'SQLite']);
+
+    case 'tl-detail':
+        requireAdmin();
+        $t = (string) ($_GET['t'] ?? '');
+        $tl = preg_match('/^[A-Za-z0-9]{24}$/', $t) ? tlLoad($t) : null;
+        if (!$tl) fail('Tirelire introuvable.', 404);
+        reply(['tirelire' => tlPublic($tl), 'pieces' => piecesOf($t), 'lien' => rtrim((string) (config()['siteUrl'] ?? ''), '/') . '/?tirelire=' . $t]);
+
+    case 'tl-feed':
+        requireAdmin();
+        reply(['pieces' => piecesRecent((int) ($_GET['n'] ?? 60))]);
 
     case 'dons':
         requireAdmin();
-        reply(['dons' => readPrivate(DONS_FILE) ?: []]);
+        reply(['dons' => regList('don', 20000)]);
 
     default:
         fail('Action inconnue', 404);

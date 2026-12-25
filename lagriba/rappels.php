@@ -6,7 +6,7 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
-const TL_FILE = __DIR__ . '/data/private/tirelires.php';
+require __DIR__ . '/db.php';
 const CONF = __DIR__ . '/data/private/config.php';
 
 function readPrivate(string $f) {
@@ -28,11 +28,9 @@ $TXT = [
 ];
 $euro = function (float $n): string { return number_format($n, 2, ',', ' ') . ' €'; };
 
-$lock = fopen(TL_FILE . '.lock', 'c');
-flock($lock, LOCK_EX);
-$all = readPrivate(TL_FILE) ?: [];
 $sent = 0;
-foreach ($all as $t => &$tl) {
+foreach (tlRows("etat = 'ouverte'") as $tl) {
+    $t = $tl['_token'];
     if (empty($tl['email']) || ($tl['etat'] ?? '') !== 'ouverte') continue;
     try { $now = new DateTime('now', new DateTimeZone($tl['tz'] ?? 'Europe/Paris')); } catch (Exception $e) { continue; }
     $today = $now->format('Y-m-d');
@@ -47,13 +45,9 @@ foreach ($all as $t => &$tl) {
     $goal = ($tl['mode'] ?? '') === 'montant' && !empty($tl['objectif']) ? sprintf($L['of'], $euro((float) $tl['objectif'])) : '';
     $body = sprintf($L['b'], $tl['nom'] ?: '', max(1, $day), $euro((float) $tl['piece']), $euro($sum), $goal, $base . '/?tirelire=' . $t . '&lang=' . ($tl['langue'] ?? 'fr'));
     $headers = "From: Lagriba <no-reply@$host>\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
-    if (@mail($tl['email'], mb_encode_mimeheader($L['s'], 'UTF-8'), $body, $headers)) { $tl['relance'] = $today; $sent++; }
+    if (@mail($tl['email'], mb_encode_mimeheader($L['s'], 'UTF-8'), $body, $headers)) {
+        $sent++;
+        dbTx(function () use ($t, $today) { $x = tlLoad($t, true); if ($x) { $x['relance'] = $today; tlStore($t, $x, false); } });
+    }
 }
-unset($tl);
-if ($sent) {
-    $json = json_encode($all, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-    file_put_contents(TL_FILE . '.tmp', "<?php http_response_code(404); exit; ?>\n" . $json, LOCK_EX);
-    rename(TL_FILE . '.tmp', TL_FILE);
-}
-flock($lock, LOCK_UN);
 echo "Rappels envoyés : $sent\n";

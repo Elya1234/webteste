@@ -125,7 +125,8 @@
       "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "The donor scans the code with their bank: IBAN, amount and reference are pre-filled.",
       "Dons reçus en ligne": "Gifts received online",
       "Tirelires de chaque jour": "Daily tzedakah boxes",
-      "Les tirelires personnelles des donateurs : pièce du jour, montant déjà déposé, objectif et règlement.": "Donors' personal boxes: daily coin, amount dropped so far, goal and payment.",
+      "En direct": "Live", "Base de données": "Database", "tirelire(s)": "box(es)", "en cours :": "in progress:", "actualisé à": "updated at", "Dernières pièces déposées": "Latest coins dropped", "Quand": "When", "Jour": "Day", "Montant": "Amount", "retirée": "removed", "Toutes les tirelires": "All boxes", "Chercher : nom, téléphone, numéro…": "Search: name, phone, number…", "Téléphone": "Phone", "pièce du jour": "coin of the day", "en plus": "extra", "rattrapage": "catch-up", "Sans nom": "No name", "Ouverte le": "Opened on", "Total depuis le début": "Total since the start", "pièce(s)": "coin(s)", "Ouvrir sa tirelire comme le donateur": "Open the box as the donor sees it", "Tirelire": "Box", "Pièces": "Coins", "Total du jour": "Day total", "retirée le": "removed on", "Aucune pièce pour l'instant.": "No coins yet.",
+      "Les tirelires personnelles des donateurs, enregistrées dans la base de données : chaque pièce, chaque jour. Cliquez sur une tirelire pour voir tout son historique. La page se met à jour toute seule.": "Donors' personal boxes, stored in the database: every coin, every day. Click a box to see its full history. This page updates by itself.",
       "Aucune tirelire pour l'instant.": "No boxes yet.",
       "Donateur": "Donor",
       "Pièce": "Coin",
@@ -262,7 +263,8 @@
       "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "התורם סורק את הקוד באפליקציית הבנק: IBAN, סכום ואסמכתא ממולאים מראש.",
       "Dons reçus en ligne": "תרומות מקוונות שהתקבלו",
       "Tirelires de chaque jour": "קופות יומיות",
-      "Les tirelires personnelles des donateurs : pièce du jour, montant déjà déposé, objectif et règlement.": "הקופות האישיות של התורמים: מטבע יומי, סכום שהוכנס, יעד ותשלום.",
+      "En direct": "בזמן אמת", "Base de données": "מסד נתונים", "tirelire(s)": "קופות", "en cours :": "בתהליך:", "actualisé à": "עודכן ב־", "Dernières pièces déposées": "המטבעות האחרונים", "Quand": "מתי", "Jour": "יום", "Montant": "סכום", "retirée": "הוצא", "Toutes les tirelires": "כל הקופות", "Chercher : nom, téléphone, numéro…": "חיפוש: שם, טלפון, מספר…", "Téléphone": "טלפון", "pièce du jour": "מטבע יומי", "en plus": "נוסף", "rattrapage": "השלמה", "Sans nom": "ללא שם", "Ouverte le": "נפתחה ב־", "Total depuis le début": "סך הכול מההתחלה", "pièce(s)": "מטבעות", "Ouvrir sa tirelire comme le donateur": "פתיחת הקופה כפי שהתורם רואה", "Tirelire": "קופה", "Pièces": "מטבעות", "Total du jour": "סך היום", "retirée le": "הוצא ב־", "Aucune pièce pour l'instant.": "עדיין אין מטבעות.",
+      "Les tirelires personnelles des donateurs, enregistrées dans la base de données : chaque pièce, chaque jour. Cliquez sur une tirelire pour voir tout son historique. La page se met à jour toute seule.": "הקופות האישיות של התורמים, שמורות במסד הנתונים: כל מטבע, כל יום. לחצו על קופה לכל ההיסטוריה שלה. הדף מתעדכן לבד.",
       "Aucune tirelire pour l'instant.": "עדיין אין קופות.",
       "Donateur": "תורם",
       "Pièce": "מטבע",
@@ -449,7 +451,7 @@
           '<p class="help">' + esc(T("Si votre service accepte le montant dans le lien, écrivez {montant} (ex. 12.50) ou {montant_centimes} (ex. 1250) : il sera remplacé automatiquement. {motif}, {dedicace} et {langue} fonctionnent aussi.")).replace(/\{(\w+)\}/g, "<code>{$1}</code>") + "</p>") +
         panel("Virement", "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.", toggle("paiement.virementInstantane", "Afficher le QR code de virement instantané")) +
         '<section class="panel"><h2>' + T("Dons reçus en ligne") + '</h2><p class="desc">' + esc(T("Les paiements par carte, Apple Pay et Google Pay confirmés par Stripe.")) + '</p><div id="donsBox" class="desc">' + (srv ? T("Chargement…") : T("Disponible une fois le site installé sur l'hébergement PHP.")) + "</div></section>" +
-        '<section class="panel"><h2>' + T("Tirelires de chaque jour") + '</h2><p class="desc">' + esc(T("Les tirelires personnelles des donateurs : pièce du jour, montant déjà déposé, objectif et règlement.")) + '</p><div id="tlBox" class="desc">' + T("Chargement…") + "</div></section>";
+        '<section class="panel"><h2>' + T("Tirelires de chaque jour") + '</h2><p class="desc">' + esc(T("Les tirelires personnelles des donateurs, enregistrées dans la base de données : chaque pièce, chaque jour. Cliquez sur une tirelire pour voir tout son historique. La page se met à jour toute seule.")) + '</p><div id="tlBox" class="desc">' + T("Chargement…") + "</div></section>";
     },
 
     catalogue: function () {
@@ -583,22 +585,71 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "dons-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
+  var tlTimer = null, tlOpen = "", tlQuery = "";
   function loadTl() {
-    S.tl.list().then(function (l) {
-      var box = $("tlBox"); if (!box) return;
-      l = l || [];
-      if (!l.length) { box.textContent = T("Aucune tirelire pour l'instant."); return; }
+    clearTimeout(tlTimer);
+    var box = $("tlBox"); if (!box) return;
+    Promise.all([S.tl.list(), S.tl.feed ? S.tl.feed().catch(function () { return []; }) : Promise.resolve([])]).then(function (r) {
+      var l = r[0] || [], feed = r[1] || [];
+      box = $("tlBox"); if (!box) return;
       box.className = "";
       var sum = function (x) { return x.total != null ? x.total : (x.pieces || []).reduce(function (a, p) { return a + p.m; }, 0); };
       var state = function (x) { return x.etat !== "payee" ? T("en cours") : (x.paiement && x.paiement.verifie ? T("réglée (carte)") : T("déclarée réglée")) + (x.paiement ? " " + T("le") + " " + fmtDate(x.paiement.date) : ""); };
-      box.innerHTML = '<div class="table-wrap"><table class="dons"><thead><tr><th>N°</th><th>' + T("Donateur") + "</th><th>" + T("Pièce") + "</th><th>" + T("Déposé") + "</th><th>" + T("Objectif") + "</th><th>" + T("Jours") + "</th><th>" + T("État") + "</th></tr></thead><tbody>" +
-        l.map(function (x) {
+      var all = l.reduce(function (a, x) { return a + sum(x); }, 0);
+      var now = new Date().toLocaleTimeString(ui === "he" ? "he-IL" : ui === "en" ? "en-GB" : "fr-FR");
+      var h = '<div class="tl-live"><span class="dot"></span><b>' + esc(T("En direct")) + "</b> · " + esc(T("Base de données")) + " <b>" + esc(l.base || "—") + "</b> ✓ · " +
+        l.length + " " + esc(T("tirelire(s)")) + " · " + esc(T("en cours :")) + ' <b dir="ltr">' + esc(U.euro(all, ui)) + "</b> · <small>" + esc(T("actualisé à")) + " " + esc(now) + "</small></div>";
+      if (feed.length) {
+        h += "<h3 class=\"tl-h\">" + esc(T("Dernières pièces déposées")) + '</h3><div class="table-wrap"><table class="dons"><thead><tr><th>' + T("Quand") + "</th><th>N°</th><th>" + T("Donateur") + "</th><th>" + T("Jour") + "</th><th>" + T("Montant") + "</th></tr></thead><tbody>" +
+          feed.slice(0, 12).map(function (p) {
+            return '<tr class="' + (p.retire ? "out" : "") + '"><td><small>' + esc(fmtDate(p.cree)) + '</small></td><td dir="ltr">' + esc(p.num) + (p.cycle > 1 ? " · " + p.cycle : "") + "</td><td>" + esc(p.nom || "—") + (p.telephone ? ' <small dir="ltr">' + esc(p.telephone) + "</small>" : "") +
+              "</td><td>" + esc(p.jour) + '</td><td dir="ltr"><b>' + esc(U.euro(p.montant, ui)) + "</b>" + (p.retire ? " <small>(" + esc(T("retirée")) + ")</small>" : "") + "</td></tr>";
+          }).join("") + "</tbody></table></div>";
+      }
+      if (!l.length) { box.innerHTML = h + '<p class="desc">' + esc(T("Aucune tirelire pour l'instant.")) + "</p>"; schedule(); return; }
+      var q = tlQuery.toLowerCase().replace(/\s/g, "");
+      var shown = l.filter(function (x) { return !q || ((x.nom || "") + (x.telephone || "").replace(/\s/g, "") + x.id + (x.email || "")).toLowerCase().indexOf(q) >= 0; });
+      h += '<h3 class="tl-h">' + esc(T("Toutes les tirelires")) + '</h3><input class="tl-search" id="tlSearch" placeholder="' + esc(T("Chercher : nom, téléphone, numéro…")) + '" value="' + esc(tlQuery) + '">' +
+        '<div class="table-wrap"><table class="dons tl-table"><thead><tr><th>N°</th><th>' + T("Donateur") + "</th><th>" + T("Téléphone") + "</th><th>" + T("Pièce") + "</th><th>" + T("Déposé") + "</th><th>" + T("Objectif") + "</th><th>" + T("Jours") + "</th><th>" + T("État") + "</th></tr></thead><tbody>" +
+        shown.map(function (x) {
           var goal = x.mode === "date" ? (x.dateFin || "") : U.euro(x.objectif || 0, ui);
-          return '<tr><td dir="ltr"><b>' + esc(x.id) + (x.cycle > 1 ? " · " + x.cycle : "") + "</b></td><td>" + esc(x.nom || "—") + (x.email ? '<br><small dir="ltr">' + esc(x.email) + "</small>" : "") +
-            '</td><td dir="ltr">' + esc(U.euro(x.piece || 0, ui)) + '</td><td dir="ltr"><b>' + esc(U.euro(sum(x), ui)) + "</b></td><td>" + esc(goal) + "</td><td>" + esc(String(x.jours != null ? x.jours : "")) +
-            (x.dernier ? "<br><small>" + esc(x.dernier) + "</small>" : "") + "</td><td>" + esc(state(x)) + "</td></tr>";
+          return '<tr class="tl-row-click" data-t="' + esc(x.t || "") + '"><td dir="ltr"><b>' + esc(x.id) + (x.cycle > 1 ? " · " + x.cycle : "") + "</b></td><td>" + esc(x.nom || "—") + (x.email ? '<br><small dir="ltr">' + esc(x.email) + "</small>" : "") +
+            '</td><td dir="ltr">' + esc(x.telephone || "—") + (x.protegee ? " 🔒" : "") + '</td><td dir="ltr">' + esc(U.euro(x.piece || 0, ui)) + '</td><td dir="ltr"><b>' + esc(U.euro(sum(x), ui)) + "</b></td><td>" + esc(goal) + "</td><td>" + esc(String(x.jours != null ? x.jours : "")) +
+            (x.dernier ? "<br><small>" + esc(x.dernier) + "</small>" : "") + "</td><td>" + esc(state(x)) + "</td></tr>" +
+            (tlOpen && tlOpen === x.t ? '<tr class="tl-detail-row"><td colspan="8"><div id="tlDetail">' + esc(T("Chargement…")) + "</div></td></tr>" : "");
         }).join("") + "</tbody></table></div>";
-    }).catch(function (e) { var b = $("tlBox"); if (b) b.textContent = e.message; });
+      var focus = document.activeElement && document.activeElement.id === "tlSearch", pos = focus ? document.activeElement.selectionStart : 0;
+      box.innerHTML = h;
+      var si = $("tlSearch");
+      si.addEventListener("input", function () { tlQuery = si.value; loadTl(); });
+      if (focus) { si.focus(); si.setSelectionRange(pos, pos); }
+      box.querySelectorAll(".tl-row-click").forEach(function (tr) {
+        tr.addEventListener("click", function () { var t = tr.getAttribute("data-t"); tlOpen = tlOpen === t ? "" : t; loadTl(); });
+      });
+      if (tlOpen) loadTlDetail(tlOpen);
+      schedule();
+    }).catch(function (e) { var b = $("tlBox"); if (b) b.textContent = e.message; schedule(); });
+    function schedule() { tlTimer = setTimeout(function () { if ($("tlBox") && !document.hidden && !($("tlSearch") && document.activeElement === $("tlSearch"))) loadTl(); else schedule(); }, 20000); }
+  }
+  function loadTlDetail(t) {
+    S.tl.detail(t).then(function (r) {
+      var el = $("tlDetail"); if (!el) return;
+      var x = r.tirelire, pcs = r.pieces || [], kept = pcs.filter(function (p) { return !p.retire; });
+      var tot = kept.reduce(function (a, p) { return a + p.montant; }, 0);
+      var kl = { jour: T("pièce du jour"), plus: T("en plus"), rattrapage: T("rattrapage") };
+      var byDay = {};
+      pcs.forEach(function (p) { var k = p.cycle + "|" + p.jour; (byDay[k] = byDay[k] || []).push(p); });
+      el.innerHTML = '<div class="tl-det"><div class="tl-det-head"><div><b>' + esc(x.nom || T("Sans nom")) + " · N° " + esc(x.id) + "</b><br><small>" + esc(T("Ouverte le")) + " " + esc(fmtDate(x.cree)) + (x.telephone ? ' · <span dir="ltr">' + esc(x.telephone) + "</span>" : "") + (x.email ? ' · <span dir="ltr">' + esc(x.email) + "</span>" : "") + "</small></div>" +
+        '<div class="tl-det-tot"><small>' + esc(T("Total depuis le début")) + '</small><b dir="ltr">' + esc(U.euro(tot, ui)) + "</b><small>" + kept.length + " " + esc(T("pièce(s)")) + "</small></div></div>" +
+        '<p class="desc"><a href="' + esc(r.lien) + '" target="_blank" rel="noopener">' + esc(T("Ouvrir sa tirelire comme le donateur")) + "</a></p>" +
+        (pcs.length ? '<div class="table-wrap"><table class="dons"><thead><tr><th>' + T("Tirelire") + "</th><th>" + T("Jour") + "</th><th>" + T("Pièces") + "</th><th>" + T("Total du jour") + "</th></tr></thead><tbody>" +
+          Object.keys(byDay).map(function (k) {
+            var list = byDay[k], d = k.split("|");
+            return "<tr><td>" + esc(x.id) + (d[0] > 1 ? " · " + d[0] : "") + "</td><td>" + esc(d[1]) + "</td><td>" + list.map(function (p) {
+              return '<span class="tl-pc' + (p.retire ? " out" : "") + '" title="' + esc(fmtDate(p.cree)) + '">' + esc(U.euro(p.montant, ui)) + " <small>" + esc(kl[p.type] || p.type) + (p.retire ? " · " + esc(T("retirée le")) + " " + esc(fmtDate(p.retire)) : "") + "</small></span>";
+            }).join(" ") + '</td><td dir="ltr"><b>' + esc(U.euro(list.filter(function (p) { return !p.retire; }).reduce(function (a, p) { return a + p.montant; }, 0), ui)) + "</b></td></tr>";
+          }).join("") + "</tbody></table></div>" : '<p class="desc">' + esc(T("Aucune pièce pour l'instant.")) + "</p>") + "</div>";
+    }).catch(function (e) { var el = $("tlDetail"); if (el) el.textContent = e.message; });
   }
   function pkCheck() {
     var c = $("pkCheck"); if (!c) return;

@@ -229,13 +229,14 @@
           if (action === "tl-create") {
             t = "D" + Math.random().toString(36).slice(2, 14) + Date.now().toString(36) + "xxxxxxxxxxxx"; t = t.replace(/[^A-Za-z0-9]/g, "").slice(0, 24);
             tl = all[t] = { id: t.slice(1, 7).toUpperCase(), cree: new Date().toISOString(), debut: data.jour, cycle: 1, etat: "ouverte", pieces: [], corrections: [], historique: [] };
-            ["nom", "piece", "mode", "objectif", "dateFin", "projet", "heure", "tz", "langue", "email"].forEach(function (k) { if (data[k] !== undefined) tl[k] = data[k]; });
+            ["nom", "piece", "mode", "objectif", "dateFin", "projet", "heure", "tz", "langue", "email", "telephone"].forEach(function (k) { if (data[k] !== undefined) tl[k] = data[k]; });
             return { t: t, tirelire: tl };
           }
           if (!tl) { var e = new Error("Tirelire introuvable."); e.status = 404; throw e; }
           if (action === "tl-coin") tl.pieces.push({ j: data.jour, m: Math.round(Number(data.montant) * 100) / 100, k: data.type || "plus", t: new Date().toISOString() });
           if (action === "tl-fix") tl.corrections.push({ date: new Date().toISOString(), retire: tl.pieces.splice(data.i, 1)[0] });
-          if (action === "tl-set") ["nom", "piece", "mode", "objectif", "dateFin", "projet", "heure", "email"].forEach(function (k) { if (data[k] !== undefined) tl[k] = data[k]; });
+          if (action === "tl-journal") return { pieces: tl.pieces.map(function (p, i) { return { id: i + 1, cycle: tl.cycle, jour: p.j, montant: p.m, type: p.k, cree: p.t, retire: null }; }).reverse() };
+          if (action === "tl-set") ["nom", "piece", "mode", "objectif", "dateFin", "projet", "heure", "email", "telephone"].forEach(function (k) { if (data[k] !== undefined) tl[k] = data[k]; });
           if (action === "tl-paid") { tl.etat = "payee"; tl.paiement = { date: new Date().toISOString(), via: data.via, montant: tl.pieces.reduce(function (a, p) { return a + p.m; }, 0) }; }
           if (action === "tl-new") {
             tl.historique.push({ cycle: tl.cycle, debut: tl.debut, total: tl.pieces.reduce(function (a, p) { return a + p.m; }, 0), paiement: tl.paiement || null });
@@ -252,9 +253,16 @@
         set: function (t, d) { var x = { t: t }; Object.keys(d).forEach(function (k) { x[k] = d[k]; }); return op("tl-set", x); },
         paid: function (t, via) { return op("tl-paid", { t: t, via: via }); },
         renew: function (t, jour) { return op("tl-new", { t: t, jour: jour }); },
+        journal: function (t) { return op("tl-journal", { t: t }).then(function (j) { return j.pieces; }); },
+        find: function (telephone, code) {
+          if (mode !== "serveur") return Promise.reject(new Error("Disponible seulement sur le site en ligne."));
+          return post("tl-find", { telephone: telephone, code: code }).then(function (j) { return j.tirelires; });
+        },
+        detail: function (t) { return fetchJSON(API + "?action=tl-detail&t=" + encodeURIComponent(t) + "&r=" + Date.now(), { cache: "no-store", credentials: "same-origin" }); },
+        feed: function () { return fetchJSON(API + "?action=tl-feed&r=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { return j.pieces; }); },
         list: function () {
           if (mode !== "serveur") return local(function (all) { return Object.keys(all).map(function (k) { var x = all[k]; return x; }); });
-          return fetchJSON(API + "?action=tl-list&t=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { return j.tirelires; });
+          return fetchJSON(API + "?action=tl-list&t=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { j.tirelires.base = j.base; return j.tirelires; });
         }
       };
     })(),

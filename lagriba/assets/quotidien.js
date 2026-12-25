@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var L, S, $ = function (id) { return document.getElementById(id); };
-  var token = null, tl = null, loading = false, panel = "", draft = null, error = "";
+  var token = null, tl = null, loading = false, panel = "", draft = null, error = "", finding = false, found = null, journal = null;
   var KEY = "lagriba.tl";
 
   var TXT = {
@@ -26,6 +26,14 @@
       fixHint: "Une pièce déposée reste dans la tirelire. En cas d'erreur seulement, vous pouvez la retirer.", remove: "Retirer", confirmFix: "Retirer cette pièce de {x} (correction) ?", noCoin: "Aucune pièce pour l'instant.",
       other: "Autre", amountReq: "Indiquez le montant à atteindre.", dateReq: "Choisissez une date à venir.", pieceReq: "Choisissez votre pièce du jour.",
       notFound: "Cette tirelire est introuvable.", creating: "Ouverture…", today: "aujourd'hui", extraPh: "Montant (€)", add: "Ajouter",
+      phone: "Mon téléphone", code: "Code secret (4 chiffres)", codeKeep: "Nouveau code (laisser vide = inchangé)",
+      protectHint: "Avec votre téléphone et votre code, vous retrouvez votre tirelire et tout son historique sur n'importe quel appareil, même si vous changez de téléphone.",
+      phoneReq: "Indiquez votre numéro de téléphone.", codeReq: "Choisissez un code secret de 4 à 6 chiffres.",
+      haveOne: "J'ai déjà une tirelire : la retrouver", findT: "Retrouver ma tirelire", findP: "Entrez le téléphone et le code secret choisis à l'ouverture de votre tirelire.",
+      findBtn: "Retrouver", back: "Retour", choose: "Plusieurs tirelires trouvées, choisissez :", openIt: "Ouvrir",
+      tHist: "Historique", histTotal: "Total déposé depuis le début", histDays: "{n} jour(s) avec une pièce", histCycle: "Tirelire n° {x}", histNow: "en cours",
+      kJour: "pièce du jour", kPlus: "pièce en plus", kRatt: "rattrapage", removed: "retirée le {x}", loadingH: "Chargement de l'historique…", seeHist: "Voir tout mon historique",
+      protectedOk: "✓ Protégée : retrouvez-la partout avec le téléphone {x} et votre code.", protectT: "Protéger et retrouver ma tirelire partout", protectBtn: "Protéger ma tirelire",
       ics: "Ma pièce du jour pour la tirelire ({x})", icsD: "Déposer ma pièce : {u}"
     },
     en: {
@@ -45,6 +53,14 @@
       fixHint: "A coin dropped stays in the box. Only in case of a mistake can you remove it.", remove: "Remove", confirmFix: "Remove this {x} coin (correction)?", noCoin: "No coins yet.",
       other: "Other", amountReq: "Enter the amount to reach.", dateReq: "Choose a future date.", pieceReq: "Choose your coin of the day.",
       notFound: "This box cannot be found.", creating: "Opening…", today: "today", extraPh: "Amount (€)", add: "Add",
+      phone: "My phone number", code: "Secret code (4 digits)", codeKeep: "New code (leave empty = unchanged)",
+      protectHint: "With your phone number and code you can find your box and its full history on any device, even on a new phone.",
+      phoneReq: "Enter your phone number.", codeReq: "Choose a secret code of 4 to 6 digits.",
+      haveOne: "I already have a box: find it", findT: "Find my box", findP: "Enter the phone number and secret code you chose when opening your box.",
+      findBtn: "Find", back: "Back", choose: "Several boxes found, choose one:", openIt: "Open",
+      tHist: "History", histTotal: "Total given since the start", histDays: "{n} day(s) with a coin", histCycle: "Box no. {x}", histNow: "current",
+      kJour: "coin of the day", kPlus: "extra coin", kRatt: "catch-up", removed: "removed on {x}", loadingH: "Loading history…", seeHist: "See my full history",
+      protectedOk: "✓ Protected: find it anywhere with the phone {x} and your code.", protectT: "Protect and find my box anywhere", protectBtn: "Protect my box",
       ics: "My coin of the day for the tzedakah box ({x})", icsD: "Drop my coin: {u}"
     },
     he: {
@@ -64,6 +80,14 @@
       fixHint: "מטבע שהוכנס נשאר בקופה. רק במקרה של טעות אפשר להוציא אותו.", remove: "הוצאה", confirmFix: "להוציא את המטבע של {x} (תיקון)?", noCoin: "עדיין אין מטבעות.",
       other: "אחר", amountReq: "ציינו את הסכום שיש להגיע אליו.", dateReq: "בחרו תאריך עתידי.", pieceReq: "בחרו את המטבע היומי.",
       notFound: "הקופה לא נמצאה.", creating: "פותח…", today: "היום", extraPh: "סכום (€)", add: "הוספה",
+      phone: "מספר הטלפון שלי", code: "קוד סודי (4 ספרות)", codeKeep: "קוד חדש (ריק = ללא שינוי)",
+      protectHint: "עם הטלפון והקוד תמצאו את הקופה ואת כל ההיסטוריה שלה בכל מכשיר, גם בטלפון חדש.",
+      phoneReq: "ציינו מספר טלפון.", codeReq: "בחרו קוד סודי בן 4 עד 6 ספרות.",
+      haveOne: "כבר יש לי קופה: לאתר אותה", findT: "איתור הקופה שלי", findP: "הזינו את הטלפון והקוד הסודי שבחרתם בפתיחת הקופה.",
+      findBtn: "איתור", back: "חזרה", choose: "נמצאו כמה קופות, בחרו:", openIt: "פתיחה",
+      tHist: "היסטוריה", histTotal: "סך הכול מההתחלה", histDays: "{n} ימים עם מטבע", histCycle: "קופה מס׳ {x}", histNow: "פעילה",
+      kJour: "מטבע יומי", kPlus: "מטבע נוסף", kRatt: "השלמה", removed: "הוצא ב־{x}", loadingH: "טוען היסטוריה…", seeHist: "לכל ההיסטוריה שלי",
+      protectedOk: "✓ מוגנת: אפשר למצוא אותה בכל מקום עם הטלפון {x} והקוד שלכם.", protectT: "הגנה ואיתור הקופה מכל מקום", protectBtn: "הגנה על הקופה",
       ics: "המטבע היומי לקופת הצדקה ({x})", icsD: "להכנסת המטבע: {u}"
     }
   };
@@ -165,12 +189,30 @@
       '<label class="tl-f"><span>' + esc(T("forWhat")) + '</span><select class="field-dark" name="projet">' + projectOptions(d.projet) + "</select></label>" +
       '<div class="tl-row"><label class="tl-f"><span>' + esc(T("name")) + '</span><input class="field-dark" name="nom" maxlength="80" value="' + esc(d.nom || "") + '"></label>' +
       '<label class="tl-f tl-time"><span>' + esc(T("remind")) + '</span><input class="field-dark" type="time" name="heure" value="' + esc(d.heure || "08:00") + '"></label></div>' +
+      '<div class="tl-row tl-prot"><label class="tl-f"><span>' + esc(T("phone")) + '</span><input class="field-dark" type="tel" name="telephone" dir="ltr" autocomplete="tel" maxlength="32" value="' + esc(d.telephone || "") + '"></label>' +
+      '<label class="tl-f"><span>' + esc(tl ? T("codeKeep") : T("code")) + '</span><input class="field-dark" name="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" dir="ltr"></label></div>' +
+      '<p class="tl-hint">' + esc(T("protectHint")) + "</p>" +
       '<p class="tl-err" id="tlErr" role="alert">' + esc(error) + "</p>" +
       '<button class="btn-gold tl-big" type="submit">' + esc(submit) + "</button></form>";
   }
   function setupHtml() {
     if (!draft) draft = { piece: 0.5, mode: "montant", objectif: 20, dateFin: addDays(today(), 30), projet: "", nom: "", heure: "08:00" };
-    return '<div class="tl-intro">' + jar(35) + "<h3>" + esc(T("introT")) + "</h3><p>" + esc(T("introP")) + "</p></div>" + settingsForm(draft, T("open"));
+    if (finding) return findHtml();
+    return '<div class="tl-intro">' + jar(35) + "<h3>" + esc(T("introT")) + "</h3><p>" + esc(T("introP")) + "</p></div>" +
+      '<button type="button" class="btn-ghost tl-w tl-have" data-tl="find">' + esc(T("haveOne")) + "</button>" + settingsForm(draft, T("open"));
+  }
+  function findHtml() {
+    var h = '<div class="tl-intro"><h3>' + esc(T("findT")) + "</h3><p>" + esc(T("findP")) + "</p></div>";
+    if (found && found.length > 1) {
+      return h + '<p class="tl-hint">' + esc(T("choose")) + '</p><ul class="tl-hist tl-found">' + found.map(function (x) {
+        return "<li><span><b>" + esc(x.nom ? T("box", x.nom) : T("boxNo", x.id)) + "</b><br><small>" + esc(T("boxNo", x.id)) + " · " + esc(fmtDay(String(x.cree).slice(0, 10))) + '</small></span><b dir="ltr">' + esc(euro(x.total)) +
+          '</b><button type="button" class="btn-ghost" data-tl="pickfound" data-t="' + esc(x.t) + '">' + esc(T("openIt")) + "</button></li>";
+      }).join("") + '</ul><button type="button" class="link-btn" data-tl="findback">' + esc(T("back")) + "</button>";
+    }
+    return h + '<form class="tl-form" id="tlFind" novalidate><label class="tl-f"><span>' + esc(T("phone")) + '</span><input class="field-dark" type="tel" name="telephone" dir="ltr" autocomplete="tel" required></label>' +
+      '<label class="tl-f"><span>' + esc(T("code").replace(/\s*\(.*\)/, "")) + '</span><input class="field-dark" name="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" dir="ltr" required></label>' +
+      '<p class="tl-err" id="tlErr" role="alert">' + esc(error) + "</p>" +
+      '<button class="btn-gold tl-big" type="submit">' + esc(T("findBtn")) + '</button><button type="button" class="link-btn" data-tl="findback">' + esc(T("back")) + "</button></form>";
   }
   function readForm(f) {
     var d = {}, err = "";
@@ -180,9 +222,14 @@
     d.objectif = Number(String(f.elements.objectif.value).replace(",", ".")) || 0;
     d.dateFin = f.elements.dateFin.value;
     d.projet = f.elements.projet.value; d.nom = f.elements.nom.value.trim(); d.heure = f.elements.heure.value || "08:00";
+    d.telephone = f.elements.telephone.value.trim(); d.code = f.elements.code.value.trim();
     if (!(d.piece > 0)) err = T("pieceReq");
     else if (d.mode === "montant" && !(d.objectif > 0)) err = T("amountReq");
     else if (d.mode === "date" && !(d.dateFin > today())) err = T("dateReq");
+    else if (!tl && d.telephone.replace(/\D/g, "").length < 6) err = T("phoneReq");
+    else if ((!tl || d.code) && !/^\d{4,6}$/.test(d.code)) err = T("codeReq");
+    else if (tl && d.code && d.telephone.replace(/\D/g, "").length < 6) err = T("phoneReq");
+    if (!d.code) delete d.code;
     return { d: d, err: err };
   }
   function bindSetup() {}
@@ -208,7 +255,7 @@
       (!s.full && s.sum > 0 ? '<button type="button" class="link-btn" data-tl="pay">' + esc(T("payNow", euro(s.sum))) + "</button>" : "") + "</div>";
     if (panel === "extra") h += '<form class="tl-inline" id="tlExtra"><div class="tl-chips" dir="ltr">' + chips("extra", [0.5, 1, 2, 5, 10, 18], 0) + '</div><div class="tl-row2"><input class="field-dark" name="m" inputmode="decimal" placeholder="' + esc(T("extraPh")) + '"><button class="btn-ghost" type="submit">' + esc(T("add")) + "</button></div></form>";
     h += '<div class="tl-tools">' + [["remind", "tRemind", "M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zM18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"], ["link", "tLink", "M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"],
-      ["fix", "tFix", "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"], ["set", "tSet", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"]]
+      ["hist", "tHist", "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"], ["fix", "tFix", "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"], ["set", "tSet", "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"]]
       .map(function (x) { return '<button type="button" class="tl-tool" data-tl="panel" data-p="' + x[0] + '" aria-pressed="' + (panel === x[0]) + '"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + x[2] + '"/></svg><span>' + esc(T(x[1])) + "</span></button>"; }).join("") + "</div>";
     h += panelHtml();
     return h;
@@ -232,7 +279,11 @@
     if (panel === "remind") return '<div class="tl-panel"><button type="button" class="btn-ghost tl-w" data-tl="ics">' + esc(T("cal")) + '</button><p class="tl-hint">' + esc(T("calHint")) + "</p>" +
       '<form class="tl-inline" id="tlMail"><label class="tl-f"><span>' + esc(T("mail")) + '</span><input class="field-dark" type="email" name="email" dir="ltr" placeholder="' + esc(T("mailPh")) + '" value="' + esc(tl.email || "") + '"></label>' +
       '<div class="tl-row2"><input class="field-dark" type="time" name="heure" value="' + esc(tl.heure || "08:00") + '"><button class="btn-ghost" type="submit">' + esc(T("save")) + "</button></div></form></div>";
-    if (panel === "link") return '<div class="tl-panel"><p class="tl-hint">' + esc(T("linkHint")) + '</p><input class="field-dark tl-link" readonly dir="ltr" value="' + esc(link()) + '"><button type="button" class="btn-ghost tl-w" data-tl="copy">' + esc(T("copy")) + "</button></div>";
+    if (panel === "link") return '<div class="tl-panel">' + (tl.protegee ? '<p class="tl-ok">' + esc(T("protectedOk", tl.telephone || "")) + "</p>"
+        : '<form class="tl-inline" id="tlProtect"><b class="tl-sub">' + esc(T("protectT")) + '</b><div class="tl-row"><label class="tl-f"><span>' + esc(T("phone")) + '</span><input class="field-dark" type="tel" name="telephone" dir="ltr" value="' + esc(tl.telephone || "") + '"></label>' +
+          '<label class="tl-f"><span>' + esc(T("code")) + '</span><input class="field-dark" name="code" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" dir="ltr"></label></div><p class="tl-hint">' + esc(T("protectHint")) + '</p><p class="tl-err" id="tlErr2"></p><button class="btn-gold" type="submit">' + esc(T("protectBtn")) + "</button></form>") +
+      '<p class="tl-hint">' + esc(T("linkHint")) + '</p><input class="field-dark tl-link" readonly dir="ltr" value="' + esc(link()) + '"><button type="button" class="btn-ghost tl-w" data-tl="copy">' + esc(T("copy")) + "</button></div>";
+    if (panel === "hist") return histHtml();
     if (panel === "fix") {
       var p = (tl.pieces || []).map(function (x, i) { return { x: x, i: i }; }).reverse();
       return '<div class="tl-panel"><p class="tl-hint">' + esc(T("fixHint")) + "</p>" + (p.length ? '<ul class="tl-hist">' + p.slice(0, 60).map(function (o) {
@@ -242,16 +293,38 @@
     if (panel === "set") return '<div class="tl-panel">' + settingsForm(tl, T("save")) + "</div>";
     return "";
   }
+  function histHtml() {
+    if (!journal) { loadJournal(); return '<div class="tl-panel"><p class="tl-hint">' + esc(T("loadingH")) + "</p></div>"; }
+    var kept = journal.filter(function (p) { return !p.retire; }), total = kept.reduce(function (a, p) { return a + p.montant; }, 0);
+    var days = {}; kept.forEach(function (p) { days[p.cycle + ":" + p.jour] = 1; });
+    var cycles = {}; journal.forEach(function (p) { (cycles[p.cycle] = cycles[p.cycle] || []).push(p); });
+    var kl = { jour: T("kJour"), plus: T("kPlus"), rattrapage: T("kRatt") };
+    var h = '<div class="tl-panel tl-journal"><div class="tl-jtot"><small>' + esc(T("histTotal")) + '</small><b dir="ltr">' + esc(euro(total)) + "</b><small>" + esc(T("histDays", null, Object.keys(days).length)) + "</small></div>";
+    if (!journal.length) return h + '<p class="tl-hint">' + esc(T("noCoin")) + "</p></div>";
+    Object.keys(cycles).sort(function (a, b) { return b - a; }).forEach(function (c) {
+      var list = cycles[c], sub = list.filter(function (p) { return !p.retire; }).reduce(function (a, p) { return a + p.montant; }, 0);
+      h += '<div class="tl-jcyc"><b>' + esc(T("histCycle", tl.id + (c > 1 ? "·" + c : ""))) + (+c === +tl.cycle && tl.etat !== "payee" ? " · " + esc(T("histNow")) : "") + '</b><b dir="ltr">' + esc(euro(sub)) + '</b></div><ul class="tl-hist tl-jlist">' +
+        list.map(function (p) {
+          return '<li class="' + (p.retire ? "out" : "") + '"><span>' + esc(fmtDay(p.jour)) + " <small>" + esc(kl[p.type] || p.type) + (p.retire ? " · " + esc(T("removed", fmtDay(String(p.retire).slice(0, 10)))) : "") + '</small></span><b dir="ltr">' + esc(euro(p.montant)) + "</b></li>";
+        }).join("") + "</ul>";
+    });
+    return h + "</div>";
+  }
+  function loadJournal() {
+    if (loadJournal.busy) return; loadJournal.busy = true;
+    S.tl.journal(token).then(function (p) { journal = p || []; loadJournal.busy = false; render(); }).catch(function (e) { loadJournal.busy = false; journal = []; fail(e); render(); });
+  }
   function paidHtml() {
     var amount = (tl.paiement && tl.paiement.montant) || stats().sum, n = (tl.historique || []).length + 1;
     return '<div class="tl-paid"><svg width="62" height="62" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3L17 9"/></svg>' +
       "<h3>" + esc(T("paidT")) + "</h3><p>" + esc(T("paidP", euro(amount)).replace("{id}", tl.id)) + "</p>" +
       "<small>" + esc(T("count", null, n)) + "</small>" +
-      '<button class="btn-gold tl-big" type="button" data-tl="again">' + esc(T("again")) + "</button></div>";
+      '<button class="btn-gold tl-big" type="button" data-tl="again">' + esc(T("again")) + "</button>" +
+      '<button type="button" class="link-btn" data-tl="panel" data-p="hist">' + esc(T("seeHist")) + "</button></div>" + (panel === "hist" ? histHtml() : "");
   }
 
   /* ---------- actions ---------- */
-  function setTl(r) { tl = r.tirelire; error = ""; render(); return tl; }
+  function setTl(r) { tl = r.tirelire; error = ""; journal = null; render(); return tl; }
   function fail(e) { L.toast(e.message || String(e)); }
   function load() {
     loading = true; render();
@@ -262,7 +335,7 @@
     });
   }
   function remember(t) { token = t; try { localStorage.setItem(KEY, t); } catch (e) { /* privé */ } }
-  function forget() { token = null; tl = null; try { localStorage.removeItem(KEY); } catch (e) { /* privé */ } }
+  function forget() { token = null; tl = null; journal = null; try { localStorage.removeItem(KEY); } catch (e) { /* privé */ } }
 
   function create(f) {
     var r = readForm(f); draft = r.d;
@@ -343,6 +416,9 @@
     }
     var a = e.target.closest("[data-tl]"); if (!a) return;
     var k = a.getAttribute("data-tl"), s = tl ? stats() : null;
+    if (k === "find") { finding = true; found = null; error = ""; render(); return; }
+    if (k === "findback") { finding = false; found = null; error = ""; render(); return; }
+    if (k === "pickfound") { remember(a.getAttribute("data-t")); finding = false; found = null; panel = "hist"; load(); return; }
     if (k === "drop") drop(Number(tl.piece), "jour", a);
     else if (k === "catchup") drop(Math.round(s.missed * tl.piece * 100) / 100, "rattrapage", a);
     else if (k === "extra") { panel = panel === "extra" ? "" : "extra"; render(); }
@@ -362,6 +438,20 @@
     else if (f.id === "tlExtra") {
       var v = Number(String(f.elements.m.value).replace(",", "."));
       if (v > 0) { drop(Math.round(v * 100) / 100, "plus", f.querySelector("button")); panel = ""; }
+    } else if (f.id === "tlFind") {
+      var tel = f.elements.telephone.value.trim(), code = f.elements.code.value.trim(), btn = f.querySelector("[type=submit]");
+      if (tel.replace(/\D/g, "").length < 6) { $("tlErr").textContent = T("phoneReq"); return; }
+      if (!/^\d{4,6}$/.test(code)) { $("tlErr").textContent = T("codeReq"); return; }
+      btn.disabled = true;
+      S.tl.find(tel, code).then(function (list) {
+        if (list.length === 1) { remember(list[0].t); finding = false; panel = "hist"; load(); }
+        else { found = list; render(); }
+      }).catch(function (e) { btn.disabled = false; error = e.message; $("tlErr").textContent = e.message; });
+    } else if (f.id === "tlProtect") {
+      var tp = f.elements.telephone.value.trim(), cp = f.elements.code.value.trim();
+      if (tp.replace(/\D/g, "").length < 6) { $("tlErr2").textContent = T("phoneReq"); return; }
+      if (!/^\d{4,6}$/.test(cp)) { $("tlErr2").textContent = T("codeReq"); return; }
+      S.tl.set(token, { telephone: tp, code: cp }).then(function (j) { setTl(j); L.toast(T("saved")); }).catch(function (e) { $("tlErr2").textContent = e.message; });
     } else if (f.id === "tlMail") {
       S.tl.set(token, { email: f.elements.email.value.trim(), heure: f.elements.heure.value || "08:00" }).then(function (j) { setTl(j); L.toast(T("saved")); }).catch(fail);
     }

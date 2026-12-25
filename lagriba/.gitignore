@@ -4,3 +4,5 @@ data/private/*.tmp
 uploads/*
 !uploads/.htaccess
 !uploads/.gitkeep
+data/private/*.sqlite*
+data/private/*.lock
