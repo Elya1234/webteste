@@ -15,10 +15,15 @@
       edit: "Modifier le site", photo: "Changer la photo", bg: "Changer l'image de fond", logo: "Changer le logo",
       del: "Supprimer", left: "Avant", right: "Après", modify: "Modifier", sendFail: "Envoi impossible : ",
       confirmDel: "Supprimer cet élément ?", tip: "Cliquez sur un texte pour l'écrire. Les changements s'enregistrent tout seuls.",
-      add: { projectList: "Ajouter un projet", gallery: "Ajouter des photos ou vidéos", coins: "Ajouter une pièce", motifs: "Ajouter un motif", berachaTypes: "Ajouter un type", hours: "Ajouter un horaire", institList: "Ajouter une institution" },
+      add: { projectList: "Ajouter un projet", gallery: "Ajouter des photos ou vidéos", coins: "Ajouter une pièce", motifs: "Ajouter un motif", berachaTypes: "Ajouter un type", hours: "Ajouter un horaire", institList: "Ajouter une institution", photos: "Ajouter des photos" },
       amount: "Montant en euros (ex. 5 ou 0,50) :", label: "Texte :", newProject: "Nouveau projet", newText: "Nouveau",
       title: "Titre", text: "Texte", goal: "Objectif (€)", collected: "Déjà collecté (€)", category: "Catégorie", newCat: "+ Nouvelle catégorie…",
       catName: "Nom de la nouvelle catégorie :", replace: "Remplacer la photo / vidéo", close: "Fermer", uploading: "Envoi en cours… ",
+      sec: { projets: "Nos actions", apropos: "Bienvenue", ghriba: "De Safed à Jérusalem", catalogue: "Catalogue", beracha: "Bénédiction", rib: "Coordonnées bancaires", contact: "Contact", texte: "Section texte et photo", photos: "Section galerie", video: "Section vidéo" },
+      up: "Monter la section", down: "Descendre la section", hide: "Masquer pour le public", show: "Afficher au public", hiddenNote: "Masquée — invisible pour les visiteurs",
+      delSec: "Supprimer la section", confirmDelSec: "Supprimer toute cette section ?", addSec: "Ajouter une section ici", chooseSec: "Quel type de section ajouter ?",
+      types: { texte: ["Texte et photo", "Un titre, un texte et une grande photo à côté"], photos: ["Galerie de photos", "Un titre et autant de photos que vous voulez"], video: ["Vidéo", "Un titre, une vidéo et un texte"] },
+      newSection: "Nouvelle section", newSectionText: "Écrivez ici votre texte.", color: "Couleur", vid: "Changer la vidéo", flip: "Photo à gauche / à droite", cancel: "Annuler",
       write: "Écrire ici…", expired: "Le lien de modification n'est plus valide."
     },
     en: {
@@ -27,10 +32,15 @@
       edit: "Edit the site", photo: "Change photo", bg: "Change background", logo: "Change logo",
       del: "Delete", left: "Before", right: "After", modify: "Edit", sendFail: "Upload failed: ",
       confirmDel: "Delete this item?", tip: "Click any text to type. Changes are saved automatically.",
-      add: { projectList: "Add a project", gallery: "Add photos or videos", coins: "Add a coin", motifs: "Add a purpose", berachaTypes: "Add a type", hours: "Add a time", institList: "Add an institution" },
+      add: { projectList: "Add a project", gallery: "Add photos or videos", coins: "Add a coin", motifs: "Add a purpose", berachaTypes: "Add a type", hours: "Add a time", institList: "Add an institution", photos: "Add photos" },
       amount: "Amount in euros (e.g. 5 or 0.50):", label: "Text:", newProject: "New project", newText: "New",
       title: "Title", text: "Text", goal: "Goal (€)", collected: "Already raised (€)", category: "Category", newCat: "+ New category…",
       catName: "Name of the new category:", replace: "Replace photo / video", close: "Close", uploading: "Uploading… ",
+      sec: { projets: "Our projects", apropos: "Welcome", ghriba: "From Safed to Jerusalem", catalogue: "Gallery", beracha: "Blessing", rib: "Bank details", contact: "Contact", texte: "Text & photo section", photos: "Gallery section", video: "Video section" },
+      up: "Move section up", down: "Move section down", hide: "Hide from visitors", show: "Show to visitors", hiddenNote: "Hidden — visitors cannot see it",
+      delSec: "Delete section", confirmDelSec: "Delete this whole section?", addSec: "Add a section here", chooseSec: "What kind of section?",
+      types: { texte: ["Text & photo", "A title, some text and a large photo beside it"], photos: ["Photo gallery", "A title and as many photos as you like"], video: ["Video", "A title, a video and some text"] },
+      newSection: "New section", newSectionText: "Write your text here.", color: "Colour", vid: "Change video", flip: "Photo left / right", cancel: "Cancel",
       write: "Type here…", expired: "This edit link is no longer valid."
     },
     he: {
@@ -39,10 +49,15 @@
       edit: "עריכת האתר", photo: "החלפת תמונה", bg: "החלפת רקע", logo: "החלפת לוגו",
       del: "מחיקה", left: "לפני", right: "אחרי", modify: "עריכה", sendFail: "ההעלאה נכשלה: ",
       confirmDel: "למחוק פריט זה?", tip: "לחצו על טקסט כדי לכתוב. השינויים נשמרים אוטומטית.",
-      add: { projectList: "הוספת פרויקט", gallery: "הוספת תמונות או סרטונים", coins: "הוספת מטבע", motifs: "הוספת מטרה", berachaTypes: "הוספת סוג", hours: "הוספת שעה", institList: "הוספת מוסד" },
+      add: { projectList: "הוספת פרויקט", gallery: "הוספת תמונות או סרטונים", coins: "הוספת מטבע", motifs: "הוספת מטרה", berachaTypes: "הוספת סוג", hours: "הוספת שעה", institList: "הוספת מוסד", photos: "הוספת תמונות" },
       amount: "סכום באירו (למשל 5 או 0.50):", label: "טקסט:", newProject: "פרויקט חדש", newText: "חדש",
       title: "כותרת", text: "טקסט", goal: "יעד (€)", collected: "נאסף עד כה (€)", category: "קטגוריה", newCat: "+ קטגוריה חדשה…",
       catName: "שם הקטגוריה החדשה:", replace: "החלפת תמונה / סרטון", close: "סגירה", uploading: "מעלה… ",
+      sec: { projets: "הפעילות שלנו", apropos: "ברוכים הבאים", ghriba: "מצפת לירושלים", catalogue: "גלריה", beracha: "ברכה", rib: "פרטי בנק", contact: "צור קשר", texte: "מקטע טקסט ותמונה", photos: "מקטע גלריה", video: "מקטע וידאו" },
+      up: "העלאת המקטע", down: "הורדת המקטע", hide: "הסתרה מהציבור", show: "הצגה לציבור", hiddenNote: "מוסתר — המבקרים לא רואים אותו",
+      delSec: "מחיקת המקטע", confirmDelSec: "למחוק את כל המקטע?", addSec: "הוספת מקטע כאן", chooseSec: "איזה סוג מקטע להוסיף?",
+      types: { texte: ["טקסט ותמונה", "כותרת, טקסט ותמונה גדולה לצדו"], photos: ["גלריית תמונות", "כותרת וכמה תמונות שתרצו"], video: ["וידאו", "כותרת, סרטון וטקסט"] },
+      newSection: "מקטע חדש", newSectionText: "כתבו כאן את הטקסט.", color: "צבע", vid: "החלפת סרטון", flip: "תמונה מימין / משמאל", cancel: "ביטול",
       write: "כתבו כאן…", expired: "קישור העריכה אינו תקף עוד."
     }
   };
@@ -53,6 +68,12 @@
     bin: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
     prev: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg>',
     next: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l6 6-6 6"/></svg>',
+    up: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>',
+    eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeoff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/></svg>',
+    flip: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>',
+    vid: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
     plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>'
   };
 
@@ -61,7 +82,7 @@
   function parts(path) { return path.split("."); }
   function getP(path) { return parts(path).reduce(function (o, k) { return o == null ? o : o[k]; }, site()); }
   function parentOf(path) { var p = parts(path), k = p.pop(); return { obj: p.length ? getP(p.join(".")) : site(), key: k }; }
-  var PLAIN = /^(rib|contact|ghriba\.banque)\.|\.(photo|src|id|categorie|type|poster|logo|hebreu|contactNom|email|whatsapp|allodons)$/;
+  var PLAIN = /^(rib|contact|ghriba\.banque)\.|\.(photo|src|id|categorie|type|poster|logo|hebreu|contactNom|email|whatsapp|allodons|video|sens|accent)$/;
   function setP(path, val) {
     var p = parentOf(path); if (!p.obj) return;
     var cur = p.obj[p.key], l = L.lang();
@@ -175,6 +196,14 @@
       b.innerHTML = '<span role="button" tabindex="0" class="ed-addbtn" data-act="add" data-list="' + CONTAINERS[id] + '">' + ICO.plus + "<span>" + L.esc(T("add")[id]) + "</span></span>";
       c.insertAdjacentElement("afterend", b);
     });
+    document.querySelectorAll("[data-addlist]").forEach(function (c) {
+      var nx = c.nextElementSibling;
+      if (nx && nx.classList.contains("ed-add")) return;
+      var b = document.createElement("div");
+      b.className = "ed-add ed-ui";
+      b.innerHTML = '<span role="button" tabindex="0" class="ed-addbtn" data-act="add" data-list="' + c.getAttribute("data-addlist") + '">' + ICO.plus + "<span>" + L.esc(T("add")[c.getAttribute("data-addlabel")] || T("newText")) + "</span></span>";
+      c.insertAdjacentElement("afterend", b);
+    });
   }
   function move(lp, i, d) {
     var a = list(lp), j = i + d;
@@ -199,6 +228,13 @@
     } else if (lp === "tirelire.motifs" || lp === "beracha.types") {
       var s = prompt(T("label"), ""); if (!s) return;
       a.push(blank(s));
+    } else if (/^blocs\.\d+\.photos$/.test(lp)) {
+      pickFiles("image/*", true, function (files) {
+        files.reduce(function (p, f) {
+          return p.then(function () { return upload(f).then(function (r) { a.push({ src: r.url, legende: blank("") }); changed(); L.render(); }); });
+        }, Promise.resolve()).then(function () { L.toast(T("saved")); });
+      });
+      return;
     } else if (lp === "ghriba.institutions") {
       a.push({ logo: "", nom: blank(T("newText")), hebreu: "", detail: blank("") });
     } else if (lp === "infos.horaires") {
@@ -306,10 +342,99 @@
   ];
   function imgButton(el, path, label, cls) {
     if (el.querySelector(":scope > .ed-imgbtn")) return;
-    var b = document.createElement("span");
+    var b = document.createElement("span"), vid = el.getAttribute("data-vid");
     b.className = "ed-imgbtn ed-ui " + (cls || "");
-    b.innerHTML = '<span role="button" tabindex="0" class="ed-chip" data-act="img" data-path="' + path + '">' + ICO.cam + "<span>" + L.esc(T(label)) + "</span></span>";
+    b.innerHTML = (vid ? '<span role="button" tabindex="0" class="ed-chip gold" data-act="vid" data-path="' + vid + '">' + ICO.vid + "<span>" + L.esc(T("vid")) + "</span></span>" : "") +
+      '<span role="button" tabindex="0" class="ed-chip" data-act="img" data-path="' + path + '">' + ICO.cam + "<span>" + L.esc(T(label)) + "</span></span>";
     el.appendChild(b);
+  }
+
+  /* ---------- structure : sections ---------- */
+  function mainEl() { return document.querySelector("main.content"); }
+  function sectionIds() { return Array.prototype.map.call(mainEl().querySelectorAll(":scope > section"), function (s) { return s.id; }).filter(Boolean); }
+  function structure() { var st = site().structure; if (!st || typeof st !== "object") st = site().structure = {}; if (!Array.isArray(st.ordre)) st.ordre = []; if (!Array.isArray(st.masques)) st.masques = []; return st; }
+  function blocIndex(id) { return (site().blocs || []).map(function (b) { return b.id; }).indexOf(id); }
+  function secLabel(id) {
+    var names = T("sec"), i = blocIndex(id);
+    if (i < 0) return names[id] || id;
+    var b = site().blocs[i], ti = trVal(b.titre);
+    return names[b.type || "texte"] + (ti ? " · " + ti : "");
+  }
+  function secTools(sec) {
+    if (sec.querySelector(":scope > .ed-sec")) return;
+    var id = sec.id, st = structure(), off = st.masques.indexOf(id) >= 0, isBloc = blocIndex(id) >= 0;
+    var b = function (act, ico, label, extra) { return '<span role="button" tabindex="0" class="ed-btn' + (extra || "") + '" data-act="' + act + '" data-sec="' + id + '" title="' + L.esc(label) + '" aria-label="' + L.esc(label) + '">' + ico + "</span>"; };
+    var bl = isBloc ? site().blocs[blocIndex(id)] : null;
+    var tb = document.createElement("div");
+    tb.className = "ed-sec ed-ui";
+    tb.innerHTML = '<span class="ed-sec-name">' + L.esc(secLabel(id)) + "</span>" +
+      b("sec-up", ICO.up, T("up")) + b("sec-down", ICO.down, T("down")) +
+      (bl && (bl.type || "texte") === "texte" ? b("sec-flip", ICO.flip, T("flip")) : "") +
+      b("sec-hide", off ? ICO.eyeoff : ICO.eye, off ? T("show") : T("hide"), off ? " on" : "") +
+      (isBloc ? b("sec-del", ICO.bin, T("delSec"), " danger") : "") +
+      (off ? '<span class="ed-sec-note">' + L.esc(T("hiddenNote")) + "</span>" : "");
+    sec.insertBefore(tb, sec.firstChild);
+    var add = document.createElement("div");
+    add.className = "ed-secadd ed-ui";
+    add.innerHTML = '<span role="button" tabindex="0" class="ed-secaddbtn" data-act="sec-add" data-sec="' + id + '">' + ICO.plus + "<span>" + L.esc(T("addSec")) + "</span></span>";
+    sec.appendChild(add);
+  }
+  function refreshSections(scrollId) {
+    document.querySelectorAll(".ed-sec, .ed-secadd").forEach(function (el) { el.remove(); });
+    changed(); L.render();
+    if (scrollId) { var el = $(scrollId); if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); }
+  }
+  function moveSection(id, d) {
+    var ids = sectionIds(), i = ids.indexOf(id), j = i + d;
+    if (i < 0 || j < 0 || j >= ids.length) return;
+    ids.splice(i, 1); ids.splice(j, 0, id);
+    structure().ordre = ids; refreshSections(id);
+  }
+  function toggleSection(id) {
+    var m = structure().masques, i = m.indexOf(id);
+    if (i >= 0) m.splice(i, 1); else m.push(id);
+    refreshSections();
+  }
+  function flipSection(id) { var bl = site().blocs[blocIndex(id)]; bl.sens = bl.sens === "droite" ? "gauche" : "droite"; refreshSections(); }
+  function deleteSection(id) {
+    if (!confirm(T("confirmDelSec"))) return;
+    var i = blocIndex(id); if (i < 0) return;
+    var bl = site().blocs.splice(i, 1)[0], st = structure();
+    [bl.photo, bl.video, bl.poster].concat((bl.photos || []).map(function (p) { return p.src; })).forEach(function (src) { if (src && /^(uploads\/|idb:)/.test(src)) S.removeMedia(src); });
+    st.ordre = st.ordre.filter(function (x) { return x !== id; }); st.masques = st.masques.filter(function (x) { return x !== id; });
+    refreshSections();
+  }
+  function chooseSection(after) {
+    closePopup();
+    var ty = T("types");
+    var card = function (k, ico) { return '<span role="button" tabindex="0" class="ed-type" data-act="sec-new" data-type="' + k + '" data-sec="' + after + '">' + ico + "<b>" + L.esc(ty[k][0]) + "</b><small>" + L.esc(ty[k][1]) + "</small></span>"; };
+    var pic = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/></svg>';
+    var txt = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="13" y="5" width="8" height="14" rx="1.5"/><path d="M3 6h7M3 10h7M3 14h7M3 18h5"/></svg>';
+    var grid = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>';
+    var vid = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>';
+    document.body.insertAdjacentHTML("beforeend", '<div class="ed-pop ed-ui" id="edPop" role="dialog" aria-modal="true"><div class="ed-pop-card ed-types-card"><h3>' + L.esc(T("chooseSec")) + '</h3><div class="ed-types">' +
+      card("texte", txt) + card("photos", grid) + card("video", vid) + '</div><div class="ed-pop-foot"><span></span><span role="button" tabindex="0" class="ed-chip" data-act="pop-x">' + L.esc(T("cancel")) + "</span></div></div></div>");
+    void pic;
+    $("edPop").addEventListener("click", function (e) { if (e.target === this) this.remove(); });
+  }
+  function newSection(type, after) {
+    var p = $("edPop"); if (p) p.remove();
+    var id = uid("bloc-");
+    if (!Array.isArray(site().blocs)) site().blocs = [];
+    site().blocs.push({ id: id, type: type, surtitre: blank(""), titre: blank(T("newSection")), texte: blank(T("newSectionText")), photo: "", photos: [], video: "", poster: "", sens: "gauche" });
+    var ids = sectionIds(), i = ids.indexOf(after);
+    ids.splice(i < 0 ? ids.length : i + 1, 0, id);
+    structure().ordre = ids;
+    refreshSections(id);
+  }
+  function changeVideo(path) {
+    pickFiles("video/*", false, function (f) {
+      upload(f[0]).then(function (r) {
+        var old = getP(path); setP(path, r.url);
+        if (old && /^(uploads\/|idb:)/.test(old)) S.removeMedia(old);
+        changed(); L.render(); L.toast(T("saved"));
+      });
+    });
   }
 
   /* ---------- décoration après chaque affichage ---------- */
@@ -320,6 +445,7 @@
     document.querySelectorAll("[data-img]").forEach(function (el) { imgButton(el, el.getAttribute("data-img"), "photo"); });
     IMAGES.forEach(function (x) { var el = document.querySelector(x.sel); if (el) imgButton(el, x.path, x.label, x.cls); });
     addButtons();
+    var m = mainEl(); if (m) m.querySelectorAll(":scope > section").forEach(secTools);
   }
 
   /* ---------- barre du haut ---------- */
@@ -329,6 +455,7 @@
       '<span class="ed-bar-title">' + ICO.pen + "<b>" + L.esc(T("bar")) + "</b></span>" +
       '<span class="ed-bar-ver">' + L.esc(T("version")) + " <b>" + L.esc(T("langs")[l]) + "</b></span>" +
       '<span class="ed-langs">' + ["fr", "en", "he"].map(function (x) { return '<span role="button" tabindex="0" data-act="lang" data-l="' + x + '" class="' + (x === l ? "on" : "") + '">' + { fr: "FR", en: "EN", he: "עב" }[x] + "</span>"; }).join("") + "</span>" +
+      '<label class="ed-color" title="' + L.esc(T("color")) + '"><span>' + L.esc(T("color")) + '</span><input type="color" id="edColor" value="' + L.esc(/^#[0-9a-f]{6}$/i.test(site().general.accent || "") ? site().general.accent : "#c9a24b") + '"></label>' +
       '<span class="ed-status saved" id="edStatus">' + L.esc(T("saved")) + "</span>" +
       '<span class="ed-sp"></span>' +
       '<a class="ed-link" href="admin.html#beracha">' + L.esc(T("settings")) + "</a>" +
@@ -337,6 +464,9 @@
     var old = $("edBar"); if (old) old.remove();
     document.body.insertAdjacentHTML("afterbegin", h);
     if (pending) status("unsaved");
+    var c = $("edColor");
+    c.addEventListener("input", function () { site().general.accent = this.value; document.documentElement.style.setProperty("--gold", this.value); changed(); });
+    c.addEventListener("change", function () { L.render(); });
   }
 
   function enter() {
@@ -367,11 +497,20 @@
     else if (k === "del") del(lp, i);
     else if (k === "add") add(a.getAttribute("data-list"));
     else if (k === "img") changeImage(a.getAttribute("data-path"));
+    else if (k === "vid") changeVideo(a.getAttribute("data-path"));
+    else if (k === "sec-up") moveSection(a.getAttribute("data-sec"), -1);
+    else if (k === "sec-down") moveSection(a.getAttribute("data-sec"), 1);
+    else if (k === "sec-hide") toggleSection(a.getAttribute("data-sec"));
+    else if (k === "sec-flip") flipSection(a.getAttribute("data-sec"));
+    else if (k === "sec-del") deleteSection(a.getAttribute("data-sec"));
+    else if (k === "sec-add") chooseSection(a.getAttribute("data-sec"));
+    else if (k === "sec-new") newSection(a.getAttribute("data-type"), a.getAttribute("data-sec"));
+    else if (k === "pop-x") { var px = $("edPop"); if (px) px.remove(); }
     else if (k === "pop-file") popFile();
     else if (k === "pop-close") closePopup();
     else if (k === "pop-del") { var p = $("edPop"); if (confirm(T("confirmDel"))) { p.remove(); var x = list(lp).splice(i, 1)[0]; var s = x && (x.src || x.photo); if (s && /^(uploads\/|idb:)/.test(s)) S.removeMedia(s); changed(); L.render(); } }
     else if (k === "lang") {
-      document.querySelectorAll(".ed-add, .ed-imgbtn, .ed-tb").forEach(function (el) { el.remove(); });
+      document.querySelectorAll(".ed-add, .ed-imgbtn, .ed-tb, .ed-sec, .ed-secadd").forEach(function (el) { el.remove(); });
       L.setLang(a.getAttribute("data-l"), false); bar();
     }
     else if (k === "done") leave();
@@ -409,7 +548,9 @@
       history.replaceState(null, "", location.pathname + location.search.replace(/[?&]modifier=[\w-]+/, "").replace(/^&/, "?") + location.hash);
     }
     var k = q || storedKey();
-    var ok = function () { fab.hidden = false; if (q) enter(); };
+    var wantEdit = q || /[?&]edit=1/.test(location.search);
+    if (/[?&]edit=1/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]edit=1/, "").replace(/^&/, "?") + location.hash);
+    var ok = function () { fab.hidden = false; if (wantEdit) enter(); };
     if (S.mode() !== "serveur") {
       var demo; try { demo = localStorage.getItem("lagriba.admin") === "1"; } catch (e) { /* privé */ }
       if (demo || q) ok();
@@ -417,7 +558,7 @@
     }
     S.auth.status().then(function (st) {
       if (st.connecte) return ok();
-      if (k) return S.auth.cle(k).then(ok).catch(function () { if (q) L.toast(T("expired")); });
+      if (k) return S.auth.cle(k).then(ok).catch(function () { if (wantEdit) L.toast(T("expired")); });
     }).catch(function () {});
   };
 })();

@@ -4,7 +4,7 @@
   var S = window.LagribaStore, U = S.util, esc = U.esc;
   var $ = function (id) { return document.getElementById(id); };
   var ext = null, prevTotal = 0; /* don venant de la tirelire quotidienne */
-  var site = null, total = 0, motifIdx = 0, items = [], lbIndex = 0, filter = "*", lang = "fr", projId = "", btype = 0;
+  var site = null, total = 0, motifIdx = 0, items = [], lbIndex = 0, galleryItems = [], filter = "*", lang = "fr", projId = "", btype = 0;
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- textes de l'interface ---------- */
@@ -151,7 +151,7 @@
     else $("brandLogo").innerHTML = ICON.star;
 
     $("ribbon").hidden = !tr(site.infos.annonce);
-    renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGhriba(); renderGallery(); renderRib(); renderContact(); updateTotal(false);
+    renderCoins(); renderMotifs(); renderProjects(); renderCause(); renderBeracha(); renderAbout(); renderGhriba(); renderGallery(); renderRib(); renderContact(); renderStructure(); updateTotal(false);
     if (E()) $("ribbon").hidden = false;
     if (window.LagribaDaily) window.LagribaDaily.render();
     hook();
@@ -193,6 +193,74 @@
     var h = site.infos.horaires || [];
     $("hours").innerHTML = h.length ? h.map(function (r, i) { return '<li data-li="infos.horaires:' + i + '"><span data-e="infos.horaires.' + i + '.label">' + esc(tr(r.label)) + '</span><b data-e="infos.horaires.' + i + '.valeur">' + esc(tr(r.valeur)) + "</b></li>"; }).join("")
       : "<li><span>" + esc(t("hoursSoon")) + "</span></li>";
+  }
+
+  /* ---------- structure de la page : ordre, sections masquées, sections ajoutées ---------- */
+  var BUILTIN = ["projets", "apropos", "ghriba", "catalogue", "beracha", "rib", "contact"];
+  function renderStructure() {
+    var main = document.querySelector("main.content"), foot = main && main.querySelector(".footer");
+    if (!main || !foot) return;
+    var st = site.structure || {}, masques = st.masques || [], blocs = site.blocs || [];
+    var ids = BUILTIN.concat(blocs.map(function (b) { return b.id; }));
+    /* sections ajoutées */
+    main.querySelectorAll("section.bloc").forEach(function (el) { if (ids.indexOf(el.id) < 0) el.remove(); });
+    blocs.forEach(function (b, i) {
+      var el = $(b.id);
+      if (!el) { el = document.createElement("section"); el.id = b.id; main.insertBefore(el, foot); }
+      el.className = "section bloc bloc-" + (b.type || "texte");
+      el.innerHTML = blocHtml(b, i);
+      el.querySelectorAll("[data-bgsrc]").forEach(function (x) { bgImg(x, x.getAttribute("data-bgsrc")); });
+      el.querySelectorAll("img[data-src]").forEach(function (im) { S.resolve(im.getAttribute("data-src")).then(function (u) { im.src = u; }); });
+      el.querySelectorAll("[data-play]").forEach(function (bt) {
+        bt.addEventListener("click", function (e) {
+          if (E()) return; e.stopPropagation();
+          var box = bt.parentNode;
+          S.resolve(b.video).then(function (u) { box.innerHTML = '<video controls autoplay playsinline' + (b.poster ? ' poster="' + esc(b.poster) + '"' : "") + ' src="' + esc(u) + '"></video>'; });
+        });
+      });
+      el.querySelectorAll(".bloc-ph[data-full]").forEach(function (x) {
+        x.addEventListener("click", function () { if (E()) return; items = (b.photos || []).filter(function (p) { return p.src; }).map(function (p) { return { type: "image", src: p.src, titre: p.legende }; });
+          openLightbox(Math.max(0, items.map(function (p) { return p.src; }).indexOf(x.getAttribute("data-full")))); });
+      });
+      observe(el.querySelectorAll(".reveal"));
+    });
+    /* ordre */
+    var ordre = (st.ordre || []).filter(function (id) { return ids.indexOf(id) >= 0; });
+    ids.forEach(function (id) { if (ordre.indexOf(id) < 0) ordre.push(id); });
+    ordre.forEach(function (id) { var el = $(id); if (el) main.insertBefore(el, foot); });
+    /* sections masquées : invisibles pour le public, grisées en mode modification */
+    ordre.forEach(function (id) {
+      var el = $(id); if (!el) return;
+      var off = masques.indexOf(id) >= 0;
+      el.classList.toggle("is-masked", off && E());
+      if (off) el.hidden = !E();
+      else if (id !== "ghriba" && id !== "projets") el.hidden = false;
+    });
+  }
+  function blocHtml(b, i) {
+    var P = "blocs." + i + ".", type = b.type || "texte";
+    var head = '<div class="sec-head reveal">' +
+      (tr(b.surtitre) || E() ? '<div class="eyebrow" data-e="' + P + 'surtitre">' + esc(tr(b.surtitre)) + "</div>" : "") +
+      '<h2 class="sec-title" data-e="' + P + 'titre">' + esc(tr(b.titre)) + "</h2>" +
+      '<svg class="ornament" viewBox="0 0 120 14"><path d="M0 7h46M74 7h46" stroke="#c9a24b"/><path d="M60 1l5 6-5 6-5-6z" fill="#c9a24b"/></svg></div>';
+    var txt = String(tr(b.texte) || "");
+    var body = '<div class="bloc-text" data-e="' + P + 'texte" data-multi>' + txt.split(/\n\s*\n/).filter(Boolean).map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join("") + "</div>";
+    if (type === "photos") {
+      var ph = b.photos || [];
+      return head + (txt || E() ? body : "") + '<div class="bloc-grid" id="grid-' + esc(b.id) + '" data-addlist="' + P + 'photos" data-addlabel="photos">' +
+        ph.map(function (x, j) {
+          return '<figure class="bloc-ph reveal" data-li="' + P + "photos:" + j + '" data-img="' + P + "photos." + j + '.src" data-full="' + esc(x.src || "") + '" data-cap="' + esc(tr(x.legende)) + '">' +
+            (x.src ? '<img alt="" loading="lazy" data-src="' + esc(x.src) + '">' : '<span class="ph">' + ICON.image + "</span>") +
+            (tr(x.legende) || E() ? '<figcaption data-e="' + P + "photos." + j + '.legende">' + esc(tr(x.legende)) + "</figcaption>" : "") + "</figure>";
+        }).join("") + "</div>";
+    }
+    if (type === "video") {
+      return head + '<div class="bloc-video reveal"><div class="gh-player" data-img="' + P + 'poster" data-vid="' + P + 'video" data-bgsrc="' + esc(b.poster || "") + '">' +
+        (b.video ? '<button type="button" class="gh-play" data-play aria-label="' + esc(t("video")) + '">' + ICON.play + "</button>" : '<span class="bloc-empty">' + esc(t("video")) + "</span>") +
+        "</div>" + body + "</div>";
+    }
+    return head + '<div class="bloc-split reveal' + (b.sens === "droite" ? " rev" : "") + '"><div class="bloc-photo" data-img="' + P + 'photo" data-bgsrc="' + esc(b.photo || "") + '">' +
+      (b.photo ? "" : '<span class="ph">' + ICON.image + "</span>") + "</div>" + body + "</div>";
   }
 
   /* ---------- De Safed à Jérusalem ---------- */
@@ -267,7 +335,7 @@
   }
   function renderProjects() {
     var list = projets();
-    $("projets").hidden = !list.length;
+    $("projets").hidden = !list.length && !E();
     $("projectList").innerHTML = list.map(function (p) {
       var goal = Number(p.objectif) || 0, got = Number(p.collecte) || 0, pct = goal ? Math.min(100, Math.round(got / goal * 100)) : 0;
       var i = list.indexOf(p);
@@ -346,7 +414,7 @@
     $("filters").innerHTML = cats.length > 1 ? ['<button class="filter" type="button" aria-pressed="' + (filter === "*") + '" data-f="*">' + esc(t("all")) + "</button>"].concat(cats.map(function (c) {
       return '<button class="filter" type="button" aria-pressed="' + (c.id === filter) + '" data-f="' + esc(c.id) + '">' + esc(tr(c.nom)) + "</button>";
     })).join("") : "";
-    items = all.filter(function (m) { return filter === "*" || m.categorie === filter; });
+    items = galleryItems = all.filter(function (m) { return filter === "*" || m.categorie === filter; });
     var g = $("gallery");
     if (!items.length) { g.innerHTML = '<div class="empty">' + esc(t("emptyCat")) + "</div>"; hook(); return; }
     g.innerHTML = items.map(function (m, i) {
@@ -704,7 +772,8 @@
     $("gallery").addEventListener("click", function (e) {
       var tile = e.target.closest(".tile"); if (!tile) return;
       var i = Number(tile.getAttribute("data-i"));
-      if (!items[i].src) { tile.classList.remove("nudge"); void tile.offsetWidth; tile.classList.add("nudge"); return; }
+      items = galleryItems;
+      if (!items[i] || !items[i].src) { tile.classList.remove("nudge"); void tile.offsetWidth; tile.classList.add("nudge"); return; }
       openLightbox(i);
     });
     $("lightbox").addEventListener("click", function (e) {
