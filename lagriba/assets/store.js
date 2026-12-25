@@ -259,6 +259,7 @@
           return post("tl-find", { telephone: telephone, code: code }).then(function (j) { return j.tirelires; });
         },
         detail: function (t) { return fetchJSON(API + "?action=tl-detail&t=" + encodeURIComponent(t) + "&r=" + Date.now(), { cache: "no-store", credentials: "same-origin" }); },
+        remove: function (t) { return post("tl-delete", { t: t }); },
         feed: function () { return fetchJSON(API + "?action=tl-feed&r=" + Date.now(), { cache: "no-store", credentials: "same-origin" }).then(function (j) { return j.pieces; }); },
         list: function () {
           if (mode !== "serveur") return local(function (all) { return Object.keys(all).map(function (k) { var x = all[k]; return x; }); });

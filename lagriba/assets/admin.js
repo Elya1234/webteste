@@ -125,6 +125,7 @@
       "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "The donor scans the code with their bank: IBAN, amount and reference are pre-filled.",
       "Dons reçus en ligne": "Gifts received online",
       "Tirelires de chaque jour": "Daily tzedakah boxes",
+      "Supprimer cette tirelire": "Delete this box", "Supprimer définitivement cette tirelire et tout son historique ?": "Permanently delete this box and its whole history?",
       "En direct": "Live", "Base de données": "Database", "tirelire(s)": "box(es)", "en cours :": "in progress:", "actualisé à": "updated at", "Dernières pièces déposées": "Latest coins dropped", "Quand": "When", "Jour": "Day", "Montant": "Amount", "retirée": "removed", "Toutes les tirelires": "All boxes", "Chercher : nom, téléphone, numéro…": "Search: name, phone, number…", "Téléphone": "Phone", "pièce du jour": "coin of the day", "en plus": "extra", "rattrapage": "catch-up", "Sans nom": "No name", "Ouverte le": "Opened on", "Total depuis le début": "Total since the start", "pièce(s)": "coin(s)", "Ouvrir sa tirelire comme le donateur": "Open the box as the donor sees it", "Tirelire": "Box", "Pièces": "Coins", "Total du jour": "Day total", "retirée le": "removed on", "Aucune pièce pour l'instant.": "No coins yet.",
       "Les tirelires personnelles des donateurs, enregistrées dans la base de données : chaque pièce, chaque jour. Cliquez sur une tirelire pour voir tout son historique. La page se met à jour toute seule.": "Donors' personal boxes, stored in the database: every coin, every day. Click a box to see its full history. This page updates by itself.",
       "Aucune tirelire pour l'instant.": "No boxes yet.",
@@ -263,6 +264,7 @@
       "Le donateur scanne le code avec sa banque : IBAN, montant et référence sont pré-remplis.": "התורם סורק את הקוד באפליקציית הבנק: IBAN, סכום ואסמכתא ממולאים מראש.",
       "Dons reçus en ligne": "תרומות מקוונות שהתקבלו",
       "Tirelires de chaque jour": "קופות יומיות",
+      "Supprimer cette tirelire": "מחיקת הקופה", "Supprimer définitivement cette tirelire et tout son historique ?": "למחוק לצמיתות את הקופה ואת כל ההיסטוריה שלה?",
       "En direct": "בזמן אמת", "Base de données": "מסד נתונים", "tirelire(s)": "קופות", "en cours :": "בתהליך:", "actualisé à": "עודכן ב־", "Dernières pièces déposées": "המטבעות האחרונים", "Quand": "מתי", "Jour": "יום", "Montant": "סכום", "retirée": "הוצא", "Toutes les tirelires": "כל הקופות", "Chercher : nom, téléphone, numéro…": "חיפוש: שם, טלפון, מספר…", "Téléphone": "טלפון", "pièce du jour": "מטבע יומי", "en plus": "נוסף", "rattrapage": "השלמה", "Sans nom": "ללא שם", "Ouverte le": "נפתחה ב־", "Total depuis le début": "סך הכול מההתחלה", "pièce(s)": "מטבעות", "Ouvrir sa tirelire comme le donateur": "פתיחת הקופה כפי שהתורם רואה", "Tirelire": "קופה", "Pièces": "מטבעות", "Total du jour": "סך היום", "retirée le": "הוצא ב־", "Aucune pièce pour l'instant.": "עדיין אין מטבעות.",
       "Les tirelires personnelles des donateurs, enregistrées dans la base de données : chaque pièce, chaque jour. Cliquez sur une tirelire pour voir tout son historique. La page se met à jour toute seule.": "הקופות האישיות של התורמים, שמורות במסד הנתונים: כל מטבע, כל יום. לחצו על קופה לכל ההיסטוריה שלה. הדף מתעדכן לבד.",
       "Aucune tirelire pour l'instant.": "עדיין אין קופות.",
@@ -641,7 +643,7 @@
       pcs.forEach(function (p) { var k = p.cycle + "|" + p.jour; (byDay[k] = byDay[k] || []).push(p); });
       el.innerHTML = '<div class="tl-det"><div class="tl-det-head"><div><b>' + esc(x.nom || T("Sans nom")) + " · N° " + esc(x.id) + "</b><br><small>" + esc(T("Ouverte le")) + " " + esc(fmtDate(x.cree)) + (x.telephone ? ' · <span dir="ltr">' + esc(x.telephone) + "</span>" : "") + (x.email ? ' · <span dir="ltr">' + esc(x.email) + "</span>" : "") + "</small></div>" +
         '<div class="tl-det-tot"><small>' + esc(T("Total depuis le début")) + '</small><b dir="ltr">' + esc(U.euro(tot, ui)) + "</b><small>" + kept.length + " " + esc(T("pièce(s)")) + "</small></div></div>" +
-        '<p class="desc"><a href="' + esc(r.lien) + '" target="_blank" rel="noopener">' + esc(T("Ouvrir sa tirelire comme le donateur")) + "</a></p>" +
+        '<p class="desc"><a href="' + esc(r.lien) + '" target="_blank" rel="noopener">' + esc(T("Ouvrir sa tirelire comme le donateur")) + '</a> · <button type="button" class="btn-link danger" id="tlDel">' + esc(T("Supprimer cette tirelire")) + "</button></p>" +
         (pcs.length ? '<div class="table-wrap"><table class="dons"><thead><tr><th>' + T("Tirelire") + "</th><th>" + T("Jour") + "</th><th>" + T("Pièces") + "</th><th>" + T("Total du jour") + "</th></tr></thead><tbody>" +
           Object.keys(byDay).map(function (k) {
             var list = byDay[k], d = k.split("|");
@@ -649,6 +651,10 @@
               return '<span class="tl-pc' + (p.retire ? " out" : "") + '" title="' + esc(fmtDate(p.cree)) + '">' + esc(U.euro(p.montant, ui)) + " <small>" + esc(kl[p.type] || p.type) + (p.retire ? " · " + esc(T("retirée le")) + " " + esc(fmtDate(p.retire)) : "") + "</small></span>";
             }).join(" ") + '</td><td dir="ltr"><b>' + esc(U.euro(list.filter(function (p) { return !p.retire; }).reduce(function (a, p) { return a + p.montant; }, 0), ui)) + "</b></td></tr>";
           }).join("") + "</tbody></table></div>" : '<p class="desc">' + esc(T("Aucune pièce pour l'instant.")) + "</p>") + "</div>";
+      $("tlDel").addEventListener("click", function () {
+        if (!confirm(T("Supprimer définitivement cette tirelire et tout son historique ?"))) return;
+        S.tl.remove(t).then(function () { tlOpen = ""; loadTl(); }).catch(function (e) { alert(e.message); });
+      });
     }).catch(function (e) { var el = $("tlDetail"); if (el) el.textContent = e.message; });
   }
   function pkCheck() {

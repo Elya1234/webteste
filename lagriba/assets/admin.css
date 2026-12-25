@@ -253,3 +253,4 @@ tr.out td { opacity: .5; }
 .tl-det-tot b { font-size: 1.5rem; }
 .tl-pc { display: inline-block; padding: 3px 8px; margin: 2px; border-radius: 8px; background: #fff; border: 1px solid rgba(201, 162, 75, .35); white-space: nowrap; }
 .tl-pc.out { text-decoration: line-through; opacity: .55; }
+.btn-link{background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer}.btn-link.danger{color:#b3261e}

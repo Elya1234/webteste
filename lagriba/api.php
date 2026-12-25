@@ -574,6 +574,16 @@ switch ($action) {
         if (!$tl) fail('Tirelire introuvable.', 404);
         reply(['tirelire' => tlPublic($tl), 'pieces' => piecesOf($t), 'lien' => rtrim((string) (config()['siteUrl'] ?? ''), '/') . '/?tirelire=' . $t]);
 
+    case 'tl-delete':
+        requirePost(); requireAdmin();
+        $t = (string) (body()['t'] ?? '');
+        if (!preg_match('/^[A-Za-z0-9]{24}$/', $t)) fail('Tirelire introuvable.', 404);
+        dbTx(function () use ($t) {
+            db()->prepare('DELETE FROM pieces WHERE token = ?')->execute([$t]);
+            db()->prepare('DELETE FROM tirelires WHERE token = ?')->execute([$t]);
+        });
+        reply([]);
+
     case 'tl-feed':
         requireAdmin();
         reply(['pieces' => piecesRecent((int) ($_GET['n'] ?? 60))]);
